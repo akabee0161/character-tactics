@@ -28,7 +28,7 @@
 .oMMMMMJJoopppppqqqrrooJJMMMMMo.
 .oMMMMMJJooppppGGqoorooJJMMMMMo.
 .oMMMMMJJoopppqqqobcoooJJMMMMMo.
-.ooMMMMJocbopqqqqoccoooJJMMMMoo.
+.ooMMMMJobcopqqqqoccoooJJMMMMoo.
 .o.oNNNJoccoDDDDDDooDo.oJNNNo.o.
 ...oNoNJoooqqqqqqqqrro.oJNoNo...
 ....o.oNo.oorrrrrrrroo.oNo.o....

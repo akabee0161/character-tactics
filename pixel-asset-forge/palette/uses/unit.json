@@ -1072,12 +1072,12 @@
   "ribbon_poppy_base": {
     "swatch": "ribbon_base",
     "kind": "ornament",
-    "note": "ノエルの胸のリボン（中）"
+    "note": "ノエルの胸のリボンとツインテールの髪留め（中）"
   },
   "ribbon_poppy_shadow": {
     "swatch": "ribbon_shadow",
     "kind": "ornament",
-    "note": "ノエルの胸のリボン（暗）"
+    "note": "ノエルの胸のリボンとツインテールの髪留め（暗）"
   },
   "socks_linen_base": {
     "swatch": "linen_base",
