@@ -1018,5 +1018,95 @@
     "swatch": "linen_base",
     "kind": "cloth",
     "note": "セラのサンダル（全身絵の白い足元）"
+  },
+  "hair_lagoon_hi": {
+    "swatch": "lagoon_hi",
+    "kind": "hair",
+    "note": "ノエルの髪（明）"
+  },
+  "hair_lagoon_base": {
+    "swatch": "lagoon_base",
+    "kind": "hair",
+    "note": "ノエルの髪（中）"
+  },
+  "hair_lagoon_shadow": {
+    "swatch": "lagoon_shadow",
+    "kind": "hair",
+    "note": "ノエルの髪（暗）"
+  },
+  "dress_turquoise_hi": {
+    "swatch": "turquoise_hi",
+    "kind": "cloth",
+    "note": "ノエルのワンピース（明）"
+  },
+  "dress_turquoise_base": {
+    "swatch": "turquoise_base",
+    "kind": "cloth",
+    "note": "ノエルのワンピース（中）"
+  },
+  "dress_turquoise_shadow": {
+    "swatch": "turquoise_shadow",
+    "kind": "cloth",
+    "note": "ノエルのワンピース（暗）"
+  },
+  "shoes_turquoise_base": {
+    "swatch": "turquoise_shadow",
+    "kind": "cloth",
+    "note": "ノエルの靴"
+  },
+  "flag_aqua_hi": {
+    "swatch": "aqua_hi",
+    "kind": "cloth",
+    "note": "ノエルの旗の布（明）"
+  },
+  "flag_aqua_base": {
+    "swatch": "aqua_base",
+    "kind": "cloth",
+    "note": "ノエルの旗の布（中）"
+  },
+  "flag_aqua_shadow": {
+    "swatch": "aqua_shadow",
+    "kind": "cloth",
+    "note": "ノエルの旗の布（暗）"
+  },
+  "ribbon_poppy_base": {
+    "swatch": "ribbon_base",
+    "kind": "ornament",
+    "note": "ノエルの胸のリボン（中）"
+  },
+  "ribbon_poppy_shadow": {
+    "swatch": "ribbon_shadow",
+    "kind": "ornament",
+    "note": "ノエルの胸のリボン（暗）"
+  },
+  "socks_linen_base": {
+    "swatch": "linen_base",
+    "kind": "cloth",
+    "note": "ノエルの白い靴下"
+  },
+  "flagpole_birch_base": {
+    "swatch": "birch_base",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒（中）"
+  },
+  "flagpole_birch_shadow": {
+    "swatch": "birch_shadow",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒（暗）"
+  },
+  "flagpole_gold_hi": {
+    "swatch": "metal_hi",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒の先の飾り（明）"
+  },
+  "flagpole_gold_base": {
+    "swatch": "metal_base",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒の先の飾り（中）"
+  },
+  "trim_lace_base": {
+    "swatch": "lace_base",
+    "kind": "ornament",
+    "note": "ノエルの襟と帯の白いフリル（装飾品。体の上に置き、輪郭を持たない）"
   }
 }

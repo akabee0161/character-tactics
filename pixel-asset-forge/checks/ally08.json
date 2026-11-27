@@ -1,0 +1,86 @@
+{
+  "unit": "ally08",
+  "compose": "compose/ally08.json",
+  "body": "female",
+  "head_chars": "",
+  "items": "mnst",
+  "weapon_check": null,
+  "parts": {
+    "flag_staff": {
+      "moves": true
+    },
+    "flag_hand": {
+      "fist": true,
+      "grips": "flag_staff",
+      "fist_sizes": [
+        "3x2",
+        "2x3"
+      ],
+      "moves": true
+    },
+    "free_hand": {
+      "fist": true,
+      "fist_sizes": [
+        "2x2"
+      ]
+    },
+    "eye_E0": {
+      "eye": true
+    },
+    "hair_ally08": {
+      "head": true
+    },
+    "hair_ally08_back": {},
+    "cloth_ally08": {},
+    "flag_ally08": {
+      "moves": true
+    }
+  },
+  "orders": {
+    "down": [
+      "hair_ally08_back",
+      "flag_ally08",
+      "CORE",
+      "eye_E0",
+      "cloth_ally08",
+      "hair_ally08",
+      "flag_staff",
+      "flag_hand",
+      "free_hand"
+    ],
+    "up": [
+      "hair_ally08_back",
+      "flag_staff",
+      "flag_hand",
+      "free_hand",
+      "flag_ally08",
+      "CORE",
+      "eye_E0",
+      "cloth_ally08",
+      "hair_ally08"
+    ],
+    "left": [
+      "flag_staff",
+      "flag_hand",
+      "hair_ally08_back",
+      "flag_ally08",
+      "CORE",
+      "eye_E0",
+      "cloth_ally08",
+      "hair_ally08",
+      "free_hand"
+    ],
+    "right": [
+      "hair_ally08_back",
+      "free_hand",
+      "flag_ally08",
+      "CORE",
+      "eye_E0",
+      "cloth_ally08",
+      "hair_ally08",
+      "flag_staff",
+      "flag_hand"
+    ]
+  },
+  "exceptions": []
+}
