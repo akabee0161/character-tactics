@@ -82,6 +82,8 @@
 .venv/bin/python tools/compose.py compose/ally06.json --check    # セラ（杖・女・フード）も全24コマが部品から再現できる
 .venv/bin/python tools/compose.py compose/ally08.json --check    # ノエル（旗・女・ツインテール）も全24コマが部品から再現できる
 .venv/bin/python tools/compose.py compose/ally11.json --check    # ピコ（翼・男の子・素手）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally14.json --check    # ガンツ（大きな盾・男・髭）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally10.json --check    # シオン（大きな盾・男・法衣）も全24コマが部品から再現できる
 (set -e; for u in bandit knight horn thug; do .venv/bin/python tools/compose.py compose/dagger-$u.json --check; done)  # 短剣の敵4体も全24コマが部品から再現できる
 (set -e; for u in bandit horn bandit-a-f bandit-b-f bandit-c-f horn-b-f horn-c-f; do .venv/bin/python tools/compose.py compose/axe-$u.json --check; done)  # 斧の敵7体も全24コマが部品から再現できる
 (set -e; for u in knight thug thug-a-f thug-b-f thug-c-f; do .venv/bin/python tools/compose.py compose/spear-$u.json --check; done)  # 槍の敵5体も全24コマが部品から再現できる
