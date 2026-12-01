@@ -5,6 +5,14 @@
   "head_chars": "",
   "items": "",
   "weapon_check": null,
+  "lift": {
+    "base": 2,
+    "idle2": 1,
+    "walk_a": 1,
+    "walk_b": 1,
+    "atk_wind": 1,
+    "atk_hit": 2
+  },
   "parts": {
     "fist_l": {
       "fist": true,

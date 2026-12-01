@@ -13,6 +13,9 @@
   部品が base と違うもの（上半身と剣は base のまま）
 - すべてのコマ: fixed の部品（盾）が base と違うもの・コマに無いもの（盾はどのコマでも base の位置から動かさない）
 
+飛ぶユニット（設定に lift を書いたユニット。2026-11-29 依頼者、ピコ）は、コマごとの持ち上げ（lift）を除いた位置で base と比べる
+（体全体の上下の揺れは動いたことにしない）。さらに、moves の部品（翼）は歩きでも動かしてよい。lift を書かないユニットは今までどおり。
+
 部品は色名と位置（dx・dy でずらした後）で比べる。行の値は 32px のコマのもの。48px のコマは脚 y=43〜46・輪郭の行 y=42
 （tools/unit_scale.py の walk_leg_top・walk_outline_row。2026-11-06）。
 """
@@ -37,11 +40,13 @@ def check(cfg: UnitConfig) -> list[tuple[str, str]]:
             continue
         if frame is base:
             continue
-        mine, theirs = frame.core_pixels(), base.core_pixels()
+        # 飛ぶユニット（lift を書いたユニット）は、持ち上げを除いた位置で比べる（体全体の上下の揺れは動かしたことにしない）
+        mine = {(x, y + cfg.lift_of(frame.state)): c for (x, y), c in frame.core_pixels().items()}
+        theirs = {(x, y + cfg.lift_of(base.state)): c for (x, y), c in base.core_pixels().items()}
         moved = {p for p in mine.keys() | theirs.keys() if mine.get(p) != theirs.get(p)}
         walk = frame.state.startswith("walk")
         if frame.state == "idle2":
-            freed = {p for key, part in base.parts.items() if cfg.role(key, "fist")
+            freed = {(p[0], p[1] + cfg.lift_of(base.state)) for key, part in base.parts.items() if cfg.role(key, "fist")
                      for p, colour in part.pixels().items() if colour in cfg.hand}
             bad = moved - freed
             if bad:
@@ -58,11 +63,14 @@ def check(cfg: UnitConfig) -> list[tuple[str, str]]:
                 failures.append((name, f"{key} が無い（どのコマでも動かさない部品）"))
         for key, part in frame.parts.items():
             fixed = cfg.role(key, "fixed")
-            if not (fixed or walk or (frame.state == "idle2" and not cfg.role(key, "moves"))):
+            flies = bool(cfg.lift)  # 飛ぶユニットは、moves の部品（翼）を歩きでも動かしてよい
+            if not (fixed or (walk and not (flies and cfg.role(key, "moves")))
+                    or (frame.state == "idle2" and not cfg.role(key, "moves"))):
                 continue
             if key not in base.parts:
                 failures.append((name, f"{key} が {base.name} に無い"))
-            elif part.pixels() != base.parts[key].pixels():
+            elif ({(x, y + cfg.lift_of(frame.state)): c for (x, y), c in part.pixels().items()}
+                  != {(x, y + cfg.lift_of(base.state)): c for (x, y), c in base.parts[key].pixels().items()}):
                 rule = "どのコマでも動かさない" if fixed else "このコマでは動かさない"
                 failures.append((name, f"{key} が base と違う（{rule}部品）"))
     return failures
