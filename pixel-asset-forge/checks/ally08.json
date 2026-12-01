@@ -34,7 +34,8 @@
     "cloth_ally08": {},
     "flag_ally08": {
       "moves": true
-    }
+    },
+    "shoe_ally08": {}
   },
   "orders": {
     "down": [
@@ -43,41 +44,45 @@
       "CORE",
       "eye_E0",
       "cloth_ally08",
+      "shoe_ally08",
       "hair_ally08",
       "flag_staff",
       "flag_hand",
       "free_hand"
     ],
     "up": [
-      "hair_ally08_back",
       "flag_staff",
+      "flag_ally08",
+      "hair_ally08_back",
       "flag_hand",
       "free_hand",
-      "flag_ally08",
       "CORE",
       "eye_E0",
       "cloth_ally08",
+      "shoe_ally08",
       "hair_ally08"
     ],
     "left": [
       "flag_staff",
       "flag_hand",
-      "hair_ally08_back",
       "flag_ally08",
       "CORE",
       "eye_E0",
       "cloth_ally08",
+      "shoe_ally08",
       "hair_ally08",
+      "hair_ally08_back",
       "free_hand"
     ],
     "right": [
-      "hair_ally08_back",
       "free_hand",
       "flag_ally08",
       "CORE",
       "eye_E0",
       "cloth_ally08",
+      "shoe_ally08",
       "hair_ally08",
+      "hair_ally08_back",
       "flag_staff",
       "flag_hand"
     ]

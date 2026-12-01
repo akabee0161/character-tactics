@@ -21,6 +21,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_down_base.txt",
           "z": "front"
         },
@@ -61,6 +65,10 @@
         },
         {
           "part": "assets/part/cloth/ally08/cloth_ally08_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ally08/shoe_ally08_down_base.txt",
           "z": "front"
         },
         {
@@ -107,6 +115,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_down_base.txt",
           "z": "front"
         },
@@ -147,6 +159,10 @@
         },
         {
           "part": "assets/part/cloth/ally08/cloth_ally08_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ally08/shoe_ally08_down_base.txt",
           "z": "front"
         },
         {
@@ -193,6 +209,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_down_base.txt",
           "z": "front"
         },
@@ -236,6 +256,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_down_base.txt",
           "z": "front"
         },
@@ -263,10 +287,6 @@
       "body": "assets/part/body/ally08/core_up_base.txt",
       "layers": [
         {
-          "part": "assets/part/cloth/ally08/flag_ally08_up_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/fist/ally08/free_hand_up_base.txt",
           "z": "back",
           "hand": true
@@ -281,11 +301,15 @@
           ]
         },
         {
-          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_base.txt",
+          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
+          "part": "assets/part/cloth/ally08/flag_ally08_up_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_base.txt",
           "z": "back"
         },
         {
@@ -297,6 +321,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_up_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_up_base.txt",
           "z": "front"
         }
@@ -305,10 +333,6 @@
     "up_idle2": {
       "body": "assets/part/body/ally08/core_up_idle2.txt",
       "layers": [
-        {
-          "part": "assets/part/cloth/ally08/flag_ally08_up_idle2.txt",
-          "z": "back"
-        },
         {
           "part": "assets/part/fist/ally08/free_hand_up_idle2.txt",
           "z": "back",
@@ -324,11 +348,15 @@
           ]
         },
         {
-          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_idle2.txt",
+          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
+          "part": "assets/part/cloth/ally08/flag_ally08_up_idle2.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_idle2.txt",
           "z": "back"
         },
         {
@@ -337,6 +365,10 @@
         },
         {
           "part": "assets/part/cloth/ally08/cloth_ally08_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ally08/shoe_ally08_up_base.txt",
           "z": "front"
         },
         {
@@ -349,10 +381,6 @@
       "body": "assets/part/body/ally08/core_up_walk_a.txt",
       "layers": [
         {
-          "part": "assets/part/cloth/ally08/flag_ally08_up_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/fist/ally08/free_hand_up_base.txt",
           "z": "back",
           "hand": true
@@ -367,11 +395,15 @@
           ]
         },
         {
-          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_base.txt",
+          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
+          "part": "assets/part/cloth/ally08/flag_ally08_up_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_base.txt",
           "z": "back"
         },
         {
@@ -380,6 +412,10 @@
         },
         {
           "part": "assets/part/cloth/ally08/cloth_ally08_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ally08/shoe_ally08_up_base.txt",
           "z": "front"
         },
         {
@@ -392,10 +428,6 @@
       "body": "assets/part/body/ally08/core_up_walk_b.txt",
       "layers": [
         {
-          "part": "assets/part/cloth/ally08/flag_ally08_up_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/fist/ally08/free_hand_up_base.txt",
           "z": "back",
           "hand": true
@@ -410,11 +442,15 @@
           ]
         },
         {
-          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_base.txt",
+          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
+          "part": "assets/part/cloth/ally08/flag_ally08_up_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_base.txt",
           "z": "back"
         },
         {
@@ -426,6 +462,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_up_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_up_base.txt",
           "z": "front"
         }
@@ -434,10 +474,6 @@
     "up_atk_wind": {
       "body": "assets/part/body/ally08/core_up_atk_wind.txt",
       "layers": [
-        {
-          "part": "assets/part/cloth/ally08/flag_ally08_up_atk_wind.txt",
-          "z": "back"
-        },
         {
           "part": "assets/part/fist/ally08/free_hand_up_atk_wind.txt",
           "z": "back",
@@ -453,11 +489,15 @@
           ]
         },
         {
-          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_atk_wind.txt",
+          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
+          "part": "assets/part/cloth/ally08/flag_ally08_up_atk_wind.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_atk_wind.txt",
           "z": "back"
         },
         {
@@ -469,6 +509,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_up_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_up_base.txt",
           "z": "front"
         }
@@ -477,10 +521,6 @@
     "up_atk_hit": {
       "body": "assets/part/body/ally08/core_up_atk_hit.txt",
       "layers": [
-        {
-          "part": "assets/part/cloth/ally08/flag_ally08_up_atk_hit.txt",
-          "z": "back"
-        },
         {
           "part": "assets/part/fist/ally08/free_hand_up_atk_hit.txt",
           "z": "back",
@@ -496,11 +536,15 @@
           ]
         },
         {
-          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_atk_hit.txt",
+          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_up_base.txt",
+          "part": "assets/part/cloth/ally08/flag_ally08_up_atk_hit.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/flag_staff/ally08/flag_staff_up_atk_hit.txt",
           "z": "back"
         },
         {
@@ -509,6 +553,10 @@
         },
         {
           "part": "assets/part/cloth/ally08/cloth_ally08_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ally08/shoe_ally08_up_base.txt",
           "z": "front"
         },
         {
@@ -522,10 +570,6 @@
       "layers": [
         {
           "part": "assets/part/cloth/ally08/flag_ally08_left_base.txt",
-          "z": "back"
-        },
-        {
-          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "back"
         },
         {
@@ -550,7 +594,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "front"
         },
         {
@@ -565,10 +617,6 @@
       "layers": [
         {
           "part": "assets/part/cloth/ally08/flag_ally08_left_idle2.txt",
-          "z": "back"
-        },
-        {
-          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "back"
         },
         {
@@ -593,7 +641,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "front"
         },
         {
@@ -611,10 +667,6 @@
           "z": "back"
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/fist/ally08/flag_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -636,7 +688,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "front"
         },
         {
@@ -654,10 +714,6 @@
           "z": "back"
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/fist/ally08/flag_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -679,7 +735,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "front"
         },
         {
@@ -694,10 +758,6 @@
       "layers": [
         {
           "part": "assets/part/cloth/ally08/flag_ally08_left_atk_wind.txt",
-          "z": "back"
-        },
-        {
-          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "back"
         },
         {
@@ -722,7 +782,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "front"
         },
         {
@@ -737,10 +805,6 @@
       "layers": [
         {
           "part": "assets/part/cloth/ally08/flag_ally08_left_atk_hit.txt",
-          "z": "back"
-        },
-        {
-          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "back"
         },
         {
@@ -765,7 +829,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_left_base.txt",
           "z": "front"
         },
         {
@@ -788,10 +860,6 @@
           "hand": true
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/eye/E0/eye_E0_right_base.txt",
           "z": "front"
         },
@@ -800,7 +868,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
           "z": "front"
         },
         {
@@ -831,10 +907,6 @@
           "hand": true
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/eye/E0/eye_E0_right_base.txt",
           "z": "front"
         },
@@ -843,7 +915,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
           "z": "front"
         },
         {
@@ -874,10 +954,6 @@
           "hand": true
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/eye/E0/eye_E0_right_base.txt",
           "z": "front"
         },
@@ -886,7 +962,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
           "z": "front"
         },
         {
@@ -917,10 +1001,6 @@
           "hand": true
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/eye/E0/eye_E0_right_base.txt",
           "z": "front"
         },
@@ -929,7 +1009,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
           "z": "front"
         },
         {
@@ -960,10 +1048,6 @@
           "hand": true
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/eye/E0/eye_E0_right_base.txt",
           "z": "front"
         },
@@ -972,7 +1056,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
           "z": "front"
         },
         {
@@ -1003,10 +1095,6 @@
           "hand": true
         },
         {
-          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/eye/E0/eye_E0_right_base.txt",
           "z": "front"
         },
@@ -1015,7 +1103,15 @@
           "z": "front"
         },
         {
+          "part": "assets/part/cloth/ally08/shoe_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/hair/ally08/hair_ally08_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ally08/hair_ally08_back_right_base.txt",
           "z": "front"
         },
         {
