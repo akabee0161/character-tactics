@@ -339,7 +339,7 @@ gen/<unit>/                               1体のためのスクリプト（rora
 - ガウは部品から組む（`compose/gau.json`。芯 `assets/part/body/gau/core_<dir>_<状態>`、短剣 `assets/part/equip/dagger/dagger_<dir>_<状態>`、拳 `assets/part/fist/gau/dagger_hand_*`・`free_hand_*`。2026-10-15）。
   重なり順（奥→手前）: `down` 芯・短剣・短剣の拳・空き手の拳、`up` 短剣・短剣の拳・空き手の拳・芯、`left` 短剣・短剣の拳・芯・空き手の拳、`right` 空き手の拳・芯・短剣・短剣の拳。
   短剣の拳は 3×2（`down` の構えと横向きの突きは 2×2）、空き手の拳は 2×2 で、上下左右で位置を合わせる。奥の拳は体の陰に入って一部しか見えない（`left` の短剣の拳は1列、`right` の空き手の拳は輪郭の1列だけ）。
-- 短剣の敵4体（`dagger-bandit`・`dagger-knight`・`dagger-horn`・`dagger-thug`）は、ガウの短剣と拳の部品をそのまま使い回す（依頼者の判断）。武器と拳の動きは画素までガウと同じで、
+- 短剣の敵4体（`dagger-bandit`・`dagger-knight`・`dagger-horn`・`dagger-thug`）は、ガウの短剣の部品と、ガウの拳の写し（`assets/part/fist/enemy_male/{dagger,free}_hand_*`。肌の色を白くしたガウの拳と分けるため、2026-12-02 に写した）を使う（依頼者の判断）。武器と拳の動きは画素までガウと同じで、
   違いは芯・頭・目・服・色だけ。芯は `assets/part/body/enemy_male/core_<dir>_<状態>`（男性の素体の複製）、重なり順はガウの順の芯の直後に 目・服・頭（`compose/dagger-*.json`、2026-11-03）
 - 専用の文字: 刃 `s` `t`、鍔と柄頭 `l` `m` `n`。`unit_check.py` の `--items stlmn`
 - **横顔で前髪が目の列にかかるときは、目を描かずに前髪だけを描く**（ガウの右向き。「横顔は目を1つ描く」の例外。依頼者の判断、2026-10-04）
@@ -369,7 +369,7 @@ gen/<unit>/                               1体のためのスクリプト（rora
 - **`right` は握る手が体の手前側なので、武器も体の手前に描く**（`left` を反転した重なり順を引き継がない）。
   手前に描く武器は輪郭を一周閉じる（同じ色の兜や顔に刃が直に接しないように）
 - **斧の敵7体は部品から組む（D の2回目、2026-11-03）。** 斧 `assets/part/equip/axe/{male,female}/axe_<dir>_<状態>`（柄と斧頭で1つの部品。全向きで輪郭を一周閉じる）、
-  斧を握る拳 `assets/part/fist/enemy_{male,female}/axe_hand_*`、空き手の拳（男性はガウの `free_hand_*`、女性は `fist/enemy_female/free_hand_*`）。
+  斧を握る拳 `assets/part/fist/enemy_{male,female}/axe_hand_*`、空き手の拳（男性は `fist/enemy_male/free_hand_*`、女性は `fist/enemy_female/free_hand_*`）。
   女性用は男性用を x に平行移動した別の部品（形は同じ）。待機2は斧と握る拳を 2px 上げる
   - 重なり順（奥→手前）: `down` 芯・目・服・頭・斧・斧の拳・空き手、`up` 斧・斧の拳・空き手・芯・目・服・頭、`left` 斧・斧の拳・芯・目・服・頭・空き手、
     `right` 空き手・芯・目・服・頭・斧・斧の拳。女性は長い髪の前を頭の直前に、後ろを一番奥（`left` は斧と斧の拳の直後で芯の前。斧は髪の陰）に置く

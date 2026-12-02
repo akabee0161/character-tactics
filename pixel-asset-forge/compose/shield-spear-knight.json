@@ -17,7 +17,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_down_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_down_base.txt",
           "z": "front",
           "hand": true
         },
@@ -56,7 +56,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_down_idle2.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_down_idle2.txt",
           "z": "front",
           "hand": true
         },
@@ -95,7 +95,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_down_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_down_base.txt",
           "z": "front",
           "hand": true
         },
@@ -134,7 +134,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_down_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_down_base.txt",
           "z": "front",
           "hand": true
         },
@@ -173,7 +173,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_down_atk_wind.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_down_atk_wind.txt",
           "z": "front",
           "hand": true
         },
@@ -212,7 +212,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_down_atk_hit.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_down_atk_hit.txt",
           "z": "front",
           "hand": true
         },
@@ -239,7 +239,7 @@
       "body": "assets/part/body/enemy_male/core_up_base.txt",
       "layers": [
         {
-          "part": "assets/part/fist/roran/shield_hand_up_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_up_base.txt",
           "z": "back",
           "hand": true
         },
@@ -278,7 +278,7 @@
       "body": "assets/part/body/enemy_male/core_up_idle2.txt",
       "layers": [
         {
-          "part": "assets/part/fist/roran/shield_hand_up_idle2.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_up_idle2.txt",
           "z": "back",
           "hand": true
         },
@@ -317,7 +317,7 @@
       "body": "assets/part/body/enemy_male/core_up_walk_a.txt",
       "layers": [
         {
-          "part": "assets/part/fist/roran/shield_hand_up_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_up_base.txt",
           "z": "back",
           "hand": true
         },
@@ -356,7 +356,7 @@
       "body": "assets/part/body/enemy_male/core_up_walk_b.txt",
       "layers": [
         {
-          "part": "assets/part/fist/roran/shield_hand_up_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_up_base.txt",
           "z": "back",
           "hand": true
         },
@@ -395,7 +395,7 @@
       "body": "assets/part/body/enemy_male/core_up_atk_wind.txt",
       "layers": [
         {
-          "part": "assets/part/fist/roran/shield_hand_up_atk_wind.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_up_atk_wind.txt",
           "z": "back",
           "hand": true
         },
@@ -434,7 +434,7 @@
       "body": "assets/part/body/enemy_male/core_up_atk_hit.txt",
       "layers": [
         {
-          "part": "assets/part/fist/roran/shield_hand_up_atk_hit.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_up_atk_hit.txt",
           "z": "back",
           "hand": true
         },
@@ -498,7 +498,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_left_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_left_base.txt",
           "z": "front",
           "hand": true
         },
@@ -537,7 +537,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_left_idle2.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_left_idle2.txt",
           "z": "front",
           "hand": true
         },
@@ -576,7 +576,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_left_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_left_base.txt",
           "z": "front",
           "hand": true
         },
@@ -615,7 +615,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_left_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_left_base.txt",
           "z": "front",
           "hand": true
         },
@@ -654,7 +654,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_left_atk_wind.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_left_atk_wind.txt",
           "z": "front",
           "hand": true
         },
@@ -693,7 +693,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_left_atk_hit.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_left_atk_hit.txt",
           "z": "front",
           "hand": true
         },
@@ -711,7 +711,7 @@
           "z": "back"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_right_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_right_base.txt",
           "z": "back",
           "hand": true
         },
@@ -750,7 +750,7 @@
           "z": "back"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_right_idle2.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_right_idle2.txt",
           "z": "back",
           "hand": true
         },
@@ -789,7 +789,7 @@
           "z": "back"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_right_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_right_base.txt",
           "z": "back",
           "hand": true
         },
@@ -828,7 +828,7 @@
           "z": "back"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_right_base.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_right_base.txt",
           "z": "back",
           "hand": true
         },
@@ -867,7 +867,7 @@
           "z": "back"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_right_atk_wind.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_right_atk_wind.txt",
           "z": "back",
           "hand": true
         },
@@ -906,7 +906,7 @@
           "z": "back"
         },
         {
-          "part": "assets/part/fist/roran/shield_hand_right_atk_hit.txt",
+          "part": "assets/part/fist/enemy_male/shield_hand_right_atk_hit.txt",
           "z": "back",
           "hand": true
         },
