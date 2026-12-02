@@ -294,36 +294,6 @@
     "kind": "cloth",
     "note": "青い服（素体）（暗）"
   },
-  "hair_violet_hi": {
-    "swatch": "orchid_hi",
-    "kind": "hair",
-    "note": "イネスの紫の髪（明）"
-  },
-  "hair_violet_base": {
-    "swatch": "orchid_base",
-    "kind": "hair",
-    "note": "イネスの紫の髪（中）"
-  },
-  "hair_violet_shadow": {
-    "swatch": "orchid_shadow",
-    "kind": "hair",
-    "note": "イネスの紫の髪（暗）"
-  },
-  "earring_base": {
-    "swatch": "flame_base",
-    "kind": "ornament",
-    "note": "イネスのピアス（中）"
-  },
-  "earring_deep": {
-    "swatch": "flame_deep",
-    "kind": "ornament",
-    "note": "イネスのピアス（濃）"
-  },
-  "hair_violet_dark": {
-    "swatch": "orchid_dark",
-    "kind": "hair",
-    "note": "イネスの紫の髪（最暗）"
-  },
   "clothes_gold_hi": {
     "swatch": "metal_hi",
     "kind": "cloth",
@@ -1342,7 +1312,7 @@
   "quiver_cocoa_hi": {
     "swatch": "cocoa_hi",
     "kind": "cloth",
-    "note": "イネスの矢筒と紐（明）"
+    "note": "イネスの矢筒（明）"
   },
   "hair_blush_base": {
     "swatch": "blush_base",
@@ -1352,7 +1322,7 @@
   "quiver_cocoa_base": {
     "swatch": "cocoa_base",
     "kind": "cloth",
-    "note": "イネスの矢筒と紐（中）"
+    "note": "イネスの矢筒（中）"
   },
   "hair_blush_shadow": {
     "swatch": "blush_shadow",
@@ -1362,7 +1332,7 @@
   "quiver_cocoa_shadow": {
     "swatch": "cocoa_shadow",
     "kind": "cloth",
-    "note": "イネスの矢筒と紐（暗）"
+    "note": "イネスの矢筒（暗）"
   },
   "muffler_carmine_hi": {
     "swatch": "carmine_hi",
