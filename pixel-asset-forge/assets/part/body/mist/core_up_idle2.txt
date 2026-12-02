@@ -1,9 +1,9 @@
-# ミストの芯（敵の女性の芯の複製、肌を skin_fair に） up_idle2（素体 female_up の複製。base と同じ）
+# ミストの芯（敵の女性の芯の複製、肌を skin_pale に） up_idle2（素体 female_up の複製。base と同じ）
 # type: unit
 # size: 32x32
 # light: upper-left
 # bg: transparent
-# map: o=contour a=skin_fair_hi b=skin_fair_base c=skin_fair_shadow p=clothes_dark_hi q=clothes_dark_base r=clothes_dark_shadow y=legwear_brown
+# map: o=contour a=skin_pale_hi b=skin_pale_base c=skin_pale_shadow p=clothes_dark_hi q=clothes_dark_base r=clothes_dark_shadow y=legwear_brown
 ................................
 ................................
 ................................

@@ -17,17 +17,17 @@
   "skin_ruddy_hi": {
     "swatch": "skin_rose_hi",
     "kind": "skin",
-    "note": "赤みの肌・拳（ロラン・ガウ・敵）（明）"
+    "note": "赤みの肌・拳（敵）（明）"
   },
   "skin_ruddy_base": {
     "swatch": "skin_rose_base",
     "kind": "skin",
-    "note": "赤みの肌・拳（ロラン・ガウ・敵）（中）"
+    "note": "赤みの肌・拳（敵）（中）"
   },
   "skin_ruddy_shadow": {
     "swatch": "skin_rose_shadow",
     "kind": "skin",
-    "note": "赤みの肌・拳（ロラン・ガウ・敵）（暗）"
+    "note": "赤みの肌・拳（敵）（暗）"
   },
   "eyepatch": {
     "swatch": "outline",
@@ -202,17 +202,22 @@
   "skin_pale_hi": {
     "swatch": "pale_hi",
     "kind": "skin",
-    "note": "白い肌・拳（ally06）（明）"
+    "note": "白い肌・拳（仲間・主人公・ボルグ、顔に合わせた肌）（明）"
   },
   "skin_pale_base": {
     "swatch": "pale_base",
     "kind": "skin",
-    "note": "白い肌・拳（ally06）（中）"
+    "note": "白い肌・拳（仲間・主人公・ボルグ、顔に合わせた肌）（中）"
   },
   "skin_pale_shadow": {
     "swatch": "pale_shadow",
     "kind": "skin",
-    "note": "白い肌・拳（ally06）（暗）"
+    "note": "白い肌・拳（仲間・主人公・ボルグ、顔に合わせた肌）（暗）"
+  },
+  "skin_pale_deep": {
+    "swatch": "pale_deep",
+    "kind": "skin",
+    "note": "白い肌・拳（ロランの首の行）（濃）"
   },
   "staff_gold_hi": {
     "swatch": "scepter_gold_hi",
@@ -262,17 +267,17 @@
   "skin_fair_hi": {
     "swatch": "skin_hi",
     "kind": "skin",
-    "note": "明るい肌・拳（イネス・素体・女性の素体）（明）"
+    "note": "明るい肌・拳（素体・女性の素体・ガルムの拳）（明）"
   },
   "skin_fair_base": {
     "swatch": "skin_base",
     "kind": "skin",
-    "note": "明るい肌・拳（イネス・素体・女性の素体）（中）"
+    "note": "明るい肌・拳（素体・女性の素体・ガルムの拳）（中）"
   },
   "skin_fair_shadow": {
     "swatch": "skin_shadow",
     "kind": "skin",
-    "note": "明るい肌・拳（イネス・素体・女性の素体）（暗）"
+    "note": "明るい肌・拳（素体・女性の素体・ガルムの拳）（暗）"
   },
   "clothes_blue_hi": {
     "swatch": "cloth_hi",
@@ -342,7 +347,7 @@
   "skin_ruddy_deep": {
     "swatch": "skin_rose_deep",
     "kind": "skin",
-    "note": "赤みの肌・拳（ロラン・ガウ・敵）（濃）"
+    "note": "赤みの肌・拳（敵）（濃）"
   },
   "fletching": {
     "swatch": "water_base",
