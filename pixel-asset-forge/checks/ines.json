@@ -5,10 +5,17 @@
   "head_chars": "",
   "items": "klmstuw",
   "parts": {
+    "quiver_ines": {},
+    "ornament_ines": {},
+    "hair_ines": {
+      "head": true
+    },
+    "eye_E0": {
+      "eye": true
+    },
     "head_ines": {
       "head": true
     },
-    "cloth_ines": {},
     "bow": {
       "moves": true,
       "open_chars": "s"
@@ -35,8 +42,11 @@
   },
   "orders": {
     "down": [
+      "quiver_ines",
       "CORE",
-      "cloth_ines",
+      "eye_E0",
+      "ornament_ines",
+      "hair_ines",
       "head_ines",
       "bow",
       "arrow",
@@ -49,6 +59,9 @@
       "bow",
       "bow_hand",
       "CORE",
+      "eye_E0",
+      "hair_ines",
+      "quiver_ines",
       "head_ines"
     ],
     "left": [
@@ -56,50 +69,25 @@
       "arrow_hand",
       "bow",
       "bow_hand",
+      "quiver_ines",
       "CORE",
-      "cloth_ines",
+      "eye_E0",
+      "ornament_ines",
+      "hair_ines",
       "head_ines"
     ],
     "right": [
+      "quiver_ines",
       "CORE",
-      "cloth_ines",
+      "eye_E0",
+      "ornament_ines",
+      "hair_ines",
       "head_ines",
       "bow",
       "bow_hand",
       "arrow",
       "arrow_hand"
     ]
-  },
-  "eyes": {
-    "down": {
-      "x": [
-        14,
-        17
-      ],
-      "y": [
-        11,
-        12
-      ]
-    },
-    "up": null,
-    "left": {
-      "x": [
-        12
-      ],
-      "y": [
-        11,
-        12
-      ]
-    },
-    "right": {
-      "x": [
-        19
-      ],
-      "y": [
-        11,
-        12
-      ]
-    }
   },
   "weapon_check": null,
   "exceptions": []

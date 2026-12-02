@@ -1318,5 +1318,75 @@
     "swatch": "chalk_hi",
     "kind": "shield",
     "note": "ally10 の盾の白い十字"
+  },
+  "bandana_carmine_hi": {
+    "swatch": "carmine_hi",
+    "kind": "headgear",
+    "note": "イネスの赤い頭巾（明）"
+  },
+  "bandana_carmine_base": {
+    "swatch": "carmine_base",
+    "kind": "headgear",
+    "note": "イネスの赤い頭巾（中）"
+  },
+  "bandana_carmine_shadow": {
+    "swatch": "carmine_shadow",
+    "kind": "headgear",
+    "note": "イネスの赤い頭巾（暗）"
+  },
+  "hair_blush_hi": {
+    "swatch": "blush_hi",
+    "kind": "hair",
+    "note": "イネスの淡いピンクの髪（明）"
+  },
+  "quiver_cocoa_hi": {
+    "swatch": "cocoa_hi",
+    "kind": "cloth",
+    "note": "イネスの矢筒と紐（明）"
+  },
+  "hair_blush_base": {
+    "swatch": "blush_base",
+    "kind": "hair",
+    "note": "イネスの淡いピンクの髪（中）"
+  },
+  "quiver_cocoa_base": {
+    "swatch": "cocoa_base",
+    "kind": "cloth",
+    "note": "イネスの矢筒と紐（中）"
+  },
+  "hair_blush_shadow": {
+    "swatch": "blush_shadow",
+    "kind": "hair",
+    "note": "イネスの淡いピンクの髪（暗）"
+  },
+  "quiver_cocoa_shadow": {
+    "swatch": "cocoa_shadow",
+    "kind": "cloth",
+    "note": "イネスの矢筒と紐（暗）"
+  },
+  "muffler_carmine_hi": {
+    "swatch": "carmine_hi",
+    "kind": "ornament",
+    "note": "イネスの襟巻き（明）"
+  },
+  "muffler_carmine_base": {
+    "swatch": "carmine_base",
+    "kind": "ornament",
+    "note": "イネスの襟巻き（中）"
+  },
+  "muffler_carmine_shadow": {
+    "swatch": "carmine_shadow",
+    "kind": "ornament",
+    "note": "イネスの襟巻き（暗）"
+  },
+  "strap_cocoa_base": {
+    "swatch": "cocoa_base",
+    "kind": "ornament",
+    "note": "イネスの矢筒の肩掛けの紐（中）"
+  },
+  "strap_cocoa_shadow": {
+    "swatch": "cocoa_shadow",
+    "kind": "ornament",
+    "note": "イネスの矢筒の肩掛けの紐（暗）"
   }
 }

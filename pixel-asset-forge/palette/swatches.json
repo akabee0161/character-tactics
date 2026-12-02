@@ -886,5 +886,41 @@
   "sand_shadow": {
     "hex": "#8f7b4c",
     "note": "盾の縁の砂色（暗）。ally10（2026-11-27 の設定シート CP0）。顔・全身絵から測り、probe_colors.py で輪郭・肌・互いと測った（HARD 0 件）"
+  },
+  "carmine_hi": {
+    "hex": "#f27ba2",
+    "note": "赤（頭巾・襟巻き）の明"
+  },
+  "carmine_base": {
+    "hex": "#d84878",
+    "note": "赤（頭巾・襟巻き）の中"
+  },
+  "carmine_shadow": {
+    "hex": "#a8305c",
+    "note": "赤（頭巾・襟巻き）の暗"
+  },
+  "blush_hi": {
+    "hex": "#ffdde2",
+    "note": "淡いピンクの髪の明"
+  },
+  "blush_base": {
+    "hex": "#f6b4c0",
+    "note": "淡いピンクの髪の中"
+  },
+  "blush_shadow": {
+    "hex": "#d98ea2",
+    "note": "淡いピンクの髪の暗"
+  },
+  "cocoa_hi": {
+    "hex": "#9a6652",
+    "note": "茶の革（矢筒）の明"
+  },
+  "cocoa_base": {
+    "hex": "#7a4a3c",
+    "note": "茶の革（矢筒）の中"
+  },
+  "cocoa_shadow": {
+    "hex": "#4a2c22",
+    "note": "茶の革（矢筒）の暗"
   }
 }
