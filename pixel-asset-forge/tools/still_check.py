@@ -14,7 +14,8 @@
 - すべてのコマ: fixed の部品（盾）が base と違うもの・コマに無いもの（盾はどのコマでも base の位置から動かさない）
 
 飛ぶユニット（設定に lift を書いたユニット。2026-11-29 依頼者、ピコ）は、コマごとの持ち上げ（lift）を除いた位置で base と比べる
-（体全体の上下の揺れは動いたことにしない）。さらに、moves の部品（翼）は歩きでも動かしてよい。lift を書かないユニットは今までどおり。
+（体全体の上下の揺れは動いたことにしない）。さらに、moves の部品（翼）は歩きでも動かしてよい。
+飛ぶユニットは歩かないので、歩きのコマの芯は、持ち上げを除いて base と全部同じ（脚 y>=28 も動かさない）。lift を書かないユニットは今までどおり。
 
 部品は色名と位置（dx・dy でずらした後）で比べる。行の値は 32px のコマのもの。48px のコマは脚 y=43〜46・輪郭の行 y=42
 （tools/unit_scale.py の walk_leg_top・walk_outline_row。2026-11-06）。
@@ -51,6 +52,11 @@ def check(cfg: UnitConfig) -> list[tuple[str, str]]:
             bad = moved - freed
             if bad:
                 failures.append((name, f"芯が base と違う画素 {len(bad)} 件: {points(bad)}"))
+        elif walk and cfg.lift:
+            # 飛ぶユニットは歩かない。持ち上げを除いた芯が base と全部同じでなければならない（脚 y>=28 も含む）
+            if moved:
+                failures.append((name, f"芯が base と違う画素 {len(moved)} 件"
+                                       f"（飛ぶユニットは歩きでも脚を動かさない）: {points(moved)}"))
         elif walk:
             # outline_row（32px は y=27）は、上げた足の上を閉じる輪郭が増えた所（base では透明）だけ通す
             added = {p for p in moved if p[1] == outline_row and mine.get(p) == OUTLINE and p not in theirs}

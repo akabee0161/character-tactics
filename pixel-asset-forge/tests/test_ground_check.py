@@ -100,6 +100,25 @@ class GroundCheckTest(unittest.TestCase):
             self.assertEqual(code, 2, body)
             self.assertIn(message, out.getvalue())
 
+    def test_a_main_share_out_of_range_is_an_input_error(self):
+        # 範囲外・nan だと全色が除外され、比べないまま ok になる（CodeRabbit の指摘、PR #76）
+        self.tile("a.png", [((79, 140, 54), 10)])
+        for value in ("0", "-0.1", "1.1", "nan", "inf"):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                code = main([str(self.tiles_file(["tile/a.png"])), "--build", str(self.build),
+                             "--outline", OUTLINE, "--main-share", value])
+            self.assertEqual(code, 2, value)
+            self.assertIn("--main-share は 0 より大きく 1 以下", out.getvalue())
+
+    def test_a_main_share_of_exactly_one_is_accepted(self):
+        self.tile("a.png", [((79, 140, 54), 10)])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = main([str(self.tiles_file(["tile/a.png"])), "--build", str(self.build),
+                         "--outline", OUTLINE, "--main-share", "1"])
+        self.assertEqual(code, 0, out.getvalue())
+
     def test_a_bad_outline_colour_is_an_input_error(self):
         self.tile("a.png", [((79, 140, 54), 10)])
         out = io.StringIO()

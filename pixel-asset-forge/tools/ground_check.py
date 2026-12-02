@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from collections import Counter
@@ -110,6 +111,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-gap", type=int, default=MIN_GAP, help=f"輪郭との差の下限（既定 {MIN_GAP}）")
     parser.add_argument("--main-share", type=float, default=MAIN_SHARE, help=f"主な色とみなす面積の割合（既定 {MAIN_SHARE}）")
     args = parser.parse_args(argv)
+    if not (math.isfinite(args.main_share) and 0 < args.main_share <= 1):
+        print(f"error: --main-share は 0 より大きく 1 以下の数でなければならない: {args.main_share}", file=sys.stderr)
+        return 2
     try:
         outline = parse_hex(args.outline) if args.outline else tuple(load_palette()["contour"][:3])
         ok, ng = check(args.tiles, args.build, outline, args.min_gap, args.main_share)
