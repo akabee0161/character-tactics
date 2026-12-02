@@ -1019,6 +1019,176 @@
     "kind": "cloth",
     "note": "セラのサンダル（全身絵の白い足元）"
   },
+  "hair_lagoon_hi": {
+    "swatch": "lagoon_hi",
+    "kind": "hair",
+    "note": "ノエルの髪（明）"
+  },
+  "hair_lagoon_base": {
+    "swatch": "lagoon_base",
+    "kind": "hair",
+    "note": "ノエルの髪（中）"
+  },
+  "hair_lagoon_shadow": {
+    "swatch": "lagoon_shadow",
+    "kind": "hair",
+    "note": "ノエルの髪（暗）"
+  },
+  "dress_turquoise_hi": {
+    "swatch": "turquoise_hi",
+    "kind": "cloth",
+    "note": "ノエルのワンピース（明）"
+  },
+  "dress_turquoise_base": {
+    "swatch": "turquoise_base",
+    "kind": "cloth",
+    "note": "ノエルのワンピース（中）"
+  },
+  "dress_turquoise_shadow": {
+    "swatch": "turquoise_shadow",
+    "kind": "cloth",
+    "note": "ノエルのワンピース（暗）"
+  },
+  "shoes_turquoise_base": {
+    "swatch": "turquoise_shadow",
+    "kind": "cloth",
+    "note": "ノエルの靴"
+  },
+  "flag_aqua_hi": {
+    "swatch": "aqua_hi",
+    "kind": "cloth",
+    "note": "ノエルの旗の布（明）"
+  },
+  "flag_aqua_base": {
+    "swatch": "aqua_base",
+    "kind": "cloth",
+    "note": "ノエルの旗の布（中）"
+  },
+  "flag_aqua_shadow": {
+    "swatch": "aqua_shadow",
+    "kind": "cloth",
+    "note": "ノエルの旗の布（暗）"
+  },
+  "ribbon_poppy_base": {
+    "swatch": "ribbon_base",
+    "kind": "ornament",
+    "note": "ノエルの胸のリボンとツインテールの髪留め（中）"
+  },
+  "ribbon_poppy_shadow": {
+    "swatch": "ribbon_shadow",
+    "kind": "ornament",
+    "note": "ノエルの胸のリボンとツインテールの髪留め（暗）"
+  },
+  "socks_linen_base": {
+    "swatch": "linen_base",
+    "kind": "cloth",
+    "note": "ノエルの白い靴下"
+  },
+  "flagpole_birch_base": {
+    "swatch": "birch_base",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒（中）"
+  },
+  "flagpole_birch_shadow": {
+    "swatch": "birch_shadow",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒（暗）"
+  },
+  "flagpole_gold_hi": {
+    "swatch": "metal_hi",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒の先の飾り（明）"
+  },
+  "flagpole_gold_base": {
+    "swatch": "metal_base",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒の先の飾り（中）"
+  },
+  "trim_lace_base": {
+    "swatch": "lace_base",
+    "kind": "ornament",
+    "note": "ノエルの襟と帯の白いフリル（装飾品。体の上に置き、輪郭を持たない）"
+  },
+  "hair_frost_hi": {
+    "swatch": "frost_hi",
+    "kind": "hair",
+    "note": "ピコの髪（明）"
+  },
+  "hair_frost_base": {
+    "swatch": "frost_base",
+    "kind": "hair",
+    "note": "ピコの髪（中）"
+  },
+  "hair_frost_shadow": {
+    "swatch": "frost_shadow",
+    "kind": "hair",
+    "note": "ピコの髪（暗）"
+  },
+  "jacket_cobalt_hi": {
+    "swatch": "cobalt_hi",
+    "kind": "cloth",
+    "note": "ピコの上着（明）"
+  },
+  "jacket_cobalt_base": {
+    "swatch": "cobalt_base",
+    "kind": "cloth",
+    "note": "ピコの上着（中）"
+  },
+  "jacket_cobalt_shadow": {
+    "swatch": "cobalt_shadow",
+    "kind": "cloth",
+    "note": "ピコの上着（暗）"
+  },
+  "shorts_indigo_base": {
+    "swatch": "indigo_base",
+    "kind": "cloth",
+    "note": "ピコの半ズボン（中）"
+  },
+  "shorts_indigo_shadow": {
+    "swatch": "indigo_shadow",
+    "kind": "cloth",
+    "note": "ピコの半ズボン（暗）"
+  },
+  "shoes_navy_base": {
+    "swatch": "navy_base",
+    "kind": "cloth",
+    "note": "ピコの靴"
+  },
+  "wing_plume_white": {
+    "swatch": "plume_white",
+    "kind": "cloth",
+    "note": "ピコの翼の内側の白（種類 cloth。翼は服の部品と同じ扱い。依頼者 2026-11-25）"
+  },
+  "wing_plume_hi": {
+    "swatch": "plume_hi",
+    "kind": "cloth",
+    "note": "ピコの翼（明）"
+  },
+  "wing_plume_base": {
+    "swatch": "plume_base",
+    "kind": "cloth",
+    "note": "ピコの翼（中）"
+  },
+  "wing_plume_shadow": {
+    "swatch": "plume_shadow",
+    "kind": "cloth",
+    "note": "ピコの翼（暗）"
+  },
+  "collar_sand_base": {
+    "swatch": "ecru_base",
+    "kind": "ornament",
+    "note": "ピコの大きな襟（装飾品。体の上に置き輪郭を持たない）"
+  },
+  "collar_sand_shadow": {
+    "swatch": "ecru_shadow",
+    "kind": "ornament",
+    "note": "ピコの襟の影と帯"
+  },
+  "toggle_gold_base": {
+    "swatch": "metal_base",
+    "kind": "ornament",
+    "note": "ピコの襟の留め具（金）"
+  },
   "armor_steel_hi": {
     "swatch": "steelblue_hi",
     "kind": "cloth",

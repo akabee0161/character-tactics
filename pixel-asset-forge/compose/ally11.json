@@ -1,0 +1,893 @@
+{
+  "unit": "ally11",
+  "frames": {
+    "down_base": {
+      "body": "assets/part/body/ally11/core_down_base.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_down_base.txt",
+          "z": "back",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_down_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_down_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_down_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_down_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_down_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -2
+        }
+      ]
+    },
+    "down_idle2": {
+      "body": "assets/part/body/ally11/core_down_idle2.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_down_idle2.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_down_idle2.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_down_idle2.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "down_walk_a": {
+      "body": "assets/part/body/ally11/core_down_walk_a.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_down_idle2.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_down_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_down_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "down_walk_b": {
+      "body": "assets/part/body/ally11/core_down_walk_b.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_down_idle2.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_down_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_down_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "down_atk_wind": {
+      "body": "assets/part/body/ally11/core_down_atk_wind.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_down_atk_wind.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_down_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_down_atk_wind.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_down_atk_wind.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "down_atk_hit": {
+      "body": "assets/part/body/ally11/core_down_atk_hit.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_down_atk_hit.txt",
+          "z": "back",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_down_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_down_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_down_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_down_atk_hit.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_down_atk_hit.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -2
+        }
+      ]
+    },
+    "up_base": {
+      "body": "assets/part/body/ally11/core_up_base.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_up_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_up_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_up_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_up_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_up_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_up_base.txt",
+          "z": "front",
+          "dy": -2
+        }
+      ]
+    },
+    "up_idle2": {
+      "body": "assets/part/body/ally11/core_up_idle2.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_up_idle2.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_up_idle2.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_up_idle2.txt",
+          "z": "front",
+          "dy": -1
+        }
+      ]
+    },
+    "up_walk_a": {
+      "body": "assets/part/body/ally11/core_up_walk_a.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_up_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_up_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_up_idle2.txt",
+          "z": "front",
+          "dy": -1
+        }
+      ]
+    },
+    "up_walk_b": {
+      "body": "assets/part/body/ally11/core_up_walk_b.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_up_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_up_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_up_idle2.txt",
+          "z": "front",
+          "dy": -1
+        }
+      ]
+    },
+    "up_atk_wind": {
+      "body": "assets/part/body/ally11/core_up_atk_wind.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_up_atk_wind.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_up_atk_wind.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_up_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_up_atk_wind.txt",
+          "z": "front",
+          "dy": -1
+        }
+      ]
+    },
+    "up_atk_hit": {
+      "body": "assets/part/body/ally11/core_up_atk_hit.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_up_atk_hit.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_up_atk_hit.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_up_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_up_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_up_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_up_atk_hit.txt",
+          "z": "front",
+          "dy": -2
+        }
+      ]
+    },
+    "left_base": {
+      "body": "assets/part/body/ally11/core_left_base.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_r_left_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_left_base.txt",
+          "z": "back",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_left_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_left_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_left_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_left_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -2
+        }
+      ]
+    },
+    "left_idle2": {
+      "body": "assets/part/body/ally11/core_left_idle2.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_r_left_idle2.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_left_idle2.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_left_idle2.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "left_walk_a": {
+      "body": "assets/part/body/ally11/core_left_walk_a.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_r_left_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_left_idle2.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_left_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "left_walk_b": {
+      "body": "assets/part/body/ally11/core_left_walk_b.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_r_left_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_left_idle2.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_left_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "left_atk_wind": {
+      "body": "assets/part/body/ally11/core_left_atk_wind.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_r_left_atk_wind.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_left_atk_wind.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_left_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_left_atk_wind.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "left_atk_hit": {
+      "body": "assets/part/body/ally11/core_left_atk_hit.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_r_left_atk_hit.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_left_atk_hit.txt",
+          "z": "back",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_left_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_left_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_left_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_l_left_atk_hit.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -2
+        }
+      ]
+    },
+    "right_base": {
+      "body": "assets/part/body/ally11/core_right_base.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_right_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_right_base.txt",
+          "z": "back",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_right_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_right_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_right_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_right_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -2
+        }
+      ]
+    },
+    "right_idle2": {
+      "body": "assets/part/body/ally11/core_right_idle2.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_right_idle2.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_right_idle2.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_right_idle2.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "right_walk_a": {
+      "body": "assets/part/body/ally11/core_right_walk_a.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_right_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_right_idle2.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_right_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "right_walk_b": {
+      "body": "assets/part/body/ally11/core_right_walk_b.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_right_base.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_right_idle2.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_right_base.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "right_atk_wind": {
+      "body": "assets/part/body/ally11/core_right_atk_wind.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_right_atk_wind.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_right_atk_wind.txt",
+          "z": "back",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_right_base.txt",
+          "z": "front",
+          "dy": -1
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_right_atk_wind.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -1
+        }
+      ]
+    },
+    "right_atk_hit": {
+      "body": "assets/part/body/ally11/core_right_atk_hit.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/ally11/fist_l_right_atk_hit.txt",
+          "z": "back",
+          "hand": true,
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/wing_ally11_right_atk_hit.txt",
+          "z": "back",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/eye/ally11/eye_ally11_right_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/cloth/ally11/cloth_ally11_right_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/hair/ally11/hair_ally11_right_base.txt",
+          "z": "front",
+          "dy": -2
+        },
+        {
+          "part": "assets/part/fist/ally11/fist_r_right_atk_hit.txt",
+          "z": "front",
+          "hand": true,
+          "dy": -2
+        }
+      ]
+    }
+  }
+}

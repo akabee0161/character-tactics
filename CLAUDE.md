@@ -34,6 +34,7 @@ npm run unit-view # ユニットの絵をゲームの描画で描き、シート
 - `pixel-asset-forge/` の確認の道具は、依頼者が絵を1枚ずつ確かめなくて済むように作っている。道具で落ちたら、道具に従って絵を直して通す。直してよいか、道具の判定を変えてよいかを、途中で依頼者に聞かない
 - `pixel-asset-forge/ISSUES.md` に記録済みの原因で落ちたときは、絵を変えず、ISSUES.md に記録して、その記録を添えて完成品を見せる
 - 依頼者には、道具に従って直し終えた完成品を見せる。詳しくは `pixel-asset-forge/CLAUDE.md` の「確認の道具で落ちたら、道具に従って絵を直す」
+- `ground-tiles.json`（リポジトリ直下）は、ステージで歩けるタイル（`assets/stages/*.json` の凡例で `walkable: true` のタイル）の、`build/` からのパスの一覧。ステージに歩けるタイルを足したら、ここにも足す。`pixel-asset-forge/` で `.venv/bin/python tools/ground_check.py ../ground-tiles.json`（`../` は forge から見たリポジトリ直下）が、ユニットの輪郭の色がこれらのタイルの主な色から離れているかを見る（2026-11-29 依頼者）
 
 ## イラストの道具
 

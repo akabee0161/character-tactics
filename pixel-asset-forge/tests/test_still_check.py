@@ -109,6 +109,89 @@ class StillCheckTest(unittest.TestCase):
         code, out = self.fx.run(main)
         self.assertEqual(code, 0, out)
 
+    def _keep_walk_legs_still(self):
+        """歩きのコマの芯を base と同じにする（飛ぶユニットは歩きでも脚を動かさない）。"""
+        for d in ("down", "up"):
+            self.fx.frames[f"{d}_walk_a"]["core"] = dict(self.fx.frames[f"{d}_base"]["core"])
+
+    def _lower_idle2_by_one(self):
+        """待機の 2 コマ目を、体全体（芯と盾）ごと 1 画素下げる（飛ぶユニットの上下の揺れ）。剣と拳は moves。"""
+        for d in ("down", "up"):
+            frame = self.fx.frames[f"{d}_idle2"]
+            frame["core"] = {(x, y + 1): c for (x, y), c in frame["core"].items()}
+            frame["shield"] = {(x, y + 1): c for (x, y), c in frame["shield"].items()}
+
+    def test_without_lift_a_whole_figure_bob_fails(self):
+        self._lower_idle2_by_one()
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL down_idle2: 芯が base と違う画素", out)
+
+    def test_lift_lets_the_whole_figure_bob(self):
+        # base を 2 画素、idle2 を 1 画素持ち上げる = idle2 は base より 1 画素下。持ち上げを除けば同じ位置
+        self._lower_idle2_by_one()
+        self._keep_walk_legs_still()
+        self.fx.checks["lift"] = {"base": 2, "idle2": 1, "walk_a": 2, "atk_hit": 2}
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 0, out)
+
+    def test_lift_does_not_hide_a_change_of_the_body_itself(self):
+        self._lower_idle2_by_one()
+        self.fx.frames["down_idle2"]["core"][(15, 12)] = "b"
+        self.fx.checks["lift"] = {"base": 2, "idle2": 1, "walk_a": 2, "atk_hit": 2}
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL down_idle2: 芯が base と違う画素 1 件", out)
+
+    def test_lift_lets_a_moves_part_move_in_a_walk(self):
+        # 飛ぶユニットは、moves の部品（翼）を歩きでも動かしてよい
+        self._keep_walk_legs_still()
+        self.fx.frames["down_walk_a"]["sword_hand"] = sword_hand(-1)
+        self.fx.checks["lift"] = {"base": 0}
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 0, out)
+
+    def test_lift_does_not_let_the_legs_move_in_a_walk(self):
+        # 飛ぶユニットは歩かない。非飛行ユニットなら通る脚（13,29）の動きも落とす（CodeRabbit の指摘、PR #76）
+        self._keep_walk_legs_still()
+        self.fx.frames["down_walk_a"]["core"][(13, 29)] = "b"
+        self.fx.checks["lift"] = {"base": 0}
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL down_walk_a: 芯が base と違う画素 1 件（飛ぶユニットは歩きでも脚を動かさない）: (13,29)", out)
+
+    def test_lift_does_not_let_the_upper_body_move_in_a_walk(self):
+        self._keep_walk_legs_still()
+        self.fx.frames["down_walk_a"]["core"][(13, 26)] = "b"
+        self.fx.checks["lift"] = {"base": 0}
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 1)
+        self.assertIn("(13,26)", out)
+
+    def test_lift_does_not_let_a_part_without_moves_move_in_a_walk(self):
+        self.fx.frames["down_walk_a"]["shield"] = box(7, 17, 10, 22, "m")
+        self.fx.checks["parts"]["shield"] = {}
+        self.fx.checks["lift"] = {"base": 0}
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL down_walk_a: shield が base と違う（このコマでは動かさない部品）", out)
+
+    def test_lift_needs_base(self):
+        self.fx.checks["lift"] = {"idle2": 1}
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 2)
+        self.assertIn("lift: base が無い", out)
+
+    def test_lift_rejects_an_unknown_state_and_a_bad_number(self):
+        self.fx.checks["lift"] = {"base": 0, "swim": 1}
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 2)
+        self.assertIn("lift.swim: compose に無いコマの状態", out)
+        self.fx.checks["lift"] = {"base": -1}
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 2)
+        self.assertIn("lift.base: 0 以上の整数でない", out)
+
     def test_a_direction_without_base_fails(self):
         for name in ("up_base", "up_idle2", "up_walk_a"):
             del self.fx.frames[name]

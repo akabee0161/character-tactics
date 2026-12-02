@@ -1,0 +1,13 @@
+{
+  "tiles": [
+    "tile/plain.png",
+    "tile/dirt.png",
+    "tile/gravel.png",
+    "tile/gravel_wet.png",
+    "tile/ford.png",
+    "tile/forest.png",
+    "tile/floor_stone.png",
+    "sets/carpet.png",
+    "sets/magic_circle.png"
+  ]
+}

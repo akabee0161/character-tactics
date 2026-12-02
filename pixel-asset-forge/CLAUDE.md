@@ -80,6 +80,8 @@
 .venv/bin/python tools/compose.py compose/ally13.json --check    # オルト（斧・男・大柄）も全24コマが部品から再現できる
 .venv/bin/python tools/compose.py compose/ally12.json --check    # ユナ（弓・女・頭巾）も全32コマが部品から再現できる（攻撃 6 コマ）
 .venv/bin/python tools/compose.py compose/ally06.json --check    # セラ（杖・女・フード）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally08.json --check    # ノエル（旗・女・ツインテール）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally11.json --check    # ピコ（翼・男の子・素手）も全24コマが部品から再現できる
 .venv/bin/python tools/compose.py compose/ally14.json --check    # ガンツ（大きな盾・男・髭）も全24コマが部品から再現できる
 .venv/bin/python tools/compose.py compose/ally10.json --check    # シオン（大きな盾・男・法衣）も全24コマが部品から再現できる
 (set -e; for u in bandit knight horn thug; do .venv/bin/python tools/compose.py compose/dagger-$u.json --check; done)  # 短剣の敵4体も全24コマが部品から再現できる
@@ -98,6 +100,7 @@
 .venv/bin/python tools/unit_picker.py PICKER.json --out build/picker/gau.html  # unit の部品の案を組み合わせて選ぶページ（CP1 で必須。設定の形は tools/unit_picker.py の docstring）
 .venv/bin/python tools/sets.py                # 16px の部品を組んで物を出す（build/sets/）
 .venv/bin/python tools/contact_sheet.py       # build/contact_sheet.png
+.venv/bin/python tools/ground_check.py ../ground-tiles.json  # ユニットの輪郭の色が、ゲームの地のタイル（ステージで歩けるタイル。一覧はゲーム側の ground-tiles.json）の主な色から、差 50 以上離れているか（先に build/ を作る。2026-11-29。ステージに歩けるタイルを足したら、一覧にも足す）
 .venv/bin/python tools/export.py MAP DEST     # 対応表どおりにゲームへ書き出す（README 2.10）
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
 ```
@@ -154,6 +157,16 @@
 - 道具は常に正しいものとする（2026-11-04 依頼者）。ただし上の `ISSUES.md` に記録済みの原因は例外で、そちらを先に適用する。それ以外で、正しい絵が道具に落ちたように見えても、道具の判定は直さず、絵を直す
 - 承認済みの重なり順（`checks/<ユニット>.json` の `orders`）は、絵を直して通す対象ではない。順そのものを変えたいときは、変える前に依頼者に確認する
 - 古い作り方の絵（2026-11-05 に消した `gen/enemy/` で作った絵など）と食い違っても、部品と道具の側に従う。古い絵は依頼者が全部を見きれていない
+
+## 重なり順で部品が隠れるのは当然。隠れることを課題にしない（2026-11-29 依頼者）
+
+手前の部品が奥の部品（髪の根元・髪留め・武器の先の飾りなど）を隠すのは、重なり順の結果であって欠陥ではない。
+
+- 隠れたこと自体を、課題・判断待ち・確認事項として立てない。隠れる画素の数（`compose_page.py` の赤枠、最終レビューの指摘）が多くても同じ
+- 課題にするのは、依頼者が「見えるべき」と言った物が見えないとき、または確認の道具が落ちたときだけ
+- 最終レビューの指摘を、そのまま依頼者の判断待ちに写さない。見えなくて困る物かを、自分で判断してから出す
+- 承認済みの重なり順は変えない（上の節）。「隠れるから順を変えたい」は変える理由にならない
+- 経緯: 旗の布が後ろ髪の根元と髪留めを 24 コマ中 16 コマで隠すことを判断待ちに立てたところ、依頼者に「並び順で見えなくなるのは当然。パーツが見えなくなることを過剰に心配している」と指摘された
 
 ## 絵のイメージを変えるときは、先に変える場所を赤枠の絵で見せる（2026-11-25 依頼者）
 
