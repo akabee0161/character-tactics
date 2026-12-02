@@ -3,7 +3,7 @@
 # size: 32x32
 # light: upper-left
 # bg: transparent
-# map: o=contour b=skin_fair_base c=skin_fair_shadow p=dress_turquoise_hi q=dress_turquoise_base r=dress_turquoise_shadow h=shoes_turquoise_base
+# map: o=contour b=skin_pale_base c=skin_pale_shadow p=dress_turquoise_hi q=dress_turquoise_base r=dress_turquoise_shadow h=shoes_turquoise_base
 # map: W=hair_lagoon_hi X=hair_lagoon_base Z=hair_lagoon_shadow R=ribbon_poppy_base T=ribbon_poppy_shadow
 # map: F=trim_lace_base K=ribbon_poppy_base
 ................................
