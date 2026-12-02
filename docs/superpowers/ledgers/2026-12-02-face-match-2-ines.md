@@ -32,3 +32,4 @@ Final: fixed M-1 quiver_cocoa_* の説明から「紐」を消した
 Final: Ruling: 正面の矢筒は後ろ向きの左右反転より 2 画素外側にある（反転だと体にすべて隠れるので見えるように外へ寄せた。依頼者は「もう少し体のほうへ」と言ったあと、この位置を OK とした）— SPEC に理由を書いた — 代償: 反転位置にしたければ 2 画素動かす
 Final: minor (deferred): なし
 Final review: opus の別セッションのレビュー済み。Critical なし、Important 2 件・Minor 1 件を直した
+Task 7（ユナの弓）: 依頼者の指示（ユナにも 1 画素下げる修正）。ユナ（ally12）の正面・後ろ向きの弓・矢・拳をイネスと同じ写し（equip/bow_ines・equip/arrow_ines・fist/ines_bow）に付け替えた（64 層）。共有の equip/bow・equip/arrow・fist/ines は弓の敵 3 体も使うので変えていない。書き出し後 git status assets/images は ally12-map.png だけ（ines-map.png は前のコミットのまま）。unit_rules（ally12・ines）0・compose --check（ally12・弓の敵 3 体）0・validate 0・unittest 824 OK・npm run build 0・unit-view ally12 OK・npm test 1376 passed。SPEC・ISSUES（ユナの行を消した）・HANDOVER を直した
