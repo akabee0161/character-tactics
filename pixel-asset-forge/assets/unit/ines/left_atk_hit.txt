@@ -3,9 +3,11 @@
 # size: 32x32
 # light: upper-left
 # bg: transparent
-# map: o=contour b=skin_pale_base c=skin_pale_shadow e=hair_violet_hi f=hair_violet_base g=hair_violet_shadow h=hair_violet_dark j=earring_base p=clothes_gold_hi q=clothes_gold_base r=clothes_gold_shadow y=legwear_brown
+# map: o=contour b=skin_pale_base c=skin_pale_shadow p=clothes_gold_hi q=clothes_gold_base r=clothes_gold_shadow y=legwear_brown
 # map: l=weapon_shaft_base s=bowstring
 # map: w=weapon_shaft_shadow
+# map: j=earring_base
+# map: e=hair_violet_hi f=hair_violet_base g=hair_violet_shadow h=hair_violet_dark
 ................................
 ................................
 ................................

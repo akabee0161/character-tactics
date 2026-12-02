@@ -5,6 +5,14 @@
       "body": "assets/part/body/ines/core_down_base.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/cloth_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_down_base.txt",
           "z": "front"
         },
@@ -35,6 +43,14 @@
     "down_idle2": {
       "body": "assets/part/body/ines/core_down_idle2.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_down_idle2.txt",
           "z": "front"
@@ -67,6 +83,14 @@
       "body": "assets/part/body/ines/core_down_walk_a.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/cloth_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_down_base.txt",
           "z": "front"
         },
@@ -97,6 +121,14 @@
     "down_walk_b": {
       "body": "assets/part/body/ines/core_down_walk_b.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_down_base.txt",
           "z": "front"
@@ -129,6 +161,14 @@
       "body": "assets/part/body/ines/core_down_atk_wind.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/cloth_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_down_atk_wind.txt",
           "z": "front"
         },
@@ -159,6 +199,14 @@
     "down_atk_draw": {
       "body": "assets/part/body/ines/core_down_atk_draw.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_down_atk_draw.txt",
           "z": "front"
@@ -191,6 +239,14 @@
       "body": "assets/part/body/ines/core_down_atk_hit.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/cloth_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_down_atk_hit.txt",
           "z": "front"
         },
@@ -221,6 +277,14 @@
     "down_atk_release": {
       "body": "assets/part/body/ines/core_down_atk_release.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_down_atk_release.txt",
           "z": "front"
@@ -277,6 +341,10 @@
         {
           "part": "assets/part/equip/arrow/arrow_up_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -308,6 +376,10 @@
         {
           "part": "assets/part/equip/arrow/arrow_up_idle2.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -339,6 +411,10 @@
         {
           "part": "assets/part/equip/arrow/arrow_up_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -370,6 +446,10 @@
         {
           "part": "assets/part/equip/arrow/arrow_up_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -401,6 +481,10 @@
         {
           "part": "assets/part/equip/arrow/arrow_up_atk_wind.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -432,6 +516,10 @@
         {
           "part": "assets/part/equip/arrow/arrow_up_atk_draw.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -463,6 +551,10 @@
         {
           "part": "assets/part/equip/arrow/arrow_up_atk_hit.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -494,6 +586,10 @@
         {
           "part": "assets/part/equip/arrow/arrow_up_atk_release.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -525,6 +621,14 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -556,6 +660,14 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_idle2.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -587,6 +699,14 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -618,6 +738,14 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -649,6 +777,14 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_atk_wind.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -680,6 +816,14 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_atk_draw.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -711,6 +855,14 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_atk_hit.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -742,12 +894,28 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_atk_release.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
         }
       ]
     },
     "right_base": {
       "body": "assets/part/body/ines/core_right_base.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_right_base.txt",
           "z": "front"
@@ -780,6 +948,14 @@
       "body": "assets/part/body/ines/core_right_idle2.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/cloth_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_right_idle2.txt",
           "z": "front"
         },
@@ -810,6 +986,14 @@
     "right_walk_a": {
       "body": "assets/part/body/ines/core_right_walk_a.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_right_base.txt",
           "z": "front"
@@ -842,6 +1026,14 @@
       "body": "assets/part/body/ines/core_right_walk_b.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/cloth_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_right_base.txt",
           "z": "front"
         },
@@ -872,6 +1064,14 @@
     "right_atk_wind": {
       "body": "assets/part/body/ines/core_right_atk_wind.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_right_atk_wind.txt",
           "z": "front"
@@ -904,6 +1104,14 @@
       "body": "assets/part/body/ines/core_right_atk_draw.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/cloth_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_right_atk_draw.txt",
           "z": "front"
         },
@@ -935,6 +1143,14 @@
       "body": "assets/part/body/ines/core_right_atk_hit.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/cloth_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_right_atk_hit.txt",
           "z": "front"
         },
@@ -965,6 +1181,14 @@
     "right_atk_release": {
       "body": "assets/part/body/ines/core_right_atk_release.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/cloth_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_right_atk_release.txt",
           "z": "front"
