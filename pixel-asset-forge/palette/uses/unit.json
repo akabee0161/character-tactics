@@ -267,17 +267,17 @@
   "skin_fair_hi": {
     "swatch": "skin_hi",
     "kind": "skin",
-    "note": "明るい肌・拳（素体・女性の素体・ガルムの拳）（明）"
+    "note": "明るい肌・拳（素体・女性の素体・ガルム（芯と拳））（明）"
   },
   "skin_fair_base": {
     "swatch": "skin_base",
     "kind": "skin",
-    "note": "明るい肌・拳（素体・女性の素体・ガルムの拳）（中）"
+    "note": "明るい肌・拳（素体・女性の素体・ガルム（芯と拳））（中）"
   },
   "skin_fair_shadow": {
     "swatch": "skin_shadow",
     "kind": "skin",
-    "note": "明るい肌・拳（素体・女性の素体・ガルムの拳）（暗）"
+    "note": "明るい肌・拳（素体・女性の素体・ガルム（芯と拳））（暗）"
   },
   "clothes_blue_hi": {
     "swatch": "cloth_hi",
