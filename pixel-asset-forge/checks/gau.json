@@ -5,7 +5,6 @@
   "head_chars": "",
   "items": "stlmn",
   "parts": {
-    "cloth_gau": {},
     "head_gau": {
       "head": true
     },
@@ -33,7 +32,6 @@
   "orders": {
     "down": [
       "CORE",
-      "cloth_gau",
       "head_gau",
       "dagger",
       "dagger_hand",
@@ -44,21 +42,18 @@
       "dagger_hand",
       "free_hand",
       "CORE",
-      "cloth_gau",
       "head_gau"
     ],
     "left": [
       "dagger",
       "dagger_hand",
       "CORE",
-      "cloth_gau",
       "head_gau",
       "free_hand"
     ],
     "right": [
       "free_hand",
       "CORE",
-      "cloth_gau",
       "head_gau",
       "dagger",
       "dagger_hand"

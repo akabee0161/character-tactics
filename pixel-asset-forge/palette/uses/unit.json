@@ -1344,34 +1344,14 @@
     "kind": "headgear",
     "note": "ガウのフード（明）"
   },
-  "cloak_seafoam_hi": {
-    "swatch": "seafoam_hi",
-    "kind": "cloth",
-    "note": "ガウの外套（明）"
-  },
   "hood_seafoam_base": {
     "swatch": "seafoam_base",
     "kind": "headgear",
     "note": "ガウのフード（中）"
   },
-  "cloak_seafoam_base": {
-    "swatch": "seafoam_base",
-    "kind": "cloth",
-    "note": "ガウの外套（中）"
-  },
   "hood_seafoam_shadow": {
     "swatch": "seafoam_shadow",
     "kind": "headgear",
     "note": "ガウのフード（暗）"
-  },
-  "cloak_seafoam_shadow": {
-    "swatch": "seafoam_shadow",
-    "kind": "cloth",
-    "note": "ガウの外套（暗）"
-  },
-  "collar_smoke_base": {
-    "swatch": "smoke_lilac_base",
-    "kind": "cloth",
-    "note": "ガウの襟（灰色）"
   }
 }
