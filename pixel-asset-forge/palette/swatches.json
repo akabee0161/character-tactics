@@ -922,5 +922,21 @@
   "cocoa_shadow": {
     "hex": "#4a2c22",
     "note": "茶の革（矢筒）の暗"
+  },
+  "seafoam_hi": {
+    "hex": "#8fd3cb",
+    "note": "ガウのフード・外套の青緑の明"
+  },
+  "seafoam_base": {
+    "hex": "#5aa9a8",
+    "note": "ガウのフード・外套の青緑の中"
+  },
+  "seafoam_shadow": {
+    "hex": "#3b7186",
+    "note": "ガウのフード・外套の青緑の暗"
+  },
+  "smoke_lilac_base": {
+    "hex": "#cbc4d9",
+    "note": "ガウの襟の灰色"
   }
 }

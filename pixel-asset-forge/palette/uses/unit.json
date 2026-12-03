@@ -99,21 +99,6 @@
     "kind": "cloth",
     "note": "茶色のズボン・靴"
   },
-  "hood_teal_hi": {
-    "swatch": "cloak_teal_hi",
-    "kind": "headgear",
-    "note": "ガウの頭巾の青緑の明"
-  },
-  "hood_hi": {
-    "swatch": "cloak_dark_hi",
-    "kind": "headgear",
-    "note": "ガウの頭巾（明）"
-  },
-  "hood_base": {
-    "swatch": "cloak_dark_base",
-    "kind": "headgear",
-    "note": "ガウの頭巾（中）"
-  },
   "hair_red_hi": {
     "swatch": "roof_hi",
     "kind": "hair",
@@ -133,11 +118,6 @@
     "swatch": "stone_hi",
     "kind": "cloth",
     "note": "ガウの白い襟"
-  },
-  "hood_shadow": {
-    "swatch": "cloak_dark_shadow",
-    "kind": "headgear",
-    "note": "ガウの頭巾（暗）"
   },
   "helmet_plume_hi": {
     "swatch": "carpet_hi",
@@ -1358,5 +1338,40 @@
     "swatch": "cocoa_shadow",
     "kind": "ornament",
     "note": "イネスの矢筒の肩掛けの紐（暗）"
+  },
+  "hood_seafoam_hi": {
+    "swatch": "seafoam_hi",
+    "kind": "headgear",
+    "note": "ガウのフード（明）"
+  },
+  "cloak_seafoam_hi": {
+    "swatch": "seafoam_hi",
+    "kind": "cloth",
+    "note": "ガウの外套（明）"
+  },
+  "hood_seafoam_base": {
+    "swatch": "seafoam_base",
+    "kind": "headgear",
+    "note": "ガウのフード（中）"
+  },
+  "cloak_seafoam_base": {
+    "swatch": "seafoam_base",
+    "kind": "cloth",
+    "note": "ガウの外套（中）"
+  },
+  "hood_seafoam_shadow": {
+    "swatch": "seafoam_shadow",
+    "kind": "headgear",
+    "note": "ガウのフード（暗）"
+  },
+  "cloak_seafoam_shadow": {
+    "swatch": "seafoam_shadow",
+    "kind": "cloth",
+    "note": "ガウの外套（暗）"
+  },
+  "collar_smoke_base": {
+    "swatch": "smoke_lilac_base",
+    "kind": "cloth",
+    "note": "ガウの襟（灰色）"
   }
 }

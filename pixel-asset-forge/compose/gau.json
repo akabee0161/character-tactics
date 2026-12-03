@@ -5,6 +5,14 @@
       "body": "assets/part/body/gau/core_down_base.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/dagger/dagger_down_base.txt",
           "z": "front"
         },
@@ -27,6 +35,14 @@
     "down_idle2": {
       "body": "assets/part/body/gau/core_down_idle2.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/dagger/dagger_down_idle2.txt",
           "z": "front"
@@ -51,6 +67,14 @@
       "body": "assets/part/body/gau/core_down_walk_a.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/dagger/dagger_down_base.txt",
           "z": "front"
         },
@@ -73,6 +97,14 @@
     "down_walk_b": {
       "body": "assets/part/body/gau/core_down_walk_b.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/dagger/dagger_down_base.txt",
           "z": "front"
@@ -97,6 +129,14 @@
       "body": "assets/part/body/gau/core_down_atk_wind.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/dagger/dagger_down_atk_wind.txt",
           "z": "front"
         },
@@ -119,6 +159,14 @@
     "down_atk_hit": {
       "body": "assets/part/body/gau/core_down_atk_hit.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/dagger/dagger_down_atk_hit.txt",
           "z": "front"
@@ -143,6 +191,14 @@
       "body": "assets/part/body/gau/core_up_base.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_up_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/free_hand_up_base.txt",
           "z": "back",
           "hand": true
@@ -165,6 +221,14 @@
     "up_idle2": {
       "body": "assets/part/body/gau/core_up_idle2.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_up_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/gau/free_hand_up_idle2.txt",
           "z": "back",
@@ -189,6 +253,14 @@
       "body": "assets/part/body/gau/core_up_walk_a.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_up_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/free_hand_up_base.txt",
           "z": "back",
           "hand": true
@@ -211,6 +283,14 @@
     "up_walk_b": {
       "body": "assets/part/body/gau/core_up_walk_b.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_up_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/gau/free_hand_up_base.txt",
           "z": "back",
@@ -235,6 +315,14 @@
       "body": "assets/part/body/gau/core_up_atk_wind.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_up_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/free_hand_up_atk_wind.txt",
           "z": "back",
           "hand": true
@@ -257,6 +345,14 @@
     "up_atk_hit": {
       "body": "assets/part/body/gau/core_up_atk_hit.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_up_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/gau/free_hand_up_atk_hit.txt",
           "z": "back",
@@ -281,6 +377,14 @@
       "body": "assets/part/body/gau/core_left_base.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/dagger_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -303,6 +407,14 @@
     "left_idle2": {
       "body": "assets/part/body/gau/core_left_idle2.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_left_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/gau/dagger_hand_left_idle2.txt",
           "z": "back",
@@ -327,6 +439,14 @@
       "body": "assets/part/body/gau/core_left_walk_a.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/dagger_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -349,6 +469,14 @@
     "left_walk_b": {
       "body": "assets/part/body/gau/core_left_walk_b.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_left_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/gau/dagger_hand_left_base.txt",
           "z": "back",
@@ -373,6 +501,14 @@
       "body": "assets/part/body/gau/core_left_atk_wind.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/dagger_hand_left_atk_wind.txt",
           "z": "back",
           "hand": true,
@@ -395,6 +531,14 @@
     "left_atk_hit": {
       "body": "assets/part/body/gau/core_left_atk_hit.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_left_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/gau/dagger_hand_left_atk_hit.txt",
           "z": "back",
@@ -419,6 +563,14 @@
       "body": "assets/part/body/gau/core_right_base.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/free_hand_right_base.txt",
           "z": "back",
           "hand": true
@@ -441,6 +593,14 @@
     "right_idle2": {
       "body": "assets/part/body/gau/core_right_idle2.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/gau/free_hand_right_idle2.txt",
           "z": "back",
@@ -465,6 +625,14 @@
       "body": "assets/part/body/gau/core_right_walk_a.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/free_hand_right_base.txt",
           "z": "back",
           "hand": true
@@ -487,6 +655,14 @@
     "right_walk_b": {
       "body": "assets/part/body/gau/core_right_walk_b.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/gau/free_hand_right_base.txt",
           "z": "back",
@@ -511,6 +687,14 @@
       "body": "assets/part/body/gau/core_right_atk_wind.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/gau/cloth_gau_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/free_hand_right_atk_wind.txt",
           "z": "back",
           "hand": true
@@ -533,6 +717,14 @@
     "right_atk_hit": {
       "body": "assets/part/body/gau/core_right_atk_hit.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/gau/cloth_gau_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/gau/head_gau_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/gau/free_hand_right_atk_hit.txt",
           "z": "back",
