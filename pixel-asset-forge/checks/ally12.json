@@ -68,13 +68,13 @@
       "arrow",
       "arrow_hand",
       "bow",
-      "bow_hand",
       "hair_ally12_back",
       "CORE",
       "eye_E0",
       "cloth_ally12",
       "hair_ally12",
-      "head_ally12"
+      "head_ally12",
+      "bow_hand"
     ],
     "right": [
       "hair_ally12_back",

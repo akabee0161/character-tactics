@@ -5,15 +5,35 @@
       "body": "assets/part/body/ines/core_down_base.txt",
       "layers": [
         {
-          "part": "assets/part/equip/bow/bow_down_base.txt",
+          "part": "assets/part/cloth/ines/quiver_ines_down_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_base.txt",
+          "part": "assets/part/cloth/ines/ornament_ines_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_down_base.txt",
+          "part": "assets/part/hair/ines/hair_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow_ines/bow_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/arrow_ines/arrow_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines_bow/bow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -22,7 +42,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_down_base.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -36,15 +56,35 @@
       "body": "assets/part/body/ines/core_down_idle2.txt",
       "layers": [
         {
-          "part": "assets/part/equip/bow/bow_down_idle2.txt",
+          "part": "assets/part/cloth/ines/quiver_ines_down_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_idle2.txt",
+          "part": "assets/part/cloth/ines/ornament_ines_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_down_idle2.txt",
+          "part": "assets/part/hair/ines/hair_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow_ines/bow_down_idle2.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/arrow_ines/arrow_down_idle2.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines_bow/bow_hand_down_idle2.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -53,7 +93,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_down_idle2.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_down_idle2.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -67,15 +107,35 @@
       "body": "assets/part/body/ines/core_down_walk_a.txt",
       "layers": [
         {
-          "part": "assets/part/equip/bow/bow_down_base.txt",
+          "part": "assets/part/cloth/ines/quiver_ines_down_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_base.txt",
+          "part": "assets/part/cloth/ines/ornament_ines_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_down_base.txt",
+          "part": "assets/part/hair/ines/hair_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow_ines/bow_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/arrow_ines/arrow_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines_bow/bow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -84,7 +144,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_down_base.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -98,15 +158,35 @@
       "body": "assets/part/body/ines/core_down_walk_b.txt",
       "layers": [
         {
-          "part": "assets/part/equip/bow/bow_down_base.txt",
+          "part": "assets/part/cloth/ines/quiver_ines_down_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_base.txt",
+          "part": "assets/part/cloth/ines/ornament_ines_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_down_base.txt",
+          "part": "assets/part/hair/ines/hair_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow_ines/bow_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/arrow_ines/arrow_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines_bow/bow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -115,7 +195,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_down_base.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -129,15 +209,35 @@
       "body": "assets/part/body/ines/core_down_atk_wind.txt",
       "layers": [
         {
-          "part": "assets/part/equip/bow/bow_down_atk_wind.txt",
+          "part": "assets/part/cloth/ines/quiver_ines_down_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_atk_wind.txt",
+          "part": "assets/part/cloth/ines/ornament_ines_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_down_atk_wind.txt",
+          "part": "assets/part/hair/ines/hair_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow_ines/bow_down_atk_wind.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/arrow_ines/arrow_down_atk_wind.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines_bow/bow_hand_down_atk_wind.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -146,7 +246,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_down_atk_wind.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_down_atk_wind.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -160,15 +260,35 @@
       "body": "assets/part/body/ines/core_down_atk_draw.txt",
       "layers": [
         {
-          "part": "assets/part/equip/bow/bow_down_atk_draw.txt",
+          "part": "assets/part/cloth/ines/quiver_ines_down_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_atk_draw.txt",
+          "part": "assets/part/cloth/ines/ornament_ines_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_down_atk_draw.txt",
+          "part": "assets/part/hair/ines/hair_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow_ines/bow_down_atk_draw.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/arrow_ines/arrow_down_atk_draw.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines_bow/bow_hand_down_atk_draw.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -177,7 +297,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_down_atk_draw.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_down_atk_draw.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -191,15 +311,35 @@
       "body": "assets/part/body/ines/core_down_atk_hit.txt",
       "layers": [
         {
-          "part": "assets/part/equip/bow/bow_down_atk_hit.txt",
+          "part": "assets/part/cloth/ines/quiver_ines_down_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_atk_hit.txt",
+          "part": "assets/part/cloth/ines/ornament_ines_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_down_atk_hit.txt",
+          "part": "assets/part/hair/ines/hair_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow_ines/bow_down_atk_hit.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/arrow_ines/arrow_down_atk_hit.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines_bow/bow_hand_down_atk_hit.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -208,7 +348,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_down_atk_hit.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_down_atk_hit.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -222,15 +362,35 @@
       "body": "assets/part/body/ines/core_down_atk_release.txt",
       "layers": [
         {
-          "part": "assets/part/equip/bow/bow_down_atk_release.txt",
+          "part": "assets/part/cloth/ines/quiver_ines_down_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_atk_release.txt",
+          "part": "assets/part/cloth/ines/ornament_ines_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_down_atk_release.txt",
+          "part": "assets/part/hair/ines/hair_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow_ines/bow_down_atk_release.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/arrow_ines/arrow_down_atk_release.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines_bow/bow_hand_down_atk_release.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -239,7 +399,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_down_atk_release.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_down_atk_release.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -253,7 +413,7 @@
       "body": "assets/part/body/ines/core_up_base.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_up_base.txt",
+          "part": "assets/part/fist/ines_bow/bow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -262,11 +422,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_base.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_up_base.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -275,8 +435,24 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_base.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -284,7 +460,7 @@
       "body": "assets/part/body/ines/core_up_idle2.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_up_idle2.txt",
+          "part": "assets/part/fist/ines_bow/bow_hand_up_idle2.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -293,11 +469,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_idle2.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_idle2.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_up_idle2.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_up_idle2.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -306,8 +482,24 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_idle2.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_idle2.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -315,7 +507,7 @@
       "body": "assets/part/body/ines/core_up_walk_a.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_up_base.txt",
+          "part": "assets/part/fist/ines_bow/bow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -324,11 +516,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_base.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_up_base.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -337,8 +529,24 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_base.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -346,7 +554,7 @@
       "body": "assets/part/body/ines/core_up_walk_b.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_up_base.txt",
+          "part": "assets/part/fist/ines_bow/bow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -355,11 +563,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_base.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_up_base.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -368,8 +576,24 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_base.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -377,7 +601,7 @@
       "body": "assets/part/body/ines/core_up_atk_wind.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_up_atk_wind.txt",
+          "part": "assets/part/fist/ines_bow/bow_hand_up_atk_wind.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -386,11 +610,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_atk_wind.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_atk_wind.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_up_atk_wind.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_up_atk_wind.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -399,8 +623,24 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_atk_wind.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_atk_wind.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -408,7 +648,7 @@
       "body": "assets/part/body/ines/core_up_atk_draw.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_up_atk_draw.txt",
+          "part": "assets/part/fist/ines_bow/bow_hand_up_atk_draw.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -417,11 +657,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_atk_draw.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_atk_draw.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_up_atk_draw.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_up_atk_draw.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -430,8 +670,24 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_atk_draw.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_atk_draw.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -439,7 +695,7 @@
       "body": "assets/part/body/ines/core_up_atk_hit.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_up_atk_hit.txt",
+          "part": "assets/part/fist/ines_bow/bow_hand_up_atk_hit.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -448,11 +704,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_atk_hit.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_atk_hit.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_up_atk_hit.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_up_atk_hit.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -461,8 +717,24 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_atk_hit.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_atk_hit.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -470,7 +742,7 @@
       "body": "assets/part/body/ines/core_up_atk_release.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_up_atk_release.txt",
+          "part": "assets/part/fist/ines_bow/bow_hand_up_atk_release.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -479,11 +751,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_atk_release.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_atk_release.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/arrow_hand_up_atk_release.txt",
+          "part": "assets/part/fist/ines_bow/arrow_hand_up_atk_release.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -492,8 +764,24 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_atk_release.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_atk_release.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -501,13 +789,8 @@
       "body": "assets/part/body/ines/core_left_base.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
+          "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
         },
         {
           "part": "assets/part/equip/bow/bow_left_base.txt",
@@ -525,6 +808,31 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -532,13 +840,8 @@
       "body": "assets/part/body/ines/core_left_idle2.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_left_idle2.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
+          "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
         },
         {
           "part": "assets/part/equip/bow/bow_left_idle2.txt",
@@ -556,6 +859,31 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_idle2.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_idle2.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -563,13 +891,8 @@
       "body": "assets/part/body/ines/core_left_walk_a.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
+          "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
         },
         {
           "part": "assets/part/equip/bow/bow_left_base.txt",
@@ -587,6 +910,31 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -594,13 +942,8 @@
       "body": "assets/part/body/ines/core_left_walk_b.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
+          "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
         },
         {
           "part": "assets/part/equip/bow/bow_left_base.txt",
@@ -618,6 +961,31 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -625,13 +993,8 @@
       "body": "assets/part/body/ines/core_left_atk_wind.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_left_atk_wind.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
+          "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
         },
         {
           "part": "assets/part/equip/bow/bow_left_atk_wind.txt",
@@ -649,6 +1012,31 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_atk_wind.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_atk_wind.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -656,13 +1044,8 @@
       "body": "assets/part/body/ines/core_left_atk_draw.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_left_atk_draw.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
+          "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
         },
         {
           "part": "assets/part/equip/bow/bow_left_atk_draw.txt",
@@ -680,6 +1063,31 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_atk_draw.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_atk_draw.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -687,13 +1095,8 @@
       "body": "assets/part/body/ines/core_left_atk_hit.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_left_atk_hit.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
+          "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
         },
         {
           "part": "assets/part/equip/bow/bow_left_atk_hit.txt",
@@ -711,6 +1114,31 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_atk_hit.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_atk_hit.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -718,13 +1146,8 @@
       "body": "assets/part/body/ines/core_left_atk_release.txt",
       "layers": [
         {
-          "part": "assets/part/fist/ines/bow_hand_left_atk_release.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
+          "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
         },
         {
           "part": "assets/part/equip/bow/bow_left_atk_release.txt",
@@ -742,12 +1165,57 @@
         {
           "part": "assets/part/equip/arrow/arrow_left_atk_release.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_atk_release.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
     "right_base": {
       "body": "assets/part/body/ines/core_right_base.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_right_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_right_base.txt",
           "z": "front"
@@ -780,6 +1248,26 @@
       "body": "assets/part/body/ines/core_right_idle2.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/quiver_ines_right_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_right_idle2.txt",
           "z": "front"
         },
@@ -810,6 +1298,26 @@
     "right_walk_a": {
       "body": "assets/part/body/ines/core_right_walk_a.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_right_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_right_base.txt",
           "z": "front"
@@ -842,6 +1350,26 @@
       "body": "assets/part/body/ines/core_right_walk_b.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/quiver_ines_right_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_right_base.txt",
           "z": "front"
         },
@@ -872,6 +1400,26 @@
     "right_atk_wind": {
       "body": "assets/part/body/ines/core_right_atk_wind.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_right_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_right_atk_wind.txt",
           "z": "front"
@@ -904,6 +1452,26 @@
       "body": "assets/part/body/ines/core_right_atk_draw.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/quiver_ines_right_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_right_atk_draw.txt",
           "z": "front"
         },
@@ -935,6 +1503,26 @@
       "body": "assets/part/body/ines/core_right_atk_hit.txt",
       "layers": [
         {
+          "part": "assets/part/cloth/ines/quiver_ines_right_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/bow/bow_right_atk_hit.txt",
           "z": "front"
         },
@@ -965,6 +1553,26 @@
     "right_atk_release": {
       "body": "assets/part/body/ines/core_right_atk_release.txt",
       "layers": [
+        {
+          "part": "assets/part/cloth/ines/quiver_ines_right_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/eye/E0/eye_E0_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/cloth/ines/ornament_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/ines/hair_ines_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/ines/head_ines_right_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/equip/bow/bow_right_atk_release.txt",
           "z": "front"
