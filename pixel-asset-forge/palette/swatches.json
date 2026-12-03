@@ -946,5 +946,33 @@
   "frost_mint_shadow": {
     "hex": "#7db5a2",
     "note": "ガウの髪の薄い青緑（暗）"
+  },
+  "cove_blue_hi": {
+    "hex": "#6aa6c4",
+    "note": "ガウの胴着の青（明）"
+  },
+  "cove_blue_base": {
+    "hex": "#3f7fa6",
+    "note": "ガウの胴着・靴の青（中）"
+  },
+  "cove_blue_shadow": {
+    "hex": "#284e6e",
+    "note": "ガウの胴着の青（暗）"
+  },
+  "oat_cream_base": {
+    "hex": "#cdbb98",
+    "note": "ガウのズボンのクリーム色（中）"
+  },
+  "oat_cream_shadow": {
+    "hex": "#a8967a",
+    "note": "ガウのズボンのクリーム色（暗）・ベルト"
+  },
+  "heather_grey_base": {
+    "hex": "#a39dba",
+    "note": "ガウの外套の裏地の灰紫"
+  },
+  "heather_pale_base": {
+    "hex": "#cbc4d9",
+    "note": "ガウの襟の灰色"
   }
 }

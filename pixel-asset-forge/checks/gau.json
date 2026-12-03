@@ -5,6 +5,10 @@
   "head_chars": "",
   "items": "stlmn",
   "parts": {
+    "eye_gau": {
+      "eye": true
+    },
+    "cloth_gau": {},
     "hair_gau": {},
     "head_gau": {
       "head": true
@@ -33,6 +37,8 @@
   "orders": {
     "down": [
       "CORE",
+      "eye_gau",
+      "cloth_gau",
       "head_gau",
       "hair_gau",
       "dagger",
@@ -44,12 +50,15 @@
       "dagger_hand",
       "free_hand",
       "CORE",
+      "cloth_gau",
       "head_gau"
     ],
     "left": [
       "dagger",
       "dagger_hand",
       "CORE",
+      "eye_gau",
+      "cloth_gau",
       "head_gau",
       "hair_gau",
       "free_hand"
@@ -57,34 +66,12 @@
     "right": [
       "free_hand",
       "CORE",
+      "cloth_gau",
       "head_gau",
       "hair_gau",
       "dagger",
       "dagger_hand"
     ]
-  },
-  "eyes": {
-    "down": {
-      "x": [
-        14,
-        17
-      ],
-      "y": [
-        11,
-        12
-      ]
-    },
-    "up": null,
-    "left": {
-      "x": [
-        14
-      ],
-      "y": [
-        11,
-        12
-      ]
-    },
-    "right": null
   },
   "weapon_check": {
     "depth": [
