@@ -934,5 +934,17 @@
   "seafoam_shadow": {
     "hex": "#3b7186",
     "note": "ガウのフード・外套の青緑の暗"
+  },
+  "frost_mint_hi": {
+    "hex": "#e6f8f0",
+    "note": "ガウの髪の薄い青緑（明）"
+  },
+  "frost_mint_base": {
+    "hex": "#bfe8d6",
+    "note": "ガウの髪の薄い青緑（中）"
+  },
+  "frost_mint_shadow": {
+    "hex": "#7db5a2",
+    "note": "ガウの髪の薄い青緑（暗）"
   }
 }

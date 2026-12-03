@@ -9,6 +9,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/hair/gau/hair_gau_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/dagger/dagger_down_base.txt",
           "z": "front"
         },
@@ -33,6 +37,10 @@
       "layers": [
         {
           "part": "assets/part/head/gau/head_gau_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/gau/hair_gau_down_base.txt",
           "z": "front"
         },
         {
@@ -63,6 +71,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/hair/gau/hair_gau_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/dagger/dagger_down_base.txt",
           "z": "front"
         },
@@ -87,6 +99,10 @@
       "layers": [
         {
           "part": "assets/part/head/gau/head_gau_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/gau/hair_gau_down_base.txt",
           "z": "front"
         },
         {
@@ -117,6 +133,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/hair/gau/hair_gau_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/dagger/dagger_down_atk_wind.txt",
           "z": "front"
         },
@@ -141,6 +161,10 @@
       "layers": [
         {
           "part": "assets/part/head/gau/head_gau_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/gau/hair_gau_down_base.txt",
           "z": "front"
         },
         {
@@ -333,6 +357,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/hair/gau/hair_gau_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/dagger_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -357,6 +385,10 @@
       "layers": [
         {
           "part": "assets/part/head/gau/head_gau_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/gau/hair_gau_left_base.txt",
           "z": "front"
         },
         {
@@ -387,6 +419,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/hair/gau/hair_gau_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/dagger_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -411,6 +447,10 @@
       "layers": [
         {
           "part": "assets/part/head/gau/head_gau_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/gau/hair_gau_left_base.txt",
           "z": "front"
         },
         {
@@ -441,6 +481,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/hair/gau/hair_gau_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/dagger_hand_left_atk_wind.txt",
           "z": "back",
           "hand": true,
@@ -465,6 +509,10 @@
       "layers": [
         {
           "part": "assets/part/head/gau/head_gau_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/gau/hair_gau_left_base.txt",
           "z": "front"
         },
         {
@@ -495,6 +543,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/hair/gau/hair_gau_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/free_hand_right_base.txt",
           "z": "back",
           "hand": true
@@ -519,6 +571,10 @@
       "layers": [
         {
           "part": "assets/part/head/gau/head_gau_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/gau/hair_gau_right_base.txt",
           "z": "front"
         },
         {
@@ -549,6 +605,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/hair/gau/hair_gau_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/free_hand_right_base.txt",
           "z": "back",
           "hand": true
@@ -573,6 +633,10 @@
       "layers": [
         {
           "part": "assets/part/head/gau/head_gau_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/gau/hair_gau_right_base.txt",
           "z": "front"
         },
         {
@@ -603,6 +667,10 @@
           "z": "front"
         },
         {
+          "part": "assets/part/hair/gau/hair_gau_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/gau/free_hand_right_atk_wind.txt",
           "z": "back",
           "hand": true
@@ -627,6 +695,10 @@
       "layers": [
         {
           "part": "assets/part/head/gau/head_gau_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/gau/hair_gau_right_base.txt",
           "z": "front"
         },
         {

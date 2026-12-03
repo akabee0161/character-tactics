@@ -1353,5 +1353,20 @@
     "swatch": "seafoam_shadow",
     "kind": "headgear",
     "note": "ガウのフード（暗）"
+  },
+  "hair_mint_hi": {
+    "swatch": "frost_mint_hi",
+    "kind": "hair",
+    "note": "ガウの髪（明）"
+  },
+  "hair_mint_base": {
+    "swatch": "frost_mint_base",
+    "kind": "hair",
+    "note": "ガウの髪（中）"
+  },
+  "hair_mint_shadow": {
+    "swatch": "frost_mint_shadow",
+    "kind": "hair",
+    "note": "ガウの髪（暗）"
   }
 }

@@ -5,6 +5,7 @@
   "head_chars": "",
   "items": "stlmn",
   "parts": {
+    "hair_gau": {},
     "head_gau": {
       "head": true
     },
@@ -33,6 +34,7 @@
     "down": [
       "CORE",
       "head_gau",
+      "hair_gau",
       "dagger",
       "dagger_hand",
       "free_hand"
@@ -49,12 +51,14 @@
       "dagger_hand",
       "CORE",
       "head_gau",
+      "hair_gau",
       "free_hand"
     ],
     "right": [
       "free_hand",
       "CORE",
       "head_gau",
+      "hair_gau",
       "dagger",
       "dagger_hand"
     ]
