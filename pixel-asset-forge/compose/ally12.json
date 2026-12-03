@@ -793,19 +793,6 @@
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/fist/ines/arrow_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -833,6 +820,19 @@
         {
           "part": "assets/part/head/ally12/head_ally12_left_base.txt",
           "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -841,19 +841,6 @@
       "layers": [
         {
           "part": "assets/part/hair/ally12/hair_ally12_back_left_base.txt",
-          "z": "back"
-        },
-        {
-          "part": "assets/part/fist/ines/bow_hand_left_idle2.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_idle2.txt",
           "z": "back"
         },
         {
@@ -884,6 +871,19 @@
         {
           "part": "assets/part/head/ally12/head_ally12_left_base.txt",
           "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_idle2.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_idle2.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -895,19 +895,6 @@
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/fist/ines/arrow_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -935,6 +922,19 @@
         {
           "part": "assets/part/head/ally12/head_ally12_left_base.txt",
           "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -946,19 +946,6 @@
           "z": "back"
         },
         {
-          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_base.txt",
-          "z": "back"
-        },
-        {
           "part": "assets/part/fist/ines/arrow_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -986,6 +973,19 @@
         {
           "part": "assets/part/head/ally12/head_ally12_left_base.txt",
           "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_base.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -994,19 +994,6 @@
       "layers": [
         {
           "part": "assets/part/hair/ally12/hair_ally12_back_left_base.txt",
-          "z": "back"
-        },
-        {
-          "part": "assets/part/fist/ines/bow_hand_left_atk_wind.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_atk_wind.txt",
           "z": "back"
         },
         {
@@ -1037,6 +1024,19 @@
         {
           "part": "assets/part/head/ally12/head_ally12_left_base.txt",
           "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_atk_wind.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_atk_wind.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -1045,19 +1045,6 @@
       "layers": [
         {
           "part": "assets/part/hair/ally12/hair_ally12_back_left_base.txt",
-          "z": "back"
-        },
-        {
-          "part": "assets/part/fist/ines/bow_hand_left_atk_draw.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_atk_draw.txt",
           "z": "back"
         },
         {
@@ -1088,6 +1075,19 @@
         {
           "part": "assets/part/head/ally12/head_ally12_left_base.txt",
           "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_atk_draw.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_atk_draw.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -1096,19 +1096,6 @@
       "layers": [
         {
           "part": "assets/part/hair/ally12/hair_ally12_back_left_base.txt",
-          "z": "back"
-        },
-        {
-          "part": "assets/part/fist/ines/bow_hand_left_atk_hit.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_atk_hit.txt",
           "z": "back"
         },
         {
@@ -1139,6 +1126,19 @@
         {
           "part": "assets/part/head/ally12/head_ally12_left_base.txt",
           "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_atk_hit.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_atk_hit.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },
@@ -1147,19 +1147,6 @@
       "layers": [
         {
           "part": "assets/part/hair/ally12/hair_ally12_back_left_base.txt",
-          "z": "back"
-        },
-        {
-          "part": "assets/part/fist/ines/bow_hand_left_atk_release.txt",
-          "z": "back",
-          "hand": true,
-          "keep": [
-            "blade",
-            "weapon"
-          ]
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_atk_release.txt",
           "z": "back"
         },
         {
@@ -1190,6 +1177,19 @@
         {
           "part": "assets/part/head/ally12/head_ally12_left_base.txt",
           "z": "front"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_atk_release.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/ines/bow_hand_left_atk_release.txt",
+          "z": "front",
+          "hand": true,
+          "keep": [
+            "blade",
+            "weapon"
+          ]
         }
       ]
     },

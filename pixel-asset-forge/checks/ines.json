@@ -67,14 +67,14 @@
     "left": [
       "arrow",
       "arrow_hand",
-      "bow",
-      "bow_hand",
       "quiver_ines",
       "CORE",
       "eye_E0",
       "ornament_ines",
       "hair_ines",
-      "head_ines"
+      "head_ines",
+      "bow",
+      "bow_hand"
     ],
     "right": [
       "quiver_ines",
