@@ -9,3 +9,4 @@ Task 2〜5: complete（依頼者の指示「全て案で一度作る」で赤枠
 Final: Ruling: 依頼者が完成品を見て「変。フードは元の形で、髪の色だけ変えるぐらい」と指示（2026-12-03）。大きなフード・外套と襟を取り下げ、元の頭巾の形（芯から切り出した 1 枚）を青緑 hood_seafoam_* に替え、赤い飾りを消した。外套・襟は描かない（服は元の紺）。開いていた輪郭 7 画素は輪郭の画素にした — 代償: 顔の大きなフード・外套には寄せていない
 Final: Ruling: 依頼者の指示（2026-12-03）「髪の色だけ変える」は、目の横の赤い髪（hair_red_*。元の ijk の画素）を顔の薄い青緑にすること。頭巾は元の形・青緑のまま。赤い髪の部品を hair/gau（正面・左・右）として作り直し、色は hair_mint_*（frost_mint_* 明 #e6f8f0・中 #bfe8d6・暗 #7db5a2。暗 #8fc2b0 はフードの明と WARN だったので直した）。順はフードの手前。取り下げ後の「赤い飾りを消す」は誤読だった — 代償: 顔の前髪全体は描かない（元の赤い髪の画素だけ）
 unit_rules 0・compose --check 0・validate 0・forge unittest 824 OK・unit-view gau OK・assets/images は gau-map.png のみ。
+Final: Ruling: ガウの全身絵を作り、候補 8 枚を顔と見比べて不一致を表にして見せた（完全一致 0 枚。2 番・6 番が 3 件で最少）。依頼者が 2 番を採用（2026-12-03）。標準の手順として illust-asset-forge/CLAUDE.md に記録（df6169f・ceda973）。取り込みで face.png の SHA-256 は前後で同じ（6e0f4eec…、source/face.png daea4bf2…）。characters/gau/source/fullbody.png を追加 — 全身絵の 2 番の不一致は、襟が白いシャツ・編み紐が無い・オレンジの房や金の飾り（耳が長い・表情は薄い微笑み）。ドット絵への反映は未定
