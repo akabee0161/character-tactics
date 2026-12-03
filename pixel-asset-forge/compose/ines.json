@@ -793,6 +793,10 @@
           "z": "back"
         },
         {
+          "part": "assets/part/equip/bow/bow_left_base.txt",
+          "z": "back"
+        },
+        {
           "part": "assets/part/fist/ines/arrow_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -822,10 +826,6 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_left_base.txt",
-          "z": "front"
-        },
-        {
           "part": "assets/part/fist/ines/bow_hand_left_base.txt",
           "z": "front",
           "hand": true,
@@ -841,6 +841,10 @@
       "layers": [
         {
           "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_idle2.txt",
           "z": "back"
         },
         {
@@ -873,10 +877,6 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_left_idle2.txt",
-          "z": "front"
-        },
-        {
           "part": "assets/part/fist/ines/bow_hand_left_idle2.txt",
           "z": "front",
           "hand": true,
@@ -892,6 +892,10 @@
       "layers": [
         {
           "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_base.txt",
           "z": "back"
         },
         {
@@ -921,10 +925,6 @@
         },
         {
           "part": "assets/part/head/ines/head_ines_left_base.txt",
-          "z": "front"
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_base.txt",
           "z": "front"
         },
         {
@@ -946,6 +946,10 @@
           "z": "back"
         },
         {
+          "part": "assets/part/equip/bow/bow_left_base.txt",
+          "z": "back"
+        },
+        {
           "part": "assets/part/fist/ines/arrow_hand_left_base.txt",
           "z": "back",
           "hand": true,
@@ -975,10 +979,6 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_left_base.txt",
-          "z": "front"
-        },
-        {
           "part": "assets/part/fist/ines/bow_hand_left_base.txt",
           "z": "front",
           "hand": true,
@@ -994,6 +994,10 @@
       "layers": [
         {
           "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_atk_wind.txt",
           "z": "back"
         },
         {
@@ -1026,10 +1030,6 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_left_atk_wind.txt",
-          "z": "front"
-        },
-        {
           "part": "assets/part/fist/ines/bow_hand_left_atk_wind.txt",
           "z": "front",
           "hand": true,
@@ -1045,6 +1045,10 @@
       "layers": [
         {
           "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_atk_draw.txt",
           "z": "back"
         },
         {
@@ -1077,10 +1081,6 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_left_atk_draw.txt",
-          "z": "front"
-        },
-        {
           "part": "assets/part/fist/ines/bow_hand_left_atk_draw.txt",
           "z": "front",
           "hand": true,
@@ -1096,6 +1096,10 @@
       "layers": [
         {
           "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_atk_hit.txt",
           "z": "back"
         },
         {
@@ -1128,10 +1132,6 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_left_atk_hit.txt",
-          "z": "front"
-        },
-        {
           "part": "assets/part/fist/ines/bow_hand_left_atk_hit.txt",
           "z": "front",
           "hand": true,
@@ -1147,6 +1147,10 @@
       "layers": [
         {
           "part": "assets/part/cloth/ines/quiver_ines_left_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/bow/bow_left_atk_release.txt",
           "z": "back"
         },
         {
@@ -1176,10 +1180,6 @@
         },
         {
           "part": "assets/part/head/ines/head_ines_left_base.txt",
-          "z": "front"
-        },
-        {
-          "part": "assets/part/equip/bow/bow_left_atk_release.txt",
           "z": "front"
         },
         {
