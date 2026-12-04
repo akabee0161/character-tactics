@@ -14,3 +14,5 @@ Final: Ruling: 依頼者の指示（2026-12-03）「服も変えます」。採�
 unit_rules 0・compose --check 0・validate 0・check_colors（杖の敵 2 体のみ）・ground_check ok・forge unittest 824 OK・unit-view gau OK・assets/images は gau-map.png のみ。
 Final: Ruling: 依頼者の指示（2026-12-04）で、胴着とベルトを外套の部品 cloth/gau にまとめ、芯の胴（y15〜21）を下地の紺に戻した。ズボンと靴は芯に残す（腰から下が向きごとに 3 通りで、他の仲間も脚と靴を芯に持つ。依頼者との確認で、芯は素体の複製に描き込むものと分かった）。部品の境の輪郭を足したため、組んだ絵が変わったのは正面 6 画素（ベルトの下の輪郭 y22）と右向き 2〜7 画素（前の絵との比較。合計 55）— 代償: ベルトの下に暗い線が入る。
 unit_rules 0・compose --check 0・validate 0・check_colors（杖の敵 2 体のみ）・ground_check ok・forge unittest 824 OK・unit-view gau OK。
+Final: Ruling: 依頼者の指摘（2026-12-04）「全身絵の外套は身体にぴったり。今は大きいマント」で、外套をタイトにした（赤枠の案に指示なし「一旦進めてください」）。胴 y18 以降の外側を 1 画素ずつ削って x9〜22、裾を y27→y25、前の開きを正面 6→4 画素・左右 1 画素狭めた。胴着・ベルトは今の組んだ絵から取り直した。左右・背面は短剣が見えていた画素を外套から抜く決まりを保つ — 代償: ズボンの腿が見える。
+unit_rules 0・compose --check 0・validate 0・check_colors（杖の敵 2 体のみ）・ground_check ok・forge unittest 824 OK・unit-view gau OK。
