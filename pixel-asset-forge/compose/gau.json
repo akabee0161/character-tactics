@@ -5,7 +5,7 @@
       "body": "assets/part/body/gau/core_down_base.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_down_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
@@ -44,7 +44,7 @@
       "body": "assets/part/body/gau/core_down_idle2.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_down_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
@@ -83,7 +83,7 @@
       "body": "assets/part/body/gau/core_down_walk_a.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_down_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
@@ -122,7 +122,7 @@
       "body": "assets/part/body/gau/core_down_walk_b.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_down_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
@@ -161,7 +161,7 @@
       "body": "assets/part/body/gau/core_down_atk_wind.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_down_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
@@ -200,7 +200,7 @@
       "body": "assets/part/body/gau/core_down_atk_hit.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_down_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_down_base.txt",
           "z": "front"
         },
         {
@@ -425,7 +425,7 @@
       "body": "assets/part/body/gau/core_left_base.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_left_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
           "z": "front"
         },
         {
@@ -464,7 +464,7 @@
       "body": "assets/part/body/gau/core_left_idle2.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_left_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
           "z": "front"
         },
         {
@@ -503,7 +503,7 @@
       "body": "assets/part/body/gau/core_left_walk_a.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_left_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
           "z": "front"
         },
         {
@@ -542,7 +542,7 @@
       "body": "assets/part/body/gau/core_left_walk_b.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_left_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
           "z": "front"
         },
         {
@@ -581,7 +581,7 @@
       "body": "assets/part/body/gau/core_left_atk_wind.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_left_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
           "z": "front"
         },
         {
@@ -620,7 +620,7 @@
       "body": "assets/part/body/gau/core_left_atk_hit.txt",
       "layers": [
         {
-          "part": "assets/part/eye/gau/eye_gau_left_base.txt",
+          "part": "assets/part/eye/E0/eye_E0_left_base.txt",
           "z": "front"
         },
         {

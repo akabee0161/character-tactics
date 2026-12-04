@@ -5,7 +5,7 @@
   "head_chars": "",
   "items": "stlmn",
   "parts": {
-    "eye_gau": {
+    "eye_E0": {
       "eye": true
     },
     "cloth_gau": {},
@@ -37,7 +37,7 @@
   "orders": {
     "down": [
       "CORE",
-      "eye_gau",
+      "eye_E0",
       "cloth_gau",
       "head_gau",
       "hair_gau",
@@ -57,7 +57,7 @@
       "dagger",
       "dagger_hand",
       "CORE",
-      "eye_gau",
+      "eye_E0",
       "cloth_gau",
       "head_gau",
       "hair_gau",

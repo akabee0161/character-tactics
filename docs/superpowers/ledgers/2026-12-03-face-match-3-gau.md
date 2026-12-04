@@ -18,3 +18,5 @@ Final: Ruling: 依頼者の指摘（2026-12-04）「全身絵の外套は身体�
 unit_rules 0・compose --check 0・validate 0・check_colors（杖の敵 2 体のみ）・ground_check ok・forge unittest 824 OK・unit-view gau OK。
 Final: Ruling: 依頼者の指摘（2026-12-04）: 「もっとタイトに」と言ったのであって短くとは言っていない。部品単体で描けていない。右向きの攻撃で外套がおかしい。→ 外套の部品を作り直した: 外側を芯の幅（正面・背面 x10〜21、左右 x11〜20）に、裾を y27 に戻した。短剣の画素を外套から抜く後処理をやめ、単品で完全に描いた（外側が芯の幅なので、左向きの短剣は芯と同じ範囲しか隠れず weapon_check も通る）。胴着・ベルトは前の開きの位置から決めた画素で描いた（組んだ絵から取らない）。右向きの攻撃のコマは、前のコマで外套の左側が欠け、胴着の青が外に見えていた（抜いた画素が拳・短剣の位置とずれた）— 作り直して欠けなし。背面は中央に合わせ目 1 列。 — 代償: 外套の中は 2 画素幅の面になり、裏地は 1 画素。
 unit_rules 0・compose --check 0・validate 0・check_colors（杖の敵 2 体のみ）・ground_check ok・forge unittest 824 OK・unit-view gau OK。
+Final: Ruling: 依頼者が外套を了承（2026-12-04）。左向きの芯の顔がおかしい（x12 の暗い縦線が目と 2 つに見える）との指摘。原因: 芯の頭に元の絵の残り（前髪の輪郭 x12・頭巾の縁 y10・鼻の暗い塊 y13）が焼き込まれていた。左向きの芯の頭（y6〜14）を敵の素体の顔（肌だけ）に直し、目はガウ専用の部品をやめて標準の eye/E0 に（正面は同じ画素、左向きは x12。それまでは x14 の独自位置）。down・up・right の芯の頭にも同じ残り（頭巾の縁の線）があるが、頭巾・髪の下に隠れる。 — 代償: 左向きの目の位置が x14→x12 に変わる。
+unit_rules 0・compose --check 0・validate 0・check_colors（杖の敵 2 体のみ）・ground_check ok・forge unittest 824 OK・unit-view gau OK。
