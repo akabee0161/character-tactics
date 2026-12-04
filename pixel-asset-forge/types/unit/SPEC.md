@@ -347,9 +347,9 @@ gen/<unit>/                               1体のためのスクリプト（rora
 
 顔（`illust-asset-forge/characters/gau/face.png`）と、採用した全身絵（`characters/gau/source/fullbody.png`。候補 8 枚のうち 2 番。不一致 3 件の最少。表と経緯は台帳）に合わせて、頭巾の色・髪の色・服を描き直した（工程 4 の PR 3。計画 `docs/superpowers/plans/2026-12-03-face-match-3-gau.md`）。頭巾の形は元のまま（依頼者）。大きなフード・外套・襟を顔だけで描いた案（コミット 81d168a）は、依頼者が「変」として取り下げ、全身絵を作ってから服を描き直した。
 
-- 部品: 芯 `assets/part/body/gau/`（男性の素体 `body/enemy_male/` の頭の形に耳つき。肌は白い肌 `skin_pale_*`。胴着 `vest_cove_*`・ベルト（ズボンの暗い色の 1 行）・ズボン `pants_oat_*`・靴 `boots_cove_base` は芯の色。歩きで動く脚が芯にあるため）、
+- 部品: 芯 `assets/part/body/gau/`（男性の素体 `body/enemy_male/` の複製。頭の形に耳つき、肌は白い肌 `skin_pale_*`。胴は下地の紺 `clothes_dark_*`（外套の部品で全部隠れる）。ズボン `pants_oat_*`・靴 `boots_cove_base` は芯の色。腰から下は向きごとに 3 通り（立ち・歩き a・歩き b）あり、他の仲間も脚と靴を芯に持つため）、
   目 `eye/gau/eye_gau_{down,left}_base`（芯から分けた輪郭の暗い画素。右向き・背面は目なし）、
-  外套と襟 `cloth/gau/cloth_gau_<dir>_base`（青緑 `cloak_seafoam_*`。肩 y15 から裾 y27 まで。正面・左右は前を開けて胴着とズボンを見せ、開いた縁の内側 1 画素に灰紫の裏地 `cloak_lining_heather`。襟は灰色 `collar_heather_base`。左右・背面は、短剣が見えていた画素を外套から抜いてある）、
+  外套・襟・胴着・ベルト `cloth/gau/cloth_gau_<dir>_base`（1 つの服の部品。外套は青緑 `cloak_seafoam_*`、肩 y15 から裾 y27 まで。胴着 `vest_cove_*` とベルト（`pants_oat_shadow` の 1 行）は、前の開きから見える部分。胴着の下端の輪郭 1 行（正面 6 画素）を足した。正面・左右は前を開けて胴着とズボンを見せ、開いた縁の内側 1 画素に灰紫の裏地 `cloak_lining_heather`。襟は灰色 `collar_heather_base`。左右・背面は、短剣が見えていた画素を外套から抜いてある）、
   フード `head/gau/head_gau_<dir>_base`（元の頭巾の形を青緑 `hood_seafoam_*` に。輪郭で閉じていなかった 7 画素は輪郭にした）、髪 `hair/gau/hair_gau_<dir>_base`（目の横の短い髪。元の赤い画素の形で薄い青緑 `hair_mint_*`。正面・左・右）。短剣・拳は変えていない（短剣の敵 4 体と盾持ちの敵と共有）
 - 重なり順（奥→手前）: 下 = 芯 → 目 → 外套 → フード → 髪 → 短剣 → 短剣の拳 → 空き手、背面 = 短剣 → 短剣の拳 → 空き手 → 芯 → 外套 → フード、左 = 短剣 → 短剣の拳 → 芯 → 目 → 外套 → フード → 髪 → 空き手、右 = 空き手 → 芯 → 外套 → フード → 髪 → 短剣 → 短剣の拳
 - 色（描く前に `probe_colors.py` で測り、HARD・WARN 0 件。ズボンの明は肌と近いので 2 段、ベルトの茶は短剣の柄と近いのでズボンの暗い色）: 外套・フード `seafoam_{hi,base,shadow}`（明 #8fd3cb・中 #5aa9a8・暗 #3b7186）、髪 `frost_mint_*`（#e6f8f0・#bfe8d6・#7db5a2）、胴着 `cove_blue_*`（#6aa6c4・#3f7fa6・#284e6e）、ズボン `oat_cream_{base,shadow}`（#cdbb98・#a8967a）、裏地 `heather_grey_base`（#a39dba）、襟 `heather_pale_base`（#cbc4d9）。元の頭巾の `hood_*`（4 色）は palette から消した。赤い髪 `hair_red_*` は、テストがフィクスチャに使っているので残している

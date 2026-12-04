@@ -1,9 +1,9 @@
-# gau up の外套と灰色の襟（青緑。前は開けて胴着とズボンを見せる。脇の内側は灰紫の裏地）
+# gau up の外套・襟・胴着・ベルト（青緑の外套。前は開けて胴着とズボンを見せる。脇の内側は灰紫の裏地）
 # type: unit
 # size: 32x32
 # light: upper-left
 # bg: transparent
-# map: o=contour H=cloak_seafoam_hi I=cloak_seafoam_base J=cloak_seafoam_shadow G=cloak_lining_heather C=collar_heather_base
+# map: o=contour H=cloak_seafoam_hi I=cloak_seafoam_base J=cloak_seafoam_shadow
 ................................
 ................................
 ................................
