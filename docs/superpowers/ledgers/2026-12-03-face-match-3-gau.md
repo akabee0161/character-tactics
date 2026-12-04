@@ -16,3 +16,5 @@ Final: Ruling: 依頼者の指示（2026-12-04）で、胴着とベルトを外�
 unit_rules 0・compose --check 0・validate 0・check_colors（杖の敵 2 体のみ）・ground_check ok・forge unittest 824 OK・unit-view gau OK。
 Final: Ruling: 依頼者の指摘（2026-12-04）「全身絵の外套は身体にぴったり。今は大きいマント」で、外套をタイトにした（赤枠の案に指示なし「一旦進めてください」）。胴 y18 以降の外側を 1 画素ずつ削って x9〜22、裾を y27→y25、前の開きを正面 6→4 画素・左右 1 画素狭めた。胴着・ベルトは今の組んだ絵から取り直した。左右・背面は短剣が見えていた画素を外套から抜く決まりを保つ — 代償: ズボンの腿が見える。
 unit_rules 0・compose --check 0・validate 0・check_colors（杖の敵 2 体のみ）・ground_check ok・forge unittest 824 OK・unit-view gau OK。
+Final: Ruling: 依頼者の指摘（2026-12-04）: 「もっとタイトに」と言ったのであって短くとは言っていない。部品単体で描けていない。右向きの攻撃で外套がおかしい。→ 外套の部品を作り直した: 外側を芯の幅（正面・背面 x10〜21、左右 x11〜20）に、裾を y27 に戻した。短剣の画素を外套から抜く後処理をやめ、単品で完全に描いた（外側が芯の幅なので、左向きの短剣は芯と同じ範囲しか隠れず weapon_check も通る）。胴着・ベルトは前の開きの位置から決めた画素で描いた（組んだ絵から取らない）。右向きの攻撃のコマは、前のコマで外套の左側が欠け、胴着の青が外に見えていた（抜いた画素が拳・短剣の位置とずれた）— 作り直して欠けなし。背面は中央に合わせ目 1 列。 — 代償: 外套の中は 2 画素幅の面になり、裏地は 1 画素。
+unit_rules 0・compose --check 0・validate 0・check_colors（杖の敵 2 体のみ）・ground_check ok・forge unittest 824 OK・unit-view gau OK。
