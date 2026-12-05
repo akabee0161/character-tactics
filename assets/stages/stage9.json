@@ -1,41 +1,44 @@
 {
   "id": "stage9",
-  "order": 80,
-  "name": "夜の野営地",
+  "order": 90,
+  "name": "ガルムの 門前",
   "cell": 32,
   "mapRows": [
-    "TTTTTTTTTTTTTTTT",
-    "T.....L..L.....T",
-    "T..............T",
-    "T...EEL..LEE...T",
-    "T...EE.F..EE...T",
-    "T..............T",
-    "T..............T",
-    "T.FEE..EE..EEF.T",
-    "T..EE..EE..EE..T",
-    "T..............T",
-    "T......F.......T",
-    "T...EE....EE...T",
-    "T...EEL..LEE...T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "T.F..........F.T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "TTTTTTTTTTTTTTTT"
+    "################",
+    "#..............#",
+    "#...WWQQQQWW...#",
+    "#...wwlmmrww...#",
+    "#..............#",
+    "#..............#",
+    "#.WWWW....WWWW.#",
+    "#.wwww....wwww.#",
+    "#..............#",
+    "#..............#",
+    "WWWW........WWWW",
+    "wwww........wwww",
+    "#..V...........#",
+    "#..............#",
+    "#.WWWW....WWWW.#",
+    "#.wwww....wwww.#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "################"
   ],
   "legend": {
-    ".": { "tile": "tile-dirt.png", "walkable": true },
-    "T": { "tile": "tile-tree.png", "walkable": false },
-    "E": { "tile": "tile-tent.png", "walkable": false },
-    "F": { "tile": "tile-campfire.png", "walkable": false, "light": 72 },
-    "L": { "tile": "tile-lamp.png", "walkable": false, "light": 40 }
+    ".": { "tile": "tile-plain.png", "walkable": true },
+    "#": { "tile": "tile-wall-top.png", "walkable": false },
+    "W": { "tile": "tile-wall-top.png", "walkable": false },
+    "w": { "tile": "tile-wall-face.png", "walkable": false },
+    "Q": { "tile": "tile-wall-top.png", "walkable": false },
+    "l": { "tile": "tile-gate-door-l.png", "walkable": false },
+    "m": { "tile": "tile-gate-door.png", "walkable": false },
+    "r": { "tile": "tile-gate-door-r.png", "walkable": false },
+    "V": { "tile": "tile-village.png", "walkable": false }
   },
-  "darkness": 0.72,
   "placement": {
     "minY": 528,
     "starts": [
@@ -45,42 +48,40 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 16,
-  "parTimes": { "gold": 25, "silver": 33, "bronze": 50 },
+  "enemyLevel": 20,
+  "parTimes": { "gold": 27, "silver": 36, "bronze": 54 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
-    { "defId": "majinaishi-3", "pos": { "x": 144, "y": 432 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "tatemochi",  "pos": { "x": 336, "y": 432 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "tatemochi-2",  "pos": { "x": 176, "y": 304 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "yumihei-3",    "pos": { "x": 240, "y": 304 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "majinaishi", "pos": { "x": 336, "y": 304 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "majinaishi-2", "pos": { "x": 112, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "yumihei",    "pos": { "x": 240, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "tatemochi",  "pos": { "x": 368, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "majinaishi-3", "pos": { "x": 240, "y": 80 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "majinaishi", "pos": { "x": 80, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "majinaishi-2", "pos": { "x": 240, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "majinaishi-3", "pos": { "x": 400, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "tatemochi-2", "pos": { "x": 176, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "tatemochi", "pos": { "x": 304, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "tatemochi-2", "pos": { "x": 80, "y": 320 }, "ai": { "kind": "sentry", "sightRange": 140 } },
-    { "defId": "tatemochi", "pos": { "x": 400, "y": 320 }, "ai": { "kind": "sentry", "sightRange": 140 } }
+    { "defId": "tatemochi",  "pos": { "x": 176, "y": 160 }, "ai": { "kind": "aggressive" } },
+    { "defId": "majinaishi-3", "pos": { "x": 240, "y": 128 }, "ai": { "kind": "aggressive" } },
+    { "defId": "tatemochi-2",  "pos": { "x": 336, "y": 160 }, "ai": { "kind": "aggressive" } },
+    { "defId": "majinaishi-2", "pos": { "x": 432, "y": 288 }, "ai": { "kind": "aggressive" } },
+    { "defId": "tatemochi", "pos": { "x": 44, "y": 96 }, "ai": { "kind": "guard", "post": { "x": 44, "y": 96 }, "leash": 2, "sightRange": 240 } },
+    { "defId": "tatemochi-2", "pos": { "x": 80, "y": 96 }, "ai": { "kind": "guard", "post": { "x": 80, "y": 96 }, "leash": 2, "sightRange": 240 } },
+    { "defId": "tatemochi", "pos": { "x": 116, "y": 96 }, "ai": { "kind": "guard", "post": { "x": 116, "y": 96 }, "leash": 2, "sightRange": 240 } },
+    { "defId": "tatemochi-2", "pos": { "x": 396, "y": 96 }, "ai": { "kind": "guard", "post": { "x": 396, "y": 96 }, "leash": 2, "sightRange": 240 } },
+    { "defId": "tatemochi", "pos": { "x": 432, "y": 96 }, "ai": { "kind": "guard", "post": { "x": 432, "y": 96 }, "leash": 2, "sightRange": 240 } },
+    { "defId": "majinaishi", "pos": { "x": 468, "y": 96 }, "ai": { "kind": "guard", "post": { "x": 468, "y": 96 }, "leash": 2, "sightRange": 240 } }
+  ],
+  "spawners": [
+    { "defId": "tatemochi", "pos": { "x": 80, "y": 80 },  "firstAfter": 6, "every": 8, "total": 3 },
+    { "defId": "majinaishi", "pos": { "x": 432, "y": 80 }, "firstAfter": 10, "every": 8, "total": 3 }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
-    { "text": "たき火がいくつもともっている。" },
-    { "speaker": "gau", "text": "見張りだらけだ。\n一度気づかれたら全部こちらに来るぞ。" },
-    { "speaker": "mist", "text": "できるだけ見つからないように進みたいですね。"},
-    {"speaker": "gau", "text": "野営地に 昔 世話に なった やつが いるらしい"}
+    { "text": "大きな門が、道の先をふさいでいる。" },
+    { "speaker": "ines", "text": "この門の向こうにガルムがいるわ。" },
+    { "speaker": "roran", "text": "みんな、最後まで気を抜くな！" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "次はガルムの本拠地だ。" }
+    { "speaker": "roran", "text": "門が開いたぞ！" },
+    { "text": "その奥に、ガルムの姿が見えた。" }
   ],
-  "persuasions": [
-    {"unitId": "ally08", "level": 10, "foeId": "ally08-foe", "pos": {"x": 240, "y": 368}, "ai": {"kind": "sentry", "sightRange": 90}, "persuader": "gau", "talk": [{"speaker": "gau", "text": "{ally08}！ こんな ところで 何してるんだ"}, {"speaker": "ally08", "text": "{gau}……！ もう ガルムの 手下は やめる。\n力を 貸すよ！"}, {"text": "{ally08}が 仲間に 加わった！"}]}
+  "villages": [
+    {"id": "v1", "col": 3, "row": 12, "text": "{visitor}の 守りが 1 上がった！", "npc": "npc06", "talk": [{"speaker": "npc06", "text": "門の 向こうは 大変だろう。 丈夫な 服を あげよう。"}, {"speaker": "$visitor", "text": "ありがとうございます。"}], "effect": {"type": "stat", "stat": "guard", "amount": 1}}
   ],
   "joins": [
-    {"unitId": "ally14", "level": 10, "talk": [{"speaker": "ally14", "text": "夜の 野営地を 守るのが 俺の 役目だ。\n今度は 皆を 守らせてくれ。"}, {"speaker": "roran", "text": "心強いよ。よろしく、{ally14}！"}, {"text": "{ally14}が 仲間に 加わった！"}]}
+    {"unitId": "ally15", "level": 11, "talk": [{"speaker": "ally15", "text": "ガルムの 門前まで 来たのか。\n私の 槍も 連れて 行って。"}, {"speaker": "roran", "text": "一緒に 行こう。よろしく、{ally15}！"}, {"text": "{ally15}が 仲間に 加わった！"}]}
   ]
 }

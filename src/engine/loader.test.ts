@@ -74,7 +74,7 @@ describe('ステージの せっけい', () => {
   })();
 
   it('10の ステージが ある', () => {
-    expect(reg.stages.map((s) => s.id)).toEqual(['stage1', 'stage2', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10', 'stage3']);
+    expect(reg.stages.map((s) => s.id)).toEqual(['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10']);
   });
 
   it('どの ステージにも 敵が 1たい いじょう いる', () => {
@@ -132,7 +132,7 @@ describe('ステージの せっけい', () => {
   });
 
   it('さくてき はんいを もつ 敵が stage2 いこうに いる（かいひの あそびが せいりつする）', () => {
-    for (const id of ['stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8']) {
+    for (const id of ['stage2', 'stage10', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7']) {
       const s = reg.stages.find((x) => x.id === id)!;
       const hasSight = s.enemies.some((e) => e.ai.kind === 'sentry' || e.ai.kind === 'guard');
       expect(`${id} => ${hasSight}`).toContain('true');

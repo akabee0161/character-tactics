@@ -261,11 +261,11 @@ describe('ステージの ならびじゅん', () => {
   it('order の しょうじゅんに ならぶ（ファイルめいの じしょじゅんに よらない）', () => {
     const r = buildRegistry(files({
       'assets/stages/stage1.json': { ...STAGE, id: 'stage1', order: 30 },
-      'assets/stages/stage10.json': { ...STAGE, id: 'stage10', order: 10 },
+      'assets/stages/stage9.json': { ...STAGE, id: 'stage9', order: 10 },
       'assets/stages/stage2.json': { ...STAGE, id: 'stage2', order: 20 },
     }), KNOWN_SKILLS);
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.value.stages.map((s) => s.id)).toEqual(['stage10', 'stage2', 'stage1']);
+    if (r.ok) expect(r.value.stages.map((s) => s.id)).toEqual(['stage9', 'stage2', 'stage1']);
   });
 
   it('order の けつばんは ゆるす', () => {
@@ -446,7 +446,7 @@ describe('実アセットのステージ', () => {
 
   it('ガルム戦が いちばん最後', () => {
     const stages = testRegistry().stages;
-    expect(stages[stages.length - 1]!.id).toBe('stage3');
+    expect(stages[stages.length - 1]!.id).toBe('stage10');
   });
 });
 
@@ -472,8 +472,8 @@ describe('実アセットの仲間', () => {
 
   // 加わったときのレベルの数字は、成長の調整のたびに変わる（勝率の帯に合わせる）ので、ここでは固定しない
   it.each([
-    ['stage5', 'ally09'], ['stage6', 'ally12'], ['stage7', 'ally10'], ['stage8', 'ally11'],
-    ['stage8', 'ally13'], ['stage9', 'ally14'], ['stage10', 'ally15'],
+    ['stage4', 'ally09'], ['stage5', 'ally12'], ['stage6', 'ally10'], ['stage7', 'ally11'],
+    ['stage7', 'ally13'], ['stage8', 'ally14'], ['stage9', 'ally15'],
   ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行）', (stageId, unitId) => {
     const stage = reg.stages.find((x) => x.id === stageId)!;
     const j = stage.joins.find((x) => x.unitId === unitId);

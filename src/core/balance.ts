@@ -542,14 +542,14 @@ export function measure(reg: Registry, seeds: number): StageStat[] {
 export const TARGET_BANDS: Record<string, [number, number]> = {
   stage1: [95, 100],
   stage2: [95, 100],
-  stage3: [45, 70],
-  stage4: [90, 100],
-  stage5: [85, 100],
-  stage6: [80, 100],
-  stage7: [75, 95],
-  stage8: [70, 90],
-  stage9: [65, 85],
-  stage10: [60, 80],
+  stage3: [90, 100],
+  stage4: [85, 100],
+  stage5: [80, 100],
+  stage6: [75, 95],
+  stage7: [70, 90],
+  stage8: [65, 85],
+  stage9: [60, 80],
+  stage10: [45, 70],
 };
 
 /** 育てた場合の目標の帯（％、全ステージ共通） */

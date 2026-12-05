@@ -34,7 +34,7 @@ describe('runBattle', () => {
 
   it('ステージ4で村へ寄って ally07 が加わる', () => {
     const save = { ...newSave(reg), members: [] };
-    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage4'), save, seed).state.joined);
+    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage3'), save, seed).state.joined);
     expect(joined.some((j) => j.includes('ally07'))).toBe(true);
   });
 
@@ -70,12 +70,12 @@ describe('runBattle', () => {
   }, 60_000);
 
   it('ステージ7で ally06 が説得で加わる', () => {
-    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage7'), newSave(reg), seed).state.joined);
+    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage6'), newSave(reg), seed).state.joined);
     expect(joined.some((j) => j.includes('ally06'))).toBe(true);
   }, 60_000);
 
   it('ステージ9で ally08 が説得で加わる', () => {
-    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage9'), newSave(reg), seed).state.joined);
+    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage8'), newSave(reg), seed).state.joined);
     expect(joined.some((j) => j.includes('ally08'))).toBe(true);
   }, 60_000);
 });
@@ -164,7 +164,7 @@ describe('botCommands の動き', () => {
   });
 
   it('他の敵が残っている間は、説得の相手へは persuader の味方だけが向かう', () => {
-    const state = battleOf(stage('stage7'));
+    const state = battleOf(stage('stage6'));
     const foe = state.units.find((u) => u.side === 'enemy' && u.persuasion !== null)!;
     const persuader = players(state).find((u) => u.defId === 'mist')!;
     expect(state.units.some((u) => u.side === 'enemy' && u.persuasion === null)).toBe(true);
@@ -220,7 +220,7 @@ it('runBattle は終了時の敵の残り（生きている敵 + 湧き残り）
 });
 
 describe('ゴールの円を避ける目的地', () => {
-  const s6 = () => createBattleState(reg, stage('stage6'), newSave(reg), 1);
+  const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
   it('walkableSafeDest: 押し出した先が石のマスなら、円の外の歩けるマスへ寄せる（s6 の湧き位置）', () => {
     const state = s6();
     const v = state.stage.victory;
@@ -245,7 +245,7 @@ describe('ゴールの円を避ける目的地', () => {
 });
 
 describe('ゴールの円に入りかけた味方', () => {
-  const s6 = () => createBattleState(reg, stage('stage6'), newSave(reg), 1);
+  const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
   it('routeAvoidingGoal: 円の中にいる点からは、まず円の外（半径 + 20 以上、すぐ近く）へ出る点を返す', () => {
     const state = s6();
     const v = state.stage.victory;

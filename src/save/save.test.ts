@@ -28,7 +28,7 @@ describe('newSave', () => {
 describe('loadSave', () => {
   const reg = testRegistry();
   const valid = {
-    version: 2,
+    version: 3,
     clearedStageIds: ['stage1'],
     units: { roran: { level: 3, xp: 10 }, ines: { level: 2, xp: 0 }, mist: { level: 1, xp: 5 }, gau: { level: 1, xp: 0 } },
   };
@@ -98,7 +98,7 @@ describe('readIntroStageIds', () => {
   });
 
   it('readIntroStageIds の ない きゅうセーブも よめる（バージョンは あげない）', () => {
-    const old = { version: 2, clearedStageIds: ['stage1'], units: {} };
+    const old = { version: 3, clearedStageIds: ['stage1'], units: {} };
     const loaded = loadSave(memoryStorage(JSON.stringify(old)), reg);
     expect(loaded).not.toBeNull();
     expect(loaded!.readIntroStageIds).toEqual([]);
@@ -124,7 +124,7 @@ describe('writeSave', () => {
     const reg = testRegistry();
     const st = memoryStorage();
     expect(writeSave(st, newSave(reg))).toBe(true);
-    expect(JSON.parse(st.raw!).version).toBe(2);
+    expect(JSON.parse(st.raw!).version).toBe(3);
   });
 
   it('れいがいを なげる ストレージでは false', () => {
@@ -178,7 +178,7 @@ describe('members / claimed / bonus', () => {
   });
 
   it('フィールドの無い古いセーブは [] になる', () => {
-    const old = { version: 2, clearedStageIds: [], units: {} };
+    const old = { version: 3, clearedStageIds: [], units: {} };
     const loaded = load(old);
     expect(loaded.members).toEqual([]);
     expect(loaded.claimed).toEqual([]);
@@ -233,7 +233,7 @@ describe('称号を持っていたころのセーブ（titles・counters）', ()
 describe('上限 12 のころの古いセーブ（上限 30 の今）', () => {
   const reg = testRegistry();
   const raw = {
-    version: 2, clearedStageIds: ['stage1'],
+    version: 3, clearedStageIds: ['stage1'],
     units: { roran: { level: 12, xp: 400 }, ines: { level: 12, xp: 0 } },
   };
 
@@ -254,7 +254,7 @@ describe('上限 12 のころの古いセーブ（上限 30 の今）', () => {
 
 describe('bestTimes（ステージごとの一番速いクリアの秒）', () => {
   const reg = testRegistry();
-  const base = { version: 2, clearedStageIds: [], units: { roran: { level: 1, xp: 0 } } };
+  const base = { version: 3, clearedStageIds: [], units: { roran: { level: 1, xp: 0 } } };
   const load = (extra: Record<string, unknown>) => loadSave(memoryStorage(JSON.stringify({ ...base, ...extra })), reg);
 
   it('newSave は空', () => {
@@ -269,7 +269,7 @@ describe('bestTimes（ステージごとの一番速いクリアの秒）', () =
     expect(load({ bestTimes: { stage1: 50.5, stage2: 12 } })?.bestTimes).toEqual({ stage1: 50.5, stage2: 12 });
   });
   it('壊れた項目だけ捨てる（知らないステージ・負・0・文字・null・無限大）', () => {
-    const raw = JSON.stringify({ ...base, bestTimes: 'X' }).replace('"X"', '{"stage1":50.5,"nope":30,"stage2":-1,"stage4":0,"stage5":"x","stage6":null,"stage7":1e999}');
+    const raw = JSON.stringify({ ...base, bestTimes: 'X' }).replace('"X"', '{"stage1":50.5,"nope":30,"stage2":-1,"stage3":0,"stage4":"x","stage5":null,"stage6":1e999}');
     const s = loadSave(memoryStorage(raw), reg);
     expect(s?.bestTimes).toEqual({ stage1: 50.5 });
   });

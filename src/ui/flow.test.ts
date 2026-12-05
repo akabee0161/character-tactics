@@ -77,9 +77,9 @@ describe('applyStageClear', () => {
   });
 
   it('すでにクリア済みのステージを遊び直しても増えない', () => {
-    const save = { ...newSave(reg), clearedStageIds: ['stage1', 'stage2', 'stage3'] };
+    const save = { ...newSave(reg), clearedStageIds: ['stage1', 'stage2', 'stage10'] };
     const r = applyStageClear(reg, save, 'stage1', battleWith());
-    expect(r.save.clearedStageIds).toEqual(['stage1', 'stage2', 'stage3']);
+    expect(r.save.clearedStageIds).toEqual(['stage1', 'stage2', 'stage10']);
   });
 
   it('ステージちゅうに かくていした level / xp が そのまま save.units へ 書き戻される', () => {
