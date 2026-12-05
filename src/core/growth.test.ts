@@ -150,6 +150,22 @@ describe('awardXpForEvents', () => {
     expect(roran.xp).toBe(before + s.reg.growth.hitXp);
   });
 
+  it('攻撃を受けた味方に damagedXp が入る（当てた敵には入らない）', () => {
+    const s = battle();
+    const roran = player(s, 'roran');
+    const e = enemy(s);
+    const before = roran.xp;
+    s.events = [{
+      type: 'hit', targetUid: roran.uid, targetPos: { x: 0, y: 0 }, amount: 3,
+      sourceUid: e.uid, sourceDefId: e.defId, attackKind: 'melee',
+      sourcePos: { x: 0, y: 0 }, neraiuchi: false,
+    }];
+    awardXpForEvents(s);
+    expect(s.reg.growth.damagedXp).toBeGreaterThan(0);
+    expect(roran.xp).toBe(before + s.reg.growth.damagedXp);
+    expect(e.xp).toBe(0);
+  });
+
   it('敵の命中では敵に経験値が入らない', () => {
     const s = battle();
     const e = enemy(s);

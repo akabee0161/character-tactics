@@ -41,32 +41,32 @@ const SENTRY = { kind: 'sentry' as const, sightRange: 100 };
 
 describe('alertMarks', () => {
   it('見つかった直後は 印が出る', () => {
-    const u = enemy('e1', 10, 20, { def: SENTRY, mode: 'chase', targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 5 });
+    const u = enemy('e1', 10, 20, { def: SENTRY, mode: 'chase', alerted: true, targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 5 });
     expect(alertMarks([u], 5)).toEqual([{ pos: { x: 10, y: 20 }, defId: u.defId }]);
   });
 
   it('ALERT_MARK_DURATION ちょうどまでは 出る', () => {
-    const u = enemy('e1', 10, 20, { def: SENTRY, mode: 'chase', targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 5 });
+    const u = enemy('e1', 10, 20, { def: SENTRY, mode: 'chase', alerted: true, targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 5 });
     expect(alertMarks([u], 5 + ALERT_MARK_DURATION).length).toBe(1);
   });
 
   it('ALERT_MARK_DURATION を すぎたら消える（交戦中でも出しっぱなしにしない）', () => {
-    const u = enemy('e1', 10, 20, { def: SENTRY, mode: 'chase', targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 5 });
+    const u = enemy('e1', 10, 20, { def: SENTRY, mode: 'chase', alerted: true, targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 5 });
     expect(alertMarks([u], 5 + ALERT_MARK_DURATION + 0.01)).toEqual([]);
   });
 
   it('spottedAt が null なら出ない', () => {
-    const u = enemy('e1', 10, 20, { def: SENTRY, mode: 'idle', targetUid: null, home: { x: 10, y: 20 }, spottedAt: null });
+    const u = enemy('e1', 10, 20, { def: SENTRY, mode: 'idle', alerted: false, targetUid: null, home: { x: 10, y: 20 }, spottedAt: null });
     expect(alertMarks([u], 1)).toEqual([]);
   });
 
   it('aggressive は返さない（常に追ってくるので「気づかれた」印にならない）', () => {
-    const u = enemy('e1', 10, 20, { def: { kind: 'aggressive' }, mode: 'chase', targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 0 });
+    const u = enemy('e1', 10, 20, { def: { kind: 'aggressive' }, mode: 'chase', alerted: true, targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 0 });
     expect(alertMarks([u], 0)).toEqual([]);
   });
 
   it('退場した敵は返さない', () => {
-    const u = enemy('e1', 10, 20, { def: { kind: 'guard', post: { x: 0, y: 0 }, leash: 10, sightRange: 100 }, mode: 'chase', targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 0 });
+    const u = enemy('e1', 10, 20, { def: { kind: 'guard', post: { x: 0, y: 0 }, leash: 10, sightRange: 100 }, mode: 'chase', alerted: true, targetUid: 'p1', home: { x: 10, y: 20 }, spottedAt: 0 });
     expect(alertMarks([{ ...u, retired: true }], 0)).toEqual([]);
   });
 

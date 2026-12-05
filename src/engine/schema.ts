@@ -404,6 +404,8 @@ export type GrowthDef = {
   enemyLevelXp: number;
   /** 命中1回ごとに攻撃側へ入る経験値 */
   hitXp: number;
+  /** 攻撃を受けるごとに受けた側（味方）へ入る経験値。盾役が受けて育つため */
+  damagedXp: number;
   /** 回復1回ごとに回復側へ入る経験値 */
   healXp: number;
   /** 撃破時、とどめ以外でダメージを与えた味方へ配る割合 */
@@ -421,6 +423,7 @@ export function validateGrowthFile(file: string, raw: unknown): Validated<Growth
     xpPerLevel: requireNumber(ctx, 'xpPerLevel', o.xpPerLevel, { min: 1, int: true }) ?? 1,
     enemyLevelXp: requireNumber(ctx, 'enemyLevelXp', o.enemyLevelXp, { min: 0, int: true }) ?? 0,
     hitXp: requireNumber(ctx, 'hitXp', o.hitXp, { min: 0, int: true }) ?? 0,
+    damagedXp: requireNumber(ctx, 'damagedXp', o.damagedXp, { min: 0, int: true }) ?? 0,
     healXp: requireNumber(ctx, 'healXp', o.healXp, { min: 0, int: true }) ?? 0,
     assistRatio: requireNumber(ctx, 'assistRatio', o.assistRatio, { min: 0, max: 1 }) ?? 0,
     clearXp: requireNumber(ctx, 'clearXp', o.clearXp, { min: 0, int: true }) ?? 0,

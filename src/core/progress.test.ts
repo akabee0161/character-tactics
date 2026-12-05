@@ -18,6 +18,7 @@ describe('applyXp', () => {
     xpPerLevel: 12,
     enemyLevelXp: 2,
     hitXp: 1,
+    damagedXp: 1,
     healXp: 1,
     assistRatio: 0.5,
     clearXp: 10,
@@ -83,7 +84,7 @@ describe('10ステージぶんの成長曲線', () => {
 
   // 見積りは撃破報酬の山分けとクリアボーナスだけ（命中・アシスト・敵のレベルの加算は入らない）。実際に入る量は
   // これより多いので、ここで確かめるのは「見積りの下限が上限までの合計を超えない」こと。通しの実際のレベルは
-  // `npm run balance` の平均Lv（stage3 で 15〜18）で見る
+  // `npm run balance` の平均Lv（stage10 で 15〜18）で見る
   it('撃破報酬とクリアボーナスだけの下限の見積りでは、全ステージを通しても 上限レベルまでの合計に届かない', () => {
     const reg = testRegistry();
     const total = reg.stages.reduce((sum, s) => sum + floorXpPerStage(reg, s), 0);

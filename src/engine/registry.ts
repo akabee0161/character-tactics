@@ -30,7 +30,7 @@ export type Registry = {
  */
 const FALLBACK_GROWTH: GrowthDef = {
   maxLevel: 1, xpPerLevel: 1, enemyLevelXp: 0,
-  hitXp: 0, healXp: 0, assistRatio: 0, clearXp: 0,
+  hitXp: 0, damagedXp: 0, healXp: 0, assistRatio: 0, clearXp: 0,
 };
 
 /** 'assets/units/<id>.json' → '<id>' */
@@ -128,7 +128,7 @@ export function buildRegistry(
   }
 
   // ステージの並び順は order で決める。ファイルパスの辞書順に依存すると
-  // stage10 が stage1 と stage2 の間に入る
+  // stage9 が stage1 と stage2 の間に入る
   reg.stages.sort((a, b) => a.order - b.order);
   const seenOrder = new Map<number, string>();
   for (const s of reg.stages) {

@@ -56,6 +56,7 @@ function updateAi(state: BattleState): void {
     } else {
       u.ai.spottedAt = null;
     }
+    if (decision.mode === 'chase') u.ai.alerted = true;
     u.ai.mode = decision.mode;
     u.ai.targetUid = decision.targetUid;
     u.goalPos = decision.goal;
@@ -72,6 +73,7 @@ function applyTaunts(state: BattleState): void {
     const target = nearestWithin(u.pos, taunters, range);
     if (!target) continue;
     if (u.ai.mode !== 'chase') u.ai.spottedAt = state.time;
+    u.ai.alerted = true;
     u.ai.mode = 'chase';
     u.ai.targetUid = target.uid;
     u.goalPos = { ...target.pos };
@@ -153,17 +155,12 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
     if (!target || target.retired || distance(u.pos, target.pos) > u.range + RANGE_EPS) u.engagedWith = null;
   }
 
-  // 1ユニットにつき交戦相手は1体。すでに誰かの相手になっている相手は選ばれない
-  const claimed = new Set(
-    state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith as string),
-  );
-
+  // 交戦相手は、すでにほかのユニットが交戦している相手でも選べる（何人でも同じ相手を攻撃できる）
   // 成立。直前の move コマンドで交戦を解いたユニットは、その tick では再成立させない
   // （まだ位置が動く前なので、そのままだと即座に再交戦してしまう）
   for (const u of state.units) {
     if (u.retired || !u.combat || u.engagedWith !== null || movedThisTick.has(u.uid)) continue;
-    const available = hostilesOf(state, u).filter((h) => !claimed.has(h.uid));
-    const target = nearestWithin(u.pos, available, u.range + RANGE_EPS);
+    const target = nearestWithin(u.pos, hostilesOf(state, u), u.range + RANGE_EPS);
     if (!target) continue;
 
     u.engagedWith = target.uid;
@@ -171,7 +168,6 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
     u.attackCooldown = effectiveInterval(
       u.attackInterval, u.attack, hasThreatWithinMelee(u.pos, hostilesOf(state, u)),
     );
-    claimed.add(target.uid);
     const firstMeeting = !u.seenDefIds.includes(target.kindId);
     if (firstMeeting) u.seenDefIds.push(target.kindId);
     state.events.push({
@@ -182,11 +178,8 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
 
 /** 近接の味方が詰め寄る相手を、毎 tick 選び直す。条件から外れたら（指示・交戦・相手が遠い）null になる */
 function updateAutoClose(state: BattleState): void {
-  const claimed = new Set(
-    state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith as string),
-  );
   for (const u of state.units) {
-    u.closingOn = pickCloseTarget(u, hostilesOf(state, u), claimed, state.grid)?.uid ?? null;
+    u.closingOn = pickCloseTarget(u, hostilesOf(state, u), state.grid)?.uid ?? null;
   }
 }
 

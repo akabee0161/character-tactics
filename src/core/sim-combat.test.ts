@@ -58,7 +58,7 @@ function spawnEnemy(s: BattleState, defId: string, pos: Vec2, hp?: number): Unit
     statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
     goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
     windup: 0, pendingHit: null,
-    ai: { def: { kind: 'aggressive' }, mode: 'idle', targetUid: null, home: { ...pos }, spottedAt: null },
+    ai: { def: { kind: 'aggressive' }, mode: 'idle', alerted: false, targetUid: null, home: { ...pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
     seenDefIds: [], lastHitBy: null, damagedBy: [],
   };
@@ -288,8 +288,8 @@ describe('撃破と撤退', () => {
     expect(s.events).toContainEqual({
       type: 'unitFled', uid: e.uid, defId: 'garum', byUid: roran.uid, byDefId: 'roran',
     });
-    // 撃破報酬は入らないが、撤退までに当てた一撃ぶんの hitXp は入る
-    expect(roran.xp).toBe(s.reg.growth.hitXp);
+    // 撃破報酬は入らないが、撤退までに当てた一撃ぶんの hitXp と、ガルムの反撃を 1 回受けたぶんの damagedXp は入る
+    expect(roran.xp).toBe(s.reg.growth.hitXp + s.reg.growth.damagedXp);
   });
 
   it('味方は HP 0 でたいきゃくし、交戦が解除される', () => {

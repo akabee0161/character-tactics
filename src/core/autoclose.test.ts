@@ -31,27 +31,22 @@ describe('pickCloseTarget', () => {
   it('64px 以内で最寄りの敵を返す', () => {
     const near = unit({ uid: 'e1', side: 'enemy', pos: { x: 98, y: 48 } });   // 50px
     const nearer = unit({ uid: 'e2', side: 'enemy', pos: { x: 48, y: 88 } }); // 40px
-    expect(pickCloseTarget(self, [near, nearer], new Set(), OPEN)?.uid).toBe('e2');
+    expect(pickCloseTarget(self, [near, nearer], OPEN)?.uid).toBe('e2');
   });
 
   it('64px より遠ければ null', () => {
     const far = unit({ uid: 'e1', side: 'enemy', pos: { x: 120, y: 48 } }); // 72px
-    expect(pickCloseTarget(self, [far], new Set(), OPEN)).toBeNull();
-  });
-
-  it('ほかのユニットの交戦相手になっている敵は選ばない', () => {
-    const e = unit({ uid: 'e1', side: 'enemy', pos: { x: 98, y: 48 } });
-    expect(pickCloseTarget(self, [e], new Set(['e1']), OPEN)).toBeNull();
+    expect(pickCloseTarget(self, [far], OPEN)).toBeNull();
   });
 
   it('壁ごしの敵は選ばない', () => {
     const walled = makeGrid(32, ['..#.......', '..#.......', '..#.......']);
     const e = unit({ uid: 'e1', side: 'enemy', pos: { x: 104, y: 48 } }); // 56px。間に壁
-    expect(pickCloseTarget(self, [e], new Set(), walled)).toBeNull();
+    expect(pickCloseTarget(self, [e], walled)).toBeNull();
   });
 
   it('詰め寄れない味方なら null', () => {
     const e = unit({ uid: 'e1', side: 'enemy', pos: { x: 98, y: 48 } });
-    expect(pickCloseTarget(unit({ pos: { x: 48, y: 48 }, attack: 'bow' }), [e], new Set(), OPEN)).toBeNull();
+    expect(pickCloseTarget(unit({ pos: { x: 48, y: 48 }, attack: 'bow' }), [e], OPEN)).toBeNull();
   });
 });

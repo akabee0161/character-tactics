@@ -2,7 +2,7 @@ import type { Registry } from '../engine/registry';
 import type { CharProgress, StatBonus } from '../core/types';
 
 export const SAVE_KEY = 'character-tactics/save';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export type StorageLike = {
   getItem(key: string): string | null;

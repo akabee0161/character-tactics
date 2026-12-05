@@ -1,4 +1,4 @@
-/**
+;/**
  * ステージの難易度を測るボットと、通しの実行・集計（純ロジック。window などには触れない）。
  *
  * ボットの動かし方（のちに表の数字を読む人のため）。「敵を全部倒してからゴールへ」:
@@ -31,7 +31,8 @@
  *   開始位置で待つ（近接の自動の詰め寄りだけはゲームのとおり働く）。技は canUseSkill が真なら出し、needsDest のものは
  *   ゴールへの向きに、技の届く距離（maxCells）で止めた点を dest にする。ただし敵が RUSH_SKILL_NEAR 以内にいるか交戦中になるまで取っておく
  *   （戦闘の開始から使えない時間 startCooldown の間は canUseSkill が偽）。
- * - 突っ込み（walker・flyer・gau）で勝つ割合が RUSH_MAX を超えたら帯の外。all は「急ぎ」で、速さの目安の時間を測るだけ。
+ * - 突っ込み（walker・flyer・gau）の勝つ割合と、急ぎ（all）の時間は、表に出すだけで帯の判定には使わない（2026-12-05 依頼者。
+ *   見張りが一度見つけたら追い続ける仕様になり、足止めの壁が前提でなくなった）。
  * 通し・集計の決まりは各関数のコメントを参照。
  */
 import { skillParam } from '../engine/registry';
@@ -62,8 +63,6 @@ export const GOAL_ALERT_MARGIN = 14;
 export const GROWN_LEVEL_BOOST = 3;
 /** 突っ込み・急ぎを測る通しのシード（1..RUSH_SEEDS）。通しの全シードで測ると時間がかかるため */
 export const RUSH_SEEDS = 10;
-/** 突っ込み（歩き・飛行・ガウ）で勝ってよい割合の上限（％）。超えたら帯の外 */
-export const RUSH_MAX = 10;
 /** 突っ込む仲間が行き先の要る技を出す、敵との距離（px）。これより遠いあいだは技を取っておく */
 export const RUSH_SKILL_NEAR = 40;
 
@@ -346,8 +345,6 @@ export function runBattle(reg: Registry, stage: StageDef, party: PartyProgress, 
 export type RushKind = 'walker' | 'flyer' | 'gau' | 'all';
 /** 測る順（playThrough のシードの i もこの順） */
 export const RUSH_KINDS: readonly RushKind[] = ['walker', 'flyer', 'gau', 'all'];
-/** RUSH_MAX と比べる種類（all は急ぎの時間を測るだけ） */
-const RUSH_JUDGED: readonly RushKind[] = ['walker', 'flyer', 'gau'];
 
 /** 走らせる仲間（いなければ空）。walker・flyer・gau は 1 人、all は生きている全員 */
 export function pickRushers(state: BattleState, kind: RushKind): Unit[] {
@@ -545,14 +542,14 @@ export function measure(reg: Registry, seeds: number): StageStat[] {
 export const TARGET_BANDS: Record<string, [number, number]> = {
   stage1: [95, 100],
   stage2: [95, 100],
-  stage3: [45, 70],
-  stage4: [90, 100],
-  stage5: [85, 100],
-  stage6: [80, 100],
-  stage7: [75, 95],
-  stage8: [70, 90],
-  stage9: [65, 85],
-  stage10: [60, 80],
+  stage3: [90, 100],
+  stage4: [85, 100],
+  stage5: [80, 100],
+  stage6: [75, 95],
+  stage7: [70, 90],
+  stage8: [65, 85],
+  stage9: [60, 80],
+  stage10: [45, 70],
 };
 
 /** 育てた場合の目標の帯（％、全ステージ共通） */
@@ -571,21 +568,9 @@ export function isOutOfBandGrown(s: StageStat): boolean {
   return outside(s.grownRate, GROWN_BAND);
 }
 
-/**
- * 突っ込みの帯の外を見ないステージ。ステージ 1 はチュートリアルで、敵が 3 体・15 マス幅の開けた野原のため壁が作れず、
- * 突っ込みが 100% 勝つ。依頼者が例外にすると決めた（2026-11-19）
- */
-export const RUSH_EXEMPT: readonly string[] = ['stage1'];
-
-/** 突っ込み（歩き・飛行・ガウ）のどれかで、勝った割合が RUSH_MAX を超えたか（all は見ない。RUSH_EXEMPT のステージは見ない） */
-export function isOutOfBandRush(s: StageStat): boolean {
-  if (RUSH_EXEMPT.includes(s.stageId)) return false;
-  return RUSH_JUDGED.some((k) => (s.rushRates[k] ?? 0) > RUSH_MAX);
-}
-
-/** 通し・育てた・突っ込みのどれかが帯の外か */
+/** 通し・育てたのどれかが帯の外か（突っ込みは見ない） */
 export function isOutOfBand(s: StageStat): boolean {
-  return isOutOfBandThrough(s) || isOutOfBandGrown(s) || isOutOfBandRush(s);
+  return isOutOfBandThrough(s) || isOutOfBandGrown(s);
 }
 
 export function formatTable(stats: StageStat[]): string {
@@ -598,7 +583,7 @@ export function formatTable(stats: StageStat[]): string {
   for (const s of stats) {
     const band = TARGET_BANDS[s.stageId];
     const flags = [
-      isOutOfBandThrough(s) ? '帯の外(通し)' : '', isOutOfBandGrown(s) ? '帯の外(育てた)' : '', isOutOfBandRush(s) ? '帯の外(突っ込み)' : '',
+      isOutOfBandThrough(s) ? '帯の外(通し)' : '', isOutOfBandGrown(s) ? '帯の外(育てた)' : '',
     ].filter((x) => x);
     lines.push(
       `| ${s.stageId} | ${s.name} | ${s.reached} | ${s.firstTryRate.toFixed(1)} | ${band ? `${band[0]}〜${band[1]}` : '-'}`

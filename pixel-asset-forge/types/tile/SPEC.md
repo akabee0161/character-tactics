@@ -55,33 +55,33 @@
 - 出入口 `door_closed` `stairs_up` `stairs_down`
 - 調度 `throne` `pillar` `brazier` `bookshelf`
 
-### 川原（4点。character-tactics の stage4）
+### 川原（4点。character-tactics の stage3）
 
 - 地面 `gravel` `gravel_wet`（水際の濡れた砂利）
 - 水 `water`（深い川）`ford`（浅瀬。歩ける）
 
-### 石切り場（`cliff`、`stone_block_*`、`village_gravel_*`。stage6）
+### 石切り場（`cliff`、`stone_block_*`、`village_gravel_*`。stage5）
 
 - 岩壁 `cliff`（16px。端でつながる）
 - 切り出した石の山 `stone_block`（32px のセット。砂利の上、3 段に積んだ石）
 - 村を砂利の地面に置いた `village_gravel`（`village` の草を砂利の色に替えただけ。家は同じ）
 
-### 城壁（stage2・stage10）
+### 城壁（stage2・stage9）
 
 - 見張り台 `tower_top`（胸壁と見張りの床）`tower_front`（狭間のある正面）
 - 閉じた大きな門 `gate_door`（板と鉄の帯）`gate_door_l` `gate_door_r`（左右の石の枠付き）。4 マスを 左・中・中・右 で並べる
 - 壁そのものは城内の `wall_top`（天面）と `wall_face`（正面）を使う
 
-### 関所（stage8）
+### 関所（stage7）
 
 - 外柵 `palisade`（16px）、番小屋の屋根 `house_roof` と壁 `house_wall`（16px）
 - 柵の 1 マス `fence_post`、番小屋の `house_door` `house_window`（32px のセット）
 
-### 野営地（stage9）
+### 野営地（stage8）
 
 - テント `tent`、たき火 `campfire`、ランプ `lamp`（32px のセット、踏み固めた地面 `dirt` の上）
 
-### 塔と城内の物（stage7・stage3）
+### 塔と城内の物（stage6・stage10）
 
 - `candelabra`（燭台）`magic_circle`（魔法陣。歩ける）`altar_top` `altar_front`（祭壇。16px）
 - 城内の物の 32px 版 `carpet`（絨毯の帯）`pillar`（柱）`throne_hall`（玉座）

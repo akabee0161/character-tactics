@@ -409,7 +409,7 @@ describe('出撃メンバーと開始位置', () => {
 
 describe('出撃の一覧を渡した戦いの状態', () => {
   const reg = testRegistry();
-  const stage9 = reg.stages.find((s) => s.id === 'stage9')!;
+  const stage8 = reg.stages.find((s) => s.id === 'stage8')!;
   const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13'];
   const party = () => ({ units: {}, members: M9, claimed: [] as string[] });
   const players = (s: BattleState) => s.units.filter((u) => u.side === 'player');
@@ -426,34 +426,34 @@ describe('出撃の一覧を渡した戦いの状態', () => {
   };
 
   it('出撃の一覧を渡すと、その仲間だけが候補の並びで場に出る', () => {
-    const s = createBattleState(reg, stage9, party(), 1,
+    const s = createBattleState(reg, stage8, party(), 1,
       ['ally13', 'roran', 'ally12', 'ines', 'ally06', 'ally11', 'ally10', 'mist']);
     expect(playerDefIds(s)).toEqual(['roran', 'ines', 'mist', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13']);
   });
   it('一覧の 9 人目以降・候補にいない ID は場に出ない', () => {
-    const s = createBattleState(reg, stage9, party(), 1,
+    const s = createBattleState(reg, stage8, party(), 1,
       ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ghost']);
     expect(playerDefIds(s)).toEqual(['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally12']);
   });
   it('一覧を渡さないときは今の自動の 8 人', () => {
-    expect(playerDefIds(createBattleState(reg, stage9, party(), 1)))
-      .toEqual(initialSortie(reg, stage9, M9, []));
+    expect(playerDefIds(createBattleState(reg, stage8, party(), 1)))
+      .toEqual(initialSortie(reg, stage8, M9, []));
   });
   it('開始時の加入を外しても加入の記録は残る', () => {
-    const s = createBattleState(reg, stage9, party(), 1,
+    const s = createBattleState(reg, stage8, party(), 1,
       ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally12']);
     expect(s.joined).toContain('ally14');
-    expect(s.benchedRecruits).toEqual([{ defId: 'ally14', level: stage9.joins[0]!.level }]);
+    expect(s.benchedRecruits).toEqual([{ defId: 'ally14', level: stage8.joins[0]!.level }]);
   });
   it('membersBefore に加入済みの仲間が入る', () => {
-    expect(createBattleState(reg, stage9, party(), 1).membersBefore.has('ally13')).toBe(true);
+    expect(createBattleState(reg, stage8, party(), 1).membersBefore.has('ally13')).toBe(true);
   });
   it('残した仲間は置いた場所のまま、入れた仲間は空いた開始位置に重ならずに出る', () => {
-    const first = createBattleState(reg, stage9, party(), 1);
+    const first = createBattleState(reg, stage8, party(), 1);
     // 配置できる位置として、最初の状態のロランとイネスの位置を入れ替える
     const kept = new Map([['roran', { ...posOf(first, 'ines') }], ['ines', { ...posOf(first, 'roran') }]]);
-    const chosen = initialSortie(reg, stage9, M9, ['ally12', 'ally10']);
-    const s = rebuildForSortie(reg, stage9, party(), 1, chosen, kept);
+    const chosen = initialSortie(reg, stage8, M9, ['ally12', 'ally10']);
+    const s = rebuildForSortie(reg, stage8, party(), 1, chosen, kept);
     expect(posOf(s, 'roran')).toEqual(kept.get('roran'));
     expect(posOf(s, 'ines')).toEqual(kept.get('ines'));
     for (const u of players(s)) expect(canPlaceAt(s.stage, s.grid, u.pos)).toBe(true);
@@ -463,17 +463,17 @@ describe('出撃の一覧を渡した戦いの状態', () => {
 
 describe('freeStartSpot', () => {
   const reg = testRegistry();
-  const stage9 = reg.stages.find((s) => s.id === 'stage9')!;
-  const grid = createBattleState(reg, stage9, { units: {}, members: [], claimed: [] }, 1).grid;
+  const stage8 = reg.stages.find((s) => s.id === 'stage8')!;
+  const grid = createBattleState(reg, stage8, { units: {}, members: [], claimed: [] }, 1).grid;
 
   it('開始位置の先頭 16 か所がすべて塞がれていても、空いている位置を探す', () => {
-    const placed = startPositions(stage9, grid, MAX_PARTY * 2);
-    const spot = freeStartSpot(stage9, grid, placed);
+    const placed = startPositions(stage8, grid, MAX_PARTY * 2);
+    const spot = freeStartSpot(stage8, grid, placed);
     expect(spot).not.toBeNull();
-    expect(canPlaceAt(stage9, grid, spot!)).toBe(true);
+    expect(canPlaceAt(stage8, grid, spot!)).toBe(true);
     for (const p of placed) expect(Math.hypot(p.x - spot!.x, p.y - spot!.y)).toBeGreaterThanOrEqual(32);
   });
   it('何も置かれていなければ、最初の開始位置を返す', () => {
-    expect(freeStartSpot(stage9, grid, [])).toEqual(stage9.placement.starts[0]);
+    expect(freeStartSpot(stage8, grid, [])).toEqual(stage8.placement.starts[0]);
   });
 });

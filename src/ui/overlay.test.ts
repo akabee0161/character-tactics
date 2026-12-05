@@ -47,7 +47,7 @@ describe('closeOverlay', () => {
 
 describe('出撃の一覧', () => {
   const reg = testRegistry();
-  const stage = reg.stages.find((s) => s.id === 'stage9')!;
+  const stage = reg.stages.find((s) => s.id === 'stage8')!;
   const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13'];
   const candidates = sortieCandidates(reg, stage, M9);
   const make = (chosen: string[], message: string | null = null): SortieOverlay =>

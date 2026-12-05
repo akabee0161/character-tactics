@@ -1,40 +1,42 @@
 {
   "id": "stage3",
-  "order": 100,
-  "name": "ガルムの最後",
+  "order": 30,
+  "name": "川原の渡し",
   "cell": 32,
   "mapRows": [
-    "tttttttStttttttt",
-    "t......c.......t",
-    "t......c.......t",
-    "t......c.......t",
-    "t......c.......t",
-    "t.ttt..c..tttt.t",
-    "t.www..c..wwww.t",
-    "t......c.......t",
-    "t......c.......t",
-    "t.P....c.....P.t",
-    "t......c.......t",
-    "t......c.......t",
-    "t......c.......t",
-    "ttttt..ctttt...t",
-    "twwww..cwwww...t",
-    "t......c.......t",
-    "t.P....c.....P.t",
-    "t......c.......t",
-    "t......c.......t",
-    "t......c.......t",
-    "t......c.......t",
-    "t......c.......t",
-    "tttttttttttttttt"
+    "TTTTTTTTTTTTTTTT",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "TRRR.......RRRRT",
+    "TRRR.......RRRRT",
+    "T..............T",
+    "TpVppppppppppppT",
+    "TPPPPPPPPPPPPPPT",
+    "~~~~~ssss~~~~~~~",
+    "~~~~~ssss~~~~~~~",
+    "TPPPPPPPPPPPPPPT",
+    "TppppppppppppppT",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "TTTTTTTTTTTTTTTT"
   ],
   "legend": {
-    "t": { "tile": "tile-wall-top.png", "walkable": false },
-    "w": { "tile": "tile-wall-face.png", "walkable": false },
-    ".": { "tile": "tile-floor-stone.png", "walkable": true },
-    "c": { "tile": "tile-carpet.png", "walkable": true },
-    "P": { "tile": "tile-pillar.png", "walkable": false },
-    "S": { "tile": "tile-throne-hall.png", "walkable": false }
+    ".": { "tile": "tile-plain.png", "walkable": true },
+    "T": { "tile": "tile-tree.png", "walkable": false },
+    "R": { "tile": "tile-rock.png", "walkable": false },
+    "p": { "tile": "tile-gravel.png", "walkable": true },
+    "P": { "tile": "tile-gravel-wet.png", "walkable": true },
+    "~": { "tile": "tile-water.png", "walkable": false },
+    "s": { "tile": "tile-ford.png", "walkable": true },
+    "V": { "tile": "tile-village.png", "walkable": false }
   },
   "placement": {
     "minY": 528,
@@ -45,34 +47,33 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 16,
-  "parTimes": { "gold": 15, "silver": 34, "bronze": 60 },
+  "enemyLevel": 2,
+  "parTimes": { "gold": 18, "silver": 24, "bronze": 36 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
-    { "defId": "garum",      "pos": { "x": 240, "y": 112 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi-3", "pos": { "x": 176, "y": 208 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi", "pos": { "x": 304, "y": 208 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi-2", "pos": { "x": 240, "y": 240 }, "ai": { "kind": "aggressive" } },
-    { "defId": "tatemochi", "pos": { "x": 172, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 172, "y": 432 }, "leash": 2, "sightRange": 140 } },
-    { "defId": "tatemochi-2", "pos": { "x": 396, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 396, "y": 432 }, "leash": 2, "sightRange": 140 } },
-    { "defId": "tatemochi", "pos": { "x": 196, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 196, "y": 432 }, "leash": 2, "sightRange": 140 } },
-    { "defId": "majinaishi", "pos": { "x": 420, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 420, "y": 432 }, "leash": 2, "sightRange": 140 } },
-    { "defId": "majinaishi-3", "pos": { "x": 220, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 220, "y": 432 }, "leash": 2, "sightRange": 140 } },
-    { "defId": "majinaishi-2", "pos": { "x": 444, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 444, "y": 432 }, "leash": 2, "sightRange": 140 } },
-    { "defId": "majinaishi", "pos": { "x": 244, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 244, "y": 432 }, "leash": 2, "sightRange": 140 } },
-    { "defId": "majinaishi-3", "pos": { "x": 468, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 468, "y": 432 }, "leash": 2, "sightRange": 140 } }
-  ],
-  "spawners": [
-    { "defId": "narazumono", "pos": { "x": 80, "y": 80 }, "firstAfter": 15, "every": 12, "total": 4 }
+    { "defId": "narazumono-8", "pos": { "x": 208, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 100 } },
+    { "defId": "narazumono-9", "pos": { "x": 240, "y": 400 }, "ai": { "kind": "sentry", "sightRange": 100 } },
+    { "defId": "yumihei",    "pos": { "x": 176, "y": 272 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "yumihei-2",    "pos": { "x": 272, "y": 272 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "tatemochi-2",  "pos": { "x": 240, "y": 144 }, "ai": { "kind": "aggressive" } },
+    { "defId": "narazumono-10", "pos": { "x": 336, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 100 } },
+    { "defId": "tatemochi",  "pos": { "x": 144, "y": 320 }, "ai": { "kind": "sentry", "sightRange": 110 } },
+    { "defId": "yumihei-3",    "pos": { "x": 336, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "yumihei",    "pos": { "x": 144, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "narazumono-12", "pos": { "x": 336, "y": 320 }, "ai": { "kind": "sentry", "sightRange": 110 } }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
-  "defeat": [{ "type": "unitLost", "defIds": ["roran", "mist"] }],
+  "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
-    { "speaker": "garum", "text": "暴れまわってくれたな。\nしかしそれもここで終わりだ！" },
-    { "speaker": "roran", "text": "お前こそ、ここで終わりだ！" }
+    { "text": "川の音が近づいてきた。" },
+    { "speaker": "gau", "text": "川を渡れる場所は\nひとつしかないみたいだ" },
+    { "speaker": "ines", "text": "向こう岸に弓を持った敵がいるわ。\n一気に近づいて倒しましょう。" }
   ],
   "outro": [
-    { "speaker": "garum", "text": "……まさか、\nきさまらに敗れるとは" },
-    { "text": "ゲームクリア！おめでとう！" }
+    { "speaker": "roran", "text": "みんな無事だね。" },
+    { "text": "川を越えて一行は先に進む。" }
+  ],
+  "villages": [
+    {"id": "v1", "col": 2, "row": 9, "npc": "npc02", "talk": [{"speaker": "npc02", "text": "川の 向こうの 敵に こまって いるんだ。"}, {"speaker": "npc02", "text": "村に 槍の うまい 子が いるよ。 会って いくかい？"}, {"speaker": "$visitor", "text": "会ってみます。"}], "effect": {"type": "recruit", "unitId": "ally07", "level": 3, "talk": [{"speaker": "ally07", "text": "村まで 来てくれて ありがとう。\nこの 槍で 力を 貸すよ"}, {"text": "{ally07}が 仲間に 加わった！"}]}}
   ]
 }
