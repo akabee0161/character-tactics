@@ -974,5 +974,29 @@
   "heather_pale_base": {
     "hex": "#cbc4d9",
     "note": "ガウの襟の灰色"
+  },
+  "gunmetal_hi": {
+    "hex": "#66738a",
+    "note": "ガルムの黒に近い鋼の明（顔の #4f5a6b を明るくした）。probe_colors.py で輪郭・肌・盾・剣・互いと測った（HARD 0 件。盾の面 shield_steel_base と WARN）"
+  },
+  "gunmetal_base": {
+    "hex": "#4f5a6b",
+    "note": "ガルムの黒に近い鋼の中（顔の #4f5a6b）。probe_colors.py で測った（HARD 0 件。shield_steel_shadow と WARN）"
+  },
+  "gunmetal_shadow": {
+    "hex": "#2b313d",
+    "note": "ガルムの黒に近い鋼の暗（顔の #17191e と #4f5a6b の間）。probe_colors.py で測った（HARD 0 件。clothes_dark_shadow と WARN）"
+  },
+  "vermilion_hi": {
+    "hex": "#f06a63",
+    "note": "ガルムの赤い筋の明（顔の #e54a4b を明るくした）。probe_colors.py で測った（HARD 0 件）"
+  },
+  "vermilion_base": {
+    "hex": "#e54a4b",
+    "note": "ガルムの赤い筋の中（顔の #e54a4b）。probe_colors.py で測った（HARD 0 件）"
+  },
+  "vermilion_shadow": {
+    "hex": "#8f3340",
+    "note": "ガルムの赤い筋の暗（顔の #593239 より明るく）。probe_colors.py で測った（HARD 0 件）"
   }
 }
