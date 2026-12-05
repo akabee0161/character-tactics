@@ -574,11 +574,15 @@ describe('AI の くみこみ', () => {
 
   it('guard は一度見つけたら、leash を超えても追い続ける', () => {
     const post = { x: 300, y: 240 };
+    // post に置いて始める。動かなければ post からの距離は 0 のままで、標的との距離も縮まらない
     const { state, e } = withAi(
-      { kind: 'guard', post, leash: 40, sightRange: 600 }, { x: 400, y: 240 },
+      { kind: 'guard', post, leash: 40, sightRange: 600 }, post,
     );
+    const target = state.units.find((u) => u.side === 'player')!;
+    const before = distance(e.pos, target.pos);
     for (let i = 0; i < 300; i++) step(state, [], 1 / 60);
     expect(distance(e.pos, post)).toBeGreaterThan(40);
+    expect(distance(e.pos, target.pos)).toBeLessThan(before);
   });
 
   it('ai の mode が じょうたいに かきもどされる', () => {
