@@ -153,19 +153,12 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
     if (!target || target.retired || distance(u.pos, target.pos) > u.range + RANGE_EPS) u.engagedWith = null;
   }
 
-  // 敵が味方を狙うときは、1ユニットにつき交戦相手は1体（すでに誰かの相手になっている味方は選ばれない。
-  // 足止めの壁が成り立つ決まり）。味方が敵を狙うときはこの制限が無く、何人でも同じ敵を攻撃できる
-  const claimed = new Set(
-    state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith as string),
-  );
-
+  // 交戦相手は、すでにほかのユニットが交戦している相手でも選べる（何人でも同じ相手を攻撃できる）
   // 成立。直前の move コマンドで交戦を解いたユニットは、その tick では再成立させない
   // （まだ位置が動く前なので、そのままだと即座に再交戦してしまう）
   for (const u of state.units) {
     if (u.retired || !u.combat || u.engagedWith !== null || movedThisTick.has(u.uid)) continue;
-    const hostiles = hostilesOf(state, u);
-    const available = u.side === 'player' ? hostiles : hostiles.filter((h) => !claimed.has(h.uid));
-    const target = nearestWithin(u.pos, available, u.range + RANGE_EPS);
+    const target = nearestWithin(u.pos, hostilesOf(state, u), u.range + RANGE_EPS);
     if (!target) continue;
 
     u.engagedWith = target.uid;
@@ -173,7 +166,6 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
     u.attackCooldown = effectiveInterval(
       u.attackInterval, u.attack, hasThreatWithinMelee(u.pos, hostilesOf(state, u)),
     );
-    claimed.add(target.uid);
     const firstMeeting = !u.seenDefIds.includes(target.kindId);
     if (firstMeeting) u.seenDefIds.push(target.kindId);
     state.events.push({

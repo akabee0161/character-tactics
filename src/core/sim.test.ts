@@ -484,13 +484,15 @@ describe('ユニット型の とうごう', () => {
     expect(p.goalPos).toEqual(dest);
   });
 
-  it('敵が味方を狙うときは、1人につき交戦する敵は1体', () => {
-    const { state } = fresh();
-    beginBattle(state);
-    for (let i = 0; i < 300; i++) step(state, [], 1 / 60);
-    const after = state.units
-      .filter((u) => u.side === 'enemy' && u.engagedWith !== null).map((u) => u.engagedWith!);
-    expect(new Set(after).size).toBe(after.length);
+  it('敵も、すでにほかの敵が交戦している味方を攻撃できる（何人でも同じ味方を攻撃できる）', () => {
+    const { state: s } = fresh();
+    for (const u of s.units) if (u.side === 'player') u.pos = { x: 16, y: 300 };
+    unitOf(s, 'roran').pos = { x: 100, y: 80 };
+    const a = spawnEnemy(s, 'narazumono', { x: 110, y: 80 });
+    const b = spawnEnemy(s, 'narazumono', { x: 100, y: 90 });
+    step(s, [], 0.1);
+    expect(a.engagedWith).toBe(unitOf(s, 'roran').uid);
+    expect(b.engagedWith).toBe(unitOf(s, 'roran').uid);
   });
 
   it('味方は、すでにほかの味方が交戦している敵も攻撃できる（何人でも同じ敵を攻撃できる）', () => {
