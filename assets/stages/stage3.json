@@ -45,8 +45,8 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 16,
-  "parTimes": { "gold": 15, "silver": 34, "bronze": 60 },
+  "enemyLevel": 20,
+  "parTimes": { "gold": 33, "silver": 44, "bronze": 65 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "garum",      "pos": { "x": 240, "y": 112 }, "ai": { "kind": "aggressive" } },
@@ -59,8 +59,7 @@
     { "defId": "majinaishi", "pos": { "x": 420, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 420, "y": 432 }, "leash": 2, "sightRange": 140 } },
     { "defId": "majinaishi-3", "pos": { "x": 220, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 220, "y": 432 }, "leash": 2, "sightRange": 140 } },
     { "defId": "majinaishi-2", "pos": { "x": 444, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 444, "y": 432 }, "leash": 2, "sightRange": 140 } },
-    { "defId": "majinaishi", "pos": { "x": 244, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 244, "y": 432 }, "leash": 2, "sightRange": 140 } },
-    { "defId": "majinaishi-3", "pos": { "x": 468, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 468, "y": 432 }, "leash": 2, "sightRange": 140 } }
+    { "defId": "narazumono", "pos": { "x": 244, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 244, "y": 432 }, "leash": 2, "sightRange": 140 } }
   ],
   "spawners": [
     { "defId": "narazumono", "pos": { "x": 80, "y": 80 }, "firstAfter": 15, "every": 12, "total": 4 }

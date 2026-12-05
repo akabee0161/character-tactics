@@ -47,8 +47,8 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 3,
-  "parTimes": { "gold": 10, "silver": 19, "bronze": 30 },
+  "enemyLevel": 2,
+  "parTimes": { "gold": 18, "silver": 24, "bronze": 36 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "narazumono-8", "pos": { "x": 208, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 100 } },
@@ -59,7 +59,6 @@
     { "defId": "narazumono-10", "pos": { "x": 336, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 100 } },
     { "defId": "tatemochi",  "pos": { "x": 144, "y": 320 }, "ai": { "kind": "sentry", "sightRange": 110 } },
     { "defId": "yumihei-3",    "pos": { "x": 336, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 130 } },
-    { "defId": "narazumono-11", "pos": { "x": 144, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 100 } },
     { "defId": "yumihei",    "pos": { "x": 144, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 130 } },
     { "defId": "narazumono-12", "pos": { "x": 336, "y": 320 }, "ai": { "kind": "sentry", "sightRange": 110 } }
   ],
