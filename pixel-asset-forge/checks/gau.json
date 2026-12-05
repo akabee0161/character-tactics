@@ -2,22 +2,83 @@
   "unit": "gau",
   "compose": "compose/gau.json",
   "body": "male",
-  "head_chars": "efMN",
+  "head_chars": "",
   "items": "stlmn",
   "parts": {
-    "dagger": {"weapon": true, "blade": "st", "moves": true},
-    "dagger_hand": {"fist": true, "grips": "dagger", "fist_sizes": ["3x2", "2x2"], "moves": true},
-    "free_hand": {"fist": true, "fist_sizes": ["2x2"]}
+    "eye_E0": {
+      "eye": true
+    },
+    "cloth_gau": {},
+    "hair_gau": {
+      "head": true
+    },
+    "head_gau": {
+      "head": true
+    },
+    "dagger": {
+      "weapon": true,
+      "blade": "st",
+      "moves": true
+    },
+    "dagger_hand": {
+      "fist": true,
+      "grips": "dagger",
+      "fist_sizes": [
+        "3x2",
+        "2x2"
+      ],
+      "moves": true
+    },
+    "free_hand": {
+      "fist": true,
+      "fist_sizes": [
+        "2x2"
+      ]
+    }
   },
   "orders": {
-    "down": ["CORE", "dagger", "dagger_hand", "free_hand"],
-    "up": ["dagger", "dagger_hand", "free_hand", "CORE"],
-    "left": ["dagger", "dagger_hand", "CORE", "free_hand"],
-    "right": ["free_hand", "CORE", "dagger", "dagger_hand"]
+    "down": [
+      "CORE",
+      "eye_E0",
+      "cloth_gau",
+      "head_gau",
+      "hair_gau",
+      "dagger",
+      "dagger_hand",
+      "free_hand"
+    ],
+    "up": [
+      "dagger",
+      "dagger_hand",
+      "free_hand",
+      "CORE",
+      "cloth_gau",
+      "head_gau"
+    ],
+    "left": [
+      "dagger",
+      "dagger_hand",
+      "CORE",
+      "eye_E0",
+      "cloth_gau",
+      "head_gau",
+      "hair_gau",
+      "free_hand"
+    ],
+    "right": [
+      "free_hand",
+      "CORE",
+      "cloth_gau",
+      "head_gau",
+      "hair_gau",
+      "dagger",
+      "dagger_hand"
+    ]
   },
-  "eyes": {"down": {"x": [14, 17], "y": [11, 12]}, "up": null, "left": {"x": [14], "y": [11, 12]}, "right": null},
   "weapon_check": {
-    "depth": ["down"]
+    "depth": [
+      "down"
+    ]
   },
   "exceptions": []
 }
