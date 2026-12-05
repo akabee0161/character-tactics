@@ -384,36 +384,6 @@
     "kind": "weapon",
     "note": "ミストの杖の先の玉"
   },
-  "armor_blue_hi": {
-    "swatch": "cloak_dark_hi",
-    "kind": "cloth",
-    "note": "ガルムの鎧の青い側（明）"
-  },
-  "armor_blue_base": {
-    "swatch": "cloak_dark_base",
-    "kind": "cloth",
-    "note": "ガルムの鎧の青い側（中）"
-  },
-  "armor_blue_shadow": {
-    "swatch": "cloak_dark_shadow",
-    "kind": "cloth",
-    "note": "ガルムの鎧の青い側（暗）"
-  },
-  "armor_rose_hi": {
-    "swatch": "skin_rose_shadow",
-    "kind": "cloth",
-    "note": "ガルムの鎧の赤い側（明）"
-  },
-  "armor_rose_base": {
-    "swatch": "skin_rose_deep",
-    "kind": "cloth",
-    "note": "ガルムの鎧の赤い側（中）"
-  },
-  "armor_rose_shadow": {
-    "swatch": "rose_dark",
-    "kind": "cloth",
-    "note": "ガルムの鎧の赤い側（暗）"
-  },
   "helm_steel_hi": {
     "swatch": "gunmetal_hi",
     "kind": "headgear",
