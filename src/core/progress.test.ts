@@ -18,6 +18,7 @@ describe('applyXp', () => {
     xpPerLevel: 12,
     enemyLevelXp: 2,
     hitXp: 1,
+    damagedXp: 1,
     healXp: 1,
     assistRatio: 0.5,
     clearXp: 10,

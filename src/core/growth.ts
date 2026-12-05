@@ -53,16 +53,18 @@ function awardXpTo(state: BattleState, uid: string, amount: number): void {
 
 /**
  * その tick のイベントを見て経験値を配る。
- * 命中・回復・撃破の3つが入り口で、撃破はとどめ役に全額、
+ * 命中（当てた側と受けた側）・回復・撃破の3つが入り口で、撃破はとどめ役に全額、
  * ダメージを与えた他の味方に assistRatio ぶんを配る
  */
 export function awardXpForEvents(state: BattleState): void {
-  const { hitXp, healXp, assistRatio } = state.reg.growth;
+  const { hitXp, damagedXp, healXp, assistRatio } = state.reg.growth;
   // 走査中に events へ levelUp が積まれるので、先にコピーを取る
   const events = [...state.events];
   for (const ev of events) {
     if (ev.type === 'hit') {
       awardXpTo(state, ev.sourceUid, hitXp);
+      // 攻撃を受けた味方にも少し入る（盾役が受けて育つ）。awardXpTo は味方にしか入れない
+      awardXpTo(state, ev.targetUid, damagedXp);
     } else if (ev.type === 'heal') {
       awardXpTo(state, ev.sourceUid, healXp);
     } else if (ev.type === 'unitDefeated') {

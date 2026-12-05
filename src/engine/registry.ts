@@ -30,7 +30,7 @@ export type Registry = {
  */
 const FALLBACK_GROWTH: GrowthDef = {
   maxLevel: 1, xpPerLevel: 1, enemyLevelXp: 0,
-  hitXp: 0, healXp: 0, assistRatio: 0, clearXp: 0,
+  hitXp: 0, damagedXp: 0, healXp: 0, assistRatio: 0, clearXp: 0,
 };
 
 /** 'assets/units/<id>.json' → '<id>' */

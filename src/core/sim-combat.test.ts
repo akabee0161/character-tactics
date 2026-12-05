@@ -288,8 +288,8 @@ describe('撃破と撤退', () => {
     expect(s.events).toContainEqual({
       type: 'unitFled', uid: e.uid, defId: 'garum', byUid: roran.uid, byDefId: 'roran',
     });
-    // 撃破報酬は入らないが、撤退までに当てた一撃ぶんの hitXp は入る
-    expect(roran.xp).toBe(s.reg.growth.hitXp);
+    // 撃破報酬は入らないが、撤退までに当てた一撃ぶんの hitXp と、ガルムの反撃を 1 回受けたぶんの damagedXp は入る
+    expect(roran.xp).toBe(s.reg.growth.hitXp + s.reg.growth.damagedXp);
   });
 
   it('味方は HP 0 でたいきゃくし、交戦が解除される', () => {

@@ -912,7 +912,7 @@ describe('validateStageDef: 敵は配置範囲より上', () => {
 describe('validateGrowthFile', () => {
   const raw = () => ({
     maxLevel: 30, xpPerLevel: 12, enemyLevelXp: 2,
-    hitXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10,
+    hitXp: 1, damagedXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10,
   });
 
   it('正しい形を読む', () => {
