@@ -9,7 +9,9 @@
       "eye": true
     },
     "cloth_gau": {},
-    "hair_gau": {},
+    "hair_gau": {
+      "head": true
+    },
     "head_gau": {
       "head": true
     },
