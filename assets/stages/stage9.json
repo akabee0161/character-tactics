@@ -49,12 +49,12 @@
     ]
   },
   "enemyLevel": 20,
-  "parTimes": { "gold": 27, "silver": 36, "bronze": 54 },
+  "parTimes": { "gold": 26, "silver": 35, "bronze": 53 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
-    { "defId": "tatemochi",  "pos": { "x": 176, "y": 160 }, "ai": { "kind": "aggressive" } },
+    { "defId": "majinaishi", "pos": { "x": 176, "y": 160 }, "ai": { "kind": "aggressive" } },
     { "defId": "majinaishi-3", "pos": { "x": 240, "y": 128 }, "ai": { "kind": "aggressive" } },
-    { "defId": "tatemochi-2",  "pos": { "x": 336, "y": 160 }, "ai": { "kind": "aggressive" } },
+    { "defId": "majinaishi", "pos": { "x": 336, "y": 160 }, "ai": { "kind": "aggressive" } },
     { "defId": "majinaishi-2", "pos": { "x": 432, "y": 288 }, "ai": { "kind": "aggressive" } },
     { "defId": "tatemochi", "pos": { "x": 44, "y": 96 }, "ai": { "kind": "guard", "post": { "x": 44, "y": 96 }, "leash": 2, "sightRange": 240 } },
     { "defId": "tatemochi-2", "pos": { "x": 80, "y": 96 }, "ai": { "kind": "guard", "post": { "x": 80, "y": 96 }, "leash": 2, "sightRange": 240 } },

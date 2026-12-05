@@ -46,12 +46,12 @@
     ]
   },
   "enemyLevel": 20,
-  "parTimes": { "gold": 33, "silver": 44, "bronze": 65 },
+  "parTimes": { "gold": 26, "silver": 35, "bronze": 52 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "garum",      "pos": { "x": 240, "y": 112 }, "ai": { "kind": "aggressive" } },
     { "defId": "majinaishi-3", "pos": { "x": 176, "y": 208 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi", "pos": { "x": 304, "y": 208 }, "ai": { "kind": "aggressive" } },
+    { "defId": "tatemochi-2", "pos": { "x": 304, "y": 208 }, "ai": { "kind": "aggressive" } },
     { "defId": "majinaishi-2", "pos": { "x": 240, "y": 240 }, "ai": { "kind": "aggressive" } },
     { "defId": "tatemochi", "pos": { "x": 172, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 172, "y": 432 }, "leash": 2, "sightRange": 140 } },
     { "defId": "tatemochi-2", "pos": { "x": 396, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 396, "y": 432 }, "leash": 2, "sightRange": 140 } },
@@ -62,7 +62,7 @@
     { "defId": "narazumono", "pos": { "x": 244, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 244, "y": 432 }, "leash": 2, "sightRange": 140 } }
   ],
   "spawners": [
-    { "defId": "narazumono", "pos": { "x": 80, "y": 80 }, "firstAfter": 15, "every": 12, "total": 4 }
+    { "defId": "narazumono", "pos": { "x": 80, "y": 80 }, "firstAfter": 15, "every": 12, "total": 3 }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran", "mist"] }],
