@@ -17,7 +17,7 @@ const GRID = makeGrid(32, [
 
 function unit(uid: string, x: number, y: number, def: AiDef | null, home = { x, y }): Unit {
   return {
-    uid, pos: { x, y }, retired: false, side: def ? 'enemy' : 'player',
+    uid, pos: { x, y }, retired: false, side: def ? 'enemy' : 'player', lastHitBy: null, damagedBy: [],
     ai: def ? { def, mode: 'idle', targetUid: null, home, spottedAt: null } : null,
   } as unknown as Unit;
 }
@@ -192,5 +192,68 @@ describe('aggressive: 飛行の相手', () => {
     const d = run('aggressive', self, [flyer, walker]);
     expect(d.mode).toBe('chase');
     expect(d.targetUid).toBe('p2');
+  });
+});
+
+describe('攻撃を受けたら動く', () => {
+  const shot = (self: Unit, uid: string) => { self.damagedBy = [uid]; self.lastHitBy = uid; };
+
+  it('sentry: 索敵範囲の外から撃たれても、撃った相手を追う', () => {
+    const self = unit('e1', 100, 48, { kind: 'sentry', sightRange: 100 });
+    const p = unit('p1', 400, 48, null);
+    shot(self, 'p1');
+    const d = run('sentry', self, [p]);
+    expect(d.mode).toBe('chase');
+    expect(d.targetUid).toBe('p1');
+  });
+
+  it('sentry: 壁ごしに撃たれても追う', () => {
+    const self = unit('e1', 112, 48, { kind: 'sentry', sightRange: 100 });
+    const p = unit('p1', 112, 144, null);
+    shot(self, 'p1');
+    expect(run('sentry', self, [p]).mode).toBe('chase');
+  });
+
+  it('guard: leash を超えていても、撃った相手を追う', () => {
+    const self = unit('e1', 240, 48, { kind: 'guard', post: { x: 100, y: 48 }, leash: 120, sightRange: 100 });
+    const p = unit('p1', 400, 48, null);
+    shot(self, 'p1');
+    expect(run('guard', self, [p]).targetUid).toBe('p1');
+  });
+
+  it('撃った相手が倒れたら、元の動き（post へ戻る）に戻る', () => {
+    const self = unit('e1', 240, 48, { kind: 'guard', post: { x: 100, y: 48 }, leash: 120, sightRange: 100 });
+    const p = unit('p1', 400, 48, null);
+    p.retired = true;
+    shot(self, 'p1');
+    expect(run('guard', self, [p]).mode).toBe('return');
+  });
+
+  it('最後に撃った相手が倒れていれば、ほかに撃った相手を追う', () => {
+    const self = unit('e1', 100, 48, { kind: 'sentry', sightRange: 100 });
+    const dead = unit('p1', 140, 48, null);
+    dead.retired = true;
+    const alive = unit('p2', 300, 48, null);
+    self.damagedBy = ['p2', 'p1'];
+    self.lastHitBy = 'p1';
+    expect(run('sentry', self, [dead, alive]).targetUid).toBe('p2');
+  });
+});
+
+describe('飛行の仲間（歩けないマスの上）は追わない', () => {
+  it('sentry: 歩けないマスの上の相手には反応せず、歩ける相手を選ぶ', () => {
+    const self = unit('e1', 100, 48, { kind: 'sentry', sightRange: 200 });
+    const flyer = unit('fly', 112, 112, null);   // y=3 の壁の上（歩けない）
+    const walker = unit('p1', 180, 48, null);
+    expect(run('sentry', self, [flyer, walker]).targetUid).toBe('p1');
+    expect(run('sentry', self, [flyer]).mode).toBe('idle');
+  });
+
+  it('撃ってきた相手が飛行の仲間なら追わない（経路が無く止まるため）', () => {
+    const self = unit('e1', 100, 48, { kind: 'sentry', sightRange: 100 });
+    const flyer = unit('fly', 112, 112, null);
+    self.damagedBy = ['fly'];
+    self.lastHitBy = 'fly';
+    expect(run('sentry', self, [flyer]).mode).toBe('idle');
   });
 });
