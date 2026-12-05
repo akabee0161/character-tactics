@@ -460,9 +460,9 @@
     "note": "ガルムの盾の鋼（暗）"
   },
   "shield_emblem": {
-    "swatch": "skin_rose_deep",
+    "swatch": "vermilion_base",
     "kind": "shield",
-    "note": "ガルムの盾の紋（赤紫）"
+    "note": "ガルムの盾の紋（兜の赤と同じ色）"
   },
   "hair_auburn_hi": {
     "swatch": "auburn_hi",
