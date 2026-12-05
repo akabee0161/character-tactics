@@ -384,65 +384,35 @@
     "kind": "weapon",
     "note": "ミストの杖の先の玉"
   },
-  "armor_blue_hi": {
-    "swatch": "cloak_dark_hi",
-    "kind": "cloth",
-    "note": "ガルムの鎧の青い側（明）"
-  },
-  "armor_blue_base": {
-    "swatch": "cloak_dark_base",
-    "kind": "cloth",
-    "note": "ガルムの鎧の青い側（中）"
-  },
-  "armor_blue_shadow": {
-    "swatch": "cloak_dark_shadow",
-    "kind": "cloth",
-    "note": "ガルムの鎧の青い側（暗）"
-  },
-  "armor_rose_hi": {
-    "swatch": "skin_rose_shadow",
-    "kind": "cloth",
-    "note": "ガルムの鎧の赤い側（明）"
-  },
-  "armor_rose_base": {
-    "swatch": "skin_rose_deep",
-    "kind": "cloth",
-    "note": "ガルムの鎧の赤い側（中）"
-  },
-  "armor_rose_shadow": {
-    "swatch": "rose_dark",
-    "kind": "cloth",
-    "note": "ガルムの鎧の赤い側（暗）"
-  },
-  "helm_blue_hi": {
-    "swatch": "cloak_dark_hi",
+  "helm_steel_hi": {
+    "swatch": "gunmetal_hi",
     "kind": "headgear",
-    "note": "ガルムの兜の青い側（明）"
+    "note": "ガルムの兜の黒に近い鋼（明）"
   },
-  "helm_blue_base": {
-    "swatch": "cloak_dark_base",
+  "helm_steel_base": {
+    "swatch": "gunmetal_base",
     "kind": "headgear",
-    "note": "ガルムの兜の青い側（中）"
+    "note": "ガルムの兜の黒に近い鋼（中）"
   },
-  "helm_blue_shadow": {
-    "swatch": "cloak_dark_shadow",
+  "helm_steel_shadow": {
+    "swatch": "gunmetal_shadow",
     "kind": "headgear",
-    "note": "ガルムの兜の青い側（暗）"
+    "note": "ガルムの兜の黒に近い鋼（暗）"
   },
-  "helm_rose_hi": {
-    "swatch": "skin_rose_shadow",
+  "helm_red_hi": {
+    "swatch": "vermilion_hi",
     "kind": "headgear",
-    "note": "ガルムの兜の赤い側（明）"
+    "note": "ガルムの兜の赤い筋（明）"
   },
-  "helm_rose_base": {
-    "swatch": "skin_rose_deep",
+  "helm_red_base": {
+    "swatch": "vermilion_base",
     "kind": "headgear",
-    "note": "ガルムの兜の赤い側（中）"
+    "note": "ガルムの兜の赤い筋（中）"
   },
-  "helm_rose_shadow": {
-    "swatch": "rose_dark",
+  "helm_red_shadow": {
+    "swatch": "vermilion_shadow",
     "kind": "headgear",
-    "note": "ガルムの兜の赤い側（暗）"
+    "note": "ガルムの兜の赤い筋（暗）"
   },
   "shield_steel_hi": {
     "swatch": "stone_base",
@@ -460,9 +430,9 @@
     "note": "ガルムの盾の鋼（暗）"
   },
   "shield_emblem": {
-    "swatch": "skin_rose_deep",
+    "swatch": "vermilion_base",
     "kind": "shield",
-    "note": "ガルムの盾の紋（赤紫）"
+    "note": "ガルムの盾の紋（兜の赤と同じ色）"
   },
   "hair_auburn_hi": {
     "swatch": "auburn_hi",

@@ -20,7 +20,8 @@
   },
   "eyes": {"down": null, "up": null, "left": null, "right": null},
   "weapon_check": {
-    "depth": ["down"]
+    "depth": ["down"],
+    "partial": ["up_atk_wind"]
   },
   "exceptions": []
 }
