@@ -43,6 +43,8 @@ export type PendingRecruit = {
 export type AiState = {
   def: AiDef;
   mode: 'idle' | 'chase' | 'return';
+  /** 一度でも追跡に入ったか（見つけた・攻撃された・引きつけられた）。見張りと待機はこの後、索敵範囲を問わず追い続ける */
+  alerted: boolean;
   targetUid: string | null;
   /** 初期位置。sentry の帰還先 */
   home: Vec2;

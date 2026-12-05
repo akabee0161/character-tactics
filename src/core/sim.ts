@@ -56,6 +56,7 @@ function updateAi(state: BattleState): void {
     } else {
       u.ai.spottedAt = null;
     }
+    if (decision.mode === 'chase') u.ai.alerted = true;
     u.ai.mode = decision.mode;
     u.ai.targetUid = decision.targetUid;
     u.goalPos = decision.goal;
@@ -72,6 +73,7 @@ function applyTaunts(state: BattleState): void {
     const target = nearestWithin(u.pos, taunters, range);
     if (!target) continue;
     if (u.ai.mode !== 'chase') u.ai.spottedAt = state.time;
+    u.ai.alerted = true;
     u.ai.mode = 'chase';
     u.ai.targetUid = target.uid;
     u.goalPos = { ...target.pos };

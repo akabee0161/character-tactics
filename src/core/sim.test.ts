@@ -20,7 +20,7 @@ function makeTestUnit(s: BattleState, def: EnemyDef, pos: Vec2, ai: AiDef): Unit
     statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
     goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
     windup: 0, pendingHit: null,
-    ai: { def: ai, mode: 'idle', targetUid: null, home: { ...pos }, spottedAt: null },
+    ai: { def: ai, mode: 'idle', alerted: false, targetUid: null, home: { ...pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
     seenDefIds: [], lastHitBy: null, damagedBy: [],
   };
@@ -96,7 +96,7 @@ function spawnEnemy(s: BattleState, defId: string, pos: { x: number; y: number }
     statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
     goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
     windup: 0, pendingHit: null,
-    ai: { def: { kind: 'aggressive' }, mode: 'idle', targetUid: null, home: { ...pos }, spottedAt: null },
+    ai: { def: { kind: 'aggressive' }, mode: 'idle', alerted: false, targetUid: null, home: { ...pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
     seenDefIds: [], lastHitBy: null, damagedBy: [],
   };
@@ -572,13 +572,13 @@ describe('AI の くみこみ', () => {
     expect(e.pos.x).toBeGreaterThan(before);
   });
 
-  it('guard は leash を こえたら post に もどる', () => {
+  it('guard は一度見つけたら、leash を超えても追い続ける', () => {
     const post = { x: 300, y: 240 };
     const { state, e } = withAi(
       { kind: 'guard', post, leash: 40, sightRange: 600 }, { x: 400, y: 240 },
     );
     for (let i = 0; i < 300; i++) step(state, [], 1 / 60);
-    expect(distance(e.pos, post)).toBeLessThan(40);
+    expect(distance(e.pos, post)).toBeGreaterThan(40);
   });
 
   it('ai の mode が じょうたいに かきもどされる', () => {
@@ -770,21 +770,19 @@ describe('spottedAt', () => {
     expect(e.ai!.spottedAt).toBe(first);
   });
 
-  it('見失ったら null に戻り、見つけ直すと入り直す', () => {
+  it('一度見つけたら、見失っても追い続け、印（spottedAt）は入り直さない', () => {
     const state = sentryState();
     const e = state.units.find((u) => u.side === 'enemy')!;
     const p = state.units.find((u) => u.side === 'player')!;
     p.pos = { x: 440, y: 240 };
     step(state, [], 0.1);
-    expect(e.ai!.spottedAt).not.toBeNull();
+    const first = e.ai!.spottedAt;
+    expect(first).not.toBeNull();
 
     p.pos = { x: 40, y: 40 }; // 索敵範囲の外
     step(state, [], 0.1);
-    expect(e.ai!.spottedAt).toBeNull();
-
-    p.pos = { x: e.pos.x + 40, y: e.pos.y };
-    step(state, [], 0.1);
-    expect(e.ai!.spottedAt).toBeCloseTo(state.time);
+    expect(e.ai!.mode).toBe('chase');
+    expect(e.ai!.spottedAt).toBe(first);
   });
 });
 

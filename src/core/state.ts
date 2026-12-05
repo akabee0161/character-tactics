@@ -75,7 +75,7 @@ export function makeUnit(a: MakeUnitArgs): Unit {
     windup: windupOf(a.def), pendingHit: null,
     ai: a.ai === null
       ? null
-      : { def: a.ai, mode: 'idle', targetUid: null, home: { ...a.pos }, spottedAt: null },
+      : { def: a.ai, mode: 'idle', alerted: false, targetUid: null, home: { ...a.pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
     seenDefIds: [], lastHitBy: null, damagedBy: [],
   };

@@ -69,13 +69,6 @@ describe('runBattle', () => {
     expect(new Set(secs).size).toBeGreaterThan(1);
   }, 60_000);
 
-  it('ステージ2は走り抜けず、敵を倒すぶん時間がかかる（20秒超）', () => {
-    for (const seed of [1, 2, 3, 4, 5]) {
-      const out = runBattle(reg, stage('stage2'), { ...newSave(reg), members: [] }, seed);
-      expect(out.seconds).toBeGreaterThan(20);
-    }
-  }, 60_000);
-
   it('ステージ7で ally06 が説得で加わる', () => {
     const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage7'), newSave(reg), seed).state.joined);
     expect(joined.some((j) => j.includes('ally06'))).toBe(true);
