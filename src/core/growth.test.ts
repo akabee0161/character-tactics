@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awardXp, awardXpForEvents } from './growth';
+import { awardXp, awardXpForEvents, xpForDefeat } from './growth';
 import { xpToNext } from './progress';
 import { beginBattle, createBattleState, statsForLevel } from './state';
 import { testRegistry } from './testing';
@@ -41,20 +41,20 @@ describe('awardXp', () => {
     const u = playerOf(s, 'roran');
     const def = s.reg.units.get('roran')!;
     awardXp(s, u, xpToNext(1, s.reg.growth.xpPerLevel));
-    expect(u.maxHp).toBe(statsForLevel(def, 2, s.reg.growth).maxHp);
-    expect(u.power).toBe(statsForLevel(def, 2, s.reg.growth).power);
+    expect(u.maxHp).toBe(statsForLevel(def, 2).maxHp);
+    expect(u.power).toBe(statsForLevel(def, 2).power);
   });
 
   it('レベルアップしても上乗せが残る', () => {
     const s = fresh();
     const u = playerOf(s, 'roran');
     const def = s.reg.units.get('roran')!;
-    u.statBonus = { maxHp: 3, power: 1, guard: 2, speed: 0 };
+    u.statBonus = { maxHp: 3, power: 1, guard: 2, speed: 0, resist: 0 };
     u.maxHp += 3; u.power += 1; u.guard += 2;
     awardXp(s, u, xpToNext(1, s.reg.growth.xpPerLevel));
     expect(u.level).toBe(2);
-    expect(u.maxHp).toBe(statsForLevel(def, 2, s.reg.growth, u.statBonus).maxHp);
-    expect(u.power).toBe(statsForLevel(def, 2, s.reg.growth, u.statBonus).power);
+    expect(u.maxHp).toBe(statsForLevel(def, 2, u.statBonus).maxHp);
+    expect(u.power).toBe(statsForLevel(def, 2, u.statBonus).power);
     expect(u.guard).toBe(def.guard + 2);
     expect(u.speed).toBe(def.speed);
   });
@@ -76,11 +76,16 @@ describe('awardXp', () => {
     expect(u.hp).toBeLessThan(u.maxHp);
   });
 
-  it('レベルアップの イベントが でる', () => {
+  it('レベルアップの イベントが でる。上がる前と後の能力も のる', () => {
     const s = fresh();
     const u = playerOf(s, 'roran');
     awardXp(s, u, xpToNext(1, s.reg.growth.xpPerLevel));
-    expect(s.events).toContainEqual({ type: 'levelUp', uid: u.uid, defId: 'roran', level: 2 });
+    const ev = s.events.find((e) => e.type === 'levelUp')!;
+    const def = s.reg.units.get('roran')!;
+    expect(ev).toMatchObject({
+      uid: u.uid, defId: 'roran', fromLevel: 1, level: 2,
+      before: statsForLevel(def, 1), after: statsForLevel(def, 2),
+    });
   });
 
   it('あがらなければ イベントは でない', () => {
@@ -95,7 +100,7 @@ describe('awardXp', () => {
     awardXp(s, u, xpToNext(1, s.reg.growth.xpPerLevel) + xpToNext(2, s.reg.growth.xpPerLevel));
     expect(u.level).toBe(3);
     expect(s.events.filter((e) => e.type === 'levelUp')).toEqual([
-      { type: 'levelUp', uid: u.uid, defId: 'roran', level: 3 },
+      expect.objectContaining({ type: 'levelUp', uid: u.uid, defId: 'roran', fromLevel: 1, level: 3 }),
     ]);
   });
 
@@ -145,6 +150,22 @@ describe('awardXpForEvents', () => {
     expect(roran.xp).toBe(before + s.reg.growth.hitXp);
   });
 
+  it('攻撃を受けた味方に damagedXp が入る（当てた敵には入らない）', () => {
+    const s = battle();
+    const roran = player(s, 'roran');
+    const e = enemy(s);
+    const before = roran.xp;
+    s.events = [{
+      type: 'hit', targetUid: roran.uid, targetPos: { x: 0, y: 0 }, amount: 3,
+      sourceUid: e.uid, sourceDefId: e.defId, attackKind: 'melee',
+      sourcePos: { x: 0, y: 0 }, neraiuchi: false,
+    }];
+    awardXpForEvents(s);
+    expect(s.reg.growth.damagedXp).toBeGreaterThan(0);
+    expect(roran.xp).toBe(before + s.reg.growth.damagedXp);
+    expect(e.xp).toBe(0);
+  });
+
   it('敵の命中では敵に経験値が入らない', () => {
     const s = battle();
     const e = enemy(s);
@@ -177,7 +198,7 @@ describe('awardXpForEvents', () => {
     e.damagedBy = [roran.uid, ines.uid];
     s.events = [{
       type: 'unitDefeated', uid: e.uid, defId: e.defId, byUid: roran.uid, byDefId: 'roran',
-      neraiuchi: false, pos: { x: 0, y: 0 },
+      pos: { x: 0, y: 0 },
     }];
     awardXpForEvents(s);
     const assist = Math.floor(reward * s.reg.growth.assistRatio);
@@ -194,7 +215,36 @@ describe('awardXpForEvents', () => {
     e.damagedBy = [roran.uid];
     s.events = [{
       type: 'unitDefeated', uid: e.uid, defId: e.defId, byUid: roran.uid, byDefId: 'roran',
-      neraiuchi: false, pos: { x: 0, y: 0 },
+      pos: { x: 0, y: 0 },
+    }];
+    awardXpForEvents(s);
+    expect(totalXp(s.reg, roran)).toBe(reward);
+  });
+});
+
+describe('撃破の経験値（敵のレベルで増える）', () => {
+  it('xpForDefeat は xpReward + enemyLevelXp × (レベル − 1)', () => {
+    const reg = testRegistry();
+    const growth = { ...reg.growth, enemyLevelXp: 2 };
+    const s = fresh();
+    const e = s.units.find((u) => u.side === 'enemy')!;
+    const base = reg.enemies.get(e.defId)!.xpReward;
+    e.level = 5;
+    expect(xpForDefeat({ ...reg, growth }, e)).toBe(base + 2 * 4);
+    e.level = 1;
+    expect(xpForDefeat({ ...reg, growth }, e)).toBe(base);
+  });
+
+  it('撃破でとどめ役に入る経験値は敵のレベルのぶん多い', () => {
+    const s = fresh();
+    s.reg = { ...s.reg, growth: { ...s.reg.growth, enemyLevelXp: 3 } };
+    const roran = playerOf(s, 'roran');
+    const e = s.units.find((u) => u.side === 'enemy')!;
+    e.level = 4;
+    const reward = s.reg.enemies.get(e.defId)!.xpReward + 3 * 3;
+    s.events = [{
+      type: 'unitDefeated', uid: e.uid, defId: e.defId, byUid: roran.uid, byDefId: 'roran',
+      pos: { x: 0, y: 0 },
     }];
     awardXpForEvents(s);
     expect(totalXp(s.reg, roran)).toBe(reward);

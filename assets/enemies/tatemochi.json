@@ -2,13 +2,16 @@
   "id": "tatemochi", "kind": "tatemochi", "name": "盾持ち", "role": "敵",
   "combat": true,
   "maxHp": 20, "power": 12, "guard": 3,
+  "resist": 0,
   "attack": "melee", "range": 24,
   "attackInterval": 1.8, "speed": 26,
+  "growth": { "maxHp": 1.2, "power": 0.4, "guard": 0.6, "resist": 0, "speed": 0 },
   "skillId": null,
   "color": "#6b6b7a",
   "sprites": {
     "role": "role-teki.png",
     "face": "tatemochi-face.png",
+    "faceSmall": "tatemochi-face-small.png",
     "map": {
       "sheet": "tatemochi-map.png", "frame": 32,
       "idle": { "frames": 2, "fps": 4 },

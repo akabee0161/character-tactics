@@ -1,5 +1,7 @@
 import { bondSupporters } from '../core/bonds';
 import { isFunbaruActive } from '../core/combat';
+import { activeBuffs, drawBuffMarks } from './buff-marks';
+import type { ActiveBuffs } from './buff-marks';
 import { playerUnits } from '../core/sim';
 import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
@@ -10,17 +12,18 @@ import { flicker, lightSources } from './lighting';
 import type { LightSource } from './lighting';
 import { alertMarks } from './objectives-view';
 import { STILL, frameFor, stateOf } from './anim';
-import type { AnimStore } from './anim';
+import type { AnimFrame, AnimStore } from './anim';
 import { FOOT_INSET, bodyCenter, drawHalf, drawMapUnit, tileSide } from './sprites';
 import type { SpriteDef } from './sprites';
 import { LOGICAL_H, LOGICAL_W, MAP_ORIGIN, mapToLogical } from './viewport';
 import {
   BOND_PULSE_DURATION, DAMAGE_TEXT_DURATION, DEFEAT_DURATION,
   HEAL_BEAM_DURATION, HEAL_RING_DURATION, HEAL_TEXT_DURATION, HIT_EFFECT_DURATION,
-  KNOCKBACK_DURATION, SKILL_CAST_DURATION, SPAWN_DURATION, TRAIL_DURATION,
+  KNOCKBACK_DURATION, SPAWN_DURATION, displayLift, displayPos, isBlinkVisible,
 } from './effects';
 import type { EffectState } from './effects';
-import type { BattleState, Vec2 } from '../core/types';
+import { SKILL_FX, drawSpark, shakeOffset } from './skill-fx';
+import type { BattleState, Unit, Vec2 } from '../core/types';
 
 const COLORS = {
   sea: '#12303f',
@@ -53,7 +56,7 @@ function atBody(v: Vec2): Vec2 {
   return mapToLogical({ x: v.x, y: v.y - BODY_LIFT });
 }
 
-const FALLBACK_DEF = { name: '', color: '#888888', role: '', sprites: { role: null, face: null, map: null } };
+const FALLBACK_DEF = { name: '', color: '#888888', role: '', sprites: { role: null, face: null, faceSmall: null, map: null } };
 
 function defOf(reg: Registry, defId: string): { name: string; color: string } & SpriteDef {
   return lookupDef(reg, defId) ?? { ...FALLBACK_DEF, name: defId };
@@ -78,6 +81,10 @@ export function drawBattle(
   ctx.fillStyle = COLORS.sea;
   ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
+  // たたき割りの強い揺れ。マップと演出だけをずらし、上のバーは動かさない
+  const shake = shakeOf(effects);
+  ctx.save();
+  ctx.translate(shake.x, shake.y);
   drawTerrain(ctx, state, images);
   drawVisitedVillages(ctx, state);
   if (state.stage.darkness === undefined) {
@@ -99,8 +106,21 @@ export function drawBattle(
   drawProjectiles(ctx, state);
   drawEscortMarks(ctx, state, escorts);
   drawEffects(ctx, effects);
+  ctx.restore();
   drawTopBar(ctx, state);
   ctx.restore();
+}
+
+function shakeOf(effects: EffectState): Vec2 {
+  let x = 0;
+  let y = 0;
+  for (const e of effects.items) {
+    if (e.kind !== 'skillFx' || (e.wait ?? 0) > 0) continue;
+    const o = shakeOffset(e.skillId, 1 - e.ttl / e.duration);
+    x += o.x;
+    y += o.y;
+  }
+  return { x, y };
 }
 
 function drawTerrain(ctx: CanvasRenderingContext2D, state: BattleState, images: ImageCache): void {
@@ -281,6 +301,22 @@ function drawHpBar(
   ctx.fillRect(p.x - w / 2, p.y - half - 9, w * Math.max(0, Math.min(1, ratio)), 4);
 }
 
+/** 飛行のユニットの絵を持ち上げる高さ（px） */
+export const FLYING_LIFT = 5;
+
+/** 点滅中の倒れた仲間。コマは今の frameFor のまま、体だけを描く */
+function drawFallenUnit(
+  ctx: CanvasRenderingContext2D, reg: Registry, unit: Unit, effects: EffectState,
+  images: ImageCache, anim: AnimStore, time: number,
+): void {
+  const def = defOf(reg, unit.defId);
+  const foot = mapToLogical(displayPos(effects, unit.uid, unit.pos));
+  const p = bodyCenter(foot, def, UNIT_R);
+  const sheet = def.sprites.map;
+  const frame = sheet === null ? STILL : frameFor(anim, unit.uid, sheet, time);
+  drawMapUnit(ctx, p, UNIT_R, def, images, frame);
+}
+
 function drawUnits(
   ctx: CanvasRenderingContext2D,
   reg: Registry,
@@ -292,7 +328,15 @@ function drawUnits(
   phase: 'all' | 'bodies' | 'marks',
 ): void {
   for (const unit of state.units) {
-    if (unit.retired) continue;
+    if (unit.retired && !effects.lingering.has(unit.uid)) {
+      // 倒れた仲間は、その場で点滅してから消える（HP バー・旗・印は描かない）
+      // 暗いステージは体を膜の下（'bodies'）で描く。膜の上の回（'marks'）には描かない
+      if (phase === 'marks') continue;
+      const blink = effects.fallen.get(unit.uid);
+      if (blink === undefined || !isBlinkVisible(blink)) continue;
+      drawFallenUnit(ctx, reg, unit, effects, images, anim, state.time);
+      continue;
+    }
     const isAlly = unit.side === 'player';
     const kb = effects.knockback.get(unit.uid);
     const kbOffset = kb
@@ -301,57 +345,117 @@ function drawUnits(
     const def = defOf(reg, unit.defId);
     const radius = isAlly ? UNIT_R : enemyRadius(unit.maxHp);
     // unit.pos は足元。絵と、絵に付いて回る HPバー・旗・リングは絵の中心を基準に置く
-    const p = bodyCenter(
-      mapToLogical({ x: unit.pos.x + kbOffset.x, y: unit.pos.y + kbOffset.y }), def, radius,
-    );
+    const shown = displayPos(effects, unit.uid, unit.pos);
+    const foot = mapToLogical({ x: shown.x + kbOffset.x, y: shown.y + kbOffset.y });
+    const p = bodyCenter(foot, def, radius);
+    const lift = displayLift(effects, unit.uid);
+    if (lift > 0) {
+      // 飛んでいる間は足元に影を落とし、絵と HPバーなどを持ち上げる
+      if (phase !== 'marks') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        ctx.beginPath();
+        ctx.ellipse(foot.x, foot.y, radius * 0.8, radius * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      p.y -= lift;
+    }
+    if (unit.flying) {
+      // 飛んでいる印。足元に影を落とし、絵を少し持ち上げる（HPバーなども絵に付いて上がる）
+      if (phase !== 'marks') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        ctx.beginPath();
+        ctx.ellipse(foot.x, foot.y, radius * 0.8, radius * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      p.y -= FLYING_LIFT;
+    }
     const sheet = def.sprites.map;
     const frame = sheet === null ? STILL : frameFor(anim, unit.uid, sheet, state.time);
-    // 絵が入ると 22px から 32px になる。HPバーやリングはこの half を基準にする
-    const half = drawHalf(def, radius);
-    if (phase !== 'marks') {
-      drawMapUnit(ctx, p, radius, def, images, frame);
-    }
-    if (phase === 'bodies') continue;
-    // 弓を通しにくい印。体ではなく印なので、暗い膜の上に描く（暗くないステージでは体の直後で、これまでと同じ順）
-    if (unit.bowDamageCap !== null) {
-      ctx.fillStyle = '#c8ccd4';
-      ctx.fillRect(p.x - 14, p.y - 8, 5, 16);
-    }
-
-    if (isAlly) {
-      // 旗(キャラだとわかるように)
-      ctx.fillStyle = COLORS.text;
-      ctx.fillRect(p.x + half - 2, p.y - half - 6, 2, 10);
-      ctx.fillRect(p.x + half, p.y - half - 6, 7, 5);
-
-      if (unit.uid === selected) {
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, half + 10, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-
-    if (isFunbaruActive(unit, state.time)) {
-      ctx.strokeStyle = '#ffe27a';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, half + 4, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    if (unit.neraiuchiArmed) {
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, half + 7, 0, Math.PI * 2);
-      ctx.stroke();
-    }
     const displayedHp = effects.displayedHp.get(unit.uid) ?? unit.hp;
-    drawHpBar(ctx, p, half, displayedHp / unit.maxHp, isAlly ? COLORS.hpAlly : COLORS.hpEnemy);
+    drawUnitFigure(ctx, def, p, radius, images, frame, {
+      isAlly,
+      selected: unit.uid === selected,
+      funbaru: isFunbaruActive(unit, state.time),
+      neraiuchi: unit.neraiuchiArmed,
+      bowCap: unit.bowDamageCap !== null,
+      buffs: activeBuffs(unit, state.time),
+      hpRatio: displayedHp / unit.maxHp,
+    }, phase);
   }
+}
+
+/** 絵に付いて回る印の有無。Unit と BattleState を丸ごと渡さずに 1 体ぶんを描くための入力 */
+export type FigureMarks = {
+  isAlly: boolean;
+  selected: boolean;
+  funbaru: boolean;
+  neraiuchi: boolean;
+  /** 弓を通しにくい印 */
+  bowCap: boolean;
+  buffs: ActiveBuffs;
+  hpRatio: number;
+};
+
+/**
+ * 1 体ぶんの、絵と、絵に付いて回る印（弓の印・旗・選択の輪・踏ん張り・狙い撃ち・強化・HPバー）を描く。
+ * p は（持ち上げ済みの）絵の中心。足元の影・跳ぶ技や飛行の持ち上げはここに入れない（絵ではなく地面の印なので drawUnits が持つ）。
+ * phase は暗いステージの 'bodies'（体だけ）/ 'marks'（印だけ）の分け方と同じ。unit-view のページもこれで描く
+ */
+export function drawUnitFigure(
+  ctx: CanvasRenderingContext2D,
+  def: SpriteDef,
+  p: Vec2,
+  radius: number,
+  images: ImageCache,
+  frame: AnimFrame,
+  marks: FigureMarks,
+  phase: 'all' | 'bodies' | 'marks',
+): void {
+  // 絵が入ると 22px から 32px になる。HPバーやリングはこの half を基準にする
+  const half = drawHalf(def, radius);
+  if (phase !== 'marks') {
+    drawMapUnit(ctx, p, radius, def, images, frame);
+  }
+  if (phase === 'bodies') return;
+  // 弓を通しにくい印。体ではなく印なので、暗い膜の上に描く（暗くないステージでは体の直後で、これまでと同じ順）
+  if (marks.bowCap) {
+    ctx.fillStyle = '#c8ccd4';
+    ctx.fillRect(p.x - 14, p.y - 8, 5, 16);
+  }
+
+  if (marks.isAlly) {
+    // 旗(キャラだとわかるように)
+    ctx.fillStyle = COLORS.text;
+    ctx.fillRect(p.x + half - 2, p.y - half - 6, 2, 10);
+    ctx.fillRect(p.x + half, p.y - half - 6, 7, 5);
+
+    if (marks.selected) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, half + 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  if (marks.funbaru) {
+    ctx.strokeStyle = '#ffe27a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, half + 4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (marks.neraiuchi) {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, half + 7, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  drawBuffMarks(ctx, p.x, p.y - half - 12, marks.buffs);
+  drawHpBar(ctx, p, half, marks.hpRatio, marks.isAlly ? COLORS.hpAlly : COLORS.hpEnemy);
 }
 
 // 暗い膜用のオフスクリーン。マップの大きさで1枚を使い回す（毎フレーム作り直さない）
@@ -418,8 +522,9 @@ function drawLighting(ctx: CanvasRenderingContext2D, state: BattleState, nowMs: 
   ctx.restore();
 }
 
-function drawEffects(ctx: CanvasRenderingContext2D, effects: EffectState): void {
+export function drawEffects(ctx: CanvasRenderingContext2D, effects: EffectState): void {
   for (const e of effects.items) {
+    if ((e.wait ?? 0) > 0) continue;
     switch (e.kind) {
       case 'hit': {
         const p = atBody(e.pos);
@@ -429,6 +534,8 @@ function drawEffects(ctx: CanvasRenderingContext2D, effects: EffectState): void 
         ctx.beginPath();
         ctx.arc(p.x, p.y, EFFECT_R + (1 - ratio) * (e.critical ? 20 : 14), 0, Math.PI * 2);
         ctx.stroke();
+        // 狙い撃ちが当たったときの大きな火花
+        if (e.critical) drawSpark(ctx, p, 16 + (1 - ratio) * 20, '255, 200, 90', ratio, 10);
         break;
       }
       case 'damageText': {
@@ -479,38 +586,17 @@ function drawEffects(ctx: CanvasRenderingContext2D, effects: EffectState): void 
         ctx.stroke();
         break;
       }
-      case 'skillCast': {
-        const p = atBody(e.pos);
-        const ratio = Math.max(0, e.ttl / SKILL_CAST_DURATION);
-        if (e.skillId === 'funbaru') {
-          ctx.strokeStyle = `rgba(255, 226, 122, ${ratio})`;
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, (1 - ratio) * 34, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (e.skillId === 'neraiuchi') {
-          ctx.strokeStyle = `rgba(255, 255, 255, ${ratio})`;
-          ctx.lineWidth = 2;
-          const s = 10 + (1 - ratio) * 6;
-          ctx.beginPath();
-          ctx.moveTo(p.x - s, p.y);
-          ctx.lineTo(p.x + s, p.y);
-          ctx.moveTo(p.x, p.y - s);
-          ctx.lineTo(p.x, p.y + s);
-          ctx.stroke();
-        }
-        break;
-      }
-      case 'trail': {
-        const a = atBody(e.from);
-        const b = atBody(e.to);
-        const ratio = Math.max(0, e.ttl / TRAIL_DURATION);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${ratio})`;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
+      case 'skillFx': {
+        const draw = SKILL_FX[e.skillId];
+        if (!draw) break;
+        const t = 1 - Math.max(0, e.ttl) / e.duration;
+        ctx.save();
+        draw(ctx, {
+          ...e,
+          from: atBody(e.from), to: atBody(e.to),
+          aim: e.aim === null ? null : atBody(e.aim), affected: e.affected.map(atBody),
+        }, t);
+        ctx.restore();
         break;
       }
       case 'defeat': {

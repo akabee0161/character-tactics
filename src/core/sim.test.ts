@@ -13,16 +13,16 @@ function makeTestUnit(s: BattleState, def: EnemyDef, pos: Vec2, ai: AiDef): Unit
   return {
     uid: `t${s.units.length + 1}`, defId: def.id, kindId: def.kind ?? def.id, side: 'enemy', controller: 'ai',
     combat: def.combat, pos: { ...pos },
-    hp: def.maxHp, maxHp: def.maxHp, power: def.power, guard: def.guard,
+    hp: def.maxHp, maxHp: def.maxHp, power: def.power, guard: def.guard, resist: def.resist, ignoresGuard: def.ignoresGuard,
     attack: def.attack, range: def.range, attackInterval: def.attackInterval, speed: def.speed,
     bowDamageCap: def.bowDamageCap, skillId: def.skillId,
     level: 1, xp: 0,
-    statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, tauntUntil: -1, persuasion: null,
+    statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
     goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
     windup: 0, pendingHit: null,
-    ai: { def: ai, mode: 'idle', targetUid: null, home: { ...pos }, spottedAt: null },
+    ai: { def: ai, mode: 'idle', alerted: false, targetUid: null, home: { ...pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
-    seenDefIds: [], lastHitBy: null, lastHitNeraiuchi: false, damagedBy: [],
+    seenDefIds: [], lastHitBy: null, damagedBy: [],
   };
 }
 
@@ -33,6 +33,8 @@ const STAGE: StageDef = {
   mapRows: ['..........', '..........', '..........'],
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
+  enemyLevel: 1,
+  parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 304, y: 16 }, ai: { kind: 'aggressive' } }],
   spawners: [],
   joins: [],
@@ -54,6 +56,8 @@ const AI_STAGE: StageDef = {
   mapRows: Array.from({ length: 15 }, () => '.'.repeat(30)),
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
+  enemyLevel: 1,
+  parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [],
   spawners: [],
   joins: [],
@@ -67,6 +71,8 @@ function fresh(stage: StageDef = STAGE): { stage: StageDef; state: BattleState }
   const state = createBattleState(testRegistry(), stage, { units: LV1, members: [], claimed: [] }, 42);
   beginBattle(state);
   instantAttacks(state);
+  // 駆け抜ける・急降下は戦闘の開始からしばらく使えない（startCooldown）。この試験は使える状態から始める
+  for (const u of state.units) u.skillCooldownUntil = 0;
   // 邪魔にならない場所へ全員どける
   for (const u of state.units) if (u.side === 'player') u.pos = { x: 16, y: 80 };
   return { stage, state };
@@ -83,16 +89,16 @@ function spawnEnemy(s: BattleState, defId: string, pos: { x: number; y: number }
   const uid = `t${s.nextEnemyUid++}`;
   const u: Unit = {
     uid, defId, kindId: def.kind ?? defId, side: 'enemy', controller: 'ai', combat: def.combat,
-    pos: { ...pos }, hp: def.maxHp, maxHp: def.maxHp, power: def.power, guard: def.guard,
+    pos: { ...pos }, hp: def.maxHp, maxHp: def.maxHp, power: def.power, guard: def.guard, resist: def.resist, ignoresGuard: def.ignoresGuard,
     attack: def.attack, range: def.range, attackInterval: def.attackInterval, speed: def.speed,
     bowDamageCap: def.bowDamageCap, skillId: def.skillId,
     level: 1, xp: 0,
-    statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, tauntUntil: -1, persuasion: null,
+    statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
     goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
     windup: 0, pendingHit: null,
-    ai: { def: { kind: 'aggressive' }, mode: 'idle', targetUid: null, home: { ...pos }, spottedAt: null },
+    ai: { def: { kind: 'aggressive' }, mode: 'idle', alerted: false, targetUid: null, home: { ...pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
-    seenDefIds: [], lastHitBy: null, lastHitNeraiuchi: false, damagedBy: [],
+    seenDefIds: [], lastHitBy: null, damagedBy: [],
   };
   s.units.push(u);
   return u;
@@ -342,8 +348,8 @@ describe('step: skill コマンド', () => {
 
   it('かけぬけるは dest つきで発動する', () => {
     const { state: s } = fresh();
-    step(s, [{ type: 'skill', uid: unitOf(s, 'gau').uid, dest: { x: 200, y: 80 } }], 0.1);
-    expect(unitOf(s, 'gau').pos).toEqual({ x: 200, y: 80 });
+    step(s, [{ type: 'skill', uid: unitOf(s, 'gau').uid, dest: { x: 120, y: 80 } }], 0.1);
+    expect(unitOf(s, 'gau').pos).toEqual({ x: 120, y: 80 });
   });
 });
 
@@ -478,14 +484,26 @@ describe('ユニット型の とうごう', () => {
     expect(p.goalPos).toEqual(dest);
   });
 
-  it('こうせん あいては 1たいに つき 1たい', () => {
-    const { state } = fresh();
-    beginBattle(state);
-    const engaged = state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith);
-    for (let i = 0; i < 300; i++) step(state, [], 1 / 60);
-    const after = state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith!);
-    expect(new Set(after).size).toBe(after.length);
-    void engaged;
+  it('敵も、すでにほかの敵が交戦している味方を攻撃できる（何人でも同じ味方を攻撃できる）', () => {
+    const { state: s } = fresh();
+    for (const u of s.units) if (u.side === 'player') u.pos = { x: 16, y: 300 };
+    unitOf(s, 'roran').pos = { x: 100, y: 80 };
+    const a = spawnEnemy(s, 'narazumono', { x: 110, y: 80 });
+    const b = spawnEnemy(s, 'narazumono', { x: 100, y: 90 });
+    step(s, [], 0.1);
+    expect(a.engagedWith).toBe(unitOf(s, 'roran').uid);
+    expect(b.engagedWith).toBe(unitOf(s, 'roran').uid);
+  });
+
+  it('味方は、すでにほかの味方が交戦している敵も攻撃できる（何人でも同じ敵を攻撃できる）', () => {
+    const { state: s } = fresh();
+    for (const u of s.units) if (u.side === 'player') u.pos = { x: 16, y: 300 };
+    unitOf(s, 'ines').pos = { x: 16, y: 80 };
+    unitOf(s, 'roran').pos = { x: 50, y: 80 };
+    const e = spawnEnemy(s, 'narazumono', { x: 70, y: 80 });
+    step(s, [], 0.1);
+    expect(unitOf(s, 'ines').engagedWith).toBe(e.uid);
+    expect(unitOf(s, 'roran').engagedWith).toBe(e.uid);
   });
 
   it('combat: false の ユニットは こうげきしない', () => {
@@ -554,13 +572,17 @@ describe('AI の くみこみ', () => {
     expect(e.pos.x).toBeGreaterThan(before);
   });
 
-  it('guard は leash を こえたら post に もどる', () => {
+  it('guard は一度見つけたら、leash を超えても追い続ける', () => {
     const post = { x: 300, y: 240 };
+    // post に置いて始める。動かなければ post からの距離は 0 のままで、標的との距離も縮まらない
     const { state, e } = withAi(
-      { kind: 'guard', post, leash: 40, sightRange: 600 }, { x: 400, y: 240 },
+      { kind: 'guard', post, leash: 40, sightRange: 600 }, post,
     );
+    const target = state.units.find((u) => u.side === 'player')!;
+    const before = distance(e.pos, target.pos);
     for (let i = 0; i < 300; i++) step(state, [], 1 / 60);
-    expect(distance(e.pos, post)).toBeLessThan(40);
+    expect(distance(e.pos, post)).toBeGreaterThan(40);
+    expect(distance(e.pos, target.pos)).toBeLessThan(before);
   });
 
   it('ai の mode が じょうたいに かきもどされる', () => {
@@ -598,6 +620,16 @@ describe('時間湧き', () => {
     beginBattle(state);
     return { stage, state };
   }
+
+  it('時間湧きの敵も enemyLevel で出る', () => {
+    const { stage, state } = spawnStage();
+    state.stage = { ...state.stage, enemyLevel: 6 };
+    state.time = stage.spawners[0]!.firstAfter;
+    step(state, [], 1 / 60);
+    const spawned = state.units[state.units.length - 1]!;
+    expect(spawned.side).toBe('enemy');
+    expect(spawned.level).toBe(6);
+  });
 
   it('firstAfter に達すると敵が1体増える', () => {
     const { stage, state } = spawnStage();
@@ -742,21 +774,19 @@ describe('spottedAt', () => {
     expect(e.ai!.spottedAt).toBe(first);
   });
 
-  it('見失ったら null に戻り、見つけ直すと入り直す', () => {
+  it('一度見つけたら、見失っても追い続け、印（spottedAt）は入り直さない', () => {
     const state = sentryState();
     const e = state.units.find((u) => u.side === 'enemy')!;
     const p = state.units.find((u) => u.side === 'player')!;
     p.pos = { x: 440, y: 240 };
     step(state, [], 0.1);
-    expect(e.ai!.spottedAt).not.toBeNull();
+    const first = e.ai!.spottedAt;
+    expect(first).not.toBeNull();
 
     p.pos = { x: 40, y: 40 }; // 索敵範囲の外
     step(state, [], 0.1);
-    expect(e.ai!.spottedAt).toBeNull();
-
-    p.pos = { x: e.pos.x + 40, y: e.pos.y };
-    step(state, [], 0.1);
-    expect(e.ai!.spottedAt).toBeCloseTo(state.time);
+    expect(e.ai!.mode).toBe('chase');
+    expect(e.ai!.spottedAt).toBe(first);
   });
 });
 
@@ -933,6 +963,76 @@ describe('近接の自動の詰め寄り', () => {
     e.hp = 0;
     for (let i = 0; i < 60; i++) step(s, [], 1 / 60);
     expect(roran.pos).toEqual(at);
+  });
+});
+
+describe('飛行', () => {
+  const WALL: StageDef = {
+    ...STAGE, mapRows: ['.....#....', '.....#....', '.....#....'], enemies: [],
+  };
+  const fly = (s: BattleState, defId = 'roran'): Unit => {
+    const u = unitOf(s, defId);
+    u.flying = true;
+    return u;
+  };
+
+  it('歩けないマスの帯の向こうへ、一直線に着く', () => {
+    const { state: s } = fresh(WALL);
+    const u = fly(s);
+    u.pos = { x: 16, y: 16 };
+    const from = { ...u.pos };
+    const dest = { x: 288, y: 80 };
+    step(s, [{ type: 'move', uid: u.uid, dest }], 1 / 60);
+    expect(u.goalField).toBeNull();
+    for (let i = 0; i < 600; i++) {
+      step(s, [], 1 / 60);
+      // from-dest の線からの距離（外積 / 長さ）
+      const cross = (dest.x - from.x) * (u.pos.y - from.y) - (dest.y - from.y) * (u.pos.x - from.x);
+      expect(Math.abs(cross) / distance(from, dest), `tick ${i}`).toBeLessThan(0.5);
+    }
+    expect(distance(u.pos, dest)).toBeLessThan(1);
+  });
+
+  it('地上のユニットは同じ指示でも帯を越えない', () => {
+    const { state: s } = fresh(WALL);
+    const u = unitOf(s, 'roran');
+    u.pos = { x: 16, y: 48 };
+    step(s, [{ type: 'move', uid: u.uid, dest: { x: 288, y: 48 } }], 1 / 60);
+    for (let i = 0; i < 600; i++) step(s, [], 1 / 60);
+    expect(u.pos.x).toBeLessThan(160);
+  });
+
+  it('マップの外への指示は、マップの内側で止まる', () => {
+    // 右端のゴール手前で勝利にならないよう、ゴールを下へずらす
+    const { state: s } = fresh({ ...WALL, victory: { type: 'reach', pos: { x: 304, y: 80 }, radius: 20, by: 'any' } });
+    const u = fly(s);
+    u.pos = { x: 16, y: 16 };
+    step(s, [{ type: 'move', uid: u.uid, dest: { x: 9999, y: -500 } }], 1 / 60);
+    expect(u.goalPos).toEqual({ x: 304, y: 16 });
+    for (let i = 0; i < 600; i++) step(s, [], 1 / 60);
+    expect(u.pos.x).toBeCloseTo(304, 0);
+    expect(u.pos.y).toBeCloseTo(16, 0);
+  });
+
+  it('森のマスでも速さが落ちない（ロランは 60px/秒）', () => {
+    const forest: StageDef = {
+      ...STAGE, mapRows: ['FFFFFFFFFF', 'FFFFFFFFFF', 'FFFFFFFFFF'], enemies: [],
+      legend: { '.': { tile: null, walkable: true }, F: { tile: null, walkable: true, speed: 0.5 } },
+    };
+    const { state: s } = fresh(forest);
+    const u = fly(s);
+    u.pos = { x: 16, y: 48 };
+    step(s, [{ type: 'move', uid: u.uid, dest: { x: 304, y: 48 } }], 1);
+    expect(u.pos.x).toBeCloseTo(76, 0);
+  });
+
+  it('敵が歩けないマスの上の飛行の仲間を狙っても、例外を出さない', () => {
+    const { state: s } = fresh({ ...WALL, enemies: [] });
+    const u = fly(s);
+    u.pos = { x: 176, y: 48 };
+    const e = spawnEnemy(s, 'narazumono', { x: 16, y: 48 });
+    for (let i = 0; i < 300; i++) step(s, [], 1 / 60);
+    expect(Number.isFinite(e.pos.x) && Number.isFinite(e.pos.y)).toBe(true);
   });
 });
 

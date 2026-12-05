@@ -1,26 +1,31 @@
 import { cellCenter, fitsAt, makeGrid } from './field';
 import { MAX_PARTY } from './constants';
-import { partyIds } from './party';
+import { initialSortie, sortieCandidates, sortieProgress } from './sortie';
 import { makeFieldCache } from './fields';
 import { makeRng } from './rng';
+import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';
-import type { AiDef, EnemyDef, GrowthDef, StageDef, UnitDef } from '../engine/schema';
+import type { AiDef, EnemyDef, StageDef, StatGrowth, UnitDef } from '../engine/schema';
 import { NO_BONUS } from './types';
 import type { BattleState, Grid, PartyProgress, StatBonus, Unit, Vec2 } from './types';
 
 /**
- * レベルからステータスを出す。HP は毎レベル、攻撃力は levelsPerPower レベルごとに上がる。
- * 攻撃力を小数にしないのは computeDamage が整数前提で組まれているため
+ * レベルからステータスを出す。能力 = 初めの値 + floor(伸び × (レベル − 1)) + 村のごほうび。
+ * 伸びは仲間・敵ごとの def.growth（小数可）。毎回同じ値が上がる。
+ * 整数にそろえるのは computeDamage が整数前提で組まれているため。1e-9 は
+ * 1.16 × 25 = 28.999999999999996 のような浮動小数点の誤差で 1 つ下がるのを防ぐ
  */
 export function statsForLevel(
-  def: UnitDef | EnemyDef, level: number, growth: GrowthDef, bonus: StatBonus = NO_BONUS,
-): { maxHp: number; power: number; guard: number; speed: number } {
+  def: UnitDef | EnemyDef, level: number, bonus: StatBonus = NO_BONUS,
+): { maxHp: number; power: number; guard: number; speed: number; resist: number } {
   const steps = Math.max(0, level - 1);
+  const grown = (key: keyof StatGrowth): number => Math.floor(def.growth[key] * steps + 1e-9);
   return {
-    maxHp: def.maxHp + steps * growth.hpPerLevel + bonus.maxHp,
-    power: def.power + Math.floor(steps / growth.levelsPerPower) + bonus.power,
-    guard: def.guard + bonus.guard,
-    speed: def.speed + bonus.speed,
+    maxHp: def.maxHp + grown('maxHp') + bonus.maxHp,
+    power: def.power + grown('power') + bonus.power,
+    guard: def.guard + grown('guard') + bonus.guard,
+    speed: def.speed + grown('speed') + bonus.speed,
+    resist: def.resist + grown('resist') + bonus.resist,
   };
 }
 
@@ -40,12 +45,11 @@ type MakeUnitArgs = {
   xp: number;
   bonus?: StatBonus;
   ai: AiDef | null;
-  growth: GrowthDef;
 };
 
 export function makeUnit(a: MakeUnitArgs): Unit {
   const statBonus = { ...(a.bonus ?? NO_BONUS) };
-  const { maxHp, power, guard, speed } = statsForLevel(a.def, a.level, a.growth, statBonus);
+  const { maxHp, power, guard, speed, resist } = statsForLevel(a.def, a.level, statBonus);
   const enemyDef = 'bowDamageCap' in a.def ? a.def : null;
   return {
     uid: a.uid,
@@ -57,6 +61,8 @@ export function makeUnit(a: MakeUnitArgs): Unit {
     pos: { ...a.pos },
     hp: maxHp, maxHp, power,
     guard,
+    resist,
+    ignoresGuard: a.def.ignoresGuard,
     attack: a.def.attack,
     range: a.def.range,
     attackInterval: a.def.attackInterval,
@@ -64,25 +70,25 @@ export function makeUnit(a: MakeUnitArgs): Unit {
     bowDamageCap: enemyDef?.bowDamageCap ?? null,
     skillId: a.def.skillId,
     level: a.level, xp: a.xp,
-    statBonus, stagePower: 0, cheerUntil: -1, cheerPower: 0, tauntUntil: -1, persuasion: null,
+    statBonus, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: a.def.flying ?? false, tauntUntil: -1, persuasion: null,
     goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
     windup: windupOf(a.def), pendingHit: null,
     ai: a.ai === null
       ? null
-      : { def: a.ai, mode: 'idle', targetUid: null, home: { ...a.pos }, spottedAt: null },
+      : { def: a.ai, mode: 'idle', alerted: false, targetUid: null, home: { ...a.pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
-    seenDefIds: [], lastHitBy: null, lastHitNeraiuchi: false, damagedBy: [],
+    seenDefIds: [], lastHitBy: null, damagedBy: [],
   };
 }
 
-/** 敵ユニットを1体つくる。ステージ開始時の配置と時間湧きの両方がここを通る */
+/** 敵ユニットを1体つくる。ステージ開始時の配置と時間湧きの両方がここを通る。level はステージの enemyLevel */
 export function makeEnemyUnit(
-  reg: Registry, uid: string, defId: string, pos: Vec2, ai: AiDef,
+  reg: Registry, uid: string, defId: string, pos: Vec2, ai: AiDef, level: number,
 ): Unit {
   const def = reg.enemies.get(defId);
   if (!def) throw new Error(`はいちに しらない てき: ${defId}`);
   return makeUnit({
-    uid, def, side: 'enemy', controller: 'ai', pos, level: 1, xp: 0, ai, growth: reg.growth,
+    uid, def, side: 'enemy', controller: 'ai', pos, level, xp: 0, ai,
   });
 }
 
@@ -118,51 +124,45 @@ export function createBattleState(
   stage: StageDef,
   party: PartyProgress,
   seed: number,
+  sortie?: readonly string[],
 ): BattleState {
   const grid = makeGrid(stage.cell, stage.mapRows, stage.legend);
 
-  // 味方の並び: roster、続けて加わった仲間、続けて開始時の加入（MAX_PARTY で切る）
-  const entries: { defId: string; level: number; xp: number; bonus?: StatBonus }[] = [];
-  const have = new Set<string>();
-  const addEntry = (defId: string, level: number, xp: number, bonus?: StatBonus): void => {
-    if (have.has(defId) || entries.length >= MAX_PARTY) return;
-    have.add(defId);
-    entries.push({ defId, level, xp, bonus });
-  };
-  const progressOf = (defId: string) => ({
-    level: party.units[defId]?.level ?? 1, xp: party.units[defId]?.xp ?? 0, bonus: party.units[defId]?.bonus,
-  });
+  // 場に出る味方。出撃の一覧（sortie）を渡さないときは自動の決め方（initialSortie）。
+  // 一覧の先頭から MAX_PARTY 人までのうち、候補にいる仲間だけを、候補の並び（roster → 加わった順 → 開始時の加入）で出す
   for (const defId of stage.roster) {
     if (!reg.units.has(defId)) throw new Error(`roster に しらない ユニット: ${defId}`);
-    const p = progressOf(defId);
-    addEntry(defId, p.level, p.xp, p.bonus);
-  }
-  // roster に無いのに出るのは、加わった仲間（members）だけ。加入しうる仲間でない units は roster が決める
-  for (const defId of partyIds(reg, party.members).filter((id) => party.members.includes(id))) {
-    const p = progressOf(defId);
-    addEntry(defId, p.level, p.xp, p.bonus);
   }
   const joined: string[] = [];
+  const joinEntries: { defId: string; level: number }[] = [];
   for (const j of stage.joins) {
-    if (party.members.includes(j.unitId) || have.has(j.unitId)) continue;
+    if (party.members.includes(j.unitId) || stage.roster.includes(j.unitId) || joined.includes(j.unitId)) continue;
     if (!reg.units.has(j.unitId)) throw new Error(`joins に しらない ユニット: ${j.unitId}`);
-    if (entries.length >= MAX_PARTY) continue;
-    addEntry(j.unitId, j.level, 0);
+    // 場に出られなくても、加入の記録は必ず残す
     joined.push(j.unitId);
+    joinEntries.push({ defId: j.unitId, level: j.level });
   }
+  const candidates = sortieCandidates(reg, stage, party.members);
+  const requested = sortie ?? initialSortie(reg, stage, party.members, []);
+  const picked = requested
+    .filter((id, i, all) => candidates.includes(id) && all.indexOf(id) === i)
+    .slice(0, MAX_PARTY);
+  const entries = candidates
+    .filter((id) => picked.includes(id))
+    .map((defId) => ({ defId, ...sortieProgress(stage, party, defId) }));
 
   const starts = startPositions(stage, grid, entries.length);
   const roster = entries.map((e, i) => makeUnit({
     uid: `p${i + 1}`, def: reg.units.get(e.defId)!, side: 'player', controller: 'player', pos: starts[i]!,
-    level: e.level, xp: e.xp, bonus: e.bonus, ai: null, growth: reg.growth,
+    level: e.level, xp: e.xp, bonus: e.bonus, ai: null,
   }));
 
   let nextEnemyUid = 1;
   const enemies = stage.enemies.map((placement) =>
-    makeEnemyUnit(reg, `e${nextEnemyUid++}`, placement.defId, placement.pos, placement.ai));
+    makeEnemyUnit(reg, `e${nextEnemyUid++}`, placement.defId, placement.pos, placement.ai, stage.enemyLevel));
   stage.persuasions.forEach((p, i) => {
     if (party.members.includes(p.unitId)) return;
-    const foe = makeEnemyUnit(reg, `e${nextEnemyUid++}`, p.foeId, p.pos, p.ai);
+    const foe = makeEnemyUnit(reg, `e${nextEnemyUid++}`, p.foeId, p.pos, p.ai, stage.enemyLevel);
     foe.persuasion = i;
     enemies.push(foe);
   });
@@ -177,19 +177,72 @@ export function createBattleState(
     phase: 'placement',
     units: [...roster, ...enemies],
     events: [],
-    counters: {},
     rng: makeRng(seed),
     nextEnemyUid,
     spawnCounts: stage.spawners.map(() => 0),
     projectiles: [],
     nextProjectileId: 1,
     joined,
+    benchedRecruits: joinEntries
+      .filter((e) => !entries.some((x) => x.defId === e.defId))
+      .map((e) => ({ defId: e.defId, level: e.level })),
     claimed: [],
     visited: [],
     pendingRecruit: null,
     nextPlayerUid: roster.length + 1,
     claimedBefore: new Set(party.claimed),
+    membersBefore: new Set(party.members),
   };
+}
+
+/**
+ * placed のどれからも START_SPACING 以上離れた開始位置を 1 つ返す。placement.starts を先頭から、
+ * 続けて配置できるマス（minY 以降）を starts[0] に近い順に、範囲全体を見る。空きが無ければ null
+ */
+export function freeStartSpot(stage: StageDef, grid: Grid, placed: readonly Vec2[]): Vec2 | null {
+  const starts = stage.placement.starts;
+  const anchor = starts[0]!;
+  const cells: Vec2[] = [];
+  for (let i = 0; i < grid.cols * grid.rows; i++) {
+    const c = cellCenter(grid, i);
+    if (c.y >= stage.placement.minY && fitsAt(grid, c)) cells.push(c);
+  }
+  cells.sort((a, b) => Math.hypot(a.x - anchor.x, a.y - anchor.y) - Math.hypot(b.x - anchor.x, b.y - anchor.y));
+  const free = (s: Vec2): boolean => placed.every((p) => Math.hypot(p.x - s.x, p.y - s.y) >= START_SPACING);
+  for (const s of [...starts, ...cells]) if (free(s)) return { ...s };
+  return null;
+}
+
+/**
+ * 出撃を選び直した戦いの状態を作る（配置の場面で「決める」を押したとき）。
+ * 残した仲間（kept にいる defId）は置いた場所のまま。入れた仲間は、開始位置の候補を先頭から見て、
+ * すでに置いた仲間のどれとも START_SPACING 以上離れている位置（freeStartSpot）に順に置く
+ */
+export function rebuildForSortie(
+  reg: Registry,
+  stage: StageDef,
+  party: PartyProgress,
+  seed: number,
+  sortie: readonly string[],
+  kept: ReadonlyMap<string, Vec2>,
+): BattleState {
+  const state = createBattleState(reg, stage, party, seed, sortie);
+  const players = state.units.filter((u) => u.side === 'player');
+  const placed: Vec2[] = [];
+  for (const u of players) {
+    const pos = kept.get(u.defId);
+    if (!pos) continue;
+    u.pos = { ...pos };
+    placed.push(u.pos);
+  }
+  for (const u of players) {
+    if (kept.has(u.defId)) continue;
+    // 範囲全体を探して空きが無いとき（置ける場所が足りない）は、作ったときの開始位置のまま
+    const spot = freeStartSpot(stage, state.grid, placed);
+    if (spot) u.pos = spot;
+    placed.push(u.pos);
+  }
+  return state;
 }
 
 /**
@@ -219,6 +272,8 @@ export function beginBattle(state: BattleState): void {
     unit.attackCooldown = 0;
     unit.goalField = null;
     unit.goalPos = null;
+    // 駆け抜ける・急降下のように、戦闘の開始からしばらく使えない技（params.startCooldown 秒）
+    if (unit.skillId !== null) unit.skillCooldownUntil = skillParam(state.reg, unit.skillId, 'startCooldown', 0);
   }
   state.events = [];
   state.time = 0;

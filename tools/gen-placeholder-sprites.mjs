@@ -3,6 +3,7 @@
 // 使い方: node tools/gen-placeholder-sprites.mjs <ID>...  （例: ally05 role-yari）
 // 引数に並べた ID の絵だけを書く。引数が無ければ何も書かずに 1 で終わる
 // （全部を書き直すと、今の本番の絵を仮の絵で上書きしてしまうため）
+// 顔は書かない（顔グラは illust-asset-forge の生成イラスト。仮の顔で上書きしないため）
 import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -93,6 +94,8 @@ const WEAPON = {
   club:   { w: 0.12, h: 0.30, col: [122, 92, 66] },
   spear:  { w: 0.06, h: 0.40, col: STEEL },
   flag:   { w: 0.18, h: 0.22, col: [220, 200, 90] },
+  axe:    { w: 0.16, h: 0.30, col: [150, 110, 80] },
+  wing:   { w: 0.24, h: 0.18, col: [230, 240, 250] },
 };
 
 // ---- 1コマ ----
@@ -167,25 +170,6 @@ function sheetFor(def) {
   return c;
 }
 
-/** 顔。128×128 のバスト */
-function faceFor(def) {
-  const s = 128, c = canvas(s, s);
-  const body = hex(def.color), hair = shade(body, 0.55);
-  rect(c, 0, 0, s, s, shade(body, 1.35));
-  rect(c, 0.22 * s, 0.74 * s, 0.56 * s, 0.26 * s, body);
-  disc(c, 0.50 * s, 0.46 * s, 0.26 * s, SKIN);
-  for (let y = 0; y < 0.30 * s; y++) {
-    for (let x = 0; x < 0.54 * s; x++) {
-      const px = 0.23 * s + x, py = 0.20 * s + y;
-      if ((px - 0.50 * s) ** 2 + (py - 0.46 * s) ** 2 <= (0.26 * s) ** 2) put(c, px, py, hair);
-    }
-  }
-  rect(c, 0.38 * s, 0.48 * s, 0.06 * s, 0.08 * s, DARK);
-  rect(c, 0.56 * s, 0.48 * s, 0.06 * s, 0.08 * s, DARK);
-  rect(c, 0.45 * s, 0.62 * s, 0.10 * s, 0.03 * s, shade(SKIN, 0.75));
-  return c;
-}
-
 /** クラスの印。64×64。武器の形だけ */
 function roleFor(weapon, color) {
   const s = 64, c = canvas(s, s);
@@ -212,6 +196,13 @@ const CHARS = [
   { id: 'ally06', color: '#8a5ac8', weapon: 'staff', frame: 32 },
   { id: 'ally07', color: '#c85a5a', weapon: 'spear', frame: 32 },
   { id: 'ally08', color: '#5ab0b8', weapon: 'flag', frame: 32 },
+  { id: 'ally09', color: '#a0602e', weapon: 'axe', frame: 32 },
+  { id: 'ally10', color: '#d8d070', weapon: 'shield', frame: 32 },
+  { id: 'ally11', color: '#78c8e8', weapon: 'wing', frame: 32 },
+  { id: 'ally12', color: '#58b848', weapon: 'bow', frame: 32 },
+  { id: 'ally13', color: '#b05030', weapon: 'axe', frame: 32 },
+  { id: 'ally14', color: '#5a6a8a', weapon: 'shield', frame: 32 },
+  { id: 'ally15', color: '#d89a5a', weapon: 'spear', frame: 32 },
 ];
 
 const ROLES = [
@@ -224,6 +215,9 @@ const ROLES = [
   ['role-teki-mahou', 'staff', '#6a4a8a'],
   ['role-yari', 'spear', '#c85a5a'],
   ['role-ouen', 'flag', '#5ab0b8'],
+  ['role-ono', 'axe', '#a0602e'],
+  ['role-shugo', 'shield', '#d8d070'],
+  ['role-hikou', 'wing', '#78c8e8'],
 ];
 
 const ids = process.argv.slice(2);
@@ -243,7 +237,6 @@ for (const def of CHARS) {
   if (!ids.includes(def.id)) continue;
   const sheet = sheetFor(def);
   writeFileSync(join(OUT, `${def.id}-map.png`), encodePng(sheet));
-  writeFileSync(join(OUT, `${def.id}-face.png`), encodePng(faceFor(def)));
   console.log(`${def.id}-map.png ${sheet.w}x${sheet.h}`);
 }
 for (const [name, weapon, color] of ROLES) {

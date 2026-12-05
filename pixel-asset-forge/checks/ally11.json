@@ -1,0 +1,79 @@
+{
+  "unit": "ally11",
+  "compose": "compose/ally11.json",
+  "body": "male",
+  "head_chars": "",
+  "items": "",
+  "weapon_check": null,
+  "lift": {
+    "base": 2,
+    "idle2": 1,
+    "walk_a": 1,
+    "walk_b": 1,
+    "atk_wind": 1,
+    "atk_hit": 2
+  },
+  "parts": {
+    "fist_l": {
+      "fist": true,
+      "fist_sizes": [
+        "2x2"
+      ]
+    },
+    "fist_r": {
+      "fist": true,
+      "fist_sizes": [
+        "2x2"
+      ]
+    },
+    "eye_ally11": {
+      "eye": true
+    },
+    "hair_ally11": {
+      "head": true
+    },
+    "cloth_ally11": {},
+    "wing_ally11": {
+      "moves": true
+    }
+  },
+  "orders": {
+    "down": [
+      "wing_ally11",
+      "CORE",
+      "eye_ally11",
+      "cloth_ally11",
+      "hair_ally11",
+      "fist_r",
+      "fist_l"
+    ],
+    "up": [
+      "fist_r",
+      "fist_l",
+      "CORE",
+      "eye_ally11",
+      "cloth_ally11",
+      "hair_ally11",
+      "wing_ally11"
+    ],
+    "left": [
+      "wing_ally11",
+      "fist_r",
+      "CORE",
+      "eye_ally11",
+      "cloth_ally11",
+      "hair_ally11",
+      "fist_l"
+    ],
+    "right": [
+      "wing_ally11",
+      "fist_l",
+      "CORE",
+      "eye_ally11",
+      "cloth_ally11",
+      "hair_ally11",
+      "fist_r"
+    ]
+  },
+  "exceptions": []
+}

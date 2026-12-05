@@ -3,8 +3,8 @@
 # size: 48x48
 # light: upper-left
 # bg: transparent
-# map: o=contour L=armor_blue_hi M=armor_blue_base N=armor_blue_shadow P=armor_rose_hi Q=armor_rose_base
-# map: S=armor_rose_shadow
+# map: o=contour L=helm_steel_hi M=helm_steel_base N=helm_steel_shadow P=helm_steel_hi Q=helm_steel_base
+# map: S=helm_steel_shadow
 ................................................
 ................................................
 ................................................

@@ -6,15 +6,18 @@
   "maxHp": 20,
   "power": 4,
   "guard": 2,
+  "resist": 5,
   "attack": "melee",
   "range": 24,
   "attackInterval": 1.6,
   "speed": 65,
+  "growth": { "maxHp": 1.6, "power": 0.6, "guard": 0.3, "resist": 0.6, "speed": 0 },
   "skillId": "hagemasu",
   "color": "#5ab0b8",
   "sprites": {
     "role": "role-ouen.png",
     "face": "ally08-face.png",
+    "faceSmall": "ally08-face-small.png",
     "map": {
       "sheet": "ally08-map.png",
       "frame": 32,

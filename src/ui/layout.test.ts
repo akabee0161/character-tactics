@@ -5,8 +5,12 @@ import {
   BOTTOM_PANEL_Y, BTN, FACE_PX, MESSAGE_BAR, SPEECH_BODY_X, SPEECH_MAX_LINES, TALK_WINDOW,
   hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageSlot,
   STAGE_LIST_VIEW, stageListContentH,
+  CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, STAT_CARD, enemyBtnIn, enemyListRow,
+  SORTIE_BTN, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y, SORTIE_SHEET, START_BTN, sortieSlot, sortieStrengthBtn,
 } from './layout';
+import type { Rect } from './hit';
 import { MAX_PARTY } from '../core/constants';
+import { MAX_MEMBERS } from '../engine/limits';
 import { LOGICAL_H, LOGICAL_W, MAP_ORIGIN } from '../render/viewport';
 import { testRegistry } from '../core/testing';
 
@@ -26,6 +30,9 @@ describe('speechLines', () => {
     expect(half).toBeLessThan(full);
   });
 });
+
+const inside = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }): boolean =>
+  a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
 
 const inScreen = (r: { x: number; y: number; w: number; h: number }): boolean =>
   r.x >= 0 && r.y >= 0 && r.x + r.w <= LOGICAL_W && r.y + r.h <= LOGICAL_H;
@@ -59,11 +66,16 @@ describe('たてがたの レイアウト', () => {
     for (let i = 0; i < 6; i++) expect(inScreen(stageSlot(i))).toBe(true);
   });
 
-  it('仲間の一覧 8 人が画面に収まる（2 列）', () => {
-    for (let i = 0; i < MAX_PARTY; i++) expect(inScreen(rosterSlot(i))).toBe(true);
+  it('仲間一覧は 15 人が 3 列で画面に収まり、ステージ一覧と重ならない', () => {
+    for (let i = 0; i < MAX_MEMBERS; i++) expect(inScreen(rosterSlot(i))).toBe(true);
     expect(rosterSlot(1).y).toBe(rosterSlot(0).y);
     expect(rosterSlot(1).x).toBeGreaterThanOrEqual(rosterSlot(0).x + rosterSlot(0).w);
-    expect(rosterSlot(2).y).toBeGreaterThanOrEqual(rosterSlot(0).y + rosterSlot(0).h);
+    expect(rosterSlot(3).y).toBeGreaterThanOrEqual(rosterSlot(0).y + rosterSlot(0).h);
+    expect(STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h).toBeLessThanOrEqual(rosterSlot(0).y - 24);
+  });
+
+  it('「敵を 見る」はステージの枠の内側', () => {
+    expect(inside(enemyBtnIn(stageSlot(0)), stageSlot(0))).toBe(true);
   });
 
   it('リザルトの 8 行が次へのボタン（BTN.next）にかからない', () => {
@@ -193,5 +205,49 @@ describe('戦闘中のセリフ', () => {
         expect(speechLines(text).length, `${name} の ${key}`).toBeLessThanOrEqual(SPEECH_MAX_LINES);
       }
     }
+  });
+});
+
+
+describe('札と敵の一覧', () => {
+  it('札・閉じるボタン・敵の一覧は画面に収まる', () => {
+    for (const r of [STAT_CARD, CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN]) expect(inScreen(r)).toBe(true);
+    expect(inside(CARD_CLOSE_BTN, STAT_CARD)).toBe(true);
+    expect(inside(ENEMY_LIST_CLOSE_BTN, ENEMY_LIST)).toBe(true);
+  });
+
+  it('敵の一覧は 6 行まで、閉じるボタンと重ならずに入る', () => {
+    // 今のステージで敵の名前は最大 5 種類（魔導士の塔）。1 行の余裕を持たせて 6 行
+    expect(inside(enemyListRow(5), ENEMY_LIST)).toBe(true);
+    expect(enemyListRow(5).y + enemyListRow(5).h).toBeLessThanOrEqual(ENEMY_LIST_CLOSE_BTN.y);
+    expect(enemyListRow(1).y).toBeGreaterThanOrEqual(enemyListRow(0).y + enemyListRow(0).h);
+  });
+});
+
+describe('出撃の一覧のレイアウト', () => {
+  const inside = (r: Rect, o: Rect) => r.x >= o.x && r.y >= o.y && r.x + r.w <= o.x + o.w && r.y + r.h <= o.y + o.h;
+  const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+  it('出撃の 15 枠と決めるボタンがシートに収まり、互いに重ならない', () => {
+    const slots = Array.from({ length: 15 }, (_, i) => sortieSlot(i));
+    for (const s of slots) {
+      expect(inside(s, SORTIE_SHEET)).toBe(true);
+      expect(inside(sortieStrengthBtn(s), s)).toBe(true);
+    }
+    for (let i = 0; i < slots.length; i++) {
+      for (let j = i + 1; j < slots.length; j++) expect(overlap(slots[i]!, slots[j]!)).toBe(false);
+      expect(overlap(slots[i]!, SORTIE_DECIDE_BTN)).toBe(false);
+    }
+    expect(inside(SORTIE_DECIDE_BTN, SORTIE_SHEET)).toBe(true);
+    // 断りの文の行は、15 枠の下・決めるボタンの上
+    const slotsBottom = Math.max(...slots.map((s) => s.y + s.h));
+    expect(SORTIE_MESSAGE_Y).toBeGreaterThan(slotsBottom);
+    expect(SORTIE_MESSAGE_Y).toBeLessThan(SORTIE_DECIDE_BTN.y);
+  });
+
+  it('SORTIE_BTN と START_BTN が MESSAGE_BAR の中で重ならない', () => {
+    expect(inside(SORTIE_BTN, MESSAGE_BAR)).toBe(true);
+    expect(inside(START_BTN, MESSAGE_BAR)).toBe(true);
+    expect(overlap(SORTIE_BTN, START_BTN)).toBe(false);
   });
 });

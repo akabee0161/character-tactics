@@ -1,0 +1,38 @@
+{
+  "id": "ally10",
+  "name": "シオン",
+  "role": "守護",
+  "combat": true,
+  "maxHp": 26,
+  "power": 5,
+  "guard": 2,
+  "resist": 10,
+  "attack": "magic",
+  "range": 120,
+  "attackInterval": 2.4,
+  "speed": 55,
+  "growth": { "maxHp": 1.6, "power": 0.55, "guard": 0.4, "resist": 0.8, "speed": 0 },
+  "skillId": "kekkai",
+  "color": "#d8d070",
+  "sprites": {
+    "role": "role-shugo.png",
+    "face": "ally10-face.png",
+    "faceSmall": "ally10-face-small.png",
+    "map": {
+      "sheet": "ally10-map.png",
+      "frame": 32,
+      "idle": {
+        "frames": 2,
+        "fps": 4
+      },
+      "walk": {
+        "frames": 4,
+        "fps": 8
+      },
+      "attack": {
+        "frames": 3,
+        "fps": 6
+      }
+    }
+  }
+}

@@ -2,13 +2,16 @@
   "id": "mist", "name": "ミスト", "role": "魔法",
   "combat": true,
   "maxHp": 22, "power": 5, "guard": 3,
+  "resist": 7,
   "attack": "magic", "range": 140,
   "attackInterval": 2.4, "speed": 60,
+  "growth": { "maxHp": 1.2, "power": 0.5, "guard": 0.15, "resist": 0.4, "speed": 0 },
   "skillId": "omajinai",
   "color": "#c86fb0",
   "sprites": {
     "role": "role-mahou.png",
     "face": "mist-face.png",
+    "faceSmall": "mist-face-small.png",
     "map": {
       "sheet": "mist-map.png", "frame": 32,
       "idle": { "frames": 2, "fps": 4 },

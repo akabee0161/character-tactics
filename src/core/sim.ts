@@ -3,10 +3,9 @@ import { pickCloseTarget } from './autoclose';
 import { bondSupporters } from './bonds';
 import { effectiveInterval, hasThreatWithinMelee, nearestWithin } from './combat';
 import { MIN_SEPARATION, RANGE_EPS } from './constants';
-import { accumulate } from './counters';
 import { applyDamage } from './damage';
 import {
-  cellIndexAt, computeFlowField, distance, flowDirection, hasClearPath, isFullSpeedLine, resolveMoveDest,
+  cellIndexAt, clampToMap, computeFlowField, distance, flowDirection, hasClearPath, isFullSpeedLine, resolveMoveDest,
   slideStep, speedAt,
 } from './field';
 import { updatePersuasions, updateVillages } from './events';
@@ -57,6 +56,7 @@ function updateAi(state: BattleState): void {
     } else {
       u.ai.spottedAt = null;
     }
+    if (decision.mode === 'chase') u.ai.alerted = true;
     u.ai.mode = decision.mode;
     u.ai.targetUid = decision.targetUid;
     u.goalPos = decision.goal;
@@ -73,6 +73,7 @@ function applyTaunts(state: BattleState): void {
     const target = nearestWithin(u.pos, taunters, range);
     if (!target) continue;
     if (u.ai.mode !== 'chase') u.ai.spottedAt = state.time;
+    u.ai.alerted = true;
     u.ai.mode = 'chase';
     u.ai.targetUid = target.uid;
     u.goalPos = { ...target.pos };
@@ -85,7 +86,7 @@ function runSpawns(state: BattleState): void {
     state.spawnCounts[due.index] = (state.spawnCounts[due.index] ?? 0) + 1;
     const unit = makeEnemyUnit(
       state.reg, `e${state.nextEnemyUid++}`, due.spawner.defId, due.spawner.pos,
-      { kind: 'aggressive' },
+      { kind: 'aggressive' }, state.stage.enemyLevel,
     );
     state.units.push(unit);
     state.events.push({
@@ -119,7 +120,6 @@ export function step(state: BattleState, commands: SimCommand[], dt: number): vo
   awardXpForEvents(state);
   // 加入の会話が立った tick では勝敗を決めない（会話の後の tick で決める）
   if (state.pendingRecruit === null) updateObjectives(state);
-  accumulate(state.counters, state.events);
 }
 
 function applyCommands(state: BattleState, commands: SimCommand[]): Set<string> {
@@ -130,9 +130,10 @@ function applyCommands(state: BattleState, commands: SimCommand[]): Set<string> 
 
     if (cmd.type === 'move') {
       // 歩けない場所（マップの外を含む）は、たどり着けるうちで最も近いマスへ置き換える
-      const dest = resolveMoveDest(state.grid, u.pos, cmd.dest);
+      // 飛行は歩けないマスを気にせず、マップの内側に収めるだけ
+      const dest = u.flying ? clampToMap(state.grid, cmd.dest) : resolveMoveDest(state.grid, u.pos, cmd.dest);
       if (dest === null) continue;
-      u.goalField = computeFlowField(state.grid, dest);
+      u.goalField = u.flying ? null : computeFlowField(state.grid, dest);
       u.goalPos = dest;
       u.engagedWith = null;
       movedThisTick.add(u.uid);
@@ -154,17 +155,12 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
     if (!target || target.retired || distance(u.pos, target.pos) > u.range + RANGE_EPS) u.engagedWith = null;
   }
 
-  // 1ユニットにつき交戦相手は1体。すでに誰かの相手になっている相手は選ばれない
-  const claimed = new Set(
-    state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith as string),
-  );
-
+  // 交戦相手は、すでにほかのユニットが交戦している相手でも選べる（何人でも同じ相手を攻撃できる）
   // 成立。直前の move コマンドで交戦を解いたユニットは、その tick では再成立させない
   // （まだ位置が動く前なので、そのままだと即座に再交戦してしまう）
   for (const u of state.units) {
     if (u.retired || !u.combat || u.engagedWith !== null || movedThisTick.has(u.uid)) continue;
-    const available = hostilesOf(state, u).filter((h) => !claimed.has(h.uid));
-    const target = nearestWithin(u.pos, available, u.range + RANGE_EPS);
+    const target = nearestWithin(u.pos, hostilesOf(state, u), u.range + RANGE_EPS);
     if (!target) continue;
 
     u.engagedWith = target.uid;
@@ -172,7 +168,6 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
     u.attackCooldown = effectiveInterval(
       u.attackInterval, u.attack, hasThreatWithinMelee(u.pos, hostilesOf(state, u)),
     );
-    claimed.add(target.uid);
     const firstMeeting = !u.seenDefIds.includes(target.kindId);
     if (firstMeeting) u.seenDefIds.push(target.kindId);
     state.events.push({
@@ -183,11 +178,8 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
 
 /** 近接の味方が詰め寄る相手を、毎 tick 選び直す。条件から外れたら（指示・交戦・相手が遠い）null になる */
 function updateAutoClose(state: BattleState): void {
-  const claimed = new Set(
-    state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith as string),
-  );
   for (const u of state.units) {
-    u.closingOn = pickCloseTarget(u, hostilesOf(state, u), claimed, state.grid)?.uid ?? null;
+    u.closingOn = pickCloseTarget(u, hostilesOf(state, u), state.grid)?.uid ?? null;
   }
 }
 
@@ -205,6 +197,11 @@ function fieldFor(state: BattleState, u: Unit): FlowField | null {
   return u.goalPos ? fieldToStatic(state.fields, state.grid, u.goalPos) : null;
 }
 
+/** いるマスの速さの倍率。飛行は地面を踏まないので 1 */
+function speedMultiplier(state: BattleState, u: Unit): number {
+  return u.flying ? 1 : speedAt(state.grid, u.pos);
+}
+
 /** 動いた量がこれ未満なら、ふさがれて動けなかったとみなす */
 const BLOCKED_EPS = 1e-3;
 
@@ -217,7 +214,7 @@ type StepResult = 'moved' | 'adjusted' | 'blocked';
  */
 function stepTo(state: BattleState, u: Unit, next: Vec2): StepResult {
   const separated = separatedStep(u.pos, next, hostilesOf(state, u).map((h) => h.pos), MIN_SEPARATION);
-  const p = slideStep(state.grid, u.pos, separated);
+  const p = u.flying ? clampToMap(state.grid, separated) : slideStep(state.grid, u.pos, separated);
   if (p.x === next.x && p.y === next.y) {
     u.pos = p;
     return 'moved';
@@ -255,7 +252,7 @@ function moveTowardGoal(state: BattleState, u: Unit, dt: number): void {
   }
 
   const remaining = distance(u.pos, goal);
-  const stepLen = u.speed * speedAt(state.grid, u.pos) * dt;
+  const stepLen = u.speed * speedMultiplier(state, u) * dt;
   if (remaining <= stepLen) {
     // 着いたか、敵にふさがれて着けないなら指示は終わり。すべって回り込み中なら続ける
     if (stepTo(state, u, goal) !== 'adjusted') clearOrderedGoal(u);
@@ -266,7 +263,7 @@ function moveTowardGoal(state: BattleState, u: Unit, dt: number): void {
   // フローフィールドを使わず直行する。森を通るなら、回った方が早いかをフローフィールドに任せる。
   // 目的地と同じマスにいるときも直行する。フローフィールドは同じマスの中では向きを出せず（距離0）、
   // 指示が黙って消えてしまう。壁にかかるぶんは stepTo の slideStep が横すべりで吸収する
-  const direct = (hasClearPath(state.grid, u.pos, goal) && isFullSpeedLine(state.grid, u.pos, goal))
+  const direct = u.flying || (hasClearPath(state.grid, u.pos, goal) && isFullSpeedLine(state.grid, u.pos, goal))
     || cellIndexAt(state.grid, u.pos) === cellIndexAt(state.grid, goal);
   const dir = direct
     ? { x: (goal.x - u.pos.x) / remaining, y: (goal.y - u.pos.y) / remaining }
@@ -299,7 +296,7 @@ function closeIn(state: BattleState, u: Unit, dt: number): void {
   if (!target) return;
   const d = distance(u.pos, target.pos);
   if (d === 0) return;
-  const stepLen = Math.min(u.speed * speedAt(state.grid, u.pos) * dt, d);
+  const stepLen = Math.min(u.speed * speedMultiplier(state, u) * dt, d);
   stepTo(state, u, {
     x: u.pos.x + ((target.pos.x - u.pos.x) / d) * stepLen,
     y: u.pos.y + ((target.pos.y - u.pos.y) / d) * stepLen,
@@ -379,6 +376,7 @@ function resolveAttacks(state: BattleState, dt: number): void {
     const source: HitSource = {
       uid: u.uid, defId: u.defId, attack: u.attack, pos: { ...u.pos },
       neraiuchi: u.neraiuchiArmed, power: attackPower(u, state.time), bondBonus: bonus,
+      ignoresGuard: u.ignoresGuard,
     };
     u.neraiuchiArmed = false;
     u.attackCooldown = interval;
@@ -410,8 +408,7 @@ function resolveRemoval(state: BattleState): void {
         u.hp = 0;
         u.retired = true;
         state.events.push({
-          type: 'unitDefeated', uid: u.uid, defId: u.defId, byUid, byDefId,
-          neraiuchi: u.lastHitNeraiuchi, pos: { ...u.pos },
+          type: 'unitDefeated', uid: u.uid, defId: u.defId, byUid, byDefId, pos: { ...u.pos },
         });
       }
     } else if (u.hp <= 0) {

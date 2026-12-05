@@ -13,15 +13,13 @@ export function canAutoClose(u: Unit): boolean {
 }
 
 /**
- * 詰め寄る相手。AUTO_CLOSE_RANGE 以内で、見通せて、ほかのユニットの交戦相手になっていない最寄りの敵。
- * 交戦相手になっている敵へ近づいても、1体につき交戦は1体までなので攻撃できない
+ * 詰め寄る相手。AUTO_CLOSE_RANGE 以内で、見通せる最寄りの敵。
+ * すでにほかの味方が交戦している敵でも選ぶ（味方が敵を攻撃するときは、何人でも同じ敵を攻撃できる）
  */
 export function pickCloseTarget(
-  self: Unit, hostiles: readonly Unit[], claimed: ReadonlySet<string>, grid: Grid,
+  self: Unit, hostiles: readonly Unit[], grid: Grid,
 ): Unit | null {
   if (!canAutoClose(self)) return null;
-  const candidates = hostiles.filter(
-    (h) => !claimed.has(h.uid) && hasLineOfSight(grid, self.pos, h.pos),
-  );
+  const candidates = hostiles.filter((h) => hasLineOfSight(grid, self.pos, h.pos));
   return nearestWithin(self.pos, candidates, AUTO_CLOSE_RANGE);
 }

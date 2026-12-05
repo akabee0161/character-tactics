@@ -1,34 +1,38 @@
-import { lookupDef, skillParam } from '../engine/registry';
+import { lookupDef, lookupSpeaker, skillParam } from '../engine/registry';
 import { MAX_PARTY } from '../core/constants';
 import { partyIds } from '../core/party';
-import { titlesOf, xpToNext } from '../core/progress';
 import { DEFAULT_SKILL_COOLDOWN } from '../core/skills';
 import type { ImageCache } from '../render/images';
 import { drawFace, drawRoleBadge } from '../render/sprites';
+import { BUFF_COLOR, activeBuffs, drawUpTriangle } from '../render/buff-marks';
 import { readyGlowAlpha } from '../render/effects';
 import { LOGICAL_H, LOGICAL_W, mapToLogical } from '../render/viewport';
 import {
-  BOTTOM_PANEL_Y, BTN, FACE_PX, MESSAGE_BAR, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
-  SPEECH_MAX_LINES, STAGE_LIST_VIEW, TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW,
-  hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
+  BOTTOM_PANEL_Y, BTN, FACE_PX, MESSAGE_BAR, SORTIE_BTN, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
+  SPEECH_MAX_LINES, STAGE_LIST_VIEW, START_BTN, TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW,
+  enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
 } from './layout';
 import { currentSpeaker, pageCount, visibleLines } from './talk';
 import { isStageUnlocked } from './flow';
+import { formatClearTime, rankFor, RANK_COLOR, RANK_LABEL } from './clear-time';
 import { maxScroll } from './scroll';
+import { resultLine } from './result-text';
+import { KIND_COLOR, KIND_LABEL } from './stat-card';
 import type { Speech } from './speech';
 import type { TalkState } from './talk';
-import type { XpGain } from './flow';
+import type { FallenBanner } from './fallen';
+import type { ClearRecord, XpGain } from './flow';
 import type { Registry } from '../engine/registry';
-import type { ValidationError } from '../engine/schema';
+import type { ParTimes, ValidationError } from '../engine/schema';
 import type { SaveData } from '../save/save';
 import type { BattleState } from '../core/types';
 import type { Rect } from './hit';
 
 const INK = '#f2efe4';
 const PANEL = 'rgba(16, 24, 32, 0.88)';
-const FALLBACK_DEF = { name: '', color: '#888888', role: '', sprites: { role: null, face: null, map: null } };
+const FALLBACK_DEF = { name: '', color: '#888888', role: '', sprites: { role: null, face: null, faceSmall: null, map: null } };
 
-function panel(ctx: CanvasRenderingContext2D, r: Rect, fill = PANEL): void {
+export function panel(ctx: CanvasRenderingContext2D, r: Rect, fill = PANEL): void {
   ctx.fillStyle = fill;
   ctx.fillRect(r.x, r.y, r.w, r.h);
   ctx.strokeStyle = INK;
@@ -41,7 +45,7 @@ function panel(ctx: CanvasRenderingContext2D, r: Rect, fill = PANEL): void {
  * 並べないと区別がつかず、「押せないボタン」に見えてしまうため、押してほしいボタンは
  * アクセント色で塗る
  */
-function button(
+export function button(
   ctx: CanvasRenderingContext2D,
   r: Rect,
   label: string,
@@ -104,9 +108,37 @@ export function drawStageSelect(
     ctx.fillStyle = unlocked ? INK : '#78808a';
     ctx.font = '22px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(unlocked ? stage.name : 'まだ 行けない', r.x + r.w / 2, r.y + 50);
-    ctx.font = '18px sans-serif';
-    if (unlocked && save.clearedStageIds.includes(stage.id)) ctx.fillText('クリア済み', r.x + r.w / 2, r.y + 88);
+    ctx.fillText(unlocked ? stage.name : 'まだ 行けない', r.x + r.w / 2, unlocked ? r.y + 46 : r.y + 70, r.w - 16);
+    if (unlocked) {
+      if (save.clearedStageIds.includes(stage.id)) {
+        ctx.fillStyle = '#ffd479';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('クリア済み', r.x + r.w - 10, r.y + 20);
+        ctx.textAlign = 'center';
+        const best = save.bestTimes[stage.id];
+        if (best !== undefined) {
+          // 左上に「金 1分58秒」。評価が無い（銅より遅い）ときは時間だけ
+          const rank = rankFor(best, stage.parTimes);
+          ctx.textAlign = 'left';
+          ctx.font = '14px sans-serif';
+          let x = r.x + 10;
+          if (rank) {
+            ctx.fillStyle = RANK_COLOR[rank];
+            ctx.fillText(RANK_LABEL[rank], x, r.y + 20);
+            x += 22;
+          }
+          ctx.fillStyle = INK;
+          ctx.fillText(formatClearTime(best), x, r.y + 20);
+          ctx.textAlign = 'center';
+        }
+      }
+      const b = enemyBtnIn(r);
+      panel(ctx, b, '#1c3144');
+      ctx.fillStyle = INK;
+      ctx.font = '18px sans-serif';
+      ctx.fillText('敵を 見る', b.x + b.w / 2, b.y + 24);
+    }
     ctx.textAlign = 'left';
   });
 
@@ -136,25 +168,38 @@ function drawScrollBar(ctx: CanvasRenderingContext2D, count: number, scrollY: nu
 function drawRoster(
   ctx: CanvasRenderingContext2D, reg: Registry, save: SaveData, images: ImageCache,
 ): void {
-  ctx.font = '18px sans-serif';
   const ids = partyIds(reg, save.members);
+  ctx.fillStyle = INK;
+  ctx.font = '18px sans-serif';
+  ctx.fillText(`仲間 ${ids.length}人（押すと 強さが 見られる）`, 14, rosterSlot(0).y - 10);
   ids.forEach((id, i) => {
     const r = rosterSlot(i);
     panel(ctx, r, '#18222c');
     const def = reg.units.get(id)!;
-    drawFace(ctx, { x: r.x + 28, y: r.y + 32 }, FACE_PX.small / 2, def, images);
+    drawFace(ctx, { x: r.x + 24, y: r.y + r.h / 2 }, FACE_PX.small / 2, def, images);
     ctx.fillStyle = INK;
+    ctx.font = '16px sans-serif';
     // 列が狭いので、はみ出す分は maxWidth で縮める
-    const own = titlesOf(reg, save.titles, id);
-    // 称号の行が無いときは、名前の行を顔（枠の縦中央）にそろえる
-    const nameY = own.length > 0 ? r.y + 26 : r.y + r.h / 2 + 6;
-    ctx.fillText(`${def.name} Lv${save.units[id]!.level}`, r.x + 56, nameY, r.w - 64);
+    ctx.fillText(def.name, r.x + 46, r.y + 22, r.w - 46 - 40);
     ctx.fillStyle = '#9fb3c4';
-    ctx.fillText(own.map((t) => t.label).join('、'), r.x + 56, r.y + 50, r.w - 64);
+    ctx.font = '14px sans-serif';
+    ctx.fillText(`Lv${save.units[id]!.level}`, r.x + 46, r.y + 42);
+    // 攻撃の種類の印（枠で囲んだ小さな文字）
+    const kind = KIND_LABEL[def.attack];
+    ctx.font = '12px sans-serif';
+    const tag = { x: r.x + r.w - 38, y: r.y + 8, w: 30, h: 16 };
+    ctx.strokeStyle = KIND_COLOR[def.attack];
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tag.x + 0.5, tag.y + 0.5, tag.w - 1, tag.h - 1);
+    ctx.fillStyle = KIND_COLOR[def.attack];
+    ctx.textAlign = 'center';
+    ctx.fillText(kind, tag.x + tag.w / 2, tag.y + 12);
+    ctx.textAlign = 'left';
   });
 }
 
-export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState): void {
+/** 配置の場面。canChoose（出撃を選べる）のとき、上段は左「出撃を 選ぶ」・右「始める」に分かれる */
+export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState, canChoose: boolean): void {
   ctx.fillStyle = 'rgba(16, 24, 32, 0.35)';
   ctx.fillRect(0, 0, LOGICAL_W, BOTTOM_PANEL_Y);
 
@@ -173,8 +218,14 @@ export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState)
 
   ctx.fillStyle = INK;
   ctx.font = '20px sans-serif';
-  ctx.fillText('黄色い 線より 下に 仲間を 置こう', 24, 760);
-  button(ctx, MESSAGE_BAR, '始める', true, true);
+  ctx.fillText('黄色い 線より 下に 仲間を 置こう', 24, 734);
+  ctx.fillText('下の 顔や 敵を 押すと 強さが 見られる', 24, 762);
+  if (canChoose) {
+    button(ctx, SORTIE_BTN, '出撃を 選ぶ', true, false);
+    button(ctx, START_BTN, '始める', true, true);
+  } else {
+    button(ctx, MESSAGE_BAR, '始める', true, true);
+  }
 }
 
 export function drawBottomBar(
@@ -201,6 +252,18 @@ export function drawBottomBar(
       drawFace(ctx, { x: r.x + 4 + fh, y: r.y + 6 + fh }, fh, def, images);
 
       drawRoleBadge(ctx, roleBadgeIn(r), def, images);
+
+      if (!unit.retired) {
+        // 効いているバフの印。顔と HP バーの間の細い行に、はげます・結界の順に並べる。
+        // 顔の右横（y 30〜42）は護衛対象の金色の三角が使うので避ける
+        const buffs = activeBuffs(unit, state.time);
+        let bx = r.x + 34;
+        for (const k of ['cheer', 'ward'] as const) {
+          if (!buffs[k]) continue;
+          drawUpTriangle(ctx, bx, r.y + 54, 9, 7, BUFF_COLOR[k]);
+          bx += 12;
+        }
+      }
 
       const bar = hpBarIn(r);
       ctx.fillStyle = '#000';
@@ -276,6 +339,37 @@ export function drawSpeechBar(
   });
 }
 
+/** 仲間が倒れたときの帯。マップの上に重ね、顔・名前・最期の言葉を大きく出す。自動で消えるので操作は受けない */
+export const FALLEN_BANNER = { x: 0, y: 300, w: LOGICAL_W, h: 150 };
+
+export function drawFallenBanner(
+  ctx: CanvasRenderingContext2D,
+  reg: Registry,
+  banner: FallenBanner,
+  images: ImageCache,
+): void {
+  const r = FALLEN_BANNER;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.fillStyle = INK;
+  ctx.fillRect(r.x, r.y, r.w, 2);
+  ctx.fillRect(r.x, r.y + r.h - 2, r.w, 2);
+
+  const def = lookupDef(reg, banner.defId) ?? { ...FALLBACK_DEF, name: banner.defId };
+  drawFace(ctx, { x: r.x + 24 + FACE_PX.large / 2, y: r.y + r.h / 2 }, FACE_PX.large / 2, def, images);
+
+  const bodyX = r.x + 24 + FACE_PX.large + 24;
+  ctx.fillStyle = INK;
+  ctx.font = '20px sans-serif';
+  ctx.fillText(def.name, bodyX, r.y + 42);
+  ctx.font = '30px sans-serif';
+  const lines = banner.text === null ? ['倒れた……'] : banner.text.split('\n');
+  // 帯の高さに収まる 2 行まで（最期の言葉は 2 行以内。lines のテストが見る）
+  lines.slice(0, 2).forEach((line, i) => {
+    ctx.fillText(line, bodyX, r.y + 88 + i * 38);
+  });
+}
+
 /** 会話フェーズのウィンドウ。背景のマップは呼び出し側が先に描いておく */
 export function drawTalk(
   ctx: CanvasRenderingContext2D,
@@ -297,7 +391,7 @@ export function drawTalk(
   const bodyX = r.x + (speaker === null ? TALK_PAD : TALK_BODY_X);
 
   if (speaker !== null) {
-    const info = lookupDef(reg, speaker) ?? { ...FALLBACK_DEF, name: speaker };
+    const info = lookupSpeaker(reg, speaker) ?? { ...FALLBACK_DEF, name: speaker };
     drawFace(ctx, { x: r.x + 54, y: r.y + 60 }, FACE_PX.large / 2, info, images);
     ctx.fillStyle = '#1a1a1a';
     ctx.font = '20px sans-serif';
@@ -325,14 +419,16 @@ export function drawResult(
   ctx: CanvasRenderingContext2D,
   reg: Registry,
   gains: XpGain[],
-  newTitles: string[],
+  clearRec: ClearRecord,
+  par: ParTimes,
   images: ImageCache,
 ): void {
   clear(ctx);
   ctx.fillStyle = INK;
   ctx.font = '28px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('敵の 本拠地に 到達！', LOGICAL_W / 2, 100);
+  ctx.fillText('敵の 本拠地に 到達！', LOGICAL_W / 2, 52);
+  drawClearTime(ctx, clearRec, par);
   ctx.textAlign = 'left';
 
   ctx.font = '19px sans-serif';
@@ -346,24 +442,48 @@ export function drawResult(
     ctx.fillStyle = g.joined || g.leveledUp ? '#ffd479' : '#9fb3c4';
     ctx.font = '16px sans-serif';
     // 枠は 240px。長い行は maxWidth で縮めて枠からはみ出さない
-    ctx.fillText(
-      g.joined
-        ? '仲間に 加わった！'
-        : g.leveledUp
-        ? `レベルアップ！ Lv${g.before.level} → Lv${g.after.level}`
-        : `Lv${g.after.level} (${g.after.xp}/${xpToNext(g.after.level, reg.growth.xpPerLevel)})`,
-      r.x + 44, r.y + 46, r.w - 48,
-    );
+    ctx.fillText(resultLine(reg, g), r.x + 44, r.y + 46, r.w - 48 - (g.leveledUp && !g.joined ? 14 : 0));
+    if (g.leveledUp && !g.joined) {
+      // 押すと札が開く行の印
+      ctx.textAlign = 'right';
+      ctx.fillText('›', r.x + r.w - 8, r.y + 46);
+      ctx.textAlign = 'left';
+    }
   });
 
-  if (newTitles.length > 0) {
-    ctx.fillStyle = '#ffd479';
-    ctx.font = '22px sans-serif';
-    const label = (id: string): string => reg.titles.find((t) => t.id === id)?.label ?? id;
-    ctx.fillText(`称号 ゲット: ${newTitles.map(label).join('、')}`, 40, 450, LOGICAL_W - 80);
-  }
 
   button(ctx, BTN.next, '次へ', true, true);
+}
+
+/** 結果の画面の見出しの下: 今回の時間と評価、一番速い記録。仲間の行（y=150〜）の上に収める */
+function drawClearTime(ctx: CanvasRenderingContext2D, rec: ClearRecord, par: ParTimes): void {
+  const cx = LOGICAL_W / 2;
+  const rank = rankFor(rec.seconds, par);
+  ctx.font = '22px sans-serif';
+  const label = 'クリア ';
+  const time = formatClearTime(rec.seconds);
+  const rankText = rank ? RANK_LABEL[rank] : '';
+  const gap = rank ? 14 : 0;
+  const w = ctx.measureText(label).width + ctx.measureText(time).width + gap + (rank ? ctx.measureText(rankText).width : 0);
+  let x = cx - w / 2;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = INK;
+  ctx.fillText(label + time, x, 88);
+  if (rank) {
+    x += ctx.measureText(label + time).width + gap;
+    ctx.fillStyle = RANK_COLOR[rank];
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(rankText, x, 88);
+  }
+  ctx.textAlign = 'center';
+  ctx.font = '17px sans-serif';
+  if (rec.isRecord) {
+    ctx.fillStyle = RANK_COLOR.gold;
+    ctx.fillText(`最高 ${formatClearTime(rec.best)}　記録更新！`, cx, 118);
+  } else {
+    ctx.fillStyle = '#9fb3c4';
+    ctx.fillText(`最高 ${formatClearTime(rec.best)}`, cx, 118);
+  }
 }
 
 export function drawDefeat(ctx: CanvasRenderingContext2D): void {

@@ -10,6 +10,7 @@
   変更を禁じるものではない**（`tools/` を触ったら下記の unittest を通すこと）。
 - **新規アセットを書く前に、必ず `types/<type>/SPEC.md` と `types/<type>/reference/` を読む。**
   絵柄は散文ではなく reference で揃える。
+  入力が illust-asset-forge のイラスト（顔と全身絵）のときは、SPEC の「入力がイラストのときの設定シート」で段階 0 を作る。
   `unit` は `reference/` を持たない。手本は `assets/unit/roran/`（剣と盾）と `assets/unit/ines/`（弓）と `assets/unit/gau/`（短剣）と `assets/unit/mist/`（杖。部品を素体・髪・被り物・目・服・拳・武器に分けた最初のユニット）、複製の土台は `types/unit/base/` の素体（`male_*`・`female_*`）。
   新しい `unit` は `types/unit/SPEC.md` の「描く手順」（確認ポイント CP0〜CP4）どおりに描く。
 - **目視の前に `tools/validate.py` を通す。** 行長・未定義文字・パレット外参照は
@@ -61,7 +62,7 @@
 .venv/bin/python tools/order_check.py checks/gau.json  # 承認された重なり順（ほかに blade_height・still_check・height_check・tip_check・part_chars・eye_check・part_outline・fist_check・head_cover_check・far_fist_check・grip_centre_check。どれも同じ引数。grip_centre_check は拳が柄の真ん中かを武器と拳の部品だけで見る）
 .venv/bin/python tools/tip_check.py --items checks/items.json  # item のアイコンの刃・鏃の先端が決まり1〜5（types/item/SPEC.md）に合うか。刃の文字は checks/items.json に書く
 .venv/bin/python tools/unit_check.py assets/unit/ines --items klmstuw --core assets/part/body/ines  # unit の脚の中心（芯で測る）と増えた切れ目（unit_rules.py が設定ファイルから走らせる）
-.venv/bin/python tools/weapon_check.py assets/unit/gau --blade blade_hi,blade_base --weapon weapon_shaft_hi,weapon_shaft_base,weapon_shaft_shadow --hand skin_ruddy_hi,skin_ruddy_base,skin_ruddy_shadow --depth down --no-presence  # 武器と握る手（unit_rules.py が、刃・武器・手の色をパレットの種類 blade・weapon・skin から読んで走らせる。--arm は使わない）
+.venv/bin/python tools/weapon_check.py assets/unit/gau --blade blade_hi,blade_base --weapon weapon_shaft_hi,weapon_shaft_base,weapon_shaft_shadow --hand skin_pale_hi,skin_pale_base,skin_pale_shadow --depth down --no-presence  # 武器と握る手（unit_rules.py が、刃・武器・手の色をパレットの種類 blade・weapon・skin から読んで走らせる。--arm は使わない）
 .venv/bin/python tools/body_check.py assets/part/body/roran  # 体（core）の部品を単品で見た「当たり前」: 頭・胴・脚の中心、胴からのはみ出し、輪郭の切れ目、穴（--head/--trunk/--legs で行の範囲、--hanging で垂れた髪・かぶり物の文字、--no-protrusion で胴のはみ出しを見ない。unit_rules.py は 2026-11-05 から常に渡す）
 .venv/bin/python tools/hand_mirror.py compose/ines.json  # 攻撃以外のコマで、down と up・left と right の拳の位置が左右反転で合っているか
 .venv/bin/python tools/weapon_mirror.py checks/roran.json  # left と right で、拳が握る部品の位置が左右反転で合っているか（攻撃のコマも）
@@ -72,6 +73,17 @@
 .venv/bin/python tools/compose.py compose/gau.json --check     # ガウは全24コマが部品から再現できる
 .venv/bin/python tools/compose.py compose/mist.json --check    # ミストも全24コマが部品から再現できる
 .venv/bin/python tools/compose.py compose/garum.json --check   # ガルム（48px）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally05.json --check    # ボルグも全24コマが部品から再現できる（入力がイラストのときの最初のユニット）
+.venv/bin/python tools/compose.py compose/ally07.json --check   # リュカ（槍・男）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally15.json --check    # ミラ（槍・女）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally09.json --check    # バルド（斧・男）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally13.json --check    # オルト（斧・男・大柄）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally12.json --check    # ユナ（弓・女・頭巾）も全32コマが部品から再現できる（攻撃 6 コマ）
+.venv/bin/python tools/compose.py compose/ally06.json --check    # セラ（杖・女・フード）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally08.json --check    # ノエル（旗・女・ツインテール）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally11.json --check    # ピコ（翼・男の子・素手）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally14.json --check    # ガンツ（大きな盾・男・髭）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally10.json --check    # シオン（大きな盾・男・法衣）も全24コマが部品から再現できる
 (set -e; for u in bandit knight horn thug; do .venv/bin/python tools/compose.py compose/dagger-$u.json --check; done)  # 短剣の敵4体も全24コマが部品から再現できる
 (set -e; for u in bandit horn bandit-a-f bandit-b-f bandit-c-f horn-b-f horn-c-f; do .venv/bin/python tools/compose.py compose/axe-$u.json --check; done)  # 斧の敵7体も全24コマが部品から再現できる
 (set -e; for u in knight thug thug-a-f thug-b-f thug-c-f; do .venv/bin/python tools/compose.py compose/spear-$u.json --check; done)  # 槍の敵5体も全24コマが部品から再現できる
@@ -88,6 +100,7 @@
 .venv/bin/python tools/unit_picker.py PICKER.json --out build/picker/gau.html  # unit の部品の案を組み合わせて選ぶページ（CP1 で必須。設定の形は tools/unit_picker.py の docstring）
 .venv/bin/python tools/sets.py                # 16px の部品を組んで物を出す（build/sets/）
 .venv/bin/python tools/contact_sheet.py       # build/contact_sheet.png
+.venv/bin/python tools/ground_check.py ../ground-tiles.json  # ユニットの輪郭の色が、ゲームの地のタイル（ステージで歩けるタイル。一覧はゲーム側の ground-tiles.json）の主な色から、差 50 以上離れているか（先に build/ を作る。2026-11-29。ステージに歩けるタイルを足したら、一覧にも足す）
 .venv/bin/python tools/export.py MAP DEST     # 対応表どおりにゲームへ書き出す（README 2.10）
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
 ```
@@ -145,6 +158,24 @@
 - 承認済みの重なり順（`checks/<ユニット>.json` の `orders`）は、絵を直して通す対象ではない。順そのものを変えたいときは、変える前に依頼者に確認する
 - 古い作り方の絵（2026-11-05 に消した `gen/enemy/` で作った絵など）と食い違っても、部品と道具の側に従う。古い絵は依頼者が全部を見きれていない
 
+## 重なり順で部品が隠れるのは当然。隠れることを課題にしない（2026-11-29 依頼者）
+
+手前の部品が奥の部品（髪の根元・髪留め・武器の先の飾りなど）を隠すのは、重なり順の結果であって欠陥ではない。
+
+- 隠れたこと自体を、課題・判断待ち・確認事項として立てない。隠れる画素の数（`compose_page.py` の赤枠、最終レビューの指摘）が多くても同じ
+- 課題にするのは、依頼者が「見えるべき」と言った物が見えないとき、または確認の道具が落ちたときだけ
+- 最終レビューの指摘を、そのまま依頼者の判断待ちに写さない。見えなくて困る物かを、自分で判断してから出す
+- 承認済みの重なり順は変えない（上の節）。「隠れるから順を変えたい」は変える理由にならない
+- 経緯: 旗の布が後ろ髪の根元と髪留めを 24 コマ中 16 コマで隠すことを判断待ちに立てたところ、依頼者に「並び順で見えなくなるのは当然。パーツが見えなくなることを過剰に心配している」と指摘された
+
+## 絵のイメージを変えるときは、先に変える場所を赤枠の絵で見せる（2026-11-25 依頼者）
+
+髪型・服・持ち物の形のような、見た目のイメージを変える直しは、描く前に認識を合わせる。
+- **まず、変えようと思う場所を、赤枠で囲んだ絵で見せる**（今の絵と、赤枠を重ねた絵を並べる。印なしの絵も添える）。何をどう変えるかの短い説明を付ける
+- 依頼者の指示（もっと右・左・長く・短く など）を受けてから描く。**描く前に、確認の道具・書き出し・テストを流さない**（描くことが決まってから流す）
+- 描いた後は、変えた画素の前後と差分を赤枠で見せる（変えた画素の数も書く）
+- 依頼者が「戻して」と言ったときは、`git revert` で直前の変更を取り消す
+
 ## 新しい機械チェックを思いついたら、まず偽陽性を数える
 
 案の段階で良さそうに見えたチェックが、**3回とも実測して初めて撤回か下方修正に
@@ -165,6 +196,11 @@
 **新しく見つけたらそこに足すこと。** 報告して終わりにしない。直したら行ごと消す。
 README は「リポジトリの使い方」を書く場所なので、課題を書かない。
 （将来は GitHub Issues に移す予定。今は件数が多いのでローカルで管理している）
+
+## 部品・設定の名前にキャラクターの名前を使わない（2026-11-25 依頼者）
+
+キャラクターの名前は変わりうるので、部品のフォルダ・ファイル名、`compose/`・`checks/`・`sheets/` の名前と中の部品名には、名前（ryuka・mira・borg のような）を使わず、ゲームの ID を使う（`ally07`・`ally15`・`ally05`。例 `assets/part/hair/ally15/hair_ally15_down_base.txt`、`compose/ally07.json`）。
+新しい仲間の部品は ID で作る。ロラン・イネス・ガウ・ミスト・ガルムは、ゲームの ID 自体が名前（`roran` など）なので、まだ付け替えていない（付け替えるとゲームの ID・セーブ・テストにも及ぶので、依頼者と決める）。
 
 ## 勝手に決めないこと
 

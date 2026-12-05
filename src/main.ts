@@ -3,43 +3,64 @@ import { makeImageCache } from './render/images';
 import { lookupDef, skillParam } from './engine/registry';
 import { completeRecruit } from './core/events';
 import { MAX_PARTY } from './core/constants';
-import { pickDialogue, pickRecruitTalk, pickStageIntro, pickStageOutro } from './core/dialogue';
+import {
+  pickDialogue, pickRecruitTalk, pickStageIntro, pickStageOutro, pickVillageTalk,
+} from './core/dialogue';
 import { SKILL_EFFECT_IDS } from './core/skills';
-import { beginBattle, canPlaceAt, createBattleState, placeUnit } from './core/state';
+import { beginBattle, canPlaceAt, createBattleState, placeUnit, rebuildForSortie, statsForLevel } from './core/state';
+import { canChooseSortie, initialSortie, sortieCandidates, sortieProgress } from './core/sortie';
 import { playerUnits, step } from './core/sim';
 import type { SimCommand } from './core/sim';
 import { UNIT_R, drawBattle, drawDebugOverlay, drawDragPreview } from './render/draw';
 import { bodyCenter } from './render/sprites';
 import { escortDefIds } from './render/objectives-view';
 import { resolveMoveDest } from './core/field';
-import { makeEffectState, resetEffects, spawnEffects, syncDisplayedHp, tickEffects } from './render/effects';
+import {
+  cancelDash, makeEffectState, resetEffects, spawnEffects, syncDisplayedHp, tickEffects,
+} from './render/effects';
 import { makeAnimStore, noteAttacks, resetAnim, updateMotion } from './render/anim';
 import { LOGICAL_H, LOGICAL_W, computeViewport, fitCanvas, logicalToMap, screenToLogical } from './render/viewport';
 import { debugKey, debugLabel, isDebugMode, makeDebugClock, simDt } from './ui/debug';
 import { clearSpeech, makeSpeechState, pushSpeech, tickSpeech } from './ui/speech';
-import { applyStageClear, canSkipIntro, isStageUnlocked, markIntroRead } from './ui/flow';
+import {
+  clearFallen, currentBanner, makeFallenState, noteFallen, tickFallen, timeScale,
+} from './ui/fallen';
+import { applyStageClear, canSkipIntro, markIntroRead } from './ui/flow';
 import { hitRect, pickUnit } from './ui/hit';
 import { resolveMapGesture } from './ui/input';
 import type { PointerStart } from './ui/input';
 import {
-  BOTTOM_PANEL_Y, BTN, MESSAGE_BAR, STAGE_LIST_VIEW, TALK_BODY_X, TALK_FONT, TALK_MAX_LINES,
-  TALK_PAD, TALK_WINDOW, portraitSlot, stageListContentH, stageSlot,
+  BOTTOM_PANEL_Y, BTN, MESSAGE_BAR, SORTIE_BTN, START_BTN, STAGE_LIST_VIEW, TALK_BODY_X, TALK_FONT, TALK_MAX_LINES,
+  TALK_PAD, TALK_WINDOW, portraitSlot, resultSlot, rosterSlot, stageListContentH,
 } from './ui/layout';
 import { clampScroll, isTap, maxScroll } from './ui/scroll';
+import { drawEnemyList, drawSortieList, drawStatCard } from './ui/card-view';
+import { applySortieToggle, closeOverlay, overlayTap } from './ui/overlay';
+import type { Overlay, SortieOverlay } from './ui/overlay';
+import { stageTapTarget } from './ui/select-tap';
+import { allyCardFromSave, cardFromDef, cardFromGain, cardFromUnit, enemyCard, stageEnemies } from './ui/stat-card';
+import type { StatCard } from './ui/stat-card';
+import type { StageDef } from './engine/schema';
+import { nextInterrupt } from './ui/interrupts';
+import type { Interrupt } from './ui/interrupts';
+import { levelUpCard, mergeLevelUps } from './ui/levelup';
+import type { LevelUpEvent } from './ui/levelup';
+import { partyIds } from './core/party';
 import {
   drawBottomBar, drawDefeat, drawLoadErrors, drawPlacement, drawResult,
-  drawSpeechBar, drawStageSelect, drawTalk, drawTitle,
+  drawFallenBanner, drawSpeechBar, drawStageSelect, drawTalk, drawTitle,
 } from './ui/screens';
 import { advanceTalk, makeTalkState, skipTalk, tickTalk } from './ui/talk';
 import type { Measure, TalkState } from './ui/talk';
 import { loadSave, newSave, writeSave } from './save/save';
 import type { SaveData } from './save/save';
-import type { XpGain } from './ui/flow';
+import type { ClearRecord, XpGain } from './ui/flow';
 import type { BattleState, Unit, Vec2 } from './core/types';
 
 const FIXED_DT = 1 / 60;
 
-type Phase = 'title' | 'select' | 'talk' | 'placement' | 'battle' | 'event' | 'outro' | 'result' | 'defeat';
+type Phase =
+  | 'title' | 'select' | 'talk' | 'placement' | 'battle' | 'levelup' | 'event' | 'outro' | 'result' | 'defeat';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const stageBox = document.getElementById('stage') as HTMLElement;
@@ -107,15 +128,79 @@ function stageScrollMax(): number {
   return maxScroll(stageListContentH(registry.stages.length), STAGE_LIST_VIEW.h);
 }
 
+/** 札や敵の一覧を重ねているとき。重ねている間は、下の画面に入力が届かない */
+let overlay: Overlay | null = null;
+/** 戦闘を止めて札を出す順番待ちのレベルアップ。先頭から 1 人ずつ出す */
+let levelUps: LevelUpEvent[] = [];
+
+/**
+ * 重ねる物を開く。開いたとき、進行中のドラッグ（ステージ一覧のスクロール・マップの操作）は終える。
+ * 終えないと、別の指で押した下で、最初の指のドラッグが動き続ける。重ねる物を開くところはすべてここを通す
+ */
+function openOverlay(o: Overlay): void {
+  overlay = o;
+  stageDrag = null;
+  pointerStart = null;
+  dragMap = null;
+}
+
+/** 出撃の一覧の枠に出す名前。定義が無い id は id のまま */
+function unitName(id: string): string {
+  return lookupDef(registry, id)?.name ?? id;
+}
+
+/** 出撃の一覧の「強さ」で開くカード。出撃の候補の今の進行（レベル・能力の加算）から出す */
+function sortieCard(stage: StageDef, id: string): StatCard {
+  const def = registry.units.get(id)!;
+  const p = sortieProgress(stage, save, id);
+  return { ...cardFromDef(registry, id, statsForLevel(def, p.level, p.bonus)), level: p.level };
+}
+
+/** 「決める」。選んだ内容が今の場と同じなら閉じるだけ。違えば、選んだ内容で戦いの状態を作り直す */
+function decideSortie(o: SortieOverlay): void {
+  if (!battle) return;
+  const onField = battle.units.filter((u) => u.side === 'player');
+  const same = onField.length === o.chosen.length && onField.every((u) => o.chosen.includes(u.defId));
+  if (!same) {
+    const kept = new Map<string, Vec2>(onField.map((u) => [u.defId, { ...u.pos }]));
+    battle = rebuildForSortie(registry, o.stage, save, stageSeed, o.chosen, kept);
+    selected = null;
+  }
+  overlay = null;
+}
+
+/** 重ねている物の上を押したときの処理 */
+function tapOverlay(p: Vec2): void {
+  if (!overlay) return;
+  const t = overlayTap(overlay, p);
+  if (t.type === 'close') overlay = closeOverlay(overlay);
+  else if (t.type === 'open') openOverlay({ kind: 'card', card: t.card, back: overlay });
+  else if (overlay.kind === 'sortie') {
+    if (t.type === 'toggle') overlay = applySortieToggle(overlay, t.id, unitName);
+    else if (t.type === 'strength') openOverlay({ kind: 'card', card: sortieCard(overlay.stage, t.id), back: overlay });
+    else if (t.type === 'decide') decideSortie(overlay);
+  }
+}
+
+function drawOverlay(): void {
+  if (!overlay) return;
+  if (overlay.kind === 'card') drawStatCard(ctx, registry, overlay.card, images, '閉じる');
+  else if (overlay.kind === 'sortie') {
+    const stage = overlay.stage;
+    drawSortieList(ctx, registry, overlay, (id) => sortieProgress(stage, save, id).level, images);
+  } else drawEnemyList(ctx, registry, overlay, images);
+}
+
 /** 選択画面に入るたびに一番上へ戻す */
 function toStageSelect(): void {
   stageScrollY = 0;
+  overlay = null;
   stageDrag = null;
   phase = 'select';
 }
 
 let pendingSkill: string | null = null;
-let result: { gains: XpGain[]; newTitles: string[] } | null = null;
+let result: { gains: XpGain[]; clear: ClearRecord } | null = null;
 /** 護衛対象の defId。beginStage で1度だけ作る */
 let escorts: Set<string> = new Set();
 const speech = makeSpeechState();
@@ -130,6 +215,7 @@ const talkMeasure: Measure = (t) => {
 };
 const talkMaxWidth = TALK_WINDOW.w - TALK_BODY_X - TALK_PAD;
 const effects = makeEffectState();
+const fallen = makeFallenState();
 const anim = makeAnimStore();
 
 /** 攻撃モーションの長さ。シートを持たないユニットは null */
@@ -164,15 +250,27 @@ function toLogical(ev: PointerEvent): Vec2 {
   return screenToLogical(vp, ev.clientX - rect.left, ev.clientY - rect.top);
 }
 
-function beginStage(index: number): void {
+/** beginStage で決めた乱数の種。出撃を選び直して状態を作り直すときに使い直す */
+let stageSeed = 0;
+/** 「始める」を押したときの出撃と置き場所。負けて挑み直すとき、同じ出撃・同じ置き場所で始める */
+let retryStart: { stageId: string; sortie: string[]; positions: Map<string, Vec2> } | null = null;
+
+function beginStage(index: number, retry: boolean): void {
+  const stage = registry.stages[index]!;
   stageIndex = index;
-  stageId = registry.stages[index]!.id;
-  battle = createBattleState(registry, registry.stages[index]!, save, Date.now() % 100000);
+  stageId = stage.id;
+  stageSeed = Date.now() % 100000;
+  battle = retry && retryStart !== null && retryStart.stageId === stage.id
+    ? rebuildForSortie(registry, stage, save, stageSeed, retryStart.sortie, retryStart.positions)
+    : createBattleState(registry, stage, save, stageSeed, initialSortie(registry, stage, save.members, save.sortie));
   escorts = new Set(escortDefIds(battle.stage));
+  levelUps = [];
+  overlay = null;
   selected = null;
   pendingSkill = null;
   clearSpeech(speech);
   resetEffects(effects);
+  clearFallen(fallen);
   resetAnim(anim);
   pointerStart = null;
   dragMap = null;
@@ -194,11 +292,22 @@ function endTalk(): void {
   phase = 'placement';
 }
 
+/** phase が 'event' の会話が、加入の会話（true）か村の会話（false）か。村と説得が同じ tick に起きても取り違えない */
+let eventTalkIsRecruit = false;
+
+/** 村の会話を終える。残っているレベルアップのカードがあれば先に出し、なければ戦闘へ戻る */
+function endVillageTalk(): void {
+  talk = null;
+  // 同じ tick に加入の予約があれば、カードより先に加入の会話（次の update で nextInterrupt が拾う）
+  phase = levelUps.length > 0 && battle?.pendingRecruit === null ? 'levelup' : 'battle';
+}
+
 /** 加入の会話を終える。仲間を足して戦闘へ戻る */
 function endRecruitTalk(state: BattleState): void {
   completeRecruit(state);
   talk = null;
-  phase = 'battle';
+  // 同じ tick のレベルアップのカードが残っていれば、戦闘が進む前に出す
+  phase = levelUps.length > 0 ? 'levelup' : 'battle';
 }
 
 /** 勝利の後始末。会話があってもなくても、必ずここを1度だけ通す */
@@ -206,7 +315,7 @@ function finishStage(state: BattleState): void {
   const r = applyStageClear(registry, save, stageId, state);
   save = r.save;
   hasSave = writeSave(window.localStorage, save) || hasSave;
-  result = { gains: r.gains, newTitles: r.newTitles };
+  result = { gains: r.gains, clear: r.clear };
   phase = 'result';
 }
 
@@ -224,12 +333,24 @@ function onPointerDown(ev: PointerEvent): void {
       }
       return;
 
-    case 'select':
+    case 'select': {
+      if (overlay) {
+        tapOverlay(p);
+        return;
+      }
+      const ids = partyIds(registry, save.members);
+      for (let i = 0; i < ids.length; i++) {
+        if (hitRect(rosterSlot(i), p)) {
+          openOverlay({ kind: 'card', card: allyCardFromSave(registry, save, ids[i]!), back: null });
+          return;
+        }
+      }
       if (hitRect(STAGE_LIST_VIEW, p)) {
         stageDrag = { pointerId: ev.pointerId, startY: p.y, startScrollY: stageScrollY };
         canvas.setPointerCapture(ev.pointerId);
       }
       return;
+    }
 
     case 'talk': {
       if (!talk) return;
@@ -239,11 +360,21 @@ function onPointerDown(ev: PointerEvent): void {
       return;
     }
 
+    case 'levelup':
+      // どこを押しても札を 1 枚閉じる。全部閉じたら戦闘に戻る（加入の会話・勝利の会話は次の update で判定する）
+      levelUps.shift();
+      if (levelUps.length === 0) phase = 'battle';
+      return;
+
     case 'event': {
       // 加入の会話。「飛ばす」は無く、タップは必ず 1 行進むだけ
       if (!talk || !battle) return;
       advanceTalk(talk, talkMeasure, talkMaxWidth, TALK_MAX_LINES);
-      if (talk.done) endRecruitTalk(battle);
+      if (talk.done) {
+        // 加入の会話なら仲間を足す。村の会話なら、残るカードがあれば先に出す
+        if (eventTalkIsRecruit) endRecruitTalk(battle);
+        else endVillageTalk();
+      }
       return;
     }
 
@@ -258,8 +389,24 @@ function onPointerDown(ev: PointerEvent): void {
 
     case 'placement': {
       if (!battle) return;
-      if (hitRect(MESSAGE_BAR, p)) {
+      if (overlay) {
+        tapOverlay(p);
+        return;
+      }
+      const candidates = sortieCandidates(registry, battle.stage, save.members);
+      const canChoose = canChooseSortie(candidates);
+      if (canChoose && hitRect(SORTIE_BTN, p)) {
+        const chosen = battle.units.filter((u) => u.side === 'player').map((u) => u.defId);
+        openOverlay({ kind: 'sortie', stage: battle.stage, candidates, chosen, message: null });
+        return;
+      }
+      if (hitRect(canChoose ? START_BTN : MESSAGE_BAR, p)) {
         pointerStart = null;
+        // 今の出撃を前回の出撃としてセーブに残し、挑み直しのために出撃と置き場所も覚える
+        const players = battle.units.filter((u) => u.side === 'player');
+        const sortie = players.map((u) => u.defId);
+        save = { ...save, sortie };
+        retryStart = { stageId, sortie, positions: new Map(players.map((u) => [u.defId, { ...u.pos }])) };
         writeSave(window.localStorage, save); // ステージ開始時点を保存する
         beginBattle(battle);
         phase = 'battle';
@@ -281,12 +428,29 @@ function onPointerDown(ev: PointerEvent): void {
       return;
     }
 
-    case 'result':
-      if (hitRect(BTN.next, p)) toStageSelect();
+    case 'result': {
+      if (overlay) {
+        tapOverlay(p);
+        return;
+      }
+      if (hitRect(BTN.next, p)) {
+        toStageSelect();
+        return;
+      }
+      // レベルアップした行を押すと、上がった能力の札が開く
+      const gains = result?.gains.slice(0, MAX_PARTY) ?? [];
+      for (let i = 0; i < gains.length; i++) {
+        const g = gains[i]!;
+        if (g.leveledUp && !g.joined && hitRect(resultSlot(i), p)) {
+          openOverlay({ kind: 'card', card: cardFromGain(registry, g), back: null });
+          return;
+        }
+      }
       return;
+    }
 
     case 'defeat':
-      if (hitRect(BTN.retry, p)) beginStage(stageIndex);
+      if (hitRect(BTN.retry, p)) beginStage(stageIndex, true);
       else if (hitRect(BTN.toSelect, p)) toStageSelect();
       return;
   }
@@ -302,6 +466,11 @@ function beginMapPointer(state: BattleState, p: Vec2, ev: PointerEvent): void {
     pointerStart = null;
     const unit = portraitUnits[i];
     if (!unit || unit.retired) return;
+    if (phase === 'placement') {
+      // 配置の場面の顔の枠は、強さを見る札を開く（選ぶ・動かすのはマップ上の仲間を押す）
+      openOverlay({ kind: 'card', card: cardFromUnit(registry, unit, null), back: null });
+      return;
+    }
     // ポートレートのタップは「選択して必殺技を出す」。選択の解除はマップ上の再タップで行う
     selected = unit.uid;
     if (phase !== 'battle') return;
@@ -317,6 +486,17 @@ function beginMapPointer(state: BattleState, p: Vec2, ev: PointerEvent): void {
   }
   const startMap = logicalToMap(p);
   const uid = pickUnit(playerUnits(state), startMap, undefined, unitBody);
+  if (uid === null && phase === 'placement') {
+    // 仲間に当たらず敵に当たったら、その敵の札を開く（敵は置ける範囲の外にいるので、移動の操作とぶつからない）
+    const enemyUid = pickUnit(state.units.filter((e) => e.side === 'enemy'), startMap, undefined, unitBody);
+    const enemy = state.units.find((u) => u.uid === enemyUid);
+    if (enemy) {
+      const name = lookupDef(registry, enemy.defId)?.name;
+      const count = stageEnemies(registry, state.stage).find((e) => e.name === name)?.count ?? 1;
+      openOverlay({ kind: 'card', card: cardFromUnit(registry, enemy, count), back: null });
+      return;
+    }
+  }
   pointerStart = {
     uid,
     startMap,
@@ -346,10 +526,17 @@ function onPointerUp(ev: PointerEvent): void {
     stageDrag = null;
     const p = toLogical(ev);
     // 指がほとんど動いていなければ選んだとみなす。動いていればスクロールだった
-    if (phase === 'select' && isTap(p.y - start.startY)) {
-      const hit = { x: p.x, y: p.y + stageScrollY };
-      for (let i = 0; i < registry.stages.length; i++) {
-        if (hitRect(stageSlot(i), hit) && isStageUnlocked(registry, save, i)) beginStage(i);
+    if (phase === 'select' && !overlay && isTap(p.y - start.startY)) {
+      const target = stageTapTarget(registry, save, { x: p.x, y: p.y + stageScrollY });
+      if (target.type === 'stage') {
+        beginStage(target.index, false);
+      } else if (target.type === 'enemies') {
+        const stage = registry.stages[target.index]!;
+        const enemies = stageEnemies(registry, stage);
+        openOverlay({
+          kind: 'enemies', title: stage.name, enemies,
+          cards: enemies.map((e) => enemyCard(registry, e.defId, e.count, stage.enemyLevel)),
+        });
       }
     }
     return;
@@ -371,7 +558,10 @@ function onPointerUp(ev: PointerEvent): void {
       selected = null;
       return;
     case 'moveUnit':
-      if (phase === 'battle') commands.push({ type: 'move', uid: g.uid, dest: g.dest });
+      if (phase === 'battle') {
+        commands.push({ type: 'move', uid: g.uid, dest: g.dest });
+        cancelDash(effects, g.uid);
+      }
       else placeUnit(battle, g.uid, g.dest);
       return;
     case 'none':
@@ -396,7 +586,11 @@ canvas.addEventListener('pointercancel', onPointerCancel);
 
 function update(realDt: number): void {
   // 一時停止とスロー再生は戦闘中だけ。会話や画面遷移まで止めると操作できなくなる
-  const dt = debugMode && phase === 'battle' ? simDt(debugClock, realDt, FIXED_DT) : realDt;
+  const base = debugMode && phase === 'battle' ? simDt(debugClock, realDt, FIXED_DT) : realDt;
+  // 仲間が倒れた間は画面の時間をゆっくりにする（帯の長さは実時間で数える）
+  // 一時停止中のコマ送り（1 入力 = 1 歩）にはゆっくりを掛けない
+  const stepping = debugMode && debugClock.paused;
+  const dt = phase === 'battle' && !stepping ? base * timeScale(fallen) : base;
   tickEffects(effects, dt);
   if ((phase === 'talk' || phase === 'outro' || phase === 'event') && talk) {
     tickTalk(talk, dt);
@@ -405,25 +599,53 @@ function update(realDt: number): void {
   if (phase !== 'battle' || !battle) return;
   syncDisplayedHp(effects, battle.units, dt);
   tickSpeech(speech, dt);
+  tickFallen(fallen, realDt);
 
   accumulator += dt;
+  let interrupt: Interrupt | null = null;
   while (accumulator >= FIXED_DT) {
     accumulator -= FIXED_DT;
     const batch = commands.splice(0, commands.length);
     step(battle, batch, FIXED_DT);
     spawnEffects(effects, battle.events);
+    noteFallen(fallen, battle.reg, battle.events);
     noteAttacks(anim, battle.events, battle.time, attackDuration);
     pushSpeech(speech, pickDialogue(battle.reg, battle.events));
-    if (battle.pendingRecruit !== null) break; // 加入の会話の間は戦闘を止める
+    levelUps = mergeLevelUps(levelUps, battle.events);
+    // 村の会話・加入の会話・レベルアップのカードの間は戦闘を止める（先に出す順は nextInterrupt）
+    // 負けが決まった tick は止めず、そのまま負けの画面へ進む
+    interrupt = battle.phase === 'defeat' ? null : nextInterrupt(battle.events, levelUps, battle.pendingRecruit);
+    if (interrupt !== null) break;
   }
-  if (battle.pendingRecruit !== null) {
+  if (interrupt !== null) {
+    // 会話・カードのあとに、前のタップで構えた必殺技が勝手に出ないようにする。battle の状態は止まったまま残る
     accumulator = 0;
-    pendingSkill = null; // 会話のあとに、前のタップで構えた必殺技が勝手に出ないようにする
+    pendingSkill = null;
+    pointerStart = null;
+    dragMap = null;
     clearSpeech(speech);
     resetAnim(anim);
-    talk = makeTalkState(
-      pickRecruitTalk(registry, battle.pendingRecruit.recruit), talkMeasure, talkMaxWidth, TALK_MAX_LINES,
-    );
+    if (interrupt.kind === 'levelUp') {
+      phase = 'levelup';
+      return;
+    }
+    if (interrupt.kind === 'village') {
+      talk = makeTalkState(
+        pickVillageTalk(registry, battle.stage, interrupt.villageId, interrupt.visitorDefId),
+        talkMeasure, talkMaxWidth, TALK_MAX_LINES,
+      );
+      eventTalkIsRecruit = false;
+      if (talk.done) endVillageTalk();
+      else phase = 'event';
+      return;
+    }
+    // 村の加入は村人との会話から、説得は加入の会話だけ
+    const pending = battle.pendingRecruit!;
+    const lines = pending.village !== null
+      ? pickVillageTalk(registry, battle.stage, pending.village.villageId, pending.village.visitorDefId)
+      : pickRecruitTalk(registry, pending.recruit);
+    talk = makeTalkState(lines, talkMeasure, talkMaxWidth, TALK_MAX_LINES);
+    eventTalkIsRecruit = true;
     if (talk.done) endRecruitTalk(battle);
     else phase = 'event';
     return;
@@ -459,6 +681,7 @@ function render(): void {
       break;
     case 'select':
       drawStageSelect(ctx, registry, save, images, stageScrollY);
+      drawOverlay();
       break;
     case 'talk':
       if (battle && talk) {
@@ -482,7 +705,15 @@ function render(): void {
       if (battle) {
         drawBattle(ctx, registry, battle, selected, effects, escorts, images, anim);
         drawBottomBar(ctx, registry, battle, selected, escorts, images);
-        drawPlacement(ctx, battle);
+        drawPlacement(ctx, battle, canChooseSortie(sortieCandidates(registry, battle.stage, save.members)));
+        drawOverlay();
+      }
+      break;
+    case 'levelup':
+      if (battle && levelUps[0]) {
+        drawBattle(ctx, registry, battle, null, effects, escorts, images, anim);
+        drawBottomBar(ctx, registry, battle, null, escorts, images);
+        drawStatCard(ctx, registry, levelUpCard(registry, levelUps[0]), images, '戦闘に 戻る');
       }
       break;
     case 'battle':
@@ -491,10 +722,13 @@ function render(): void {
         drawBottomBar(ctx, registry, battle, selected, escorts, images);
         if (debugMode) drawDebugOverlay(ctx, registry, battle, anim, debugLabel(debugClock));
         if (speech.current !== null) drawSpeechBar(ctx, registry, speech.current, images);
+        const banner = currentBanner(fallen);
+        if (banner !== null) drawFallenBanner(ctx, registry, banner, images);
       }
       break;
     case 'result':
-      if (result) drawResult(ctx, registry, result.gains, result.newTitles, images);
+      if (result) drawResult(ctx, registry, result.gains, result.clear, registry.stages.find((s) => s.id === stageId)!.parTimes, images);
+      drawOverlay();
       break;
     case 'defeat':
       drawDefeat(ctx);

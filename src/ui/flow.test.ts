@@ -7,29 +7,19 @@ import { testRegistry } from '../core/testing';
 import type { Registry } from '../engine/registry';
 import type { BattleState, CharProgress } from '../core/types';
 
-/** どのキャラのスキルがどの称号カウンタにつながるかは titles.json の決め事なので、
- * テストの分だけ対応表を持つ */
-const SKILL_OF: Record<string, string> = {
-  roran: 'funbaru', ines: 'neraiuchi', mist: 'omajinai', gau: 'kakenukeru',
-};
-
 type UnitOver = { level: number; xp: number; retired?: boolean };
 type BattleOver = {
   units?: Partial<Record<string, UnitOver>>;
-  skillUses?: Partial<Record<string, number>>;
+  /** 戦闘の時計（秒）。既定は 30 */
+  time?: number;
 };
 
 /**
- * applyStageClear が読む units(player 分の level/xp)と counters だけを持った簡易な BattleState。
+ * applyStageClear が読む units(player 分の level/xp)だけを持った簡易な BattleState。
  * クリアボーナスの対象外にするため、retired を明示しない限りは退場済み扱いにする
- * （このヘルパを使う既存テストは書き戻し・称号まわりの検証で、クリアボーナスの計算対象ではないため）
+ * （このヘルパを使う既存テストは書き戻しの検証で、クリアボーナスの計算対象ではないため）
  */
 const battleWith = (over: BattleOver = {}): BattleState => {
-  const counters: Record<string, number> = {};
-  for (const [id, uses] of Object.entries(over.skillUses ?? {})) {
-    if (!uses) continue;
-    counters[`skill:${SKILL_OF[id]}:uses`] = uses;
-  }
   const units = Object.entries(over.units ?? {}).map(([defId, p]) => ({
     side: 'player' as const,
     defId,
@@ -38,7 +28,7 @@ const battleWith = (over: BattleOver = {}): BattleState => {
     retired: p!.retired ?? true,
     statBonus: { maxHp: 0, power: 0, guard: 0, speed: 0 },
   }));
-  return { units, counters, joined: [], claimed: [] } as unknown as BattleState;
+  return { units, joined: [], benchedRecruits: [], claimed: [], time: over.time ?? 30 } as unknown as BattleState;
 };
 
 /** クリアボーナスのテスト用に、実際の Unit(retired: false がデフォルト)を持つ BattleState を組む */
@@ -87,9 +77,9 @@ describe('applyStageClear', () => {
   });
 
   it('すでにクリア済みのステージを遊び直しても増えない', () => {
-    const save = { ...newSave(reg), clearedStageIds: ['stage1', 'stage2', 'stage3'] };
+    const save = { ...newSave(reg), clearedStageIds: ['stage1', 'stage2', 'stage10'] };
     const r = applyStageClear(reg, save, 'stage1', battleWith());
-    expect(r.save.clearedStageIds).toEqual(['stage1', 'stage2', 'stage3']);
+    expect(r.save.clearedStageIds).toEqual(['stage1', 'stage2', 'stage10']);
   });
 
   it('ステージちゅうに かくていした level / xp が そのまま save.units へ 書き戻される', () => {
@@ -122,23 +112,6 @@ describe('applyStageClear', () => {
     const r = applyStageClear(reg, save, 'stage1', battle);
     expect(r.save.units.mist).toEqual({ level: 3, xp: 7 });
     expect(r.gains.find((g) => g.id === 'mist')).toBeUndefined();
-  });
-
-  it('新しく取った称号だけ newTitles に入る', () => {
-    const first = applyStageClear(reg, newSave(reg), 'stage1', battleWith({ skillUses: { roran: 5 } }));
-    expect(first.newTitles).toEqual(['gamanzuyoi']);
-    expect(first.save.titles).toEqual(['gamanzuyoi']);
-
-    const second = applyStageClear(reg, first.save, 'stage2', battleWith({ skillUses: { roran: 1 } }));
-    expect(second.newTitles).toEqual([]);
-    expect(second.save.titles).toEqual(['gamanzuyoi']);
-  });
-
-  it('カウンタが積み上がる', () => {
-    const first = applyStageClear(reg, newSave(reg), 'stage1', battleWith({ skillUses: { roran: 2 } }));
-    const second = applyStageClear(reg, first.save, 'stage2', battleWith({ skillUses: { roran: 3 } }));
-    expect(second.save.counters['skill:funbaru:uses']).toBe(5);
-    expect(second.newTitles).toEqual(['gamanzuyoi']);
   });
 
   it('元のセーブを書き換えない', () => {
@@ -218,12 +191,35 @@ describe('applyStageClear: 加入と印と上乗せ', () => {
     state.joined = ['ally05'];
     state.claimed = ['village:v1'];
     const roran = state.units.find((u) => u.defId === 'roran')!;
-    roran.statBonus = { maxHp: 3, power: 0, guard: 1, speed: 0 };
+    roran.statBonus = { maxHp: 3, power: 0, guard: 1, speed: 0, resist: 0 };
     const r = applyStageClear(reg, newSave(reg), state.stage.id, state);
     expect(r.save.members).toEqual(['ally05']);
     expect(r.save.claimed).toEqual(['village:v1']);
-    expect(r.save.units.roran!.bonus).toEqual({ maxHp: 3, power: 0, guard: 1, speed: 0 });
+    expect(r.save.units.roran!.bonus).toEqual({ maxHp: 3, power: 0, guard: 1, speed: 0, resist: 0 });
     expect(r.save.units.ines!.bonus).toBeUndefined();
+  });
+
+  it('場に出なかった仲間は、加わったときのレベルで units に残る', () => {
+    const reg = testRegistry();
+    const state = freshBattle(reg);
+    state.joined = ['ally06'];
+    state.benchedRecruits = [{ defId: 'ally06', level: 4 }];
+    const r = applyStageClear(reg, newSave(reg), state.stage.id, state);
+    expect(r.save.members).toEqual(['ally06']);
+    expect(r.save.units.ally06).toEqual({ level: 4, xp: 0 });
+  });
+
+  it('場に出なかった仲間にも、加入の表示（joined の XpGain）が出る。先頭に並ぶ', () => {
+    const reg = testRegistry();
+    const state = freshBattle(reg);
+    state.joined = ['ally06'];
+    state.benchedRecruits = [{ defId: 'ally06', level: 4 }];
+    const r = applyStageClear(reg, newSave(reg), state.stage.id, state);
+    const g = r.gains.find((x) => x.id === 'ally06')!;
+    expect(g).toEqual({ id: 'ally06', before: { level: 4, xp: 0 }, after: { level: 4, xp: 0 }, leveledUp: false, joined: true });
+    expect(r.gains[0]!.id).toBe('ally06');
+    // 場の味方の分はそのまま残る
+    expect(r.gains.length).toBe(state.units.filter((u) => u.side === 'player').length + 1);
   });
 
   it('2 回クリアしても members が重ならない', () => {
@@ -267,5 +263,38 @@ describe('canSkipIntro', () => {
   it('加入の会話が無いステージは既読だけで飛ばせる', () => {
     const s = markIntroRead(newSave(reg), base.id);
     expect(canSkipIntro(s, { ...base, joins: [] })).toBe(true);
+  });
+});
+
+describe('applyStageClear: 一番速いクリアの記録', () => {
+  const reg = testRegistry();
+  const clear = (bestTimes: Record<string, number>, time: number) =>
+    applyStageClear(reg, { ...newSave(reg), bestTimes }, 'stage1', battleWith({ time }));
+
+  it('初めてのクリアは記録更新で、best が今回の秒', () => {
+    const r = clear({}, 75.3);
+    expect(r.clear).toEqual({ seconds: 75.3, best: 75.3, prevBest: null, isRecord: true });
+    expect(r.save.bestTimes.stage1).toBe(75.3);
+  });
+  it('前より速ければ書き換えて記録更新', () => {
+    const r = clear({ stage1: 80 }, 70);
+    expect(r.clear).toEqual({ seconds: 70, best: 70, prevBest: 80, isRecord: true });
+    expect(r.save.bestTimes.stage1).toBe(70);
+  });
+  it('前より遅ければ変えず、記録更新でない', () => {
+    const r = clear({ stage1: 60 }, 70);
+    expect(r.clear).toEqual({ seconds: 70, best: 60, prevBest: 60, isRecord: false });
+    expect(r.save.bestTimes.stage1).toBe(60);
+  });
+  it('同じ秒は記録更新でない', () => {
+    const r = clear({ stage1: 60 }, 60);
+    expect(r.clear.isRecord).toBe(false);
+    expect(r.save.bestTimes.stage1).toBe(60);
+  });
+  it('ほかのステージの記録は変えない。元のセーブも書き換えない', () => {
+    const base = { ...newSave(reg), bestTimes: { stage2: 33 } };
+    const r = applyStageClear(reg, base, 'stage1', battleWith({ time: 50 }));
+    expect(r.save.bestTimes).toEqual({ stage2: 33, stage1: 50 });
+    expect(base.bestTimes).toEqual({ stage2: 33 });
   });
 });

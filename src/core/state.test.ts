@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { MAX_PARTY } from './constants';
 import { cellIndexAt } from './field';
 import { fieldToStatic } from './fields';
-import { beginBattle, canPlaceAt, createBattleState, makeUnit, placeUnit, startPositions, statsForLevel, windupOf } from './state';
+import { newSave } from '../save/save';
+import { beginBattle, canPlaceAt, createBattleState, freeStartSpot, makeEnemyUnit, makeUnit, placeUnit, rebuildForSortie, startPositions, statsForLevel, windupOf } from './state';
+import { initialSortie } from './sortie';
 import { testRegistry } from './testing';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema';
@@ -23,36 +25,58 @@ function unitOf(s: BattleState, defId: string) {
 }
 
 describe('statsForLevel', () => {
-  it('レベル1 は基礎値どおり', () => {
-    const reg = testRegistry();
-    expect(statsForLevel(reg.units.get('roran')!, 1, reg.growth)).toEqual({
-      maxHp: 30, power: 6, guard: reg.units.get('roran')!.guard, speed: reg.units.get('roran')!.speed,
-    });
+  it('能力は 初めの値 + floor(伸び × (レベル − 1)) + ごほうび', () => {
+    const base = testRegistry().units.get('roran')!;
+    const def = {
+      ...base, maxHp: 30, power: 6, guard: 5, resist: 2, speed: 60,
+      growth: { maxHp: 2.5, power: 0.5, guard: 0.4, resist: 0, speed: 0 },
+    };
+    expect(statsForLevel(def, 1)).toEqual({ maxHp: 30, power: 6, guard: 5, resist: 2, speed: 60 });
+    expect(statsForLevel(def, 11, { maxHp: 0, power: 1, guard: 0, resist: 0, speed: 0 }))
+      .toEqual({ maxHp: 55, power: 12, guard: 9, resist: 2, speed: 60 });
   });
 
-  it('HP は1レベルごとに+1', () => {
-    const reg = testRegistry();
-    expect(statsForLevel(reg.units.get('roran')!, 4, reg.growth).maxHp).toBe(33);
+  it('伸び 1.16 でレベル 26 は +29（浮動小数点の誤差で 1 つ下がらない）', () => {
+    const base = testRegistry().units.get('roran')!;
+    const def = { ...base, maxHp: 10, growth: { maxHp: 1.16, power: 0, guard: 0, resist: 0, speed: 0 } };
+    expect(statsForLevel(def, 26).maxHp).toBe(39);
   });
 
-  it('攻撃力は3レベルごとに+1', () => {
-    const reg = testRegistry();
-    expect(statsForLevel(reg.units.get('roran')!, 3, reg.growth).power).toBe(6);
-    expect(statsForLevel(reg.units.get('roran')!, 4, reg.growth).power).toBe(7);
+  it('伸びが 0 の能力はレベルで上がらない', () => {
+    const base = testRegistry().units.get('mist')!;
+    const def = { ...base, resist: 7, growth: { maxHp: 1, power: 1, guard: 0, resist: 0, speed: 0 } };
+    expect(statsForLevel(def, 1).resist).toBe(7);
+    expect(statsForLevel(def, 30).resist).toBe(7);
   });
 
-  it('上限レベルでも現状の上限とほぼ同じ強さ', () => {
-    const reg = testRegistry();
-    expect(statsForLevel(reg.units.get('roran')!, 12, reg.growth)).toEqual({
-      maxHp: 41, power: 9, guard: reg.units.get('roran')!.guard, speed: reg.units.get('roran')!.speed,
-    });
+  it('レベル 1 未満でも初めの値（レベル 0 以下を渡しても下回らない）', () => {
+    const base = testRegistry().units.get('roran')!;
+    expect(statsForLevel(base, 0).maxHp).toBe(base.maxHp);
   });
 
   it('上乗せが能力値に入る', () => {
     const reg = testRegistry();
     const def = reg.units.get('roran')!;
-    const s = statsForLevel(def, 1, reg.growth, { maxHp: 3, power: 1, guard: 2, speed: 5 });
-    expect(s).toEqual({ maxHp: def.maxHp + 3, power: def.power + 1, guard: def.guard + 2, speed: def.speed + 5 });
+    const s = statsForLevel(def, 1, { maxHp: 3, power: 1, guard: 2, speed: 5, resist: 4 });
+    expect(s).toEqual({
+      maxHp: def.maxHp + 3, power: def.power + 1, guard: def.guard + 2, speed: def.speed + 5, resist: def.resist + 4,
+    });
+  });
+
+  it('レベル 1 は初めの値どおり', () => {
+    const def = testRegistry().units.get('roran')!;
+    expect(statsForLevel(def, 1)).toEqual({
+      maxHp: def.maxHp, power: def.power, guard: def.guard, speed: def.speed, resist: def.resist,
+    });
+  });
+
+  it('makeUnit は魔法防御に上乗せを足す', () => {
+    const reg = testRegistry();
+    const u = makeUnit({
+      uid: 'p1', def: reg.units.get('mist')!, side: 'player', controller: 'player', pos: { x: 0, y: 0 },
+      level: 1, xp: 0, bonus: { maxHp: 0, power: 0, guard: 0, speed: 0, resist: 2 }, ai: null,
+    });
+    expect(u.resist).toBe(9);
   });
 });
 
@@ -95,10 +119,6 @@ describe('createBattleState: ステージからの はいち', () => {
     expect(state.phase).toBe('placement');
   });
 
-  it('カウンタは からで しょきかされる', () => {
-    const { state } = fresh();
-    expect(state.counters).toEqual({});
-  });
 
   it('レベルが反映される', () => {
     const reg = testRegistry();
@@ -107,9 +127,10 @@ describe('createBattleState: ステージからの はいち', () => {
     for (const id of reg.units.keys()) progress[id] ??= { level: 1, xp: 0 };
     const state = createBattleState(reg, stage, { units: progress, members: [], claimed: [] }, 1);
     const roran = unitOf(state, 'roran');
-    expect(roran.maxHp).toBe(32);
-    expect(roran.hp).toBe(32);
-    expect(roran.power).toBe(6);
+    const expected = statsForLevel(reg.units.get('roran')!, 3);
+    expect(roran.maxHp).toBe(expected.maxHp);
+    expect(roran.hp).toBe(expected.maxHp);
+    expect(roran.power).toBe(expected.power);
   });
 
   it('フィールドキャッシュは からで しょきかされる', () => {
@@ -211,8 +232,39 @@ describe('windupOf', () => {
   });
 
   it('シートが無ければ 0（即時）', () => {
-    const def = { ...testRegistry().units.get('roran')!, sprites: { role: null, face: null, map: null } };
+    const def = { ...testRegistry().units.get('roran')!, sprites: { role: null, face: null, faceSmall: null, map: null } };
     expect(windupOf(def)).toBe(0);
+  });
+});
+
+describe('敵のレベル（ステージの enemyLevel）', () => {
+  const reg = testRegistry();
+  const progress = () => newSave(reg);
+
+  it('makeEnemyUnit は渡されたレベルの能力で出す', () => {
+    const def = reg.enemies.get('narazumono')!;
+    const u = makeEnemyUnit(reg, 'e1', 'narazumono', { x: 0, y: 0 }, { kind: 'aggressive' }, 5);
+    expect(u.level).toBe(5);
+    expect(u.maxHp).toBe(statsForLevel(def, 5).maxHp);
+    expect(u.power).toBe(statsForLevel(def, 5).power);
+  });
+
+  it('配置の敵は enemyLevel で出る', () => {
+    const stage = { ...reg.stages.find((s) => s.enemies.length > 0)!, enemyLevel: 5 };
+    const s = createBattleState(reg, stage, progress(), 1);
+    const foes = s.units.filter((u) => u.side === 'enemy');
+    expect(foes.length).toBeGreaterThan(0);
+    for (const f of foes) {
+      expect(f.level).toBe(5);
+      expect(f.maxHp).toBe(statsForLevel(reg.enemies.get(f.defId)!, 5).maxHp);
+    }
+  });
+
+  it('説得の相手も enemyLevel で出る', () => {
+    const stage = { ...reg.stages.find((s) => s.persuasions.length > 0)!, enemyLevel: 7 };
+    const s = createBattleState(reg, stage, progress(), 1);
+    const foe = s.units.find((u) => u.side === 'enemy' && u.persuasion !== null)!;
+    expect(foe.level).toBe(7);
   });
 });
 
@@ -222,17 +274,17 @@ describe('makeUnit: kindId', () => {
   it('makeUnit は敵の kind を kindId に入れる', () => {
     const reg = testRegistry();
     const def = { ...reg.enemies.get('narazumono')!, id: 'narazumono-2', kind: 'narazumono' };
-    const u = makeUnit({ ...base, uid: 'e1', def, growth: reg.growth });
+    const u = makeUnit({ ...base, uid: 'e1', def });
     expect(u.kindId).toBe('narazumono');
     expect(u.defId).toBe('narazumono-2');
   });
 
   it('makeUnit は kind が無ければ id を kindId に入れる', () => {
     const reg = testRegistry();
-    const enemy = makeUnit({ ...base, uid: 'e1', def: reg.enemies.get('garum')!, growth: reg.growth });
+    const enemy = makeUnit({ ...base, uid: 'e1', def: reg.enemies.get('garum')! });
     expect(enemy.kindId).toBe('garum');
     const ally = makeUnit({
-      ...base, side: 'player', controller: 'player', uid: 'p1', def: reg.units.get('roran')!, growth: reg.growth,
+      ...base, side: 'player', controller: 'player', uid: 'p1', def: reg.units.get('roran')!,
     });
     expect(ally.kindId).toBe('roran');
   });
@@ -278,12 +330,34 @@ describe('出撃メンバーと開始位置', () => {
     const s = createBattleState(reg, { ...stage, joins: [] }, party(ALL_IDS), 1);
     expect(players(s).map((u) => u.defId)).toEqual([...stage.roster, ...room]);
     expect(players(s)).toHaveLength(MAX_PARTY);
-    // MAX_PARTY 人そろっているとき、開始時の加入は加えず joined にも入れない
+  });
+
+  it('場が 8 人で埋まっていても、開始時の加入は場に出て joined に入る。はみ出るのは members の最後', () => {
+    const { reg, stage } = reg8();
+    const room = ALL_IDS.slice(0, MAX_PARTY - stage.roster.length);
     const extra = ALL_IDS[ALL_IDS.length - 1]!;
-    const s2 = createBattleState(reg, { ...stage, joins: [recruitOf(extra)] }, party(room), 1);
-    expect(players(s2)).toHaveLength(MAX_PARTY);
-    expect(players(s2).map((u) => u.defId)).not.toContain(extra);
-    expect(s2.joined).toEqual([]);
+    const s = createBattleState(reg, { ...stage, joins: [recruitOf(extra)] }, party(room), 1);
+    const ids = players(s).map((u) => u.defId);
+    expect(players(s)).toHaveLength(MAX_PARTY);
+    expect(ids).toContain(extra);
+    expect(ids).not.toContain(room[room.length - 1]);
+    expect(ids.slice(0, stage.roster.length)).toEqual(stage.roster);
+    expect(s.joined).toEqual([extra]);
+  });
+
+  it('開始時の加入は、場に出られなくても joined に入る', () => {
+    const { reg, stage } = reg8();
+    // roster 4 人 + joins 9 人（場は 8 人）
+    const many = ALL_IDS.slice(0, MAX_PARTY + 1);
+    const s = createBattleState(reg, { ...stage, joins: many.map(recruitOf) }, party([]), 1);
+    expect(players(s)).toHaveLength(MAX_PARTY);
+    expect(s.joined).toEqual(many);
+    // 場に出られなかった 1 人は、加わったときのレベルを benchedRecruits に残す
+    const onField = new Set(players(s).map((u) => u.defId));
+    const off = many.filter((id) => !onField.has(id));
+    // 外せない仲間（stage[0] ではロラン）が先に 1 枠を取るので、場に出られなかったのは 2 人
+    expect(off).toHaveLength(2);
+    expect(s.benchedRecruits).toEqual(off.map((defId) => ({ defId, level: 2 })));
   });
 
   it('開始位置: starts が足りないと近いマスで補い、補えなければ starts を繰り返す', () => {
@@ -330,5 +404,76 @@ describe('出撃メンバーと開始位置', () => {
     expect(s.pendingRecruit).toBeNull();
     expect(s.nextPlayerUid).toBe(s.units.filter((u) => u.side === 'player').length + 1);
     expect(s.claimedBefore.has('x')).toBe(true);
+  });
+});
+
+describe('出撃の一覧を渡した戦いの状態', () => {
+  const reg = testRegistry();
+  const stage8 = reg.stages.find((s) => s.id === 'stage8')!;
+  const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13'];
+  const party = () => ({ units: {}, members: M9, claimed: [] as string[] });
+  const players = (s: BattleState) => s.units.filter((u) => u.side === 'player');
+  const playerDefIds = (s: BattleState) => players(s).map((u) => u.defId);
+  const posOf = (s: BattleState, defId: string) => players(s).find((u) => u.defId === defId)!.pos;
+  const minPairDistance = (us: BattleState['units']): number => {
+    let m = Infinity;
+    for (let i = 0; i < us.length; i++) {
+      for (let j = i + 1; j < us.length; j++) {
+        m = Math.min(m, Math.hypot(us[i]!.pos.x - us[j]!.pos.x, us[i]!.pos.y - us[j]!.pos.y));
+      }
+    }
+    return m;
+  };
+
+  it('出撃の一覧を渡すと、その仲間だけが候補の並びで場に出る', () => {
+    const s = createBattleState(reg, stage8, party(), 1,
+      ['ally13', 'roran', 'ally12', 'ines', 'ally06', 'ally11', 'ally10', 'mist']);
+    expect(playerDefIds(s)).toEqual(['roran', 'ines', 'mist', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13']);
+  });
+  it('一覧の 9 人目以降・候補にいない ID は場に出ない', () => {
+    const s = createBattleState(reg, stage8, party(), 1,
+      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ghost']);
+    expect(playerDefIds(s)).toEqual(['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally12']);
+  });
+  it('一覧を渡さないときは今の自動の 8 人', () => {
+    expect(playerDefIds(createBattleState(reg, stage8, party(), 1)))
+      .toEqual(initialSortie(reg, stage8, M9, []));
+  });
+  it('開始時の加入を外しても加入の記録は残る', () => {
+    const s = createBattleState(reg, stage8, party(), 1,
+      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally12']);
+    expect(s.joined).toContain('ally14');
+    expect(s.benchedRecruits).toEqual([{ defId: 'ally14', level: stage8.joins[0]!.level }]);
+  });
+  it('membersBefore に加入済みの仲間が入る', () => {
+    expect(createBattleState(reg, stage8, party(), 1).membersBefore.has('ally13')).toBe(true);
+  });
+  it('残した仲間は置いた場所のまま、入れた仲間は空いた開始位置に重ならずに出る', () => {
+    const first = createBattleState(reg, stage8, party(), 1);
+    // 配置できる位置として、最初の状態のロランとイネスの位置を入れ替える
+    const kept = new Map([['roran', { ...posOf(first, 'ines') }], ['ines', { ...posOf(first, 'roran') }]]);
+    const chosen = initialSortie(reg, stage8, M9, ['ally12', 'ally10']);
+    const s = rebuildForSortie(reg, stage8, party(), 1, chosen, kept);
+    expect(posOf(s, 'roran')).toEqual(kept.get('roran'));
+    expect(posOf(s, 'ines')).toEqual(kept.get('ines'));
+    for (const u of players(s)) expect(canPlaceAt(s.stage, s.grid, u.pos)).toBe(true);
+    expect(minPairDistance(players(s))).toBeGreaterThanOrEqual(32);
+  });
+});
+
+describe('freeStartSpot', () => {
+  const reg = testRegistry();
+  const stage8 = reg.stages.find((s) => s.id === 'stage8')!;
+  const grid = createBattleState(reg, stage8, { units: {}, members: [], claimed: [] }, 1).grid;
+
+  it('開始位置の先頭 16 か所がすべて塞がれていても、空いている位置を探す', () => {
+    const placed = startPositions(stage8, grid, MAX_PARTY * 2);
+    const spot = freeStartSpot(stage8, grid, placed);
+    expect(spot).not.toBeNull();
+    expect(canPlaceAt(stage8, grid, spot!)).toBe(true);
+    for (const p of placed) expect(Math.hypot(p.x - spot!.x, p.y - spot!.y)).toBeGreaterThanOrEqual(32);
+  });
+  it('何も置かれていなければ、最初の開始位置を返す', () => {
+    expect(freeStartSpot(stage8, grid, [])).toEqual(stage8.placement.starts[0]);
   });
 });

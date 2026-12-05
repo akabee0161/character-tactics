@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
-  validateBondsFile, validateEnemyDef, validateGrowthFile, validateLinesFile, validateSkillsFile,
-  validateStageDef, validateTitlesFile, validateUnitDef,
+  validateBondsFile, validateEnemyDef, validateGrowthFile, validateLinesFile, validateNpcDef, validateSkillsFile, VISITOR_SPEAKER,
+  validateStageDef, validateUnitDef,
 } from './schema';
 
 const VALID_UNIT = {
   id: 'roran', name: 'ロラン', role: 'たて',
   combat: true,
-  maxHp: 30, power: 6, guard: 5,
+  maxHp: 30, power: 6, guard: 5, resist: 2,
   attack: 'melee', range: 24,
   attackInterval: 1.6, speed: 60,
   skillId: 'funbaru',
   color: '#4a80c8',
+  growth: { maxHp: 1, power: 0.34, guard: 0, resist: 0, speed: 0 },
 };
 
 const VALID_ENEMY = {
@@ -21,11 +22,72 @@ const VALID_ENEMY = {
   xpReward: 8, bowDamageCap: null, fleeAtHpRatio: 0.3,
 };
 
+describe('growth（能力ごとの伸び）', () => {
+  it('growth を読む（小数可）', () => {
+    const r = validateUnitDef('units/roran.json', VALID_UNIT);
+    expect(r.ok && r.value.growth).toEqual({ maxHp: 1, power: 0.34, guard: 0, resist: 0, speed: 0 });
+  });
+
+  it('growth が無い仲間は読み込みで弾く', () => {
+    const { growth: _drop, ...missing } = VALID_UNIT;
+    const r = validateUnitDef('units/roran.json', missing);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'growth')).toBe(true);
+  });
+
+  it('growth の値が負なら弾く', () => {
+    const r = validateUnitDef('units/roran.json', { ...VALID_UNIT, growth: { ...VALID_UNIT.growth, guard: -1 } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'growth.guard')).toBe(true);
+  });
+
+  it('growth の値が数でなければ弾く', () => {
+    const r = validateUnitDef('units/roran.json', { ...VALID_UNIT, growth: { ...VALID_UNIT.growth, power: 'x' } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'growth.power')).toBe(true);
+  });
+
+  it('growth の能力が 1 つ欠けても弾く', () => {
+    const { speed: _drop, ...rest } = VALID_UNIT.growth;
+    const r = validateUnitDef('units/roran.json', { ...VALID_UNIT, growth: rest });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'growth.speed')).toBe(true);
+  });
+
+  it('敵の定義にも growth が要る', () => {
+    const { growth: _drop, ...missing } = VALID_ENEMY;
+    const r = validateEnemyDef('enemies/x.json', missing);
+    expect(r.ok).toBe(false);
+  });
+});
+
 describe('validateUnitDef', () => {
   it('正しい定義を受け入れる', () => {
     const r = validateUnitDef('units/roran.json', VALID_UNIT);
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.value.id).toBe('roran');
+  });
+
+  it('resist を読む', () => {
+    const r = validateUnitDef('units/roran.json', VALID_UNIT);
+    expect(r.ok && r.value.resist).toBe(2);
+  });
+
+  it('resist が無い・負の値ならエラー', () => {
+    const { resist: _drop, ...missing } = VALID_UNIT;
+    expect(validateUnitDef('units/roran.json', missing).ok).toBe(false);
+    expect(validateUnitDef('units/roran.json', { ...VALID_UNIT, resist: -1 }).ok).toBe(false);
+  });
+
+  it('ignoresGuard は省略すれば false、書けば読む', () => {
+    const a = validateUnitDef('units/roran.json', VALID_UNIT);
+    expect(a.ok && a.value.ignoresGuard).toBe(false);
+    const b = validateUnitDef('units/roran.json', { ...VALID_UNIT, ignoresGuard: true });
+    expect(b.ok && b.value.ignoresGuard).toBe(true);
+  });
+
+  it('ignoresGuard が真偽値でなければエラー', () => {
+    expect(validateUnitDef('units/roran.json', { ...VALID_UNIT, ignoresGuard: 'yes' }).ok).toBe(false);
   });
 
   it('skillId は null を許す', () => {
@@ -80,16 +142,16 @@ describe('validateUnitDef', () => {
     const r = validateUnitDef('assets/units/roran.json', VALID_UNIT);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.value.sprites).toEqual({ role: null, face: null, map: null });
+    expect(r.value.sprites).toEqual({ role: null, face: null, faceSmall: null, map: null });
   });
 
   it('sprites に ファイルめいを かける', () => {
     const r = validateUnitDef('assets/units/roran.json', {
-      ...VALID_UNIT, sprites: { role: 'tate.png', face: 'roran-face.png', map: null },
+      ...VALID_UNIT, sprites: { role: 'tate.png', face: 'roran-face.png', faceSmall: null, map: null },
     });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.value.sprites).toEqual({ role: 'tate.png', face: 'roran-face.png', map: null });
+    expect(r.value.sprites).toEqual({ role: 'tate.png', face: 'roran-face.png', faceSmall: null, map: null });
   });
 
   it('sprites の あたいが もじれつでも null でも ないと エラー', () => {
@@ -196,16 +258,44 @@ describe('validateEnemyDef', () => {
 describe('validateSkillsFile', () => {
   it('id と label と params を読む', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'funbaru', label: 'ふんばる', params: { duration: 5 } },
-      { id: 'neraiuchi', label: 'ねらいうち', params: {} },
+      { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 5 } },
+      { id: 'neraiuchi', label: 'ねらいうち', summary: 'せつめい', params: {} },
     ]);
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.value[0]?.params.duration).toBe(5);
   });
 
+  it('summary が無い技は弾く', () => {
+    const r = validateSkillsFile('skills.json', [{ id: 'a', label: 'A', params: { cooldown: 1 } }]);
+    expect(r.ok).toBe(false);
+  });
+
+  it('summary の {名前} が params に無ければ弾く', () => {
+    const r = validateSkillsFile('skills.json', [
+      { id: 'a', label: 'A', summary: '{damage} ダメージ', params: { cooldown: 1 } },
+    ]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].summary');
+  });
+
+  it('params のキーにハイフンがあっても、summary で使える', () => {
+    const r = validateSkillsFile('skills.json', [
+      { id: 'a', label: 'A', summary: '{damage-rate} ダメージ', params: { 'damage-rate': 7, cooldown: 1 } },
+    ]);
+    expect(r.ok).toBe(true);
+  });
+
+  it('継承プロパティ名（toString など）は params に無いキーとして弾く', () => {
+    const r = validateSkillsFile('skills.json', [
+      { id: 'a', label: 'A', summary: '{toString}', params: { cooldown: 1 } },
+    ]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].summary');
+  });
+
   it('params の値が数でなければ、その キーを path に含めて弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'funbaru', label: 'ふんばる', params: { duration: 'ごびょう' } },
+      { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 'ごびょう' } },
     ]);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe('[0].params.duration');
@@ -213,8 +303,8 @@ describe('validateSkillsFile', () => {
 
   it('id が重複したら弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'funbaru', label: 'ふんばる', params: {} },
-      { id: 'funbaru', label: 'べつ', params: {} },
+      { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: {} },
+      { id: 'funbaru', label: 'べつ', summary: 'せつめい', params: {} },
     ]);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.reason).toContain('じゅうふく');
@@ -246,24 +336,6 @@ describe('validateBondsFile', () => {
   });
 });
 
-describe('validateTitlesFile', () => {
-  it('owner に null を許す', () => {
-    const r = validateTitlesFile('titles.json', [
-      { id: 'nakayoshi', label: 'なかよし', owner: null, counter: 'bond:supports', threshold: 20 },
-    ]);
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.value[0]?.owner).toBeNull();
-  });
-
-  it('threshold が 1 未満なら弾く', () => {
-    const r = validateTitlesFile('titles.json', [
-      { id: 'x', label: 'エックス', owner: null, counter: 'bond:supports', threshold: 0 },
-    ]);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].threshold');
-  });
-});
-
 describe('validateLinesFile', () => {
   it('もじれつの じしょを 受け入れる', () => {
     const r = validateLinesFile('lines/common.json', { 'skill:roran': 'ここは とおさない！' });
@@ -286,10 +358,31 @@ const VALID_STAGE = {
   mapRows: ['####', '#..#', '#..#', '####'],
   placement: { minY: 64, starts: [{ x: 48, y: 80 }] },
   roster: ['roran', 'ines'],
+  enemyLevel: 1,
+  parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' } }],
   victory: { type: 'reach', pos: { x: 80, y: 80 }, radius: 24, by: 'any' },
   defeat: [{ type: 'unitLost', defIds: ['roran'] }],
 };
+
+describe('validateStageDef: enemyLevel', () => {
+  it('enemyLevel を読む', () => {
+    const r = validateStageDef('stages/stage1.json', { ...VALID_STAGE, enemyLevel: 5 });
+    expect(r.ok && r.value.enemyLevel).toBe(5);
+  });
+  it('enemyLevel が無いステージは読み込みで弾く', () => {
+    const { enemyLevel: _drop, ...missing } = VALID_STAGE;
+    const r = validateStageDef('stages/stage1.json', missing);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'enemyLevel')).toBe(true);
+  });
+  it('enemyLevel が 0・小数・文字なら弾く', () => {
+    for (const bad of [0, 1.5, -1, '3']) {
+      const r = validateStageDef('stages/stage1.json', { ...VALID_STAGE, enemyLevel: bad });
+      expect(r.ok).toBe(false);
+    }
+  });
+});
 
 describe('validateStageDef', () => {
   it('正しいステージを受け入れる', () => {
@@ -676,6 +769,8 @@ function stageRaw(over: Record<string, unknown> = {}): Record<string, unknown> {
     mapRows: ['###', '#.#', '#.#', '###'],
     placement: { minY: 64, starts: [{ x: 48, y: 80 }] },
     roster: ['roran'],
+    enemyLevel: 1,
+    parTimes: { gold: 10, silver: 20, bronze: 30 },
     enemies: [],
     victory: { type: 'reach', pos: { x: 48, y: 48 }, radius: 10, by: 'any' },
     defeat: [{ type: 'allPlayerUnitsLost' }],
@@ -816,8 +911,8 @@ describe('validateStageDef: 敵は配置範囲より上', () => {
 
 describe('validateGrowthFile', () => {
   const raw = () => ({
-    maxLevel: 12, xpPerLevel: 12, hpPerLevel: 1, levelsPerPower: 3,
-    hitXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10,
+    maxLevel: 30, xpPerLevel: 12, enemyLevelXp: 2,
+    hitXp: 1, damagedXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10,
   });
 
   it('正しい形を読む', () => {
@@ -881,7 +976,7 @@ describe('validateStageDef: joins / persuasions / villages', () => {
     expect(r.value.joins).toEqual([{ unitId: 'ally05', level: 2, talk: [{ speaker: 'roran', text: 'よろしく', lineId: null }] }]);
     expect(r.value.persuasions[0]!.foeId).toBe('ally06-foe');
     expect(r.value.persuasions[0]!.persuader).toBe('mist');
-    expect(r.value.villages[0]).toEqual({ id: 'v1', col: 2, row: 2, text: '休めそうだ', effect: { type: 'heal' } });
+    expect(r.value.villages[0]).toEqual({ id: 'v1', col: 2, row: 2, text: '休めそうだ', npc: null, talk: [], effect: { type: 'heal' } });
     const v2 = r.value.villages[1]!;
     expect(v2.text).toBeNull();
     expect(v2.effect.type === 'recruit' && v2.effect.recruit.unitId).toBe('ally07');
@@ -1009,5 +1104,127 @@ describe('validateStageDef: darkness と light', () => {
     const r = validateStageDef('stages/x.json', VALID_STAGE);
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.value.darkness).toBeUndefined();
+  });
+});
+
+describe('村人', () => {
+  const NPC = { id: 'npc01', name: '村の 人', color: '#a08860', sprites: { face: 'npc01-face.png' } };
+
+  it('村人は id・name・color・sprites.face を持つ', () => {
+    const r = validateNpcDef('npcs/npc01.json', NPC);
+    expect(r).toEqual({ ok: true, value: { ...NPC, sprites: { face: 'npc01-face.png', faceSmall: null } } });
+  });
+
+  it('sprites.face は null も書ける', () => {
+    const r = validateNpcDef('npcs/npc01.json', { ...NPC, sprites: { face: null } });
+    expect(r.ok && r.value.sprites.face).toBeNull();
+  });
+
+  it('村人の sprites.face が文字列でも null でもないと不正', () => {
+    const r = validateNpcDef('npcs/npc01.json', { ...NPC, sprites: { face: 3 } });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors[0]?.path).toBe('sprites.face');
+  });
+
+  it('name が無いと不正', () => {
+    const { name: _name, ...rest } = NPC;
+    expect(validateNpcDef('npcs/npc01.json', rest).ok).toBe(false);
+  });
+});
+
+describe('validateStageDef: 村の npc と talk', () => {
+  const WIDE = {
+    ...VALID_STAGE,
+    mapRows: ['########', '#......#', '#.#....#', '#......#', '#......#', '########'],
+    placement: { minY: 96, starts: [{ x: 48, y: 112 }] },
+    enemies: [],
+  };
+  const village = (extra: Record<string, unknown>) => ({
+    id: 'v1', col: 2, row: 2, text: '{visitor}は 休めた', effect: { type: 'heal' }, ...extra,
+  });
+  const read = (v: unknown, extra: Record<string, unknown> = {}) =>
+    validateStageDef('stages/x.json', { ...WIDE, villages: [v], ...extra });
+
+  it('村は npc と talk を書ける', () => {
+    const r = read(village({ npc: 'npc01', talk: [{ speaker: 'npc01', text: 'ようこそ' }] }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.villages[0]).toMatchObject({
+      npc: 'npc01', talk: [{ speaker: 'npc01', text: 'ようこそ', lineId: null }],
+    });
+  });
+
+  it('npc と talk を省略すると null と空の配列', () => {
+    const r = read(village({}));
+    expect(r.ok && r.value.villages[0]).toMatchObject({ npc: null, talk: [] });
+  });
+
+  it('talk の話し手に $visitor を書ける', () => {
+    const r = read(village({ talk: [{ speaker: VISITOR_SPEAKER, text: 'こんにちは' }] }));
+    expect(r.ok).toBe(true);
+    expect(VISITOR_SPEAKER).toBe('$visitor');
+  });
+
+  it('intro の話し手に $visitor は書けない', () => {
+    const r = read(village({}), { intro: [{ speaker: VISITOR_SPEAKER, text: 'こんにちは' }] });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'intro[0].speaker')).toBe(true);
+  });
+});
+
+describe('validateStageDef: parTimes（目安の時間）', () => {
+  const read = (parTimes: unknown) => validateStageDef('stages/stage1.json', { ...VALID_STAGE, parTimes });
+  it('金・銀・銅の秒を読む', () => {
+    const r = read({ gold: 30, silver: 60, bronze: 90 });
+    expect(r.ok && r.value.parTimes).toEqual({ gold: 30, silver: 60, bronze: 90 });
+  });
+  it('parTimes が無いステージは、その欄を名指しして弾く', () => {
+    const { parTimes: _drop, ...missing } = VALID_STAGE;
+    const r = validateStageDef('stages/stage1.json', missing);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'parTimes' && e.file === 'stages/stage1.json')).toBe(true);
+  });
+  it('整数でない・1 未満・文字は弾く', () => {
+    for (const bad of [{ gold: 0, silver: 60, bronze: 90 }, { gold: 30.5, silver: 60, bronze: 90 }, { gold: '30', silver: 60, bronze: 90 }, { gold: 30, silver: 60 }]) {
+      expect(read(bad).ok).toBe(false);
+    }
+  });
+  it('金 < 銀 < 銅 でなければ弾く（等しいも不可）', () => {
+    for (const bad of [{ gold: 60, silver: 60, bronze: 90 }, { gold: 30, silver: 90, bronze: 90 }, { gold: 90, silver: 60, bronze: 30 }]) {
+      const r = read(bad);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.some((e) => e.path.startsWith('parTimes'))).toBe(true);
+    }
+  });
+});
+
+describe('faceSmall（小さい顔）', () => {
+  const unit = (sprites: unknown) => validateUnitDef('assets/units/roran.json', { ...VALID_UNIT, sprites });
+
+  it('faceSmall を読む', () => {
+    const r = unit({ face: 'a-face.png', faceSmall: 'a-face-small.png' });
+    expect(r.ok && r.value.sprites.faceSmall).toBe('a-face-small.png');
+  });
+
+  it('faceSmall が文字列でも null でもないとエラー', () => {
+    const r = unit({ face: 'a-face.png', faceSmall: 3 });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[0]?.path).toBe('sprites.faceSmall');
+  });
+
+  it('face が無く faceSmall だけだとエラー', () => {
+    const r = unit({ faceSmall: 'a-face-small.png' });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[0]?.path).toBe('sprites.faceSmall');
+  });
+
+  it('村人も faceSmall を読み、face が無いとエラー', () => {
+    const npc = { id: 'npc01', name: '村の 人', color: '#a08860' };
+    const ok = validateNpcDef('npcs/npc01.json', { ...npc, sprites: { face: 'a.png', faceSmall: 'a-small.png' } });
+    expect(ok.ok && ok.value.sprites).toEqual({ face: 'a.png', faceSmall: 'a-small.png' });
+    const ng = validateNpcDef('npcs/npc01.json', { ...npc, sprites: { faceSmall: 'a-small.png' } });
+    expect(ng.ok).toBe(false);
+    if (!ng.ok) expect(ng.errors[0]?.path).toBe('sprites.faceSmall');
   });
 });

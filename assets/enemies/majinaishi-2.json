@@ -2,13 +2,16 @@
   "id": "majinaishi-2", "kind": "majinaishi", "name": "まじない師", "role": "敵",
   "combat": true,
   "maxHp": 9, "power": 16, "guard": 0,
+  "resist": 6,
   "attack": "magic", "range": 140,
   "attackInterval": 2.6, "speed": 24,
+  "growth": { "maxHp": 0.8, "power": 0.3, "guard": 0, "resist": 0.7, "speed": 0 },
   "skillId": null,
   "color": "#6a4a8a",
   "sprites": {
     "role": "role-teki-mahou.png",
     "face": "majinaishi-face.png",
+    "faceSmall": "majinaishi-face-small.png",
     "map": {
       "sheet": "majinaishi-2-map.png", "frame": 32,
       "idle": { "frames": 2, "fps": 4 },

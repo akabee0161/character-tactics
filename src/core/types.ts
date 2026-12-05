@@ -24,7 +24,9 @@ export type FlowField = {
 import type { Rng } from './rng';
 
 export type StatBonus = Record<StatKey, number>;
-export const NO_BONUS: StatBonus = Object.freeze({ maxHp: 0, power: 0, guard: 0, speed: 0 });
+/** ユニットの能力値 5 つ（札・レベルアップのイベントで使う） */
+export type UnitStats = Record<StatKey, number>;
+export const NO_BONUS: StatBonus = Object.freeze({ maxHp: 0, power: 0, guard: 0, speed: 0, resist: 0 });
 
 export type CharProgress = { level: number; xp: number; bonus?: StatBonus };
 
@@ -32,11 +34,17 @@ export type CharProgress = { level: number; xp: number; bonus?: StatBonus };
 export type PartyProgress = { units: Record<string, CharProgress>; members: string[]; claimed: string[] };
 
 /** 加わる会話の待ち。foeUid は説得の相手の uid（村や開始時の加入なら null） */
-export type PendingRecruit = { recruit: RecruitDef; pos: Vec2; foeUid: string | null };
+/** village は村の加入のとき、どの村にどの仲間が訪れたか（説得は null） */
+export type PendingRecruit = {
+  recruit: RecruitDef; pos: Vec2; foeUid: string | null;
+  village: { villageId: string; visitorDefId: string } | null;
+};
 
 export type AiState = {
   def: AiDef;
   mode: 'idle' | 'chase' | 'return';
+  /** 一度でも追跡に入ったか（見つけた・攻撃された・引きつけられた）。見張りと待機はこの後、索敵範囲を問わず追い続ける */
+  alerted: boolean;
   targetUid: string | null;
   /** 初期位置。sentry の帰還先 */
   home: Vec2;
@@ -62,6 +70,9 @@ export type Unit = {
   maxHp: number;
   power: number;
   guard: number;
+  resist: number;
+  /** 通常の攻撃で相手の守備を無視する（斧） */
+  ignoresGuard: boolean;
   attack: AttackKind;
   range: number;
   attackInterval: number;
@@ -79,6 +90,11 @@ export type Unit = {
   /** はげますの効果。シム時刻 cheerUntil 未満の間 cheerPower を攻撃力に足す */
   cheerUntil: number;
   cheerPower: number;
+  /** 結界の効果。シム時刻 wardUntil 未満の間 wardResist を魔法防御に足す */
+  wardUntil: number;
+  wardResist: number;
+  /** 歩けないマスの上も一直線に飛ぶ（移動はフローフィールドを使わず、速さの倍率も受けない） */
+  flying: boolean;
   /** 引きつけるの効果。シム時刻 tauntUntil 未満の間有効 */
   tauntUntil: number;
   /** 説得の相手なら stage.persuasions の添字 */
@@ -108,7 +124,6 @@ export type Unit = {
   /** このステージで交戦したことのある相手の kindId */
   seenDefIds: string[];
   lastHitBy: string | null;
-  lastHitNeraiuchi: boolean;
   /** このユニットにダメージを与えた相手の uid（重複なし）。撃破時のアシスト配分に使う */
   damagedBy: string[];
 };
@@ -120,19 +135,18 @@ export type BattlePhase = 'placement' | 'battle' | 'victory' | 'defeat';
 export type SimEvent =
   | { type: 'engage'; uid: string; defId: string; targetUid: string; targetDefId: string; firstMeeting: boolean }
   | { type: 'attack'; uid: string; defId: string; pos: Vec2; targetPos: Vec2 }
-  | { type: 'skill'; uid: string; defId: string; skillId: string; hits: number; fromPos: Vec2; toPos: Vec2 }
+  | { type: 'skill'; uid: string; defId: string; skillId: string; fromPos: Vec2; toPos: Vec2; aim: Vec2 | null; affected: Vec2[] }
   | { type: 'pinch'; uid: string; defId: string }
   | { type: 'hit'; targetUid: string; targetPos: Vec2; amount: number;
       sourceUid: string; sourceDefId: string; attackKind: AttackKind; sourcePos: Vec2; neraiuchi: boolean }
   | { type: 'heal'; targetPos: Vec2; amount: number; sourceUid: string; sourceDefId: string; sourcePos: Vec2 }
-  | { type: 'unitDefeated'; uid: string; defId: string; byUid: string | null; byDefId: string | null;
-      neraiuchi: boolean; pos: Vec2 }
+  | { type: 'unitDefeated'; uid: string; defId: string; byUid: string | null; byDefId: string | null; pos: Vec2 }
   | { type: 'unitFled'; uid: string; defId: string; byUid: string | null; byDefId: string | null }
   | { type: 'unitRetired'; uid: string; defId: string }
   | { type: 'bondSupport'; targetUid: string; targetDefId: string; supporterUids: string[]; pos: Vec2 }
-  | { type: 'levelUp'; uid: string; defId: string; level: number }
+  | { type: 'levelUp'; uid: string; defId: string; level: number; fromLevel: number; before: UnitStats; after: UnitStats }
   | { type: 'enemySpawned'; uid: string; defId: string; pos: Vec2 }
-  | { type: 'villageVisited'; uid: string; defId: string; villageId: string; text: string };
+  | { type: 'villageVisited'; uid: string; defId: string; villageId: string; text: string; fresh: boolean };
 
 /** 攻撃を出した時点で固定される攻撃側の値。近接も飛翔体も同じものを通す */
 export type HitSource = {
@@ -144,6 +158,7 @@ export type HitSource = {
   neraiuchi: boolean;
   power: number;
   bondBonus: number;
+  ignoresGuard: boolean;
 };
 
 /** 振りかぶり中の攻撃。発動時刻になったら、攻撃した側と相手が生きていればダメージか飛翔体になる */
@@ -174,7 +189,6 @@ export type BattleState = {
   phase: BattlePhase;
   units: Unit[];
   events: SimEvent[];
-  counters: Record<string, number>;
   rng: Rng;
   nextEnemyUid: number;
   /** 湧き口ごとに、これまで湧かせた数。stage.spawners と同じ長さ */
@@ -183,6 +197,8 @@ export type BattleState = {
   nextProjectileId: number;
   /** このステージで加わった仲間の ID（クリアしたときだけセーブに残る） */
   joined: string[];
+  /** 戦闘の途中で加わったが、場が埋まっていて出なかった仲間（クリアで units に加わったときのレベルを残す） */
+  benchedRecruits: { defId: string; level: number }[];
   /** このステージで受け取った一度きりのごほうびの印 */
   claimed: string[];
   /** 訪れた村の id */
@@ -191,4 +207,6 @@ export type BattleState = {
   nextPlayerUid: number;
   /** 開始時点のセーブの claimed */
   claimedBefore: ReadonlySet<string>;
+  /** 開始時点のセーブの members（加入済みの仲間。出撃から外していても入っている） */
+  membersBefore: ReadonlySet<string>;
 };

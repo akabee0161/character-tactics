@@ -13,6 +13,7 @@ docs/superpowers/specs/2026-10-16-policy-check-tools-design.md の「ユニッ�
       "orders": {"down": ["CORE", "dagger", ...], ...},
       "eyes": {"down": {"x": [14, 17], "y": [11, 12]}, "up": null, ...},
       "weapon_check": {"depth": [...], "partial": [...]},
+      "lift": {"base": 2, "idle2": 1, "walk_a": 1, ...},
       "exceptions": [{"check": "...", "frames": [...], "what": "...", "why": "...", "approved": "2026-10-16 依頼者"}]
     }
 
@@ -22,8 +23,8 @@ weapon_check の刃・柄・手の色も設定に書かず、tools/unit_rules.py
 weapon_check に blade・weapon・hand が書いてあれば UnitConfigError。
 body は素体の型（male・female）。body_check.py の「はみ出し」は、2026-11-05 から男女どちらの体にも掛けない（D の敵の組み直しの後にやめた）。
 head_chars は芯に描いた髪・かぶり物の文字（body_check.py が胴のはみ出しと中心から外す。芯に髪・かぶり物を
-含めて組んだロラン・イネス・ガウのため。2026-10-16 から髪・かぶり物は別の部品にする）。色でなく文字で書くのは、
-ガウは頭巾の用途の色 hood_hi が頭の文字 f と胴の文字 p の両方に使われていて、色では頭と胴を分けられないため。
+含めて組んだロラン・イネス・ガウのため。2026-10-16 から髪・かぶり物は別の部品にする。イネスは 2026-12-03、ガウも同日に分けた）。
+色でなく文字で書くのは、ガウの昔の頭巾の用途の色 hood_hi が頭の文字 f と胴の文字 p の両方に使われていて、色では頭と胴を分けられなかったため。
 eyes は向きごとの目の画素（x の列と、[上の行, 下の行]）。目の無い向きは null。目を芯に描いたユニット（ロラン・イネス・ガウ）
 だけが書く。目の部品（parts の eye）があるユニットは書かない（書けば UnitConfigError。目は部品の画素から読む。2026-10-30）。
 知らないキー・無い部品・compose にあるのに parts に無い部品・無いコマ・パレットに無い色名・部品のファイルに無い文字は
@@ -36,6 +37,9 @@ UnitConfigError（道具は終了コード 2）。parts の役割:
 - head: 髪・かぶり物の部品（ミストから芯と分ける。2026-10-16）。eye_check.py が芯に重ねて目の隣を見る
 - eye: 目の部品（assets/part/eye/。2026-10-30）。eye_check.py が背景でない画素を目として読む。head・weapon・fist と一緒に書けない
 
+lift は飛ぶユニットだけが書く（2026-11-29 依頼者。ピコ）。コマの状態（base・idle2・walk_a・atk_hit など）→ 体全体を持ち上げる画素数。
+still_check.py が、持ち上げを除いた位置で base と比べる（体全体の上下の揺れを動きとして許す）。lift を書いたユニットは、
+moves の部品（翼）を歩きでも動かしてよい。書いていないユニットは今までどおり（歩きでは脚だけが動く）。base は必須。
 部品の名前は、部品のファイル名の「_<向き>_」より前（dagger_hand_down_base.txt → dagger_hand）。芯は CORE。
 exceptions の check は CHECKS の名前（道具のモジュール名）。
 """
@@ -45,7 +49,7 @@ import argparse
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -61,7 +65,7 @@ CHECKS = ("validate", "compose", "body_check", "hand_mirror", "unit_check", "wea
           "order_check", "blade_height", "still_check", "height_check", "tip_check", "part_chars", "eye_check",
           "part_outline", "fist_check", "weapon_mirror", "head_cover_check", "far_fist_check", "grip_centre_check")
 CONFIG_KEYS = {"unit", "compose", "body", "head_chars", "items", "parts", "orders", "eyes", "weapon_check",
-               "exceptions"}
+               "exceptions", "lift"}
 BODIES = ("male", "female")
 EYE_KEYS = {"x", "y"}
 PART_KEYS = {"weapon", "blade", "fist", "grips", "fist_sizes", "moves", "fixed", "open_chars", "head", "eye"}
@@ -126,6 +130,10 @@ class UnitConfig:
     root: Path
     size: int     # コマの大きさ（全コマの芯の幅。32 か 48）
     scale: Scale  # size の体の比率（tools/unit_scale.py）
+    lift: dict[str, int] = field(default_factory=dict)  # 飛ぶユニットだけ。コマの状態 → 体全体を持ち上げる画素数
+
+    def lift_of(self, state: str) -> int:
+        return self.lift.get(state, 0)
 
     @property
     def unit_dir(self) -> Path:
@@ -214,7 +222,7 @@ def load_unit_config(path: Path, root: Path = REPO_ROOT) -> UnitConfig:
         raise UnitConfigError(f"{path}: JSON として読めない: {exc}") from None
     _keys(data, CONFIG_KEYS, str(path))
     # eyes は目の部品（parts の eye）が無いときだけ要る。あるときは書けない（下の parts の後で確かめる）
-    missing = sorted(CONFIG_KEYS - {"eyes"} - set(data))
+    missing = sorted(CONFIG_KEYS - {"eyes", "lift"} - set(data))
     if missing:
         raise UnitConfigError(f"{path}: キーが無い {', '.join(missing)}")
     if not isinstance(data["unit"], str) or not isinstance(data["compose"], str):
@@ -352,8 +360,20 @@ def load_unit_config(path: Path, root: Path = REPO_ROOT) -> UnitConfig:
             if not isinstance(exception[key], str) or not exception[key]:
                 raise UnitConfigError(f"{where}.{key}: 空でない文字列")
 
+    lift = data.get("lift", {})
+    if not isinstance(lift, dict):
+        raise UnitConfigError(f"{path.name} の lift: オブジェクト（コマの状態 → 持ち上げる画素数）でない")
+    states = {frame.state for frame in frames.values()}
+    for state, pixels in lift.items():
+        if state not in states:
+            raise UnitConfigError(f"{path.name} の lift.{state}: compose に無いコマの状態（{', '.join(sorted(states))}）")
+        if not isinstance(pixels, int) or isinstance(pixels, bool) or pixels < 0:
+            raise UnitConfigError(f"{path.name} の lift.{state}: 0 以上の整数でない: {pixels!r}")
+    if lift and "base" not in lift:
+        raise UnitConfigError(f"{path.name} の lift: base が無い（書いていないコマは 0）")
+
     return UnitConfig(path, data["unit"], compose_path, hand, data["body"], head_chars, data["items"], data["parts"], orders, eyes,
-                      weapon_check, data["exceptions"], frames, root, frame_size, scale)
+                      weapon_check, data["exceptions"], frames, root, frame_size, scale, lift)
 
 
 def run_check(argv: list[str] | None, description: str, check, ok_message: str, notes=None) -> int:

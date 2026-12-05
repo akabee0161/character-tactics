@@ -1,4 +1,4 @@
-export type StatKey = 'maxHp' | 'power' | 'guard' | 'speed';
+export type StatKey = 'maxHp' | 'power' | 'guard' | 'speed' | 'resist';
 import { footCorners } from './footprint';
 
 export type Vec2 = { x: number; y: number };
@@ -123,10 +123,10 @@ export type MapSheet = {
   attack: MapAnim;
 };
 
-/** ユニットの絵。role と face は静止画のまま。map だけがシート */
-export type Sprites = { role: string | null; face: string | null; map: MapSheet | null };
+/** ユニットの絵。role・face・faceSmall は静止画のまま。map だけがシート。faceSmall は小さい枠（40px 以下）用の顔で、無ければ face を使う */
+export type Sprites = { role: string | null; face: string | null; faceSmall: string | null; map: MapSheet | null };
 
-const NO_SPRITES: Sprites = { role: null, face: null, map: null };
+const NO_SPRITES: Sprites = { role: null, face: null, faceSmall: null, map: null };
 
 function readMapAnim(ctx: Ctx, path: string, v: unknown): MapAnim | null {
   const o = requireObject(ctx, path, v);
@@ -155,13 +155,25 @@ function readSprites(ctx: Ctx, v: unknown): Sprites {
   if (v === undefined) return { ...NO_SPRITES };
   const o = requireObject(ctx, 'sprites', v);
   if (!o) return { ...NO_SPRITES };
-  const name = (key: 'role' | 'face'): string | null => {
+  const name = (key: 'role' | 'face' | 'faceSmall'): string | null => {
     const raw = o[key];
     if (raw === undefined || raw === null) return null;
     return requireString(ctx, `sprites.${key}`, raw);
   };
-  return { role: name('role'), face: name('face'), map: readMapSheet(ctx, o.map) };
+  const face = name('face');
+  const faceSmall = name('faceSmall');
+  // 小さい枠だけに顔が出るのはおかしいので、face 無しの faceSmall は書けない
+  if (faceSmall !== null && face === null) fail(ctx, 'sprites.faceSmall', 'face が ないと かけない');
+  return { role: name('role'), face, faceSmall, map: readMapSheet(ctx, o.map) };
 }
+
+/**
+ * 1 レベルあたりの伸び（0 以上の数。小数可）。能力 = 初めの値 + floor(伸び × (レベル − 1)) + 村のごほうび。
+ * 速さ（speed）は移動の速さ（px/秒）なので、伸びは基本 0
+ */
+export type StatGrowth = { maxHp: number; power: number; guard: number; resist: number; speed: number };
+
+export const STAT_GROWTH_KEYS = ['maxHp', 'power', 'guard', 'resist', 'speed'] as const;
 
 export type UnitDef = {
   id: string;
@@ -172,10 +184,18 @@ export type UnitDef = {
   maxHp: number;
   power: number;
   guard: number;
+  /** 魔法防御。魔法の攻撃のダメージから引く（近接と弓は guard） */
+  resist: number;
+  /** 通常の近接・弓の攻撃で相手の守備を 0 として計算する（斧）。JSON では省略でき、そのとき false */
+  ignoresGuard: boolean;
+  /** true なら歩けないマスの上も一直線に飛ぶ。JSON では省略でき、そのとき false */
+  flying?: boolean;
   attack: AttackKind;
   range: number;
   attackInterval: number;
   speed: number;
+  /** 能力ごとの伸び方。必須（書き忘れで育たない仲間・敵ができるのを読み込みで止める） */
+  growth: StatGrowth;
   skillId: string | null;
   color: string;
   sprites: Sprites;
@@ -192,6 +212,16 @@ export type EnemyDef = UnitDef & {
   kind?: string;
 };
 
+function readStatGrowth(ctx: Ctx, v: unknown): StatGrowth {
+  const out: StatGrowth = { maxHp: 0, power: 0, guard: 0, resist: 0, speed: 0 };
+  const o = requireObject(ctx, 'growth', v);
+  if (!o) return out;
+  for (const key of STAT_GROWTH_KEYS) {
+    out[key] = requireNumber(ctx, `growth.${key}`, o[key], { min: 0 }) ?? 0;
+  }
+  return out;
+}
+
 function readUnitFields(ctx: Ctx, o: Record<string, unknown>): UnitDef {
   return {
     id: requireString(ctx, 'id', o.id) ?? '',
@@ -201,10 +231,14 @@ function readUnitFields(ctx: Ctx, o: Record<string, unknown>): UnitDef {
     maxHp: requireNumber(ctx, 'maxHp', o.maxHp, { min: 1 }) ?? 1,
     power: requireNumber(ctx, 'power', o.power, { min: 0 }) ?? 0,
     guard: requireNumber(ctx, 'guard', o.guard, { min: 0 }) ?? 0,
+    resist: requireNumber(ctx, 'resist', o.resist, { min: 0 }) ?? 0,
+    ignoresGuard: o.ignoresGuard === undefined ? false : (requireBoolean(ctx, 'ignoresGuard', o.ignoresGuard) ?? false),
+    ...(o.flying === undefined ? {} : { flying: requireBoolean(ctx, 'flying', o.flying) ?? false }),
     attack: requireEnum(ctx, 'attack', o.attack, ATTACK_KINDS) ?? 'melee',
     range: requireNumber(ctx, 'range', o.range, { min: 1 }) ?? 1,
     attackInterval: requireNumber(ctx, 'attackInterval', o.attackInterval, { min: 0.1 }) ?? 1,
     speed: requireNumber(ctx, 'speed', o.speed, { min: 0 }) ?? 0,
+    growth: readStatGrowth(ctx, o.growth),
     skillId: o.skillId === null ? null : requireString(ctx, 'skillId', o.skillId),
     color: requireString(ctx, 'color', o.color) ?? '#000000',
     sprites: readSprites(ctx, o.sprites),
@@ -236,17 +270,41 @@ export function validateEnemyDef(file: string, raw: unknown): Validated<EnemyDef
   return finish(ctx, def);
 }
 
-export type SkillDef = { id: string; label: string; params: Record<string, number> };
-export type BondDef = { a: string; b: string; bonus: number };
-export type TitleDef = {
-  id: string;
-  label: string;
-  /** 持ち主の UnitDef id。null は全員共通 */
-  owner: string | null;
-  /** counters のキー。例: "skill:funbaru:uses" */
-  counter: string;
-  threshold: number;
+/**
+ * 村人。会話の話し手になるだけで、戦場には出ない。顔だけを持つ（本番の絵に替えるときは PNG と name を直すだけ）。
+ * ID は名前と関係ない npcNN
+ */
+export type NpcDef = {
+  id: string; name: string; color: string; sprites: { face: string | null; faceSmall: string | null };
 };
+
+export function validateNpcDef(file: string, raw: unknown): Validated<NpcDef> {
+  const ctx = makeCtx(file);
+  const o = requireObject(ctx, '', raw);
+  if (!o) return { ok: false, errors: ctx.errors };
+  let face: string | null = null;
+  let faceSmall: string | null = null;
+  if (o.sprites !== undefined) {
+    const s = requireObject(ctx, 'sprites', o.sprites);
+    if (s && s.face !== undefined && s.face !== null) face = requireString(ctx, 'sprites.face', s.face);
+    if (s && s.faceSmall !== undefined && s.faceSmall !== null) {
+      faceSmall = requireString(ctx, 'sprites.faceSmall', s.faceSmall);
+      if (face === null) fail(ctx, 'sprites.faceSmall', 'face が ないと かけない');
+    }
+  }
+  return finish(ctx, {
+    id: requireString(ctx, 'id', o.id) ?? '',
+    name: requireString(ctx, 'name', o.name) ?? '',
+    color: requireString(ctx, 'color', o.color) ?? '#000000',
+    sprites: { face, faceSmall },
+  });
+}
+
+/** summary の `{名前}` を見つける正規表現の元。検証（validateSkillsFile）と差し込み（skillSummary）で同じ規則を使う */
+export const SUMMARY_PLACEHOLDER = '\\{([^{}]+)\\}';
+/** summary は一言の説明。`{名前}` は params の値に置き換わる（skillSummary） */
+export type SkillDef = { id: string; label: string; summary: string; params: Record<string, number> };
+export type BondDef = { a: string; b: string; bonus: number };
 
 /** id を持つ定義の配列を検証する共通部分。id の重複もここで見る */
 function validateIdArray<T extends { id: string }>(
@@ -286,11 +344,19 @@ function readParams(ctx: Ctx, path: string, v: unknown): Record<string, number> 
 }
 
 export function validateSkillsFile(file: string, raw: unknown): Validated<SkillDef[]> {
-  return validateIdArray<SkillDef>(file, raw, (ctx, path, o) => ({
-    id: requireString(ctx, `${path}.id`, o.id) ?? '',
-    label: requireString(ctx, `${path}.label`, o.label) ?? '',
-    params: readParams(ctx, `${path}.params`, o.params),
-  }));
+  return validateIdArray<SkillDef>(file, raw, (ctx, path, o) => {
+    const params = readParams(ctx, `${path}.params`, o.params);
+    const summary = requireString(ctx, `${path}.summary`, o.summary) ?? '';
+    for (const m of summary.matchAll(new RegExp(SUMMARY_PLACEHOLDER, 'g'))) {
+      if (!Object.hasOwn(params, m[1]!)) fail(ctx, `${path}.summary`, `{${m[1]}} が params に ない`);
+    }
+    return {
+      id: requireString(ctx, `${path}.id`, o.id) ?? '',
+      label: requireString(ctx, `${path}.label`, o.label) ?? '',
+      summary,
+      params,
+    };
+  });
 }
 
 export function validateBondsFile(file: string, raw: unknown): Validated<BondDef[]> {
@@ -311,15 +377,6 @@ export function validateBondsFile(file: string, raw: unknown): Validated<BondDef
   return finish(ctx, out);
 }
 
-export function validateTitlesFile(file: string, raw: unknown): Validated<TitleDef[]> {
-  return validateIdArray<TitleDef>(file, raw, (ctx, path, o) => ({
-    id: requireString(ctx, `${path}.id`, o.id) ?? '',
-    label: requireString(ctx, `${path}.label`, o.label) ?? '',
-    owner: o.owner === null ? null : requireString(ctx, `${path}.owner`, o.owner),
-    counter: requireString(ctx, `${path}.counter`, o.counter) ?? '',
-    threshold: requireNumber(ctx, `${path}.threshold`, o.threshold, { min: 1, int: true }) ?? 1,
-  }));
-}
 
 export function validateLinesFile(file: string, raw: unknown): Validated<Record<string, string>> {
   const ctx = makeCtx(file);
@@ -334,8 +391,8 @@ export function validateLinesFile(file: string, raw: unknown): Validated<Record<
 }
 
 /**
- * 成長の調整値。レベルアップの頻度（xpPerLevel）と1レベルの強化量（hpPerLevel /
- * levelsPerPower）を別々に持つので、片方だけを動かして調整できる。
+ * 成長の調整値。レベルアップの頻度（xpPerLevel）を決める。1 レベルの強化量は
+ * 仲間・敵ごとの growth（UnitDef）が持つ。
  * hitXp / healXp / clearXp を整数に縛るのは、経験値が小数になるとリザルト画面に
  * 4.5/12 のような値が出るため
  */
@@ -343,12 +400,12 @@ export type GrowthDef = {
   maxLevel: number;
   /** レベル n から n+1 に必要な経験値は n × xpPerLevel */
   xpPerLevel: number;
-  /** 1レベルあたりの最大HPの増加 */
-  hpPerLevel: number;
-  /** 攻撃力が1上がるのに必要なレベル数 */
-  levelsPerPower: number;
+  /** 敵を倒したときの経験値に、敵のレベルが 1 上がるごとに足す量（xpForDefeat） */
+  enemyLevelXp: number;
   /** 命中1回ごとに攻撃側へ入る経験値 */
   hitXp: number;
+  /** 攻撃を受けるごとに受けた側（味方）へ入る経験値。盾役が受けて育つため */
+  damagedXp: number;
   /** 回復1回ごとに回復側へ入る経験値 */
   healXp: number;
   /** 撃破時、とどめ以外でダメージを与えた味方へ配る割合 */
@@ -364,9 +421,9 @@ export function validateGrowthFile(file: string, raw: unknown): Validated<Growth
   const growth: GrowthDef = {
     maxLevel: requireNumber(ctx, 'maxLevel', o.maxLevel, { min: 1, int: true }) ?? 1,
     xpPerLevel: requireNumber(ctx, 'xpPerLevel', o.xpPerLevel, { min: 1, int: true }) ?? 1,
-    hpPerLevel: requireNumber(ctx, 'hpPerLevel', o.hpPerLevel, { min: 0, int: true }) ?? 0,
-    levelsPerPower: requireNumber(ctx, 'levelsPerPower', o.levelsPerPower, { min: 1, int: true }) ?? 1,
+    enemyLevelXp: requireNumber(ctx, 'enemyLevelXp', o.enemyLevelXp, { min: 0, int: true }) ?? 0,
     hitXp: requireNumber(ctx, 'hitXp', o.hitXp, { min: 0, int: true }) ?? 0,
+    damagedXp: requireNumber(ctx, 'damagedXp', o.damagedXp, { min: 0, int: true }) ?? 0,
     healXp: requireNumber(ctx, 'healXp', o.healXp, { min: 0, int: true }) ?? 0,
     assistRatio: requireNumber(ctx, 'assistRatio', o.assistRatio, { min: 0, max: 1 }) ?? 0,
     clearXp: requireNumber(ctx, 'clearXp', o.clearXp, { min: 0, int: true }) ?? 0,
@@ -424,7 +481,7 @@ export type RecruitDef = { unitId: string; level: number; talk: IntroLine[] };
 /** 説得の相手。普通の敵として置かれ、persuader が 2 マス以内に入ると会話が始まる */
 export type PersuasionDef = RecruitDef & { foeId: string; pos: Vec2; ai: AiDef; persuader: string };
 
-export const STAT_KEYS: readonly StatKey[] = ['maxHp', 'power', 'guard', 'speed'];
+export const STAT_KEYS: readonly StatKey[] = ['maxHp', 'power', 'guard', 'speed', 'resist'];
 
 export const VILLAGE_EFFECT_TYPES = ['talk', 'heal', 'powerUp', 'xp', 'stat', 'recruit'] as const;
 
@@ -436,8 +493,17 @@ export type VillageEffect =
   | { type: 'stat'; stat: StatKey; amount: number }
   | { type: 'recruit'; recruit: RecruitDef };
 
-/** recruit の村は text が null（会話が text の代わり）。それ以外は必ず text がある */
-export type VillageDef = { id: string; col: number; row: number; text: string | null; effect: VillageEffect };
+/** 村の talk の話し手にだけ書ける。村を訪れた仲間に話させる（本文の {visitor} は訪れた仲間の名前） */
+export const VISITOR_SPEAKER = '$visitor';
+
+/**
+ * recruit の村は text が null（会話が text の代わり）。それ以外は必ず text がある。
+ * npc は話す村人の ID、talk は村人と訪れた仲間のやりとり（intro と同じ行。どちらも省略できる）
+ */
+export type VillageDef = {
+  id: string; col: number; row: number; text: string | null; npc: string | null; talk: IntroLine[];
+  effect: VillageEffect;
+};
 
 /**
  * legend の speed の下限。これより遅いマスは事実上通れないので walkable: false を使う。
@@ -473,6 +539,9 @@ export type PlacementDef = {
   starts: Vec2[];
 };
 
+/** クリアの時間（秒）の目安。この秒以下で金・銀・銅。金 < 銀 < 銅 */
+export type ParTimes = { gold: number; silver: number; bronze: number };
+
 export type StageDef = {
   /** ファイル名と一致させる。セーブのキーになる */
   id: string;
@@ -488,6 +557,10 @@ export type StageDef = {
   darkness?: number;
   placement: PlacementDef;
   roster: string[];
+  /** このステージの敵（配置・時間湧き・説得の相手）のレベル。1 以上の整数。必須 */
+  enemyLevel: number;
+  /** クリアの時間（秒）の金・銀・銅の目安。整数で 金 < 銀 < 銅。必須。直すと前の記録の評価も変わる */
+  parTimes: ParTimes;
   enemies: EnemyPlacement[];
   spawners: SpawnerDef[];
   victory: VictoryCond;
@@ -704,7 +777,7 @@ function readSpawners(
  * text と lineId は排他にする。片方を優先する暗黙のルールを作ると、
  * 直したつもりが効いていない事故が起きるため、両方書いたらエラーにする。
  */
-function readIntroLine(ctx: Ctx, path: string, v: unknown): IntroLine {
+function readIntroLine(ctx: Ctx, path: string, v: unknown, allowVisitor = false): IntroLine {
   const o = requireObject(ctx, path, v);
   if (!o) return { speaker: null, text: null, lineId: null };
 
@@ -713,17 +786,21 @@ function readIntroLine(ctx: Ctx, path: string, v: unknown): IntroLine {
   if (hasText && hasLineId) fail(ctx, path, 'text と lineId は どちらか いっぽうだけ');
   else if (!hasText && !hasLineId) fail(ctx, path, 'text か lineId の どちらかが ひつよう');
 
+  // speaker は「省略」と「明示的な null」を同じ意味（地の文）として扱う
+  const speaker = o.speaker == null ? null : requireString(ctx, `${path}.speaker`, o.speaker);
+  if (speaker === VISITOR_SPEAKER && !allowVisitor) {
+    fail(ctx, `${path}.speaker`, `${VISITOR_SPEAKER} は 村の talk にだけ かける`);
+  }
   return {
-    // speaker は「省略」と「明示的な null」を同じ意味（地の文）として扱う
-    speaker: o.speaker == null ? null : requireString(ctx, `${path}.speaker`, o.speaker),
+    speaker,
     text: hasText ? requireString(ctx, `${path}.text`, o.text) : null,
     lineId: hasLineId ? requireString(ctx, `${path}.lineId`, o.lineId) : null,
   };
 }
 
-function readTalk(ctx: Ctx, path: string, v: unknown): IntroLine[] {
+function readTalk(ctx: Ctx, path: string, v: unknown, allowVisitor = false): IntroLine[] {
   const arr = requireArray(ctx, path, v, { min: 1 }) ?? [];
-  return arr.map((item, i) => readIntroLine(ctx, `${path}[${i}]`, item));
+  return arr.map((item, i) => readIntroLine(ctx, `${path}[${i}]`, item, allowVisitor));
 }
 
 function readRecruit(ctx: Ctx, path: string, o: Record<string, unknown>): RecruitDef {
@@ -840,9 +917,23 @@ function readVillages(
     } else {
       text = requireString(ctx, `${path}.text`, o.text);
     }
-    out.push({ id, col, row, text, effect });
+    const npc = o.npc === undefined || o.npc === null ? null : requireString(ctx, `${path}.npc`, o.npc);
+    const talk = o.talk === undefined ? [] : readTalk(ctx, `${path}.talk`, o.talk, true);
+    out.push({ id, col, row, text, npc, talk, effect });
   });
   return out;
+}
+
+function readParTimes(ctx: Ctx, v: unknown): ParTimes {
+  const o = requireObject(ctx, 'parTimes', v);
+  const read = (key: keyof ParTimes): number | null => (o ? requireNumber(ctx, `parTimes.${key}`, o[key], { min: 1, int: true }) : null);
+  const gold = read('gold');
+  const silver = read('silver');
+  const bronze = read('bronze');
+  if (gold !== null && silver !== null && bronze !== null && !(gold < silver && silver < bronze)) {
+    fail(ctx, 'parTimes', 'gold < silver < bronze の じゅんに おおきく する');
+  }
+  return { gold: gold ?? 1, silver: silver ?? 2, bronze: bronze ?? 3 };
 }
 
 export function validateStageDef(file: string, raw: unknown): Validated<StageDef> {
@@ -909,6 +1000,8 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     mapRows,
     placement: { minY: placement.minY, starts: placement.starts },
     roster: readStringArray(ctx, 'roster', o.roster, 1),
+    enemyLevel: requireNumber(ctx, 'enemyLevel', o.enemyLevel, { min: 1, int: true }) ?? 1,
+    parTimes: readParTimes(ctx, o.parTimes),
     enemies,
     spawners: readSpawners(ctx, o.spawners, checkWalkable, checkAboveLine),
     victory: readVictory(ctx, o.victory),

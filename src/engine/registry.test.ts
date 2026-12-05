@@ -1,35 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import { testRegistry } from '../core/testing';
-import { MAX_PARTY } from './limits';
-import { buildRegistry, lookupDef, skillParam } from './registry';
+import { MAX_MEMBERS, MAX_PARTY } from './limits';
+import { buildRegistry, lookupDef, lookupSpeaker, skillParam } from './registry';
 
 const UNIT = {
   id: 'roran', name: 'ロラン', role: 'たて', combat: true,
-  maxHp: 30, power: 6, guard: 5, attack: 'melee', range: 24,
+  maxHp: 30, power: 6, guard: 5, resist: 0, attack: 'melee', range: 24,
   attackInterval: 1.6, speed: 60, skillId: 'funbaru', color: '#4a80c8',
+  growth: { maxHp: 1, power: 0.34, guard: 0, resist: 0, speed: 0 },
 };
 const ENEMY = {
   id: 'narazumono', name: 'ならずもの', role: 'てき', combat: true,
-  maxHp: 12, power: 5, guard: 1, attack: 'melee', range: 24,
+  maxHp: 12, power: 5, guard: 1, resist: 0, attack: 'melee', range: 24,
   attackInterval: 1.6, speed: 45, skillId: null, color: '#8a5a4a',
+  growth: { maxHp: 1, power: 0.34, guard: 0, resist: 0, speed: 0 },
   xpReward: 5, bowDamageCap: null, fleeAtHpRatio: null,
 };
 // bonds.json のデフォルトフィクスチャが roran との絆を持つため、
 // もう1人のユニットとして定義しておく（ブリーフのフィクスチャ不足を補うためのローカルな追加）
 const INES = {
   id: 'ines', name: 'イネス', role: 'ゆみ', combat: true,
-  maxHp: 20, power: 4, guard: 2, attack: 'bow', range: 120,
+  maxHp: 20, power: 4, guard: 2, resist: 0, attack: 'bow', range: 120,
   attackInterval: 1.2, speed: 50, skillId: null, color: '#c8a04a',
+  growth: { maxHp: 1, power: 0.34, guard: 0, resist: 0, speed: 0 },
 };
 const GROWTH = {
-  maxLevel: 12, xpPerLevel: 12, hpPerLevel: 1, levelsPerPower: 3,
-  hitXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10,
+  maxLevel: 30, xpPerLevel: 12, enemyLevelXp: 2,
+  hitXp: 1, damagedXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10,
 };
 const STAGE = {
   id: 'stage1', order: 10, name: 'はじまりの しま', cell: 32,
   mapRows: ['####', '#..#', '#..#', '####'],
   placement: { minY: 64, starts: [{ x: 48, y: 80 }] },
   roster: ['roran'],
+  enemyLevel: 1,
+  parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' } }],
   victory: { type: 'reach', pos: { x: 80, y: 80 }, radius: 24, by: 'any' },
   defeat: [{ type: 'unitLost', defIds: ['roran'] }],
@@ -41,11 +46,8 @@ function files(over: Record<string, unknown> = {}): Record<string, unknown> {
     'assets/units/ines.json': INES,
     'assets/enemies/narazumono.json': ENEMY,
     'assets/stages/stage1.json': STAGE,
-    'assets/skills.json': [{ id: 'funbaru', label: 'ふんばる', params: { duration: 5 } }],
+    'assets/skills.json': [{ id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 5 } }],
     'assets/bonds.json': [{ a: 'roran', b: 'ines', bonus: 2 }],
-    'assets/titles.json': [
-      { id: 'nakayoshi', label: 'なかよし', owner: null, counter: 'bond:supports', threshold: 20 },
-    ],
     'assets/lines/common.json': { 'skill:roran': 'ここは とおさない！' },
     'assets/growth.json': GROWTH,
     ...over,
@@ -101,8 +103,8 @@ describe('buildRegistry', () => {
   it('実装のない skillId を skills.json に書いたら弾く', () => {
     const r = buildRegistry(files({
       'assets/skills.json': [
-        { id: 'funbaru', label: 'ふんばる', params: { duration: 5 } },
-        { id: 'mihitsugen', label: 'みじっそう', params: {} },
+        { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 5 } },
+        { id: 'mihitsugen', label: 'みじっそう', summary: 'せつめい', params: {} },
       ],
     }), KNOWN_SKILLS);
     expect(r.ok).toBe(false);
@@ -176,15 +178,6 @@ describe('buildRegistry', () => {
     expect(r.ok).toBe(true);
   });
 
-  it('titles.json の owner が存在しない ユニットなら弾く', () => {
-    const r = buildRegistry(files({
-      'assets/titles.json': [
-        { id: 'x', label: 'エックス', owner: 'yuurei', counter: 'bond:supports', threshold: 1 },
-      ],
-    }), KNOWN_SKILLS);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].owner');
-  });
 
   it('bonds.json が存在しない ユニットを指していたら弾く', () => {
     const r = buildRegistry(files({
@@ -248,7 +241,7 @@ describe('lookupDef', () => {
 describe('growth', () => {
   it('assets/growth.json を読んで registry に入れる', () => {
     const reg = testRegistry();
-    expect(reg.growth.maxLevel).toBe(12);
+    expect(reg.growth.maxLevel).toBe(30);
     expect(reg.growth.xpPerLevel).toBe(4);
     expect(reg.growth.assistRatio).toBe(0.5);
   });
@@ -268,11 +261,11 @@ describe('ステージの ならびじゅん', () => {
   it('order の しょうじゅんに ならぶ（ファイルめいの じしょじゅんに よらない）', () => {
     const r = buildRegistry(files({
       'assets/stages/stage1.json': { ...STAGE, id: 'stage1', order: 30 },
-      'assets/stages/stage10.json': { ...STAGE, id: 'stage10', order: 10 },
+      'assets/stages/stage9.json': { ...STAGE, id: 'stage9', order: 10 },
       'assets/stages/stage2.json': { ...STAGE, id: 'stage2', order: 20 },
     }), KNOWN_SKILLS);
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.value.stages.map((s) => s.id)).toEqual(['stage10', 'stage2', 'stage1']);
+    if (r.ok) expect(r.value.stages.map((s) => s.id)).toEqual(['stage9', 'stage2', 'stage1']);
   });
 
   it('order の けつばんは ゆるす', () => {
@@ -312,8 +305,22 @@ describe('sprites の ファイルの そんざい', () => {
     expect(r.errors[0]?.reason).toContain('nai.png');
   });
 
+  it('faceSmall の ファイルが ない と エラー（仲間・敵）', () => {
+    const r = buildRegistry(
+      withSprite({ face: 'a-face.png', faceSmall: 'a-face-small.png' }), KNOWN_SKILLS, ['a-face.png'],
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors[0]).toMatchObject({ file: 'assets/units/roran.json', path: 'sprites.faceSmall' });
+    const ok = buildRegistry(
+      withSprite({ face: 'a-face.png', faceSmall: 'a-face-small.png' }), KNOWN_SKILLS,
+      ['a-face.png', 'a-face-small.png'],
+    );
+    expect(ok.ok).toBe(true);
+  });
+
   it('null は せいじょう', () => {
-    const r = buildRegistry(withSprite({ role: null, face: null, map: null }), KNOWN_SKILLS, []);
+    const r = buildRegistry(withSprite({ role: null, face: null, faceSmall: null, map: null }), KNOWN_SKILLS, []);
     expect(r.ok).toBe(true);
   });
 
@@ -439,7 +446,52 @@ describe('実アセットのステージ', () => {
 
   it('ガルム戦が いちばん最後', () => {
     const stages = testRegistry().stages;
-    expect(stages[stages.length - 1]!.id).toBe('stage3');
+    expect(stages[stages.length - 1]!.id).toBe('stage10');
+  });
+});
+
+describe('実アセットの仲間', () => {
+  const reg = testRegistry();
+
+  it('仲間は 15 人', () => {
+    expect(reg.units.size).toBe(MAX_MEMBERS);
+  });
+
+  it('どの仲間も、伸びが 0.5 以上の能力を 1 つ以上持つ（育てても強くならない仲間を作らない）', () => {
+    for (const def of reg.units.values()) {
+      const best = Math.max(...Object.values(def.growth));
+      expect(best, `${def.id} の伸び`).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+
+  it('速さの伸びは 0（移動の速さが上がりすぎて操作が難しくなるため）', () => {
+    for (const def of [...reg.units.values(), ...reg.enemies.values()]) {
+      expect(def.growth.speed, `${def.id} の速さの伸び`).toBe(0);
+    }
+  });
+
+  // 加わったときのレベルの数字は、成長の調整のたびに変わる（勝率の帯に合わせる）ので、ここでは固定しない
+  it.each([
+    ['stage4', 'ally09'], ['stage5', 'ally12'], ['stage6', 'ally10'], ['stage7', 'ally11'],
+    ['stage7', 'ally13'], ['stage8', 'ally14'], ['stage9', 'ally15'],
+  ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行）', (stageId, unitId) => {
+    const stage = reg.stages.find((x) => x.id === stageId)!;
+    const j = stage.joins.find((x) => x.unitId === unitId);
+    expect(Number.isInteger(j?.level) && j!.level >= 1).toBe(true);
+    expect(j!.talk.length).toBe(3);
+  });
+
+  it('ally09・ally13 は守備を無視し、ally11 は飛ぶ', () => {
+    expect(reg.units.get('ally09')!.ignoresGuard).toBe(true);
+    expect(reg.units.get('ally13')!.ignoresGuard).toBe(true);
+    expect(reg.units.get('ally11')!.flying).toBe(true);
+    expect(reg.units.get('ally10')!.resist).toBe(10);
+    expect(reg.units.get('ally10')!.skillId).toBe('kekkai');
+  });
+
+  it('7 人ぶんの加入がステージに書かれている', () => {
+    const joined = new Set(reg.stages.flatMap((x) => x.joins.map((j) => j.unitId)));
+    expect(joined.size).toBeGreaterThanOrEqual(7);
   });
 });
 
@@ -523,14 +575,157 @@ describe('buildRegistry: joins / persuasions / villages', () => {
     expect(rs).toContain('persuasions[0].persuader');
   });
 
-  it('roster と加入しうる仲間の合計が 8 人を超えるとエラー', () => {
+  const withJoins = (n: number) => {
     const extra: Record<string, unknown> = {};
     const joins: unknown[] = [];
-    for (let i = 0; i < MAX_PARTY; i++) {
+    for (let i = 0; i < n; i++) {
       extra[`assets/units/x${i}.json`] = { ...INES, id: `x${i}`, name: `x${i}` };
       joins.push({ unitId: `x${i}`, level: 1, talk: TALK });
     }
-    const r = base({ joins }, extra);
-    expect(reasons(r).some((s) => s.includes(`${MAX_PARTY} 人を こえている`))).toBe(true);
+    return base({ joins }, extra);
+  };
+
+  it('roster と加入しうる仲間の合計が 15 人を超えるとエラー', () => {
+    const r = withJoins(MAX_MEMBERS);
+    expect(reasons(r).some((s) => s.includes(`${MAX_MEMBERS} 人を こえている`))).toBe(true);
+  });
+
+  it('合計が 8 人を超えても 15 人以内ならエラーにならない', () => {
+    const r = withJoins(MAX_PARTY);
+    expect(reasons(r).some((s) => s.includes('人を こえている'))).toBe(false);
+  });
+});
+
+describe('村人', () => {
+  const NPC = { id: 'npc01', name: '村の 人', color: '#a08860', sprites: { face: 'npc01-face.png' } };
+  const withNpc = (extra: Record<string, unknown> = {}) => files({ 'assets/npcs/npc01.json': NPC, ...extra });
+
+  it('assets/npcs/ の村人を読み込む', () => {
+    const r = buildRegistry(withNpc(), KNOWN_SKILLS, ['npc01-face.png']);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.npcs.get('npc01')?.name).toBe('村の 人');
+  });
+
+  it('村人の顔の画像が assets/images/ に無いと起動時エラー', () => {
+    const r = buildRegistry(withNpc(), KNOWN_SKILLS, []);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors[0]).toMatchObject({ file: 'assets/npcs/npc01.json', path: 'sprites.face' });
+  });
+
+  it('lookupSpeaker は村人の名前と顔を返す', () => {
+    const r = buildRegistry(withNpc(), KNOWN_SKILLS, ['npc01-face.png']);
+    if (!r.ok) throw new Error('読み込み失敗');
+    expect(lookupSpeaker(r.value, 'npc01')).toEqual({
+      name: '村の 人', color: '#a08860', role: '', sprites: { role: null, face: 'npc01-face.png', faceSmall: null, map: null },
+    });
+    expect(lookupSpeaker(r.value, 'roran')?.name).toBe('ロラン');
+    expect(lookupSpeaker(r.value, 'narazumono')?.name).toBe('ならずもの');
+    expect(lookupSpeaker(r.value, 'nobody')).toBeNull();
+  });
+
+  it('村人の faceSmall の画像が無いと起動時エラー。lookupSpeaker は faceSmall を返す', () => {
+    const npc = { ...NPC, sprites: { face: 'npc01-face.png', faceSmall: 'npc01-face-small.png' } };
+    const ng = buildRegistry(files({ 'assets/npcs/npc01.json': npc }), KNOWN_SKILLS, ['npc01-face.png']);
+    expect(ng.ok).toBe(false);
+    if (!ng.ok) expect(ng.errors[0]).toMatchObject({ file: 'assets/npcs/npc01.json', path: 'sprites.faceSmall' });
+    const ok = buildRegistry(
+      files({ 'assets/npcs/npc01.json': npc }), KNOWN_SKILLS, ['npc01-face.png', 'npc01-face-small.png'],
+    );
+    if (!ok.ok) throw new Error('読み込み失敗');
+    expect(lookupSpeaker(ok.value, 'npc01')?.sprites.faceSmall).toBe('npc01-face-small.png');
+  });
+
+  it('ステージの会話の話し手に村人を書ける', () => {
+    const stage = { ...STAGE, intro: [{ speaker: 'npc01', text: 'こんにちは' }] };
+    const r = buildRegistry(withNpc({ 'assets/stages/stage1.json': stage }), KNOWN_SKILLS, ['npc01-face.png']);
+    expect(r.ok).toBe(true);
+  });
+
+  it('村人の id が仲間・敵の id と重なると起動時エラー', () => {
+    const r = buildRegistry(
+      withNpc({ 'assets/npcs/roran.json': { ...NPC, id: 'roran' } }), KNOWN_SKILLS, ['npc01-face.png'],
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors.some((e) => e.reason.includes('roran'))).toBe(true);
+  });
+
+  it('村人のエラーは実際のファイルパスを指す（ファイル名と id が違っても）', () => {
+    const r = buildRegistry(
+      files({ 'assets/npcs/shopkeeper.json': { ...NPC, id: 'npc03', sprites: { face: 'nai.png' } } }),
+      KNOWN_SKILLS, [],
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors[0]).toMatchObject({ file: 'assets/npcs/shopkeeper.json', path: 'sprites.face' });
+  });
+
+  it('同じ id の村人が 2 つあれば弾く', () => {
+    const r = buildRegistry(
+      withNpc({ 'assets/npcs/npc01b.json': NPC }), KNOWN_SKILLS, ['npc01-face.png'],
+    );
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('村の会話の検証と {visitor}', () => {
+  const NPC = { id: 'npc01', name: '村の 人', color: '#a08860', sprites: { face: 'npc01-face.png' } };
+  const village = (extra: Record<string, unknown> = {}) => ({
+    id: 'v1', col: 0, row: 0, text: '{visitor}の HPが 回復した！', effect: { type: 'heal' }, ...extra,
+  });
+  const withVillage = (v: Record<string, unknown>, stageExtra: Record<string, unknown> = {}) =>
+    files({
+      'assets/npcs/npc01.json': NPC,
+      'assets/stages/stage1.json': { ...STAGE, villages: [v], ...stageExtra },
+    });
+  const IMAGES = ['npc01-face.png'];
+
+  it('村の npc が村人に無いと起動時エラー', () => {
+    const r = buildRegistry(withVillage(village({ npc: 'npc99' })), KNOWN_SKILLS, IMAGES);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors.some((e) => e.path === 'villages[0].npc' && e.reason.includes('npc99'))).toBe(true);
+  });
+
+  it('村の talk と text の {visitor} は知らない名前にならない（本文は {visitor} のまま残る）', () => {
+    const v = village({
+      npc: 'npc01',
+      talk: [{ speaker: 'npc01', text: 'ようこそ' }, { speaker: '$visitor', text: '{visitor}です' }],
+    });
+    const r = buildRegistry(withVillage(v), KNOWN_SKILLS, IMAGES);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const got = r.value.stages[0]!.villages[0]!;
+    expect(got.text).toBe('{visitor}の HPが 回復した！');
+    expect(got.talk[1]).toMatchObject({ speaker: '$visitor', text: '{visitor}です' });
+  });
+
+  it('村の talk の話し手は村人でも仲間でもよく、知らない話し手はエラー', () => {
+    const bad = village({ talk: [{ speaker: 'nobody', text: 'x' }] });
+    const r = buildRegistry(withVillage(bad), KNOWN_SKILLS, IMAGES);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors.some((e) => e.path === 'villages[0].talk[0].speaker')).toBe(true);
+  });
+
+  it('intro の {visitor} は知らない名前のエラーになる', () => {
+    const r = buildRegistry(
+      withVillage(village(), { intro: [{ speaker: null, text: '{visitor}が 来た' }] }), KNOWN_SKILLS, IMAGES,
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors.some((e) => e.reason.includes('visitor'))).toBe(true);
+  });
+});
+
+describe('村人の予約 id', () => {
+  it('村人の id に $visitor は使えない', () => {
+    const NPC = { id: '$visitor', name: '村の 人', color: '#a08860', sprites: { face: null } };
+    const r = buildRegistry(files({ 'assets/npcs/visitor.json': NPC }), KNOWN_SKILLS, []);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors.some((e) => e.file === 'assets/npcs/visitor.json' && e.path === 'id')).toBe(true);
   });
 });

@@ -29,6 +29,8 @@ function applyVillage(state: BattleState, u: Unit, v: VillageDef): void {
   const taken = state.claimed.includes(key) || state.claimedBefore.has(key);
   // 文が無い村（加入の村で text なし）は、初回に文を出さない。受け取り済みのときだけ VILLAGE_DONE_TEXT
   let text: string | null = v.text;
+  // 戦闘を止める会話にするか。受け取り済みの文を出すときは止めない（本文の文字ではなく受領の状態で決める）
+  let fresh = true;
 
   switch (effect.type) {
     case 'talk':
@@ -42,12 +44,12 @@ function applyVillage(state: BattleState, u: Unit, v: VillageDef): void {
       u.stagePower += effect.amount;
       break;
     case 'xp':
-      if (taken) { text = VILLAGE_DONE_TEXT; break; }
+      if (taken) { text = VILLAGE_DONE_TEXT; fresh = false; break; }
       awardXp(state, u, effect.amount);
       state.claimed.push(key);
       break;
     case 'stat':
-      if (taken) { text = VILLAGE_DONE_TEXT; break; }
+      if (taken) { text = VILLAGE_DONE_TEXT; fresh = false; break; }
       u.statBonus[effect.stat] += effect.amount;
       u[effect.stat] += effect.amount;
       if (effect.stat === 'maxHp') u.hp += effect.amount;
@@ -55,21 +57,24 @@ function applyVillage(state: BattleState, u: Unit, v: VillageDef): void {
       break;
     case 'recruit': {
       const id = effect.recruit.unitId;
-      const present = state.joined.includes(id) || state.units.some((p) => p.side === 'player' && p.defId === id);
+      const present = state.joined.includes(id) || state.membersBefore.has(id) || state.units.some((p) => p.side === 'player' && p.defId === id);
       if (!present && state.pendingRecruit === null) {
         const pos = resolveMoveDest(state.grid, u.pos, { x: u.pos.x + 24, y: u.pos.y }) ?? u.pos;
-        state.pendingRecruit = { recruit: effect.recruit, pos: { ...pos }, foeUid: null };
+        state.pendingRecruit = {
+          recruit: effect.recruit, pos: { ...pos }, foeUid: null,
+          village: { villageId: v.id, visitorDefId: u.defId },
+        };
         return;
       }
-      // すでに仲間のとき。村に文があればそれを出し、無ければ何も出さない
-      if (text !== null) {
-        state.events.push({ type: 'villageVisited', uid: u.uid, defId: u.defId, villageId: v.id, text });
-      }
+      // すでに仲間のとき。止めずに、セリフ欄に 1 行だけ出す（加入の村は text を書けないので、受け取り済みの文）
+      state.events.push({
+        type: 'villageVisited', uid: u.uid, defId: u.defId, villageId: v.id, text: text ?? VILLAGE_DONE_TEXT, fresh: false,
+      });
       return;
     }
   }
   if (text === null) return;
-  state.events.push({ type: 'villageVisited', uid: u.uid, defId: u.defId, villageId: v.id, text });
+  state.events.push({ type: 'villageVisited', uid: u.uid, defId: u.defId, villageId: v.id, text, fresh });
 }
 
 /** 生きている味方を state.units の順に見て、まだ訪れていない村に着いた最初の 1 人に効果を出す */
@@ -93,8 +98,6 @@ export function updateVillages(state: BattleState): void {
  */
 export function updatePersuasions(state: BattleState): void {
   if (state.pendingRecruit !== null) return;
-  // 仲間がすでに MAX_PARTY 人なら説得を始めない（相手は普通の敵のまま）
-  if (state.units.filter((u) => u.side === 'player' && !u.retired).length >= MAX_PARTY) return;
   for (const foe of state.units) {
     if (foe.side !== 'enemy' || foe.persuasion === null || foe.retired || foe.hp <= 0) continue;
     const def = state.stage.persuasions[foe.persuasion];
@@ -104,14 +107,14 @@ export function updatePersuasions(state: BattleState): void {
         && distance(u.pos, foe.pos) <= PERSUADE_RANGE,
     );
     if (!near) continue;
-    state.pendingRecruit = { recruit: def, pos: { ...foe.pos }, foeUid: foe.uid };
+    state.pendingRecruit = { recruit: def, pos: { ...foe.pos }, foeUid: foe.uid, village: null };
     return;
   }
 }
 
 /**
  * 加入の会話が終わったあとに呼ぶ。説得の相手を（倒れた扱いにせず）取り除き、新しい味方を足す。
- * すでに MAX_PARTY 人いれば足さずに null
+ * すでに MAX_PARTY 人いれば場には足さず、加入の記録（joined と benchedRecruits）だけ残して null
  */
 export function completeRecruit(state: BattleState): Unit | null {
   const pending = state.pendingRecruit;
@@ -121,12 +124,16 @@ export function completeRecruit(state: BattleState): Unit | null {
     const foe = state.units.find((u) => u.uid === pending.foeUid);
     if (foe) retireUnit(state, foe);
   }
-  const allies = state.units.filter((u) => u.side === 'player' && !u.retired).length;
-  if (allies >= MAX_PARTY) return null;
+  // 倒れた味方も数える。下の段の枠は倒れた人も含めた先頭 MAX_PARTY 人なので、数えないと枠の外に出てしまう
+  const allies = state.units.filter((u) => u.side === 'player').length;
+  if (allies >= MAX_PARTY) {
+    state.joined.push(pending.recruit.unitId);
+    state.benchedRecruits.push({ defId: pending.recruit.unitId, level: pending.recruit.level });
+    return null;
+  }
   const unit = makeUnit({
     uid: `p${state.nextPlayerUid++}`, def: state.reg.units.get(pending.recruit.unitId)!, side: 'player',
     controller: 'player', pos: { ...pending.pos }, level: pending.recruit.level, xp: 0, ai: null,
-    growth: state.reg.growth,
   });
   state.units.push(unit);
   state.joined.push(pending.recruit.unitId);

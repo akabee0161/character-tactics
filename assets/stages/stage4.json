@@ -1,41 +1,37 @@
 {
   "id": "stage4",
-  "order": 30,
-  "name": "川原の渡し",
+  "order": 40,
+  "name": "森の細道",
   "cell": 32,
   "mapRows": [
     "TTTTTTTTTTTTTTTT",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "TRRR.......RRRRT",
-    "TRRR.......RRRRT",
-    "T..............T",
-    "TpVppppppppppppT",
-    "TPPPPPPPPPPPPPPT",
-    "~~~~~ssss~~~~~~~",
-    "~~~~~ssss~~~~~~~",
-    "TPPPPPPPPPPPPPPT",
-    "TppppppppppppppT",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
-    "T..............T",
+    "T......rr......T",
+    "T..TTT.rr.TTT..T",
+    "T..TTT.rr.TTT..T",
+    "T....rrrr......T",
+    "T.TTTrrTT..TTT.T",
+    "T.TTTrrTT..TTT.T",
+    "T....rr........T",
+    "T..TTrrTT..TT..T",
+    "T..TTrrTT..TT..T",
+    "T....rr....V...T",
+    "T.TTTrrTT..TTT.T",
+    "T.TTTrrTT..TTT.T",
+    "T....rrrr......T",
+    "T..TTT.rr.TTT..T",
+    "T..TTT.rr.TTT..T",
+    "T......rr......T",
+    "T......rr......T",
+    "T......rr......T",
+    "T......rr......T",
+    "T......rr......T",
+    "T......rr......T",
     "TTTTTTTTTTTTTTTT"
   ],
   "legend": {
     ".": { "tile": "tile-plain.png", "walkable": true },
+    "r": { "tile": "tile-dirt.png", "walkable": true },
     "T": { "tile": "tile-tree.png", "walkable": false },
-    "R": { "tile": "tile-rock.png", "walkable": false },
-    "p": { "tile": "tile-gravel.png", "walkable": true },
-    "P": { "tile": "tile-gravel-wet.png", "walkable": true },
-    "~": { "tile": "tile-water.png", "walkable": false },
-    "s": { "tile": "tile-ford.png", "walkable": true },
     "V": { "tile": "tile-village.png", "walkable": false }
   },
   "placement": {
@@ -47,32 +43,38 @@
       { "x": 240, "y": 592 }
     ]
   },
+  "enemyLevel": 5,
+  "parTimes": { "gold": 22, "silver": 29, "bronze": 44 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
-    { "defId": "narazumono-8", "pos": { "x": 208, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 100 } },
-    { "defId": "narazumono-9", "pos": { "x": 240, "y": 400 }, "ai": { "kind": "sentry", "sightRange": 100 } },
-    { "defId": "yumihei",    "pos": { "x": 176, "y": 272 }, "ai": { "kind": "sentry", "sightRange": 130 } },
-    { "defId": "yumihei-2",    "pos": { "x": 272, "y": 272 }, "ai": { "kind": "sentry", "sightRange": 130 } },
-    { "defId": "tatemochi-2",  "pos": { "x": 240, "y": 144 }, "ai": { "kind": "aggressive" } },
-    { "defId": "narazumono-10", "pos": { "x": 336, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 100 } },
-    { "defId": "tatemochi",  "pos": { "x": 144, "y": 320 }, "ai": { "kind": "sentry", "sightRange": 110 } },
-    { "defId": "yumihei-3",    "pos": { "x": 336, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 130 } },
-    { "defId": "narazumono-11", "pos": { "x": 144, "y": 464 }, "ai": { "kind": "sentry", "sightRange": 100 } },
-    { "defId": "yumihei",    "pos": { "x": 144, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 130 } },
-    { "defId": "narazumono-12", "pos": { "x": 336, "y": 320 }, "ai": { "kind": "sentry", "sightRange": 110 } }
+    { "defId": "yumihei-2",    "pos": { "x": 112, "y": 336 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "tatemochi",  "pos": { "x": 240, "y": 336 }, "ai": { "kind": "sentry", "sightRange": 110 } },
+    { "defId": "narazumono", "pos": { "x": 144, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 90 } },
+    { "defId": "narazumono-2", "pos": { "x": 336, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 90 } },
+    { "defId": "yumihei-3",    "pos": { "x": 240, "y": 144 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "tatemochi-2",  "pos": { "x": 336, "y": 336 }, "ai": { "kind": "sentry", "sightRange": 110 } },
+    { "defId": "yumihei",    "pos": { "x": 336, "y": 144 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "narazumono-13", "pos": { "x": 48, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 48, "y": 176 }, "leash": 2, "sightRange": 120 } },
+    { "defId": "narazumono-14", "pos": { "x": 176, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 176, "y": 176 }, "leash": 2, "sightRange": 120 } },
+    { "defId": "narazumono-3", "pos": { "x": 208, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 208, "y": 176 }, "leash": 2, "sightRange": 120 } },
+    { "defId": "narazumono-4", "pos": { "x": 304, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 304, "y": 176 }, "leash": 2, "sightRange": 120 } },
+    { "defId": "narazumono-5", "pos": { "x": 336, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 336, "y": 176 }, "leash": 2, "sightRange": 120 } },
+    { "defId": "narazumono-6", "pos": { "x": 464, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 464, "y": 176 }, "leash": 2, "sightRange": 120 } }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
-    { "text": "川の音が近づいてきた。" },
-    { "speaker": "gau", "text": "川を渡れる場所は\nひとつしかないみたいだ" },
-    { "speaker": "ines", "text": "向こう岸に弓を持った敵がいるわ。\n一気に近づいて倒しましょう。" }
+    { "text": "森に入った。木が立ちならんで、先が見えない。" },
+    { "speaker": "mist", "text": "敵の気配を感じます。\n多い…。" },
+    { "speaker": "roran", "text": "全部と戦わなくていい。\n避けながら進めないか…。" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "みんな無事だね。" },
-    { "text": "川を越えて一行は先に進む。" }
+    { "speaker": "gau", "text": "抜けた！この先には何があるんだ？" }
   ],
   "villages": [
-    {"id": "v1", "col": 2, "row": 9, "effect": {"type": "recruit", "unitId": "ally07", "level": 3, "talk": [{"speaker": "ally07", "text": "村まで 来てくれて ありがとう。\nこの 槍で 力を 貸すよ"}, {"text": "{ally07}が 仲間に 加わった！"}]}}
+    {"id": "v1", "col": 11, "row": 10, "text": "村の 人に 手当てを してもらい、 みんなの HPが 全部 回復した！", "npc": "npc03", "talk": [{"speaker": "npc03", "text": "ひどい けがだね。 手当てを して あげよう。"}, {"speaker": "$visitor", "text": "助かります。"}], "effect": {"type": "heal"}}
+  ],
+  "joins": [
+    {"unitId": "ally09", "level": 5, "talk": [{"speaker": "ally09", "text": "森の 木こりを していたが、\nそろそろ 腕試しに 出たいと 思っていたんだ。"}, {"speaker": "roran", "text": "頼もしいね。よろしく、{ally09}！"}, {"text": "{ally09}が 仲間に 加わった！"}]}
   ]
 }

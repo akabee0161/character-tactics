@@ -1,18 +1,22 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { beginBattle, createBattleState } from './state';
 import { isFunbaruActive } from './combat';
-import { canUseSkill, useSkill, FUNBARU_DURATION, OMAJINAI_HEAL, KAKENUKERU_DAMAGE, TSUKI_DAMAGE, SKILL_EFFECTS, SKILL_EFFECT_IDS } from './skills';
+import { skillParam } from '../engine/registry';
+import { canUseSkill, limitReach, skillAmount, useSkill, FUNBARU_DURATION, SKILL_EFFECTS, SKILL_EFFECT_IDS } from './skills';
 import { attackPower } from './sim';
+import { effectiveResist } from './damage';
 import { testRegistry } from './testing';
 import { NO_BONUS } from './types';
 import type { BattleState, CharProgress, StageDef, Unit } from './types';
 
-function fresh(stage?: StageDef): BattleState {
+/** keepStartLock が偽のときは、戦闘の開始から使えない時間（startCooldown）を外して、技が使える状態から始める */
+function fresh(stage?: StageDef, keepStartLock = false): BattleState {
   const reg = testRegistry();
   const progress: Record<string, CharProgress> = {};
   for (const id of reg.units.keys()) progress[id] = { level: 1, xp: 0 };
   const s = createBattleState(reg, stage ?? reg.stages[0]!, { units: progress, members: [], claimed: [] }, 1);
   beginBattle(s);
+  if (!keepStartLock) for (const u of s.units) u.skillCooldownUntil = 0;
   return s;
 }
 
@@ -21,16 +25,16 @@ function addEnemy(s: BattleState, x: number, y: number, hp = 12): Unit {
   const uid = `e${s.nextEnemyUid++}`;
   const e: Unit = {
     uid, defId: 'narazumono', kindId: 'narazumono', side: 'enemy', controller: 'ai', combat: def.combat,
-    pos: { x, y }, hp, maxHp: 12, power: def.power, guard: def.guard,
+    pos: { x, y }, hp, maxHp: 12, power: def.power, guard: def.guard, resist: def.resist, ignoresGuard: def.ignoresGuard,
     attack: def.attack, range: def.range, attackInterval: def.attackInterval, speed: def.speed,
     bowDamageCap: def.bowDamageCap, skillId: def.skillId,
     level: 1, xp: 0,
-    statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, tauntUntil: -1, persuasion: null,
+    statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
     goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
     windup: 0, pendingHit: null,
-    ai: { def: { kind: 'aggressive' }, mode: 'idle', targetUid: null, home: { x, y }, spottedAt: null },
+    ai: { def: { kind: 'aggressive' }, mode: 'idle', alerted: false, targetUid: null, home: { x, y }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
-    seenDefIds: [], lastHitBy: null, lastHitNeraiuchi: false, damagedBy: [],
+    seenDefIds: [], lastHitBy: null, damagedBy: [],
   };
   s.units.push(e);
   return e;
@@ -86,8 +90,8 @@ describe('ふんばる', () => {
     expect(useSkill(s, roran.uid)).toBe(true);
     expect(unitOf(s, 'roran').funbaruUntil).toBe(10 + FUNBARU_DURATION);
     expect(s.events).toContainEqual({
-      type: 'skill', uid: roran.uid, defId: 'roran', skillId: 'funbaru', hits: 0,
-      fromPos: roran.pos, toPos: roran.pos,
+      type: 'skill', uid: roran.uid, defId: 'roran', skillId: 'funbaru',
+      fromPos: roran.pos, toPos: roran.pos, aim: null, affected: [],
     });
   });
 
@@ -120,7 +124,7 @@ describe('おまじない', () => {
     gau.pos = { x: 120, y: 16 };
     gau.hp = 20;
     useSkill(s, unitOf(s, 'mist').uid);
-    expect(unitOf(s, 'roran').hp).toBe(5 + OMAJINAI_HEAL);
+    expect(unitOf(s, 'roran').hp).toBe(5 + skillParam(s.reg, 'omajinai', 'heal', 0) + unitOf(s, 'mist').power);
     expect(unitOf(s, 'gau').hp).toBe(20);
   });
 
@@ -133,7 +137,7 @@ describe('おまじない', () => {
     roran.hp = 5;
     useSkill(s, mist.uid);
     expect(s.events).toContainEqual({
-      type: 'heal', targetPos: roran.pos, amount: OMAJINAI_HEAL,
+      type: 'heal', targetPos: roran.pos, amount: skillParam(s.reg, 'omajinai', 'heal', 0) + mist.power,
       sourceUid: mist.uid, sourceDefId: 'mist', sourcePos: mist.pos,
     });
   });
@@ -153,7 +157,7 @@ describe('おまじない', () => {
     for (const u of s.units) if (u.side === 'player' && u.defId !== 'mist') u.pos = { x: 300, y: 80 };
     mist.hp = 5;
     useSkill(s, mist.uid);
-    expect(unitOf(s, 'mist').hp).toBe(17);
+    expect(unitOf(s, 'mist').hp).toBe(Math.min(mist.maxHp, 5 + skillParam(s.reg, 'omajinai', 'heal', 0) + mist.power));
   });
 
   it('たいきゃく中の味方は対象にならない', () => {
@@ -176,13 +180,13 @@ describe('かけぬける', () => {
     gau.pos = { x: 80, y: 208 };
     const onPath = addEnemy(s, 160, 208);
     const offPath = addEnemy(s, 160, 272);
-    expect(useSkill(s, gau.uid, { x: 260, y: 208 })).toBe(true);
-    expect(unitOf(s, 'gau').pos).toEqual({ x: 260, y: 208 });
-    expect(onPath.hp).toBe(onPath.maxHp - KAKENUKERU_DAMAGE);
+    expect(useSkill(s, gau.uid, { x: 200, y: 208 })).toBe(true);
+    expect(unitOf(s, 'gau').pos).toEqual({ x: 200, y: 208 });
+    expect(onPath.hp).toBe(onPath.maxHp - (skillParam(s.reg, 'kakenukeru', 'damage', 0) + gau.power));
     expect(offPath.hp).toBe(offPath.maxHp);
     expect(s.events).toContainEqual({
-      type: 'skill', uid: gau.uid, defId: 'gau', skillId: 'kakenukeru', hits: 1,
-      fromPos: { x: 80, y: 208 }, toPos: { x: 260, y: 208 },
+      type: 'skill', uid: gau.uid, defId: 'gau', skillId: 'kakenukeru',
+      fromPos: { x: 80, y: 208 }, toPos: { x: 200, y: 208 }, aim: { x: 200, y: 208 }, affected: [{ x: 160, y: 208 }],
     });
   });
 
@@ -204,6 +208,7 @@ describe('かけぬける', () => {
     };
     const s = fresh(stage);
     const gau = unitOf(s, 'gau');
+    gau.pos = { x: 160, y: 208 };
     expect(useSkill(s, gau.uid, { x: 224, y: 208 })).toBe(false);
     expect(canUseSkill(s, gau.uid)).toBe(true);
   });
@@ -264,7 +269,6 @@ describe('かけぬける', () => {
     const e = addEnemy(s, 160, 208, 3);
     expect(useSkill(s, gau.uid, { x: 260, y: 208 })).toBe(true);
     expect(e.lastHitBy).toBe(gau.uid);
-    expect(e.lastHitNeraiuchi).toBe(false);
   });
 
   it('交戦は解除される', () => {
@@ -322,10 +326,11 @@ describe('火の雨', () => {
     const b = addEnemy(s, 230, 208);
     const far = addEnemy(s, 260, 208);
     expect(useSkill(s, caster.uid, { x: 200, y: 208 })).toBe(true);
-    expect(a.hp).toBe(6);
-    expect(b.hp).toBe(6);
+    const rain = skillParam(s.reg, 'hinoame', 'damage', 0) + caster.power;
+    expect(a.hp).toBe(a.maxHp - rain);
+    expect(b.hp).toBe(b.maxHp - rain);
     expect(far.hp).toBe(far.maxHp);
-    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'hinoame', hits: 2 }));
+    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'hinoame' }));
   });
 
   it('火の雨は行き先が無いと出ない', () => {
@@ -348,12 +353,12 @@ describe('突き', () => {
     const aside = addEnemy(s, 120, 238);
     lancer.engagedWith = near.uid;
     expect(useSkill(s, lancer.uid)).toBe(true);
-    expect(near.hp).toBe(near.maxHp - TSUKI_DAMAGE);
-    expect(far.hp).toBe(far.maxHp - TSUKI_DAMAGE);
+    expect(near.hp).toBe(near.maxHp - (skillParam(s.reg, 'tsuki', 'damage', 0) + lancer.power));
+    expect(far.hp).toBe(far.maxHp - (skillParam(s.reg, 'tsuki', 'damage', 0) + lancer.power));
     expect(aside.hp).toBe(aside.maxHp);
     expect(near.lastHitBy).toBe(lancer.uid);
     expect(unitOf(s, 'roran').pos).toEqual({ x: 80, y: 208 });
-    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'tsuki', hits: 2 }));
+    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'tsuki' }));
   });
 
   it('交戦中でなければ、長さの内で最寄りの敵の向きへ突く', () => {
@@ -364,7 +369,7 @@ describe('突き', () => {
     const north = addEnemy(s, 80, 208 - 70);
     const east = addEnemy(s, 80 + 40, 208);
     expect(useSkill(s, lancer.uid)).toBe(true);
-    expect(east.hp).toBe(east.maxHp - TSUKI_DAMAGE);
+    expect(east.hp).toBe(east.maxHp - (skillParam(s.reg, 'tsuki', 'damage', 0) + lancer.power));
     expect(north.hp).toBe(north.maxHp);
   });
 
@@ -400,7 +405,7 @@ describe('引きつける', () => {
     addEnemy(s, 400, 208);
     expect(useSkill(s, tank.uid)).toBe(true);
     expect(tank.tauntUntil).toBe(s.time + 6);
-    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'hikitsukeru', hits: 1 }));
+    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'hikitsukeru' }));
   });
 });
 
@@ -424,7 +429,7 @@ describe('はげます', () => {
     expect(attackPower(far, s.time)).toBe(far.power + far.stagePower);
     expect(retired.cheerUntil).toBe(-1);
     expect(attackPower(near, s.time + 8)).toBe(base);
-    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'hagemasu', hits: 2 }));
+    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'hagemasu' }));
   });
 
   it('重ねがけせず上書きする', () => {
@@ -436,5 +441,280 @@ describe('はげます', () => {
     useSkill(s, caster.uid);
     expect(caster.cheerPower).toBe(2);
     expect(caster.cheerUntil).toBe(s.time + 8);
+  });
+});
+
+describe('結界', () => {
+  it('結界は範囲の味方の魔法防御を上げ、時間で切れる', () => {
+    const s = fresh();
+    const caster = unitOf(s, 'mist');
+    caster.skillId = 'kekkai';
+    caster.pos = { x: 80, y: 208 };
+    const near = unitOf(s, 'roran');
+    near.pos = { x: 140, y: 208 };
+    const far = unitOf(s, 'gau');
+    far.pos = { x: 600, y: 208 };
+    const retired = unitOf(s, 'ines');
+    retired.pos = { x: 100, y: 208 };
+    retired.retired = true;
+    const base = effectiveResist(near, s.time);
+    expect(useSkill(s, caster.uid)).toBe(true);
+    expect(effectiveResist(near, s.time)).toBe(base + 6);
+    expect(effectiveResist(caster, s.time)).toBe(effectiveResist(caster, s.time + 100) + 6);
+    expect(effectiveResist(far, s.time)).toBe(far.resist);
+    expect(retired.wardUntil).toBe(-1);
+    expect(effectiveResist(near, s.time + 8)).toBe(base);
+    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'kekkai' }));
+  });
+
+  it('重ねがけせず上書きする', () => {
+    const s = fresh();
+    const caster = unitOf(s, 'mist');
+    caster.skillId = 'kekkai';
+    caster.wardUntil = s.time + 1;
+    caster.wardResist = 99;
+    useSkill(s, caster.uid);
+    expect(caster.wardResist).toBe(6);
+    expect(caster.wardUntil).toBe(s.time + 8);
+  });
+});
+
+describe('急降下', () => {
+  const WALL: StageDef = {
+    ...(testRegistry().stages[0]!),
+    mapRows: ['.....#....', '.....#....', '.....#....'],
+  };
+
+  it('行き先が壁の向こうでも移動し、半径 32 内の敵に 技の基本量 + 攻撃力のダメージ', () => {
+    const s = fresh(WALL);
+    const u = unitOf(s, 'roran');
+    u.skillId = 'kyuukouka';
+    u.flying = true;
+    u.pos = { x: 16, y: 48 };
+    const near = addEnemy(s, 140, 48, 30);
+    const far = addEnemy(s, 280, 48, 30);
+    expect(useSkill(s, u.uid, { x: 126, y: 48 })).toBe(true);
+    expect(u.pos).toEqual({ x: 126, y: 48 });
+    expect(near.hp).toBe(30 - (skillParam(s.reg, 'kyuukouka', 'damage', 0) + u.power));
+    expect(far.hp).toBe(30);
+    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'kyuukouka' }));
+  });
+
+  it('行き先がマップの外なら内側に寄せる', () => {
+    const s = fresh(WALL);
+    const u = unitOf(s, 'roran');
+    u.skillId = 'kyuukouka';
+    u.pos = { x: 16, y: 48 };
+    u.pos = { x: 300, y: 40 };
+    expect(useSkill(s, u.uid, { x: 330, y: -80 })).toBe(true);
+    expect(u.pos.x).toBeGreaterThan(300);
+    expect(u.pos.x).toBeLessThanOrEqual(304);
+    expect(u.pos.y).toBe(16);
+  });
+
+  it('行き先なしなら使えない', () => {
+    const s = fresh(WALL);
+    const u = unitOf(s, 'roran');
+    u.skillId = 'kyuukouka';
+    expect(useSkill(s, u.uid)).toBe(false);
+  });
+});
+
+describe('たたき割り', () => {
+  it('射程 32 以内の一番近い敵 1 体に 技の基本量 + 攻撃力のダメージ', () => {
+    const s = fresh();
+    const axe = unitOf(s, 'roran');
+    axe.skillId = 'tatakiwari';
+    axe.pos = { x: 80, y: 208 };
+    const near = addEnemy(s, 100, 208, 30);
+    const other = addEnemy(s, 108, 208, 30);
+    expect(useSkill(s, axe.uid)).toBe(true);
+    expect(near.hp).toBe(30 - (skillParam(s.reg, 'tatakiwari', 'damage', 0) + axe.power));
+    expect(other.hp).toBe(30);
+    expect(near.lastHitBy).toBe(axe.uid);
+    expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'tatakiwari' }));
+  });
+
+  it('32 より遠い敵しかいなければ出さず、待ち時間も使わない', () => {
+    const s = fresh();
+    const axe = unitOf(s, 'roran');
+    axe.skillId = 'tatakiwari';
+    axe.pos = { x: 80, y: 208 };
+    addEnemy(s, 120, 208, 30);
+    expect(useSkill(s, axe.uid)).toBe(false);
+    expect(axe.skillCooldownUntil).toBe(0);
+  });
+});
+
+describe('技の量 = 技の基本量 + 使ったユニットの攻撃力（魔力）', () => {
+  it('skillAmount は skills.json の基本量に power を足す', () => {
+    const reg = testRegistry();
+    expect(skillAmount(reg, 'tatakiwari', 'damage', 0, 10)).toBe(skillParam(reg, 'tatakiwari', 'damage', 0) + 10);
+    expect(skillAmount(reg, 'omajinai', 'heal', 0, 0)).toBe(skillParam(reg, 'omajinai', 'heal', 0));
+  });
+
+  it('おまじないの回復量は heal + 使った人の攻撃力（魔力）', () => {
+    const s = fresh();
+    const mist = unitOf(s, 'mist');
+    mist.power = 7;
+    mist.pos = { x: 100, y: 16 };
+    const roran = unitOf(s, 'roran');
+    roran.pos = { x: 150, y: 16 };
+    roran.hp = 1;
+    roran.maxHp = 100;
+    useSkill(s, mist.uid);
+    expect(roran.hp).toBe(1 + skillParam(s.reg, 'omajinai', 'heal', 0) + 7);
+  });
+
+  it('たたき割りのダメージは damage + 攻撃力（守備を引かない）', () => {
+    const s = fresh();
+    const axe = unitOf(s, 'roran');
+    axe.skillId = 'tatakiwari';
+    axe.power = 10;
+    axe.pos = { x: 80, y: 208 };
+    const foe = addEnemy(s, 100, 208, 100);
+    foe.guard = 50;
+    expect(useSkill(s, axe.uid)).toBe(true);
+    expect(foe.hp).toBe(100 - (skillParam(s.reg, 'tatakiwari', 'damage', 0) + 10));
+  });
+
+  it('はげます・村の加算（cheerPower・stagePower）は技の量に含めない', () => {
+    const s = fresh();
+    const axe = unitOf(s, 'roran');
+    axe.skillId = 'tatakiwari';
+    axe.power = 10;
+    axe.cheerPower = 5;
+    axe.cheerUntil = 999;
+    axe.stagePower = 3;
+    axe.pos = { x: 80, y: 208 };
+    const foe = addEnemy(s, 100, 208, 100);
+    useSkill(s, axe.uid);
+    expect(foe.hp).toBe(100 - (skillParam(s.reg, 'tatakiwari', 'damage', 0) + 10));
+  });
+});
+
+describe('技の出来事の描画用の値（aim・affected）', () => {
+  const skillEvent = (s: BattleState) => s.events.find((e) => e.type === 'skill') as Extract<BattleState['events'][number], { type: 'skill' }>;
+
+  it('火の雨の skill 出来事は aim に指した所、affected に当てた敵の位置を持つ', () => {
+    const s = fresh();
+    const caster = unitOf(s, 'ines');
+    caster.skillId = 'hinoame';
+    addEnemy(s, 200, 208);
+    addEnemy(s, 600, 208);
+    const dest = { x: 210, y: 208 };
+    useSkill(s, caster.uid, dest);
+    const ev = skillEvent(s);
+    expect(ev.aim).toEqual(dest);
+    expect(ev.affected).toContainEqual({ x: 200, y: 208 });
+    expect(ev.affected).not.toContainEqual({ x: 600, y: 208 });
+  });
+
+  it('突きの skill 出来事の aim は槍の先（長さ 80 の点）', () => {
+    const s = fresh();
+    const lancer = unitOf(s, 'roran');
+    lancer.skillId = 'tsuki';
+    lancer.pos = { x: 100, y: 100 };
+    const e = addEnemy(s, 100, 60);
+    lancer.engagedWith = e.uid;
+    useSkill(s, lancer.uid);
+    expect(skillEvent(s).aim).toEqual({ x: 100, y: 20 });
+  });
+
+  it('踏ん張るの skill 出来事は aim が null、affected が空', () => {
+    const s = fresh();
+    useSkill(s, unitOf(s, 'roran').uid);
+    const ev = skillEvent(s);
+    expect(ev.aim).toBeNull();
+    expect(ev.affected).toEqual([]);
+  });
+
+  it('はげますの affected は範囲の仲間の位置（自分を含む）', () => {
+    const s = fresh();
+    const caster = unitOf(s, 'mist');
+    caster.skillId = 'hagemasu';
+    caster.pos = { x: 80, y: 208 };
+    unitOf(s, 'roran').pos = { x: 140, y: 208 };
+    unitOf(s, 'gau').pos = { x: 600, y: 208 };
+    unitOf(s, 'ines').pos = { x: 900, y: 900 };
+    useSkill(s, caster.uid);
+    const affected = skillEvent(s).affected;
+    expect(affected).toContainEqual({ x: 80, y: 208 });
+    expect(affected).toContainEqual({ x: 140, y: 208 });
+    expect(affected).not.toContainEqual({ x: 600, y: 208 });
+  });
+});
+
+describe('limitReach', () => {
+  it('上限より近ければそのまま', () => {
+    expect(limitReach({ x: 0, y: 0 }, { x: 30, y: 40 }, 128)).toEqual({ x: 30, y: 40 });
+  });
+  it('上限より遠ければ、向きを保って上限の距離で止める', () => {
+    const p = limitReach({ x: 0, y: 0 }, { x: 300, y: 400 }, 128);
+    expect(p.x).toBeCloseTo(76.8, 6);
+    expect(p.y).toBeCloseTo(102.4, 6);
+  });
+  it('自分の位置を指してもそのまま', () => {
+    expect(limitReach({ x: 5, y: 5 }, { x: 5, y: 5 }, 128)).toEqual({ x: 5, y: 5 });
+  });
+});
+
+describe('技の届く距離（maxCells）', () => {
+  it('assets/skills.json の駆け抜ける・急降下の maxCells は 4', () => {
+    const reg = testRegistry();
+    expect(skillParam(reg, 'kakenukeru', 'maxCells', 0)).toBe(4);
+    expect(skillParam(reg, 'kyuukouka', 'maxCells', 0)).toBe(4);
+  });
+  it('駆け抜けるは maxCells マスより遠くを指すと、その向きの maxCells × cell の所で止まる', () => {
+    const s = fresh();
+    const gau = unitOf(s, 'gau');
+    gau.pos = { x: 80, y: 208 };
+    expect(useSkill(s, gau.uid, { x: 80 + 8 * s.grid.cell, y: 208 })).toBe(true);
+    const max = skillParam(s.reg, 'kakenukeru', 'maxCells', 0) * s.grid.cell;
+    const moved = Math.hypot(gau.pos.x - 80, gau.pos.y - 208);
+    expect(moved).toBeGreaterThan(max - 0.5);
+    expect(moved).toBeLessThan(max + 0.5);
+  });
+  it('駆け抜けるは止めた所が壁なら出ない', () => {
+    const reg = testRegistry();
+    const rows = reg.stages[0]!.mapRows.map((r, i) => (i === 6 ? r.slice(0, 6) + '###' + r.slice(9) : r));
+    const s = fresh({ ...reg.stages[0]!, mapRows: rows });
+    const gau = unitOf(s, 'gau');
+    gau.pos = { x: 80, y: 208 };
+    expect(useSkill(s, gau.uid, { x: 80 + 8 * s.grid.cell, y: 208 })).toBe(false);
+    expect(gau.pos).toEqual({ x: 80, y: 208 });
+  });
+  it('急降下は maxCells マスより遠くを指すと、その向きの maxCells × cell の所に降りる', () => {
+    const s = fresh();
+    const u = unitOf(s, 'roran');
+    u.skillId = 'kyuukouka';
+    u.flying = true;
+    u.pos = { x: 16, y: 208 };
+    expect(useSkill(s, u.uid, { x: 16 + 8 * s.grid.cell, y: 208 })).toBe(true);
+    expect(u.pos.x - 16).toBeCloseTo(skillParam(s.reg, 'kyuukouka', 'maxCells', 0) * s.grid.cell, 6);
+    expect(u.pos.y).toBe(208);
+  });
+});
+
+describe('戦闘の開始から使えない時間（startCooldown）', () => {
+  it('駆け抜ける・急降下は startCooldown 秒たつまで使えず、たつと使える', () => {
+    const s = fresh(undefined, true);
+    const gau = unitOf(s, 'gau');
+    const start = skillParam(s.reg, 'kakenukeru', 'startCooldown', 0);
+    expect(start).toBeGreaterThan(0);
+    expect(skillParam(s.reg, 'kyuukouka', 'startCooldown', 0)).toBe(start);
+    gau.pos = { x: 80, y: 208 };
+    expect(canUseSkill(s, gau.uid)).toBe(false);
+    expect(useSkill(s, gau.uid, { x: 120, y: 208 })).toBe(false);
+    expect(gau.pos).toEqual({ x: 80, y: 208 });
+    s.time = start;
+    expect(canUseSkill(s, gau.uid)).toBe(true);
+    expect(useSkill(s, gau.uid, { x: 120, y: 208 })).toBe(true);
+  });
+  it('startCooldown の無い技は、戦闘の開始からすぐ使える', () => {
+    const s = fresh(undefined, true);
+    const roran = unitOf(s, 'roran');
+    expect(skillParam(s.reg, roran.skillId!, 'startCooldown', 0)).toBe(0);
+    expect(canUseSkill(s, roran.uid)).toBe(true);
   });
 });

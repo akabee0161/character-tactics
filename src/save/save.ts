@@ -2,7 +2,7 @@ import type { Registry } from '../engine/registry';
 import type { CharProgress, StatBonus } from '../core/types';
 
 export const SAVE_KEY = 'character-tactics/save';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export type StorageLike = {
   getItem(key: string): string | null;
@@ -19,8 +19,10 @@ export type SaveData = {
   members: string[];
   /** 受け取った一度きりのごほうびの印 */
   claimed: string[];
-  counters: Record<string, number>;
-  titles: string[];
+  /** 前回「始める」を押したときの出撃の defId。並びのまま。次のステージの最初の出撃に引き継ぐ */
+  sortie: string[];
+  /** ステージ ID → 一番速いクリアの秒（小数のまま。戦闘の時計）。勝ったときだけ書く。評価は書かず、目安の時間からその場で出す */
+  bestTimes: Record<string, number>;
 };
 
 function isFiniteNonNegInt(v: unknown): boolean {
@@ -32,12 +34,12 @@ function isFinitePositiveInt(v: unknown): boolean {
   return typeof v === 'number' && Number.isInteger(v) && v >= 1;
 }
 
-const BONUS_KEYS = ['maxHp', 'power', 'guard', 'speed'] as const;
+const BONUS_KEYS = ['maxHp', 'power', 'guard', 'speed', 'resist'] as const;
 
 /** 4 つ全部が 0 以上の整数のときだけ読む。それ以外は壊れた値として捨てる */
 function readBonus(v: unknown): StatBonus | null {
   if (!isPlainObject(v)) return null;
-  const out = { maxHp: 0, power: 0, guard: 0, speed: 0 };
+  const out = { maxHp: 0, power: 0, guard: 0, speed: 0, resist: 0 };
   for (const k of BONUS_KEYS) {
     const n = v[k];
     if (!isFiniteNonNegInt(n)) return null;
@@ -55,7 +57,7 @@ export function newSave(reg: Registry): SaveData {
   for (const id of reg.units.keys()) units[id] = { level: 1, xp: 0 };
   return {
     version: SAVE_VERSION, clearedStageIds: [], readIntroStageIds: [],
-    units, members: [], claimed: [], counters: {}, titles: [],
+    units, members: [], claimed: [], sortie: [], bestTimes: {},
   };
 }
 
@@ -93,7 +95,7 @@ function reconcile(raw: Record<string, unknown>, reg: Registry): SaveData {
     );
   }
 
-  // 旧セーブにこの 2 つは無い。[] のまま残る（SAVE_VERSION は上げない）
+  // 旧セーブにこの 3 つ（members・sortie・claimed）は無い。[] のまま残る（SAVE_VERSION は上げない）
   if (Array.isArray(raw.members)) {
     const seen = new Set<string>();
     for (const id of raw.members) {
@@ -103,19 +105,24 @@ function reconcile(raw: Record<string, unknown>, reg: Registry): SaveData {
       }
     }
   }
+  if (Array.isArray(raw.sortie)) {
+    const seen = new Set<string>();
+    for (const id of raw.sortie) {
+      if (typeof id === 'string' && reg.units.has(id) && !seen.has(id)) {
+        seen.add(id);
+        save.sortie.push(id);
+      }
+    }
+  }
+  // 旧セーブに bestTimes は無い（記録なし）。壊れた項目だけ捨てる
+  if (isPlainObject(raw.bestTimes)) {
+    const known = new Set(reg.stages.map((s) => s.id));
+    for (const [id, v] of Object.entries(raw.bestTimes)) {
+      if (known.has(id) && typeof v === 'number' && Number.isFinite(v) && v > 0) save.bestTimes[id] = v;
+    }
+  }
   if (Array.isArray(raw.claimed)) {
     save.claimed = raw.claimed.filter((id): id is string => typeof id === 'string');
-  }
-
-  if (Array.isArray(raw.titles)) {
-    const known = new Set(reg.titles.map((t) => t.id));
-    save.titles = raw.titles.filter((id): id is string => typeof id === 'string' && known.has(id));
-  }
-
-  if (isPlainObject(raw.counters)) {
-    for (const [key, value] of Object.entries(raw.counters)) {
-      if (isFiniteNonNegInt(value)) save.counters[key] = value as number;
-    }
   }
 
   return save;

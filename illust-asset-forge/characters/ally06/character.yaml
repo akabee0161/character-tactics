@@ -1,0 +1,14 @@
+name: セラ
+subject: [1girl, solo, young woman]
+appearance: [long hair, purple hair, purple eyes]
+outfit: [purple robe, long sleeves, hooded cape]
+items: [holding staff]
+default_expression: normal
+expressions:
+  normal: [calm, closed mouth]
+  hurt: [pain, clenched teeth, one eye closed, sweat]
+  shout: [shouting, open mouth]
+face_crop:
+  large: [0, 0, 864, 864]
+  small: [98, 102, 674, 678]
+  matte: true

@@ -2,13 +2,16 @@
   "id": "ines", "name": "イネス", "role": "弓",
   "combat": true,
   "maxHp": 20, "power": 8, "guard": 2,
+  "resist": 3,
   "attack": "bow", "range": 160,
   "attackInterval": 2.2, "speed": 60,
+  "growth": { "maxHp": 1, "power": 0.85, "guard": 0.15, "resist": 0.2, "speed": 0 },
   "skillId": "neraiuchi",
   "color": "#3faa6a",
   "sprites": {
     "role": "role-yumi.png",
     "face": "ines-face.png",
+    "faceSmall": "ines-face-small.png",
     "map": {
       "sheet": "ines-map.png", "frame": 32,
       "idle": { "frames": 2, "fps": 4 },

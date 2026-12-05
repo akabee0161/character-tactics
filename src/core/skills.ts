@@ -3,7 +3,8 @@ import { nearestWithin } from './combat';
 import { MELEE_RANGE } from './constants';
 import { hostilesOf, playerUnits } from './sim';
 import { skillParam } from '../engine/registry';
-import { distance, distanceToSegment, fitInCell, hasClearPath } from './field';
+import type { Registry } from '../engine/registry';
+import { clampToMap, distance, distanceToSegment, fitInCell, hasClearPath } from './field';
 import type { BattleState, Unit, Vec2 } from './types';
 
 /** skills.json に値がなかったときのふぉーるばっく。JSON が正なのでふつうは使われない */
@@ -19,13 +20,23 @@ export const TSUKI_DAMAGE = 7;
 export const HAGEMASU_RANGE = 120;
 export const HAGEMASU_POWER = 2;
 export const HAGEMASU_DURATION = 8;
+export const KYUUKOUKA_RADIUS = 32;
+export const KYUUKOUKA_DAMAGE = 8;
+export const KEKKAI_RANGE = 120;
+export const KEKKAI_RESIST = 6;
+export const KEKKAI_DURATION = 8;
+export const TATAKIWARI_DAMAGE = 14;
+export const TATAKIWARI_RANGE = 32;
 export const DEFAULT_SKILL_COOLDOWN = 10;
 
-export type SkillContext = { state: BattleState; self: Unit; dest?: Vec2 };
+/** 技の見た目を描くための値。効果が書くだけで、計算には使わない */
+export type SkillOut = { aim: Vec2 | null; affected: Vec2[] };
+
+export type SkillContext = { state: BattleState; self: Unit; dest?: Vec2; out: SkillOut };
 
 /**
- * 効果の本体。戻り値は「当てた数」で、称号のカウンタ（skill:<id>:hits）に積まれる。
- * 発動できなかった場合だけ null を返す。呼び出し側はそのとき使用回数も消費させない。
+ * 効果の本体。戻り値は「当てた数」。発動できなかった場合だけ null を返す
+ * （呼び出し側はそのとき使用回数も消費させない。数そのものは今は読まれない）。
  */
 export type SkillEffect = (ctx: SkillContext) => number | null;
 
@@ -33,12 +44,21 @@ export type SkillEffect = (ctx: SkillContext) => number | null;
 export function skillHit(state: BattleState, self: Unit, enemy: Unit, damage: number, fromPos: Vec2): void {
   enemy.hp -= damage;
   enemy.lastHitBy = self.uid;
-  enemy.lastHitNeraiuchi = false;
   if (!enemy.damagedBy.includes(self.uid)) enemy.damagedBy.push(self.uid);
   state.events.push({
     type: 'hit', targetUid: enemy.uid, targetPos: { ...enemy.pos }, amount: damage,
     sourceUid: self.uid, sourceDefId: self.defId, attackKind: self.attack, sourcePos: { ...fromPos }, neraiuchi: false,
   });
+}
+
+/**
+ * 技のダメージ・回復量。skills.json の基本量（damage / heal）+ 使ったユニットの攻撃力（魔力）。
+ * はげます・村の加算（cheerPower・stagePower）は含めない（カードに出る数と同じにするため）
+ */
+export function skillAmount(
+  reg: Registry, skillId: string, key: 'damage' | 'heal', fallback: number, power: number,
+): number {
+  return skillParam(reg, skillId, key, fallback) + power;
 }
 
 export const SKILL_EFFECTS: Record<string, SkillEffect> = {
@@ -52,9 +72,9 @@ export const SKILL_EFFECTS: Record<string, SkillEffect> = {
     return 0;
   },
 
-  omajinai: ({ state, self }) => {
+  omajinai: ({ state, self, out }) => {
     const range = skillParam(state.reg, 'omajinai', 'range', BOND_RANGE);
-    const heal = skillParam(state.reg, 'omajinai', 'heal', OMAJINAI_HEAL);
+    const heal = skillAmount(state.reg, 'omajinai', 'heal', OMAJINAI_HEAL, self.power);
     const candidates = playerUnits(state).filter((u) => distance(self.pos, u.pos) <= range);
     if (candidates.length === 0) return null;
     let target = candidates[0]!;
@@ -65,6 +85,7 @@ export const SKILL_EFFECTS: Record<string, SkillEffect> = {
     target.hp = Math.min(target.maxHp, target.hp + heal);
     const healed = target.hp - before;
     if (healed > 0) {
+      out.affected.push({ ...target.pos });
       state.events.push({
         type: 'heal', targetPos: { ...target.pos }, amount: healed,
         sourceUid: self.uid, sourceDefId: self.defId, sourcePos: { ...self.pos },
@@ -73,21 +94,24 @@ export const SKILL_EFFECTS: Record<string, SkillEffect> = {
     return 0;
   },
 
-  kakenukeru: ({ state, self, dest }) => {
+  kakenukeru: ({ state, self, dest, out }) => {
     if (!dest) return null;
     // 壁の脇を指しても、足元の箱が壁にかからない位置へ寄せる
-    const to = fitInCell(state.grid, dest);
+    const maxCells = skillParam(state.reg, 'kakenukeru', 'maxCells', 0);
+    const to = fitInCell(state.grid, maxCells > 0 ? limitReach(self.pos, dest, maxCells * state.grid.cell) : dest);
     if (!to) return null;
     const from = { ...self.pos };
     // 移動と同じ基準。点をまばらに調べると、点と点のあいだで箱が壁の角をかすめる経路を通してしまう
     if (!hasClearPath(state.grid, from, to)) return null;
-    const damage = skillParam(state.reg, 'kakenukeru', 'damage', KAKENUKERU_DAMAGE);
+    const damage = skillAmount(state.reg, 'kakenukeru', 'damage', KAKENUKERU_DAMAGE, self.power);
     let hits = 0;
     for (const enemy of hostilesOf(state, self)) {
       if (distanceToSegment(enemy.pos, from, to) > MELEE_RANGE) continue;
       skillHit(state, self, enemy, damage, from);
+      out.affected.push({ ...enemy.pos });
       hits++;
     }
+    out.aim = { ...to };
     self.pos = { ...to };
     self.goalField = null;
     self.goalPos = null;
@@ -95,28 +119,32 @@ export const SKILL_EFFECTS: Record<string, SkillEffect> = {
     return hits;
   },
 
-  hikitsukeru: ({ state, self }) => {
+  hikitsukeru: ({ state, self, out }) => {
     const range = skillParam(state.reg, 'hikitsukeru', 'range', HIKITSUKERU_RANGE);
     self.tauntUntil = state.time + skillParam(state.reg, 'hikitsukeru', 'duration', HIKITSUKERU_DURATION);
-    return hostilesOf(state, self).filter((e) => distance(self.pos, e.pos) <= range).length;
+    const taunted = hostilesOf(state, self).filter((e) => distance(self.pos, e.pos) <= range);
+    for (const e of taunted) out.affected.push({ ...e.pos });
+    return taunted.length;
   },
 
-  hinoame: ({ state, self, dest }) => {
+  hinoame: ({ state, self, dest, out }) => {
     if (!dest) return null;
     const radius = skillParam(state.reg, 'hinoame', 'radius', HINOAME_RADIUS);
-    const damage = skillParam(state.reg, 'hinoame', 'damage', HINOAME_DAMAGE);
+    const damage = skillAmount(state.reg, 'hinoame', 'damage', HINOAME_DAMAGE, self.power);
+    out.aim = { ...dest };
     let hits = 0;
     for (const enemy of hostilesOf(state, self)) {
       if (distance(enemy.pos, dest) > radius) continue;
       skillHit(state, self, enemy, damage, self.pos);
+      out.affected.push({ ...enemy.pos });
       hits++;
     }
     return hits;
   },
 
-  tsuki: ({ state, self }) => {
+  tsuki: ({ state, self, out }) => {
     const length = skillParam(state.reg, 'tsuki', 'length', TSUKI_LENGTH);
-    const damage = skillParam(state.reg, 'tsuki', 'damage', TSUKI_DAMAGE);
+    const damage = skillAmount(state.reg, 'tsuki', 'damage', TSUKI_DAMAGE, self.power);
     const hostiles = hostilesOf(state, self);
     // 向きは交戦中の相手。いなければ長さの内で最寄りの敵
     const engaged = self.engagedWith === null ? undefined : hostiles.find((e) => e.uid === self.engagedWith);
@@ -129,16 +157,29 @@ export const SKILL_EFFECTS: Record<string, SkillEffect> = {
       x: self.pos.x + ((target.pos.x - self.pos.x) / d) * length,
       y: self.pos.y + ((target.pos.y - self.pos.y) / d) * length,
     };
+    out.aim = { ...to };
     let hits = 0;
     for (const enemy of hostiles) {
       if (distanceToSegment(enemy.pos, self.pos, to) > MELEE_RANGE / 2) continue;
       skillHit(state, self, enemy, damage, self.pos);
+      out.affected.push({ ...enemy.pos });
       hits++;
     }
     return hits;
   },
 
-  hagemasu: ({ state, self }) => {
+  tatakiwari: ({ state, self, out }) => {
+    const range = skillParam(state.reg, 'tatakiwari', 'range', TATAKIWARI_RANGE);
+    const damage = skillAmount(state.reg, 'tatakiwari', 'damage', TATAKIWARI_DAMAGE, self.power);
+    const target = nearestWithin(self.pos, hostilesOf(state, self), range);
+    if (!target) return null;
+    skillHit(state, self, target, damage, self.pos);
+    out.aim = { ...target.pos };
+    out.affected.push({ ...target.pos });
+    return 1;
+  },
+
+  hagemasu: ({ state, self, out }) => {
     const range = skillParam(state.reg, 'hagemasu', 'range', HAGEMASU_RANGE);
     const power = skillParam(state.reg, 'hagemasu', 'power', HAGEMASU_POWER);
     const until = state.time + skillParam(state.reg, 'hagemasu', 'duration', HAGEMASU_DURATION);
@@ -146,6 +187,43 @@ export const SKILL_EFFECTS: Record<string, SkillEffect> = {
     for (const a of allies) {
       a.cheerUntil = until;
       a.cheerPower = power;
+      out.affected.push({ ...a.pos });
+    }
+    return allies.length;
+  },
+
+  kyuukouka: ({ state, self, dest, out }) => {
+    if (!dest) return null;
+    const radius = skillParam(state.reg, 'kyuukouka', 'radius', KYUUKOUKA_RADIUS);
+    const damage = skillAmount(state.reg, 'kyuukouka', 'damage', KYUUKOUKA_DAMAGE, self.power);
+    // 飛んで降りるので、壁の向こうでも行ける。マップの外だけは内側へ寄せる
+    const maxCells = skillParam(state.reg, 'kyuukouka', 'maxCells', 0);
+    const to = clampToMap(state.grid, maxCells > 0 ? limitReach(self.pos, dest, maxCells * state.grid.cell) : dest);
+    const from = { ...self.pos };
+    let hits = 0;
+    for (const enemy of hostilesOf(state, self)) {
+      if (distance(enemy.pos, to) > radius) continue;
+      skillHit(state, self, enemy, damage, from);
+      out.affected.push({ ...enemy.pos });
+      hits++;
+    }
+    out.aim = { ...to };
+    self.pos = to;
+    self.goalField = null;
+    self.goalPos = null;
+    self.engagedWith = null;
+    return hits;
+  },
+
+  kekkai: ({ state, self, out }) => {
+    const range = skillParam(state.reg, 'kekkai', 'range', KEKKAI_RANGE);
+    const resist = skillParam(state.reg, 'kekkai', 'resist', KEKKAI_RESIST);
+    const until = state.time + skillParam(state.reg, 'kekkai', 'duration', KEKKAI_DURATION);
+    const allies = playerUnits(state).filter((u) => u.hp > 0 && distance(self.pos, u.pos) <= range);
+    for (const a of allies) {
+      a.wardUntil = until;
+      a.wardResist = resist;
+      out.affected.push({ ...a.pos });
     }
     return allies.length;
   },
@@ -167,14 +245,22 @@ export function useSkill(state: BattleState, uid: string, dest?: Vec2): boolean 
   if (!effect) return false;
 
   const fromPos = { ...self.pos };
-  const hits = effect({ state, self, dest });
-  if (hits === null) return false;
+  const out: SkillOut = { aim: null, affected: [] };
+  if (effect({ state, self, dest, out }) === null) return false;
 
   const cooldown = skillParam(state.reg, self.skillId!, 'cooldown', DEFAULT_SKILL_COOLDOWN);
   self.skillCooldownUntil = state.time + cooldown;
   state.events.push({
-    type: 'skill', uid: self.uid, defId: self.defId, skillId: self.skillId!, hits,
-    fromPos, toPos: { ...self.pos },
+    type: 'skill', uid: self.uid, defId: self.defId, skillId: self.skillId!,
+    fromPos, toPos: { ...self.pos }, aim: out.aim, affected: out.affected,
   });
   return true;
+}
+
+/** from から dest へ向かう点を、from から max より遠くならないよう、向きを保って止める */
+export function limitReach(from: Vec2, dest: Vec2, max: number): Vec2 {
+  const d = distance(from, dest);
+  if (d <= max) return dest;
+  const k = max / d;
+  return { x: from.x + (dest.x - from.x) * k, y: from.y + (dest.y - from.y) * k };
 }

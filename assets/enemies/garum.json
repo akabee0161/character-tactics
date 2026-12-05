@@ -2,13 +2,16 @@
   "id": "garum", "name": "ガルム", "role": "敵",
   "combat": true,
   "maxHp": 40, "power": 9, "guard": 4,
+  "resist": 3,
   "attack": "melee", "range": 24,
   "attackInterval": 1.4, "speed": 41,
+  "growth": { "maxHp": 2.2, "power": 0.5, "guard": 0.4, "resist": 0.3, "speed": 0 },
   "skillId": null,
   "color": "#b03a3a",
   "sprites": {
     "role": "role-teki.png",
     "face": "garum-face.png",
+    "faceSmall": "garum-face-small.png",
     "map": {
       "sheet": "garum-map.png", "frame": 48,
       "idle": { "frames": 2, "fps": 4 },

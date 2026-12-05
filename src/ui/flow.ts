@@ -1,5 +1,4 @@
-import { mergeCounters } from '../core/counters';
-import { applyXp, earnedTitles } from '../core/progress';
+import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
@@ -40,10 +39,13 @@ export type XpGain = {
 };
 
 function hasBonus(b: StatBonus): boolean {
-  return b.maxHp > 0 || b.power > 0 || b.guard > 0 || b.speed > 0;
+  return b.maxHp > 0 || b.power > 0 || b.guard > 0 || b.speed > 0 || b.resist > 0;
 }
 
-export type StageResult = { save: SaveData; gains: XpGain[]; newTitles: string[] };
+/** 今回のクリアの時間と、一番速い記録。best は書き換えた後の値、isRecord は初めてか前より速いとき */
+export type ClearRecord = { seconds: number; best: number; prevBest: number | null; isRecord: boolean };
+
+export type StageResult = { save: SaveData; gains: XpGain[]; clear: ClearRecord };
 
 export function applyStageClear(
   reg: Registry,
@@ -67,20 +69,39 @@ export function applyStageClear(
     gains.push({ id: u.defId, before, after, leveledUp: after.level > before.level, joined: battle.joined.includes(u.defId) });
   }
 
-  const counters = mergeCounters(save.counters, battle.counters, reg.titles);
-  const allTitles = earnedTitles(reg, counters);
-  const newTitles = allTitles.filter((t) => !save.titles.includes(t));
+  // 場に出なかった仲間にも、加わったときのレベルで記録を作る（無いとレベル 1 に戻る）。
+  // セーブには未加入の仲間も初期値（レベル 1・経験値 0）で入っているので、初期値のままなら書き換える
+  for (const b of battle.benchedRecruits) {
+    const cur = units[b.defId];
+    if (!cur || (cur.level === 1 && cur.xp === 0 && cur.bonus === undefined)) {
+      units[b.defId] = { level: b.level, xp: 0 };
+    }
+  }
+
+  // 場に出なかった加入者のリザルト表示。リザルトの枠は 8 件なので、加入の表示を先頭に並べて切り捨てられないようにする
+  for (const b of battle.benchedRecruits) {
+    const rec = { level: b.level, xp: 0 };
+    gains.unshift({ id: b.defId, before: rec, after: { ...rec }, leveledUp: false, joined: true });
+  }
+
+  // 一番速い記録。勝ったときだけここを通るので、負けた回の時間は残らない
+  const seconds = battle.time;
+  const prevBest = save.bestTimes[stageId] ?? null;
+  const isRecord = prevBest === null || seconds < prevBest;
+  const best = isRecord ? seconds : prevBest;
 
   return {
+    clear: { seconds, best, prevBest, isRecord },
     save: {
       ...save,
+      bestTimes: isRecord ? { ...save.bestTimes, [stageId]: seconds } : save.bestTimes,
       clearedStageIds: save.clearedStageIds.includes(stageId)
         ? save.clearedStageIds
         : [...save.clearedStageIds, stageId],
-      units, counters, titles: allTitles,
+      units,
       members: [...save.members, ...battle.joined.filter((id) => !save.members.includes(id))],
       claimed: [...save.claimed, ...battle.claimed.filter((id) => !save.claimed.includes(id))],
     },
-    gains, newTitles,
+    gains,
   };
 }

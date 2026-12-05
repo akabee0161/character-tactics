@@ -1,43 +1,40 @@
 {
   "id": "stage10",
-  "order": 90,
-  "name": "ガルムの 門前",
+  "order": 100,
+  "name": "ガルムの最後",
   "cell": 32,
   "mapRows": [
-    "################",
-    "#..............#",
-    "#...WWQQQQWW...#",
-    "#...wwlmmrww...#",
-    "#..............#",
-    "#..............#",
-    "#.WWWW....WWWW.#",
-    "#.wwww....wwww.#",
-    "#..............#",
-    "#..............#",
-    "WWWW........WWWW",
-    "wwww........wwww",
-    "#..V...........#",
-    "#..............#",
-    "#.WWWW....WWWW.#",
-    "#.wwww....wwww.#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "################"
+    "tttttttStttttttt",
+    "t......c.......t",
+    "t......c.......t",
+    "t......c.......t",
+    "t......c.......t",
+    "t.ttt..c..tttt.t",
+    "t.www..c..wwww.t",
+    "t......c.......t",
+    "t......c.......t",
+    "t.P....c.....P.t",
+    "t......c.......t",
+    "t......c.......t",
+    "t......c.......t",
+    "ttttt..ctttt...t",
+    "twwww..cwwww...t",
+    "t......c.......t",
+    "t.P....c.....P.t",
+    "t......c.......t",
+    "t......c.......t",
+    "t......c.......t",
+    "t......c.......t",
+    "t......c.......t",
+    "tttttttttttttttt"
   ],
   "legend": {
-    ".": { "tile": "tile-plain.png", "walkable": true },
-    "#": { "tile": "tile-wall-top.png", "walkable": false },
-    "W": { "tile": "tile-wall-top.png", "walkable": false },
+    "t": { "tile": "tile-wall-top.png", "walkable": false },
     "w": { "tile": "tile-wall-face.png", "walkable": false },
-    "Q": { "tile": "tile-wall-top.png", "walkable": false },
-    "l": { "tile": "tile-gate-door-l.png", "walkable": false },
-    "m": { "tile": "tile-gate-door.png", "walkable": false },
-    "r": { "tile": "tile-gate-door-r.png", "walkable": false },
-    "V": { "tile": "tile-village.png", "walkable": false }
+    ".": { "tile": "tile-floor-stone.png", "walkable": true },
+    "c": { "tile": "tile-carpet.png", "walkable": true },
+    "P": { "tile": "tile-pillar.png", "walkable": false },
+    "S": { "tile": "tile-throne-hall.png", "walkable": false }
   },
   "placement": {
     "minY": 528,
@@ -48,35 +45,33 @@
       { "x": 240, "y": 592 }
     ]
   },
+  "enemyLevel": 20,
+  "parTimes": { "gold": 26, "silver": 35, "bronze": 52 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
-    { "defId": "tatemochi-2",  "pos": { "x": 208, "y": 448 }, "ai": { "kind": "aggressive" } },
-    { "defId": "tatemochi",  "pos": { "x": 272, "y": 448 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi", "pos": { "x": 144, "y": 288 }, "ai": { "kind": "aggressive" } },
-    { "defId": "tatemochi-2",  "pos": { "x": 240, "y": 288 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi-2", "pos": { "x": 368, "y": 288 }, "ai": { "kind": "aggressive" } },
-    { "defId": "tatemochi",  "pos": { "x": 176, "y": 160 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi-3", "pos": { "x": 240, "y": 128 }, "ai": { "kind": "aggressive" } },
-    { "defId": "tatemochi-2",  "pos": { "x": 336, "y": 160 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi", "pos": { "x": 80, "y": 288 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi-2", "pos": { "x": 432, "y": 288 }, "ai": { "kind": "aggressive" } }
+    { "defId": "garum",      "pos": { "x": 240, "y": 112 }, "ai": { "kind": "aggressive" } },
+    { "defId": "majinaishi-3", "pos": { "x": 176, "y": 208 }, "ai": { "kind": "aggressive" } },
+    { "defId": "tatemochi-2", "pos": { "x": 304, "y": 208 }, "ai": { "kind": "aggressive" } },
+    { "defId": "majinaishi-2", "pos": { "x": 240, "y": 240 }, "ai": { "kind": "aggressive" } },
+    { "defId": "tatemochi", "pos": { "x": 172, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 172, "y": 432 }, "leash": 2, "sightRange": 140 } },
+    { "defId": "tatemochi-2", "pos": { "x": 396, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 396, "y": 432 }, "leash": 2, "sightRange": 140 } },
+    { "defId": "tatemochi", "pos": { "x": 196, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 196, "y": 432 }, "leash": 2, "sightRange": 140 } },
+    { "defId": "majinaishi", "pos": { "x": 420, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 420, "y": 432 }, "leash": 2, "sightRange": 140 } },
+    { "defId": "majinaishi-3", "pos": { "x": 220, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 220, "y": 432 }, "leash": 2, "sightRange": 140 } },
+    { "defId": "majinaishi-2", "pos": { "x": 444, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 444, "y": 432 }, "leash": 2, "sightRange": 140 } },
+    { "defId": "narazumono", "pos": { "x": 244, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 244, "y": 432 }, "leash": 2, "sightRange": 140 } }
   ],
   "spawners": [
-    { "defId": "narazumono", "pos": { "x": 80, "y": 80 },  "firstAfter": 8, "every": 10, "total": 3 },
-    { "defId": "majinaishi", "pos": { "x": 432, "y": 80 }, "firstAfter": 12, "every": 10, "total": 3 }
+    { "defId": "narazumono", "pos": { "x": 80, "y": 80 }, "firstAfter": 15, "every": 12, "total": 3 }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
-  "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
+  "defeat": [{ "type": "unitLost", "defIds": ["roran", "mist"] }],
   "intro": [
-    { "text": "大きな門が、道の先をふさいでいる。" },
-    { "speaker": "ines", "text": "この門の向こうにガルムがいるわ。" },
-    { "speaker": "roran", "text": "みんな、最後まで気を抜くな！" }
+    { "speaker": "garum", "text": "暴れまわってくれたな。\nしかしそれもここで終わりだ！" },
+    { "speaker": "roran", "text": "お前こそ、ここで終わりだ！" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "門が開いたぞ！" },
-    { "text": "その奥に、ガルムの姿が見えた。" }
-  ],
-  "villages": [
-    {"id": "v1", "col": 3, "row": 12, "text": "村の 人が 丈夫な 服を くれた！ 守りが 1 上がった", "effect": {"type": "stat", "stat": "guard", "amount": 1}}
+    { "speaker": "garum", "text": "……まさか、\nきさまらに敗れるとは" },
+    { "text": "ゲームクリア！おめでとう！" }
   ]
 }

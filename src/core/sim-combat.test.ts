@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { step } from './sim';
+import { applyDamage } from './damage';
 import { applyXp } from './progress';
 import { beginBattle, createBattleState } from './state';
 import { instantAttacks, testRegistry } from './testing';
 import { NO_BONUS } from './types';
-import type { StageDef, Unit } from './types';
+import type { HitSource, StageDef, Unit } from './types';
 import type { BattleState, CharProgress, Vec2 } from './types';
 
 // units のうち敵側に常時1体だけ入れておく。ゴールから遠く離れた位置に置いて
@@ -14,6 +15,8 @@ const STAGE: StageDef = {
   mapRows: ['..........', '..........', '..........'],
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
+  enemyLevel: 1,
+  parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 304, y: 16 }, ai: { kind: 'aggressive' } }],
   spawners: [],
   joins: [],
@@ -32,6 +35,7 @@ function fresh(stage: StageDef = STAGE): BattleState {
   const s = createBattleState(testRegistry(), stage, { units: LV1, members: [], claimed: [] }, 42);
   beginBattle(s);
   instantAttacks(s);
+  for (const u of s.units) u.skillCooldownUntil = 0; // 戦闘の開始から使えない時間（startCooldown）を外して始める
   for (const u of s.units) if (u.side === 'player') u.pos = { x: 16, y: 300 }; // マップ外の遠くへ退避
   return s;
 }
@@ -47,16 +51,16 @@ function spawnEnemy(s: BattleState, defId: string, pos: Vec2, hp?: number): Unit
   const uid = `t${s.nextEnemyUid++}`;
   const u: Unit = {
     uid, defId, kindId: defId, side: 'enemy', controller: 'ai', combat: def.combat,
-    pos: { ...pos }, hp: hp ?? def.maxHp, maxHp: def.maxHp, power: def.power, guard: def.guard,
+    pos: { ...pos }, hp: hp ?? def.maxHp, maxHp: def.maxHp, power: def.power, guard: def.guard, resist: def.resist, ignoresGuard: def.ignoresGuard,
     attack: def.attack, range: def.range, attackInterval: def.attackInterval, speed: def.speed,
     bowDamageCap: def.bowDamageCap, skillId: def.skillId,
     level: 1, xp: 0,
-    statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, tauntUntil: -1, persuasion: null,
+    statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
     goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
     windup: 0, pendingHit: null,
-    ai: { def: { kind: 'aggressive' }, mode: 'idle', targetUid: null, home: { ...pos }, spottedAt: null },
+    ai: { def: { kind: 'aggressive' }, mode: 'idle', alerted: false, targetUid: null, home: { ...pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
-    seenDefIds: [], lastHitBy: null, lastHitNeraiuchi: false, damagedBy: [],
+    seenDefIds: [], lastHitBy: null, damagedBy: [],
   };
   s.units.push(u);
   return u;
@@ -81,6 +85,29 @@ function advanceFine(s: BattleState, totalDt: number): void {
     remaining -= dt;
   }
 }
+
+describe('結界のダメージ', () => {
+  const hit = (attack: 'magic' | 'melee', ward: boolean): number => {
+    const s = fresh();
+    const roran = unitOf(s, 'roran');
+    roran.guard = 3;
+    roran.resist = 1;
+    if (ward) { roran.wardUntil = 100; roran.wardResist = 6; }
+    const src: HitSource = {
+      uid: 'x', defId: 'x', attack, pos: { x: 0, y: 0 },
+      neraiuchi: false, power: 12, bondBonus: 0, ignoresGuard: false,
+    };
+    return applyDamage(s, src, roran);
+  };
+
+  it('結界中の魔法の命中は 6 減る', () => {
+    expect(hit('magic', false) - hit('magic', true)).toBe(6);
+  });
+
+  it('結界中でも近接の命中は変わらない', () => {
+    expect(hit('melee', true)).toBe(hit('melee', false));
+  });
+});
 
 describe('攻撃の解決', () => {
   it('攻撃間隔ごとに 1 回ダメージが入る', () => {
@@ -145,7 +172,6 @@ describe('攻撃の解決', () => {
       type: 'bondSupport', targetUid: roran.uid, targetDefId: 'roran', supporterUids: [ines.uid],
       pos: roran.pos,
     });
-    expect(s.counters['bond:supports']).toBe(1);
   });
 
   it('イネスはたてもちに 1 しか通らない', () => {
@@ -222,7 +248,7 @@ describe('撃破と撤退', () => {
     engageAndAttack(s, 1.7);
     expect(e.retired).toBe(true);
     expect(s.events).toContainEqual({
-      type: 'unitDefeated', uid: e.uid, defId: 'narazumono', byUid: roran.uid, byDefId: 'roran', neraiuchi: false,
+      type: 'unitDefeated', uid: e.uid, defId: 'narazumono', byUid: roran.uid, byDefId: 'roran',
       pos: e.pos,
     });
     // とどめの一撃も hit イベントとして hitXp が入るので、撃破報酬に上乗せされる。
@@ -233,16 +259,6 @@ describe('撃破と撤退', () => {
     expect({ level: roran.level, xp: roran.xp }).toEqual(expected);
   });
 
-  it('ねらいうちで倒すと kill:neraiuchi が増える', () => {
-    const s = fresh();
-    const ines = unitOf(s, 'ines');
-    ines.pos = { x: 16, y: 16 };
-    spawnEnemy(s, 'narazumono', { x: 100, y: 16 }, 5);
-    step(s, [{ type: 'skill', uid: ines.uid }], 0.01);
-    advanceFine(s, 2.3);
-    expect(s.counters['kill:neraiuchi']).toBe(1);
-  });
-
   it('かけぬけるで倒すと unitDefeated イベントに byDefId が入り、けいけんちが はいる', () => {
     const s = fresh();
     const gau = unitOf(s, 'gau');
@@ -251,7 +267,7 @@ describe('撃破と撤退', () => {
     step(s, [{ type: 'skill', uid: gau.uid, dest: { x: 200, y: 16 } }], 0.01);
     expect(e.retired).toBe(true);
     expect(s.events).toContainEqual({
-      type: 'unitDefeated', uid: e.uid, defId: 'narazumono', byUid: gau.uid, byDefId: 'gau', neraiuchi: false,
+      type: 'unitDefeated', uid: e.uid, defId: 'narazumono', byUid: gau.uid, byDefId: 'gau',
       pos: e.pos,
     });
     // とどめの一撃も hit イベントとして hitXp が入るので、撃破報酬に上乗せされる。
@@ -272,8 +288,8 @@ describe('撃破と撤退', () => {
     expect(s.events).toContainEqual({
       type: 'unitFled', uid: e.uid, defId: 'garum', byUid: roran.uid, byDefId: 'roran',
     });
-    // 撃破報酬は入らないが、撤退までに当てた一撃ぶんの hitXp は入る
-    expect(roran.xp).toBe(s.reg.growth.hitXp);
+    // 撃破報酬は入らないが、撤退までに当てた一撃ぶんの hitXp と、ガルムの反撃を 1 回受けたぶんの damagedXp は入る
+    expect(roran.xp).toBe(s.reg.growth.hitXp + s.reg.growth.damagedXp);
   });
 
   it('味方は HP 0 でたいきゃくし、交戦が解除される', () => {

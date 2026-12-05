@@ -13,9 +13,11 @@ character-tactics で作業する際の指針。プロジェクトの詳細(構�
 ```bash
 npm install
 npm run dev     # 開発サーバ
-npm test        # ユニットテスト (Vitest)
+npm test        # ユニットテスト (Vitest)。ステージ全部を遊ばせる遅いテスト（*.slow.test.ts）は流さない（約 5 分）
+npm run test:full # 遅いテストも含めて全部（約 25 分。本番反映の CI が流す）
 npm run build   # 型チェック + 本番ビルド (out/play/character-tactics/)
-npm run balance # ステージの難易度を測る（ボットで全ステージを通し、勝率を表にする。40 シード、約 47 秒）
+npm run balance # ステージの難易度を測る（ボットで全ステージを通し、通しと育てた場合の勝率を表にする。40 シード、約 4 分）
+npm run unit-view # ユニットの絵をゲームの描画で描き、シートと画素で照らし合わせる（CHROME が要る。README「ユニットの絵を確かめる」）
 ```
 
 ## テスト方針
@@ -32,6 +34,12 @@ npm run balance # ステージの難易度を測る（ボットで全ステー�
 - `pixel-asset-forge/` の確認の道具は、依頼者が絵を1枚ずつ確かめなくて済むように作っている。道具で落ちたら、道具に従って絵を直して通す。直してよいか、道具の判定を変えてよいかを、途中で依頼者に聞かない
 - `pixel-asset-forge/ISSUES.md` に記録済みの原因で落ちたときは、絵を変えず、ISSUES.md に記録して、その記録を添えて完成品を見せる
 - 依頼者には、道具に従って直し終えた完成品を見せる。詳しくは `pixel-asset-forge/CLAUDE.md` の「確認の道具で落ちたら、道具に従って絵を直す」
+- `ground-tiles.json`（リポジトリ直下）は、ステージで歩けるタイル（`assets/stages/*.json` の凡例で `walkable: true` のタイル）の、`build/` からのパスの一覧。ステージに歩けるタイルを足したら、ここにも足す。`pixel-asset-forge/` で `.venv/bin/python tools/ground_check.py ../ground-tiles.json`（`../` は forge から見たリポジトリ直下）が、ユニットの輪郭の色がこれらのタイルの主な色から離れているかを見る（2026-11-29 依頼者）
+
+## イラストの道具
+
+- `illust-asset-forge/` の作業は `illust-asset-forge/CLAUDE.md` に従う（顔グラなどのイラストを Colab で生成する道具。forge のコピー）
+- エンジン・道具・画風・テンプレートを直したら、`illust-asset-forge/UPSTREAM.md` に 1 行足す
 
 ## ドキュメントの扱い
 

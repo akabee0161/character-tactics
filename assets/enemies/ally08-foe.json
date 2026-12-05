@@ -6,15 +6,18 @@
   "maxHp": 18,
   "power": 4,
   "guard": 2,
+  "resist": 5,
   "attack": "melee",
   "range": 24,
   "attackInterval": 1.6,
   "speed": 34,
+  "growth": { "maxHp": 1, "power": 0.3, "guard": 0.2, "resist": 0.3, "speed": 0 },
   "skillId": null,
   "color": "#5ab0b8",
   "sprites": {
     "role": "role-teki.png",
     "face": "ally08-face.png",
+    "faceSmall": "ally08-face-small.png",
     "map": {
       "sheet": "ally08-map.png",
       "frame": 32,

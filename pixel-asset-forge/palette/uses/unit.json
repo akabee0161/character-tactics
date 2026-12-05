@@ -17,17 +17,17 @@
   "skin_ruddy_hi": {
     "swatch": "skin_rose_hi",
     "kind": "skin",
-    "note": "赤みの肌・拳（ロラン・ガウ・敵）（明）"
+    "note": "赤みの肌・拳（敵）（明）"
   },
   "skin_ruddy_base": {
     "swatch": "skin_rose_base",
     "kind": "skin",
-    "note": "赤みの肌・拳（ロラン・ガウ・敵）（中）"
+    "note": "赤みの肌・拳（敵）（中）"
   },
   "skin_ruddy_shadow": {
     "swatch": "skin_rose_shadow",
     "kind": "skin",
-    "note": "赤みの肌・拳（ロラン・ガウ・敵）（暗）"
+    "note": "赤みの肌・拳（敵）（暗）"
   },
   "eyepatch": {
     "swatch": "outline",
@@ -99,21 +99,6 @@
     "kind": "cloth",
     "note": "茶色のズボン・靴"
   },
-  "hood_teal_hi": {
-    "swatch": "cloak_teal_hi",
-    "kind": "headgear",
-    "note": "ガウの頭巾の青緑の明"
-  },
-  "hood_hi": {
-    "swatch": "cloak_dark_hi",
-    "kind": "headgear",
-    "note": "ガウの頭巾（明）"
-  },
-  "hood_base": {
-    "swatch": "cloak_dark_base",
-    "kind": "headgear",
-    "note": "ガウの頭巾（中）"
-  },
   "hair_red_hi": {
     "swatch": "roof_hi",
     "kind": "hair",
@@ -133,11 +118,6 @@
     "swatch": "stone_hi",
     "kind": "cloth",
     "note": "ガウの白い襟"
-  },
-  "hood_shadow": {
-    "swatch": "cloak_dark_shadow",
-    "kind": "headgear",
-    "note": "ガウの頭巾（暗）"
   },
   "helmet_plume_hi": {
     "swatch": "carpet_hi",
@@ -199,20 +179,85 @@
     "kind": "ornament",
     "note": "長い髪 C の結び目"
   },
+  "skin_pale_hi": {
+    "swatch": "pale_hi",
+    "kind": "skin",
+    "note": "白い肌・拳（仲間・主人公・ボルグ、顔に合わせた肌）（明）"
+  },
+  "skin_pale_base": {
+    "swatch": "pale_base",
+    "kind": "skin",
+    "note": "白い肌・拳（仲間・主人公・ボルグ、顔に合わせた肌）（中）"
+  },
+  "skin_pale_shadow": {
+    "swatch": "pale_shadow",
+    "kind": "skin",
+    "note": "白い肌・拳（仲間・主人公・ボルグ、顔に合わせた肌）（暗）"
+  },
+  "skin_pale_deep": {
+    "swatch": "pale_deep",
+    "kind": "skin",
+    "note": "白い肌・拳（ロランの首の行）（濃）"
+  },
+  "staff_gold_hi": {
+    "swatch": "scepter_gold_hi",
+    "kind": "weapon",
+    "note": "セラの杖の金の飾り（明）"
+  },
+  "staff_gold_base": {
+    "swatch": "scepter_gold_base",
+    "kind": "weapon",
+    "note": "セラの杖の金の飾り（中）"
+  },
+  "staff_gold_shadow": {
+    "swatch": "scepter_gold_shadow",
+    "kind": "weapon",
+    "note": "セラの杖の金の飾り（暗）"
+  },
+  "staff_ruby_hi": {
+    "swatch": "scepter_ruby_hi",
+    "kind": "weapon",
+    "note": "セラの杖のルビー（明）"
+  },
+  "staff_ruby_base": {
+    "swatch": "scepter_ruby_base",
+    "kind": "weapon",
+    "note": "セラの杖のルビー（中）"
+  },
+  "staff_blue_base": {
+    "swatch": "scepter_blue_base",
+    "kind": "weapon",
+    "note": "セラの杖の青い柄（中）"
+  },
+  "staff_blue_shadow": {
+    "swatch": "scepter_blue_shadow",
+    "kind": "weapon",
+    "note": "セラの杖の青い柄（暗）"
+  },
+  "staff_linen_base": {
+    "swatch": "scepter_linen_base",
+    "kind": "weapon",
+    "note": "セラの杖の白い布（中）"
+  },
+  "staff_linen_shadow": {
+    "swatch": "scepter_linen_shadow",
+    "kind": "weapon",
+    "note": "セラの杖の白い布（暗）"
+  },
   "skin_fair_hi": {
     "swatch": "skin_hi",
     "kind": "skin",
-    "note": "明るい肌・拳（イネス・素体・女性の素体）（明）"
+    "note": "明るい肌・拳（素体・女性の素体・ガルム（芯と拳））（明）"
   },
   "skin_fair_base": {
     "swatch": "skin_base",
     "kind": "skin",
-    "note": "明るい肌・拳（イネス・素体・女性の素体）（中）"
+    "note": "明るい肌・拳（素体・女性の素体・ガルム（芯と拳））（中）"
   },
   "skin_fair_shadow": {
     "swatch": "skin_shadow",
     "kind": "skin",
-    "note": "明るい肌・拳（イネス・素体・女性の素体）（暗）"
+    "note": "明るい肌・拳（素体・女性の素体・ガルム（芯と拳））（暗）"
   },
   "clothes_blue_hi": {
     "swatch": "cloth_hi",
@@ -228,36 +273,6 @@
     "swatch": "cloth_shadow",
     "kind": "cloth",
     "note": "青い服（素体）（暗）"
-  },
-  "hair_violet_hi": {
-    "swatch": "orchid_hi",
-    "kind": "hair",
-    "note": "イネスの紫の髪（明）"
-  },
-  "hair_violet_base": {
-    "swatch": "orchid_base",
-    "kind": "hair",
-    "note": "イネスの紫の髪（中）"
-  },
-  "hair_violet_shadow": {
-    "swatch": "orchid_shadow",
-    "kind": "hair",
-    "note": "イネスの紫の髪（暗）"
-  },
-  "earring_base": {
-    "swatch": "flame_base",
-    "kind": "ornament",
-    "note": "イネスのピアス（中）"
-  },
-  "earring_deep": {
-    "swatch": "flame_deep",
-    "kind": "ornament",
-    "note": "イネスのピアス（濃）"
-  },
-  "hair_violet_dark": {
-    "swatch": "orchid_dark",
-    "kind": "hair",
-    "note": "イネスの紫の髪（最暗）"
   },
   "clothes_gold_hi": {
     "swatch": "metal_hi",
@@ -282,7 +297,7 @@
   "skin_ruddy_deep": {
     "swatch": "skin_rose_deep",
     "kind": "skin",
-    "note": "赤みの肌・拳（ロラン・ガウ・敵）（濃）"
+    "note": "赤みの肌・拳（敵）（濃）"
   },
   "fletching": {
     "swatch": "water_base",
@@ -369,65 +384,35 @@
     "kind": "weapon",
     "note": "ミストの杖の先の玉"
   },
-  "armor_blue_hi": {
-    "swatch": "cloak_dark_hi",
-    "kind": "cloth",
-    "note": "ガルムの鎧の青い側（明）"
-  },
-  "armor_blue_base": {
-    "swatch": "cloak_dark_base",
-    "kind": "cloth",
-    "note": "ガルムの鎧の青い側（中）"
-  },
-  "armor_blue_shadow": {
-    "swatch": "cloak_dark_shadow",
-    "kind": "cloth",
-    "note": "ガルムの鎧の青い側（暗）"
-  },
-  "armor_rose_hi": {
-    "swatch": "skin_rose_shadow",
-    "kind": "cloth",
-    "note": "ガルムの鎧の赤い側（明）"
-  },
-  "armor_rose_base": {
-    "swatch": "skin_rose_deep",
-    "kind": "cloth",
-    "note": "ガルムの鎧の赤い側（中）"
-  },
-  "armor_rose_shadow": {
-    "swatch": "rose_dark",
-    "kind": "cloth",
-    "note": "ガルムの鎧の赤い側（暗）"
-  },
-  "helm_blue_hi": {
-    "swatch": "cloak_dark_hi",
+  "helm_steel_hi": {
+    "swatch": "gunmetal_hi",
     "kind": "headgear",
-    "note": "ガルムの兜の青い側（明）"
+    "note": "ガルムの兜の黒に近い鋼（明）"
   },
-  "helm_blue_base": {
-    "swatch": "cloak_dark_base",
+  "helm_steel_base": {
+    "swatch": "gunmetal_base",
     "kind": "headgear",
-    "note": "ガルムの兜の青い側（中）"
+    "note": "ガルムの兜の黒に近い鋼（中）"
   },
-  "helm_blue_shadow": {
-    "swatch": "cloak_dark_shadow",
+  "helm_steel_shadow": {
+    "swatch": "gunmetal_shadow",
     "kind": "headgear",
-    "note": "ガルムの兜の青い側（暗）"
+    "note": "ガルムの兜の黒に近い鋼（暗）"
   },
-  "helm_rose_hi": {
-    "swatch": "skin_rose_shadow",
+  "helm_red_hi": {
+    "swatch": "vermilion_hi",
     "kind": "headgear",
-    "note": "ガルムの兜の赤い側（明）"
+    "note": "ガルムの兜の赤い筋（明）"
   },
-  "helm_rose_base": {
-    "swatch": "skin_rose_deep",
+  "helm_red_base": {
+    "swatch": "vermilion_base",
     "kind": "headgear",
-    "note": "ガルムの兜の赤い側（中）"
+    "note": "ガルムの兜の赤い筋（中）"
   },
-  "helm_rose_shadow": {
-    "swatch": "rose_dark",
+  "helm_red_shadow": {
+    "swatch": "vermilion_shadow",
     "kind": "headgear",
-    "note": "ガルムの兜の赤い側（暗）"
+    "note": "ガルムの兜の赤い筋（暗）"
   },
   "shield_steel_hi": {
     "swatch": "stone_base",
@@ -445,8 +430,968 @@
     "note": "ガルムの盾の鋼（暗）"
   },
   "shield_emblem": {
-    "swatch": "skin_rose_deep",
+    "swatch": "vermilion_base",
     "kind": "shield",
-    "note": "ガルムの盾の紋（赤紫）"
+    "note": "ガルムの盾の紋（兜の赤と同じ色）"
+  },
+  "hair_auburn_hi": {
+    "swatch": "auburn_hi",
+    "kind": "hair",
+    "note": "ボルグの赤茶の髪・髭（明）"
+  },
+  "hair_auburn_base": {
+    "swatch": "auburn_base",
+    "kind": "hair",
+    "note": "ボルグの赤茶の髪・髭（中）"
+  },
+  "hair_auburn_shadow": {
+    "swatch": "auburn_shadow",
+    "kind": "hair",
+    "note": "ボルグの赤茶の髪・髭（暗）"
+  },
+  "armor_grey_hi": {
+    "swatch": "plate_hi",
+    "kind": "cloth",
+    "note": "ボルグの灰色の鎧（明）"
+  },
+  "armor_grey_base": {
+    "swatch": "plate_base",
+    "kind": "cloth",
+    "note": "ボルグの灰色の鎧（中）"
+  },
+  "armor_grey_shadow": {
+    "swatch": "plate_shadow",
+    "kind": "cloth",
+    "note": "ボルグの灰色の鎧（暗）"
+  },
+  "shield_plate_hi": {
+    "swatch": "plate_hi",
+    "kind": "shield",
+    "note": "ボルグの盾の面の灰（明）"
+  },
+  "shield_plate_base": {
+    "swatch": "plate_base",
+    "kind": "shield",
+    "note": "ボルグの盾の面の灰（中）"
+  },
+  "shield_plate_shadow": {
+    "swatch": "plate_shadow",
+    "kind": "shield",
+    "note": "ボルグの盾の面の灰（暗）"
+  },
+  "armor_gold_hi": {
+    "swatch": "metal_hi",
+    "kind": "cloth",
+    "note": "ボルグの鎧の金の縁（明）"
+  },
+  "armor_gold_base": {
+    "swatch": "metal_base",
+    "kind": "cloth",
+    "note": "ボルグの鎧の金の縁（中）"
+  },
+  "armor_gold_shadow": {
+    "swatch": "metal_shadow",
+    "kind": "cloth",
+    "note": "ボルグの鎧の金の縁（暗）"
+  },
+  "hair_tawny_hi": {
+    "swatch": "tawny_hi",
+    "kind": "hair",
+    "note": "リュカの髪（明）"
+  },
+  "hair_tawny_base": {
+    "swatch": "tawny_base",
+    "kind": "hair",
+    "note": "リュカの髪（中）"
+  },
+  "hair_tawny_shadow": {
+    "swatch": "tawny_shadow",
+    "kind": "hair",
+    "note": "リュカの髪（暗）"
+  },
+  "jacket_scarlet_hi": {
+    "swatch": "scarlet_hi",
+    "kind": "cloth",
+    "note": "リュカの上着（明）"
+  },
+  "jacket_scarlet_base": {
+    "swatch": "scarlet_base",
+    "kind": "cloth",
+    "note": "リュカの上着（中）"
+  },
+  "jacket_scarlet_shadow": {
+    "swatch": "scarlet_shadow",
+    "kind": "cloth",
+    "note": "リュカの上着（暗）"
+  },
+  "armor_dove_hi": {
+    "swatch": "dove_hi",
+    "kind": "cloth",
+    "note": "リュカの胸当て（明）"
+  },
+  "armor_dove_base": {
+    "swatch": "dove_base",
+    "kind": "cloth",
+    "note": "リュカの胸当て（中）"
+  },
+  "armor_dove_shadow": {
+    "swatch": "dove_shadow",
+    "kind": "cloth",
+    "note": "リュカの胸当て（暗）"
+  },
+  "shoulder_saddle_base": {
+    "swatch": "saddle_base",
+    "kind": "cloth",
+    "note": "リュカの肩当て（中）"
+  },
+  "shoulder_saddle_shadow": {
+    "swatch": "saddle_shadow",
+    "kind": "cloth",
+    "note": "リュカの肩当て（暗）"
+  },
+  "trousers_beige_hi": {
+    "swatch": "beige_hi",
+    "kind": "cloth",
+    "note": "リュカのズボン（明）"
+  },
+  "trousers_beige_base": {
+    "swatch": "beige_base",
+    "kind": "cloth",
+    "note": "リュカのズボン（中）"
+  },
+  "trousers_beige_shadow": {
+    "swatch": "beige_shadow",
+    "kind": "cloth",
+    "note": "リュカのズボン（暗）"
+  },
+  "spear_crimson_base": {
+    "swatch": "crimson_base",
+    "kind": "weapon",
+    "note": "リュカの槍の柄（中）"
+  },
+  "spear_crimson_shadow": {
+    "swatch": "crimson_shadow",
+    "kind": "weapon",
+    "note": "リュカの槍の柄（暗）"
+  },
+  "spear_coral_hi": {
+    "swatch": "coral_hi",
+    "kind": "blade",
+    "note": "リュカの槍の穂先（明）"
+  },
+  "spear_coral_base": {
+    "swatch": "coral_base",
+    "kind": "blade",
+    "note": "リュカの槍の穂先（中）"
+  },
+  "hair_orange_hi": {
+    "swatch": "orange_hi",
+    "kind": "hair",
+    "note": "ミラの髪（明）"
+  },
+  "hair_orange_base": {
+    "swatch": "orange_base",
+    "kind": "hair",
+    "note": "ミラの髪（中）"
+  },
+  "hair_orange_shadow": {
+    "swatch": "orange_shadow",
+    "kind": "hair",
+    "note": "ミラの髪（暗）"
+  },
+  "armor_amber_hi": {
+    "swatch": "amber_hi",
+    "kind": "cloth",
+    "note": "ミラの鎧（明）"
+  },
+  "armor_amber_base": {
+    "swatch": "amber_base",
+    "kind": "cloth",
+    "note": "ミラの鎧（中）"
+  },
+  "armor_amber_shadow": {
+    "swatch": "amber_shadow",
+    "kind": "cloth",
+    "note": "ミラの鎧（暗）"
+  },
+  "spear_umber_base": {
+    "swatch": "umber_base",
+    "kind": "weapon",
+    "note": "ミラの槍の柄（中）"
+  },
+  "spear_umber_shadow": {
+    "swatch": "umber_shadow",
+    "kind": "weapon",
+    "note": "ミラの槍の柄（暗）"
+  },
+  "spear_gold_hi": {
+    "swatch": "metal_hi",
+    "kind": "blade",
+    "note": "ミラの槍の穂先の金（明）"
+  },
+  "spear_gold_base": {
+    "swatch": "metal_base",
+    "kind": "blade",
+    "note": "ミラの槍の穂先の金（中）"
+  },
+  "hair_hazel_hi": {
+    "swatch": "hazel_hi",
+    "kind": "hair",
+    "note": "バルド（ally09）の髪と髭（明）"
+  },
+  "vest_leather_hi": {
+    "swatch": "leather_hi",
+    "kind": "cloth",
+    "note": "バルド（ally09）のベスト（明）"
+  },
+  "shirt_linen_hi": {
+    "swatch": "linen_hi",
+    "kind": "cloth",
+    "note": "バルド（ally09）のシャツ（明）"
+  },
+  "trousers_bark_hi": {
+    "swatch": "bark_hi",
+    "kind": "cloth",
+    "note": "バルド（ally09）のズボン（明）"
+  },
+  "hair_hazel_base": {
+    "swatch": "hazel_base",
+    "kind": "hair",
+    "note": "バルド（ally09）の髪と髭（中）"
+  },
+  "vest_leather_base": {
+    "swatch": "leather_base",
+    "kind": "cloth",
+    "note": "バルド（ally09）のベスト（中）"
+  },
+  "shirt_linen_base": {
+    "swatch": "linen_base",
+    "kind": "cloth",
+    "note": "バルド（ally09）のシャツ（中）"
+  },
+  "trousers_bark_base": {
+    "swatch": "bark_base",
+    "kind": "cloth",
+    "note": "バルド（ally09）のズボン（中）"
+  },
+  "hair_hazel_shadow": {
+    "swatch": "hazel_shadow",
+    "kind": "hair",
+    "note": "バルド（ally09）の髪と髭（暗）"
+  },
+  "vest_leather_shadow": {
+    "swatch": "leather_shadow",
+    "kind": "cloth",
+    "note": "バルド（ally09）のベスト（暗）"
+  },
+  "shirt_linen_shadow": {
+    "swatch": "linen_shadow",
+    "kind": "cloth",
+    "note": "バルド（ally09）のシャツ（暗）"
+  },
+  "trousers_bark_shadow": {
+    "swatch": "bark_shadow",
+    "kind": "cloth",
+    "note": "バルド（ally09）のズボン（暗）"
+  },
+  "axe_walnut_base": {
+    "swatch": "walnut_base",
+    "kind": "weapon",
+    "note": "バルド（ally09）の斧の柄（中）"
+  },
+  "axe_walnut_shadow": {
+    "swatch": "walnut_shadow",
+    "kind": "weapon",
+    "note": "バルド（ally09）の斧の柄（暗）"
+  },
+  "axe_forge_hi": {
+    "swatch": "forge_hi",
+    "kind": "blade",
+    "note": "バルド（ally09）の斧の刃の縁（明）"
+  },
+  "axe_forge_base": {
+    "swatch": "forge_base",
+    "kind": "blade",
+    "note": "バルド（ally09）の斧の頭（中）"
+  },
+  "hair_ember_hi": {
+    "swatch": "ember_hi",
+    "kind": "hair",
+    "note": "オルト（ally13）の髪（明）"
+  },
+  "suit_tangerine_hi": {
+    "swatch": "tangerine_hi",
+    "kind": "cloth",
+    "note": "オルト（ally13）のつなぎの服（明）"
+  },
+  "pauldron_slate_hi": {
+    "swatch": "pauldron_hi",
+    "kind": "cloth",
+    "note": "オルト（ally13）の肩当てと襟（明）"
+  },
+  "harness_brown_hi": {
+    "swatch": "harness_hi",
+    "kind": "cloth",
+    "note": "オルト（ally13）の革のバンド（明）"
+  },
+  "hair_ember_base": {
+    "swatch": "ember_base",
+    "kind": "hair",
+    "note": "オルト（ally13）の髪（中）"
+  },
+  "suit_tangerine_base": {
+    "swatch": "tangerine_base",
+    "kind": "cloth",
+    "note": "オルト（ally13）のつなぎの服（中）"
+  },
+  "pauldron_slate_base": {
+    "swatch": "pauldron_base",
+    "kind": "cloth",
+    "note": "オルト（ally13）の肩当てと襟（中）"
+  },
+  "harness_brown_base": {
+    "swatch": "harness_base",
+    "kind": "cloth",
+    "note": "オルト（ally13）の革のバンド（中）"
+  },
+  "hair_ember_shadow": {
+    "swatch": "ember_shadow",
+    "kind": "hair",
+    "note": "オルト（ally13）の髪（暗）"
+  },
+  "suit_tangerine_shadow": {
+    "swatch": "tangerine_shadow",
+    "kind": "cloth",
+    "note": "オルト（ally13）のつなぎの服（暗）"
+  },
+  "pauldron_slate_shadow": {
+    "swatch": "pauldron_shadow",
+    "kind": "cloth",
+    "note": "オルト（ally13）の肩当てと襟（暗）"
+  },
+  "harness_brown_shadow": {
+    "swatch": "harness_shadow",
+    "kind": "cloth",
+    "note": "オルト（ally13）の革のバンド（暗）"
+  },
+  "boots_greaves_base": {
+    "swatch": "greaves_dark_base",
+    "kind": "cloth",
+    "note": "オルト（ally13）の脛当てと靴（中）"
+  },
+  "axe_ironwood_base": {
+    "swatch": "ironwood_base",
+    "kind": "weapon",
+    "note": "オルト（ally13）の斧の柄（中）"
+  },
+  "axe_ironwood_shadow": {
+    "swatch": "ironwood_shadow",
+    "kind": "weapon",
+    "note": "オルト（ally13）の斧の柄（暗）"
+  },
+  "axe_cleaver_hi": {
+    "swatch": "cleaver_hi",
+    "kind": "blade",
+    "note": "オルト（ally13）の斧の刃の縁（明）"
+  },
+  "axe_cleaver_base": {
+    "swatch": "cleaver_base",
+    "kind": "blade",
+    "note": "オルト（ally13）の斧の頭（中）"
+  },
+  "hair_brunette_hi": {
+    "swatch": "brunette_hi",
+    "kind": "hair",
+    "note": "ユナの髪とポニーテール（明）"
+  },
+  "hair_brunette_base": {
+    "swatch": "brunette_base",
+    "kind": "hair",
+    "note": "ユナの髪とポニーテール（中）"
+  },
+  "hair_brunette_shadow": {
+    "swatch": "brunette_shadow",
+    "kind": "hair",
+    "note": "ユナの髪とポニーテール（暗）"
+  },
+  "bandana_moss_hi": {
+    "swatch": "moss_hi",
+    "kind": "headgear",
+    "note": "ユナの頭巾（明）"
+  },
+  "bandana_moss_base": {
+    "swatch": "moss_base",
+    "kind": "headgear",
+    "note": "ユナの頭巾（中）"
+  },
+  "bandana_moss_shadow": {
+    "swatch": "moss_shadow",
+    "kind": "headgear",
+    "note": "ユナの頭巾（暗）"
+  },
+  "cloak_pine_hi": {
+    "swatch": "pine_hi",
+    "kind": "cloth",
+    "note": "ユナの外套と服（明）"
+  },
+  "cloak_pine_base": {
+    "swatch": "pine_base",
+    "kind": "cloth",
+    "note": "ユナの外套と服（中）"
+  },
+  "cloak_pine_shadow": {
+    "swatch": "pine_shadow",
+    "kind": "cloth",
+    "note": "ユナの外套と服（暗）"
+  },
+  "boots_moss_base": {
+    "swatch": "moss_base",
+    "kind": "cloth",
+    "note": "ユナの靴（全身絵の緑の靴）"
+  },
+  "strap_leather_hi": {
+    "swatch": "leather_hi",
+    "kind": "ornament",
+    "note": "ユナの革の紐とベルト（明）"
+  },
+  "strap_leather_base": {
+    "swatch": "leather_base",
+    "kind": "ornament",
+    "note": "ユナの革の紐とベルト（中）"
+  },
+  "strap_leather_shadow": {
+    "swatch": "leather_shadow",
+    "kind": "ornament",
+    "note": "ユナの革の紐とベルト（暗）"
+  },
+  "hair_lilac_hi": {
+    "swatch": "lilac_hi",
+    "kind": "hair",
+    "note": "セラの髪（明）"
+  },
+  "hair_lilac_base": {
+    "swatch": "lilac_base",
+    "kind": "hair",
+    "note": "セラの髪（中）"
+  },
+  "hair_lilac_shadow": {
+    "swatch": "lilac_shadow",
+    "kind": "hair",
+    "note": "セラの髪（暗）"
+  },
+  "hood_violet_hi": {
+    "swatch": "violet_hi",
+    "kind": "headgear",
+    "note": "セラのフード（明）"
+  },
+  "hood_violet_base": {
+    "swatch": "violet_base",
+    "kind": "headgear",
+    "note": "セラのフード（中）"
+  },
+  "hood_violet_shadow": {
+    "swatch": "violet_shadow",
+    "kind": "headgear",
+    "note": "セラのフード（暗）"
+  },
+  "cape_violet_hi": {
+    "swatch": "violet_hi",
+    "kind": "cloth",
+    "note": "セラの外套（明）"
+  },
+  "cape_violet_base": {
+    "swatch": "violet_base",
+    "kind": "cloth",
+    "note": "セラの外套（中）"
+  },
+  "cape_violet_shadow": {
+    "swatch": "violet_shadow",
+    "kind": "cloth",
+    "note": "セラの外套（暗）"
+  },
+  "robe_periwinkle_hi": {
+    "swatch": "periwinkle_hi",
+    "kind": "cloth",
+    "note": "セラのローブと服（明）"
+  },
+  "robe_periwinkle_base": {
+    "swatch": "periwinkle_base",
+    "kind": "cloth",
+    "note": "セラのローブと服（中）"
+  },
+  "robe_periwinkle_shadow": {
+    "swatch": "periwinkle_shadow",
+    "kind": "cloth",
+    "note": "セラのローブと服（暗）"
+  },
+  "hood_lace_base": {
+    "swatch": "lace_base",
+    "kind": "headgear",
+    "note": "セラのフードのレースの縁"
+  },
+  "cape_lace_base": {
+    "swatch": "lace_base",
+    "kind": "ornament",
+    "note": "セラの外套の裾のレース"
+  },
+  "trim_gold_base": {
+    "swatch": "metal_base",
+    "kind": "ornament",
+    "note": "セラの外套の留め金（金）"
+  },
+  "sandal_linen_base": {
+    "swatch": "linen_base",
+    "kind": "cloth",
+    "note": "セラのサンダル（全身絵の白い足元）"
+  },
+  "hair_lagoon_hi": {
+    "swatch": "lagoon_hi",
+    "kind": "hair",
+    "note": "ノエルの髪（明）"
+  },
+  "hair_lagoon_base": {
+    "swatch": "lagoon_base",
+    "kind": "hair",
+    "note": "ノエルの髪（中）"
+  },
+  "hair_lagoon_shadow": {
+    "swatch": "lagoon_shadow",
+    "kind": "hair",
+    "note": "ノエルの髪（暗）"
+  },
+  "dress_turquoise_hi": {
+    "swatch": "turquoise_hi",
+    "kind": "cloth",
+    "note": "ノエルのワンピース（明）"
+  },
+  "dress_turquoise_base": {
+    "swatch": "turquoise_base",
+    "kind": "cloth",
+    "note": "ノエルのワンピース（中）"
+  },
+  "dress_turquoise_shadow": {
+    "swatch": "turquoise_shadow",
+    "kind": "cloth",
+    "note": "ノエルのワンピース（暗）"
+  },
+  "shoes_turquoise_base": {
+    "swatch": "turquoise_shadow",
+    "kind": "cloth",
+    "note": "ノエルの靴"
+  },
+  "flag_aqua_hi": {
+    "swatch": "aqua_hi",
+    "kind": "cloth",
+    "note": "ノエルの旗の布（明）"
+  },
+  "flag_aqua_base": {
+    "swatch": "aqua_base",
+    "kind": "cloth",
+    "note": "ノエルの旗の布（中）"
+  },
+  "flag_aqua_shadow": {
+    "swatch": "aqua_shadow",
+    "kind": "cloth",
+    "note": "ノエルの旗の布（暗）"
+  },
+  "ribbon_poppy_base": {
+    "swatch": "ribbon_base",
+    "kind": "ornament",
+    "note": "ノエルの胸のリボンとツインテールの髪留め（中）"
+  },
+  "ribbon_poppy_shadow": {
+    "swatch": "ribbon_shadow",
+    "kind": "ornament",
+    "note": "ノエルの胸のリボンとツインテールの髪留め（暗）"
+  },
+  "socks_linen_base": {
+    "swatch": "linen_base",
+    "kind": "cloth",
+    "note": "ノエルの白い靴下"
+  },
+  "flagpole_birch_base": {
+    "swatch": "birch_base",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒（中）"
+  },
+  "flagpole_birch_shadow": {
+    "swatch": "birch_shadow",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒（暗）"
+  },
+  "flagpole_gold_hi": {
+    "swatch": "metal_hi",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒の先の飾り（明）"
+  },
+  "flagpole_gold_base": {
+    "swatch": "metal_base",
+    "kind": "weapon",
+    "note": "ノエルの旗の棒の先の飾り（中）"
+  },
+  "trim_lace_base": {
+    "swatch": "lace_base",
+    "kind": "ornament",
+    "note": "ノエルの襟と帯の白いフリル（装飾品。体の上に置き、輪郭を持たない）"
+  },
+  "hair_frost_hi": {
+    "swatch": "frost_hi",
+    "kind": "hair",
+    "note": "ピコの髪（明）"
+  },
+  "hair_frost_base": {
+    "swatch": "frost_base",
+    "kind": "hair",
+    "note": "ピコの髪（中）"
+  },
+  "hair_frost_shadow": {
+    "swatch": "frost_shadow",
+    "kind": "hair",
+    "note": "ピコの髪（暗）"
+  },
+  "jacket_cobalt_hi": {
+    "swatch": "cobalt_hi",
+    "kind": "cloth",
+    "note": "ピコの上着（明）"
+  },
+  "jacket_cobalt_base": {
+    "swatch": "cobalt_base",
+    "kind": "cloth",
+    "note": "ピコの上着（中）"
+  },
+  "jacket_cobalt_shadow": {
+    "swatch": "cobalt_shadow",
+    "kind": "cloth",
+    "note": "ピコの上着（暗）"
+  },
+  "shorts_indigo_base": {
+    "swatch": "indigo_base",
+    "kind": "cloth",
+    "note": "ピコの半ズボン（中）"
+  },
+  "shorts_indigo_shadow": {
+    "swatch": "indigo_shadow",
+    "kind": "cloth",
+    "note": "ピコの半ズボン（暗）"
+  },
+  "shoes_navy_base": {
+    "swatch": "navy_base",
+    "kind": "cloth",
+    "note": "ピコの靴"
+  },
+  "wing_plume_white": {
+    "swatch": "plume_white",
+    "kind": "cloth",
+    "note": "ピコの翼の内側の白（種類 cloth。翼は服の部品と同じ扱い。依頼者 2026-11-25）"
+  },
+  "wing_plume_hi": {
+    "swatch": "plume_hi",
+    "kind": "cloth",
+    "note": "ピコの翼（明）"
+  },
+  "wing_plume_base": {
+    "swatch": "plume_base",
+    "kind": "cloth",
+    "note": "ピコの翼（中）"
+  },
+  "wing_plume_shadow": {
+    "swatch": "plume_shadow",
+    "kind": "cloth",
+    "note": "ピコの翼（暗）"
+  },
+  "collar_sand_base": {
+    "swatch": "ecru_base",
+    "kind": "ornament",
+    "note": "ピコの大きな襟（装飾品。体の上に置き輪郭を持たない）"
+  },
+  "collar_sand_shadow": {
+    "swatch": "ecru_shadow",
+    "kind": "ornament",
+    "note": "ピコの襟の影と帯"
+  },
+  "toggle_gold_base": {
+    "swatch": "metal_base",
+    "kind": "ornament",
+    "note": "ピコの襟の留め具（金）"
+  },
+  "armor_steel_hi": {
+    "swatch": "steelblue_hi",
+    "kind": "cloth",
+    "note": "ally14 の鎧の青（明）"
+  },
+  "armor_steel_base": {
+    "swatch": "steelblue_base",
+    "kind": "cloth",
+    "note": "ally14 の鎧の青（中）"
+  },
+  "armor_steel_shadow": {
+    "swatch": "steelblue_shadow",
+    "kind": "cloth",
+    "note": "ally14 の鎧の青（暗）"
+  },
+  "shield_blue_hi": {
+    "swatch": "steelblue_hi",
+    "kind": "shield",
+    "note": "ally14 の盾の面の青（明）"
+  },
+  "shield_blue_base": {
+    "swatch": "steelblue_base",
+    "kind": "shield",
+    "note": "ally14 の盾の面の青（中）"
+  },
+  "shield_blue_shadow": {
+    "swatch": "steelblue_shadow",
+    "kind": "shield",
+    "note": "ally14 の盾の面の青（暗）"
+  },
+  "hair_ink_hi": {
+    "swatch": "ink_hi",
+    "kind": "hair",
+    "note": "ally14 の髪と髭の黒（明）"
+  },
+  "hair_ink_base": {
+    "swatch": "ink_base",
+    "kind": "hair",
+    "note": "ally14 の髪と髭の黒（中）"
+  },
+  "hair_ink_shadow": {
+    "swatch": "ink_shadow",
+    "kind": "hair",
+    "note": "ally14 の髪と髭の黒（暗）"
+  },
+  "hair_blond_hi": {
+    "swatch": "blond_hi",
+    "kind": "hair",
+    "note": "ally10 の髪（明）"
+  },
+  "hair_blond_base": {
+    "swatch": "blond_base",
+    "kind": "hair",
+    "note": "ally10 の髪（中）"
+  },
+  "hair_blond_shadow": {
+    "swatch": "blond_shadow",
+    "kind": "hair",
+    "note": "ally10 の髪（暗）"
+  },
+  "robe_chalk_hi": {
+    "swatch": "chalk_hi",
+    "kind": "cloth",
+    "note": "ally10 の法衣と外套の白（明）"
+  },
+  "robe_chalk_base": {
+    "swatch": "chalk_base",
+    "kind": "cloth",
+    "note": "ally10 の法衣と外套の白（中）"
+  },
+  "robe_chalk_shadow": {
+    "swatch": "chalk_shadow",
+    "kind": "cloth",
+    "note": "ally10 の法衣と外套の白（暗）"
+  },
+  "trim_saffron_hi": {
+    "swatch": "saffron_hi",
+    "kind": "cloth",
+    "note": "ally10 の黄の縁（明）"
+  },
+  "trim_saffron_base": {
+    "swatch": "saffron_base",
+    "kind": "cloth",
+    "note": "ally10 の黄の縁（中）"
+  },
+  "trim_saffron_shadow": {
+    "swatch": "saffron_shadow",
+    "kind": "cloth",
+    "note": "ally10 の黄の縁（暗）"
+  },
+  "shield_gold_hi": {
+    "swatch": "goldface_hi",
+    "kind": "shield",
+    "note": "ally10 の盾の面の金（明）"
+  },
+  "shield_gold_base": {
+    "swatch": "goldface_base",
+    "kind": "shield",
+    "note": "ally10 の盾の面の金（中）"
+  },
+  "shield_gold_shadow": {
+    "swatch": "goldface_shadow",
+    "kind": "shield",
+    "note": "ally10 の盾の面の金（暗）"
+  },
+  "shield_sand_hi": {
+    "swatch": "sand_hi",
+    "kind": "shield",
+    "note": "ally10 の盾の縁の砂色（明）"
+  },
+  "shield_sand_base": {
+    "swatch": "sand_base",
+    "kind": "shield",
+    "note": "ally10 の盾の縁の砂色（中）"
+  },
+  "shield_sand_shadow": {
+    "swatch": "sand_shadow",
+    "kind": "shield",
+    "note": "ally10 の盾の縁の砂色（暗）"
+  },
+  "shield_cross": {
+    "swatch": "chalk_hi",
+    "kind": "shield",
+    "note": "ally10 の盾の白い十字"
+  },
+  "bandana_carmine_hi": {
+    "swatch": "carmine_hi",
+    "kind": "headgear",
+    "note": "イネスの赤い頭巾（明）"
+  },
+  "bandana_carmine_base": {
+    "swatch": "carmine_base",
+    "kind": "headgear",
+    "note": "イネスの赤い頭巾（中）"
+  },
+  "bandana_carmine_shadow": {
+    "swatch": "carmine_shadow",
+    "kind": "headgear",
+    "note": "イネスの赤い頭巾（暗）"
+  },
+  "hair_blush_hi": {
+    "swatch": "blush_hi",
+    "kind": "hair",
+    "note": "イネスの淡いピンクの髪（明）"
+  },
+  "quiver_cocoa_hi": {
+    "swatch": "cocoa_hi",
+    "kind": "cloth",
+    "note": "イネスの矢筒（明）"
+  },
+  "hair_blush_base": {
+    "swatch": "blush_base",
+    "kind": "hair",
+    "note": "イネスの淡いピンクの髪（中）"
+  },
+  "quiver_cocoa_base": {
+    "swatch": "cocoa_base",
+    "kind": "cloth",
+    "note": "イネスの矢筒（中）"
+  },
+  "hair_blush_shadow": {
+    "swatch": "blush_shadow",
+    "kind": "hair",
+    "note": "イネスの淡いピンクの髪（暗）"
+  },
+  "quiver_cocoa_shadow": {
+    "swatch": "cocoa_shadow",
+    "kind": "cloth",
+    "note": "イネスの矢筒（暗）"
+  },
+  "muffler_carmine_hi": {
+    "swatch": "carmine_hi",
+    "kind": "ornament",
+    "note": "イネスの襟巻き（明）"
+  },
+  "muffler_carmine_base": {
+    "swatch": "carmine_base",
+    "kind": "ornament",
+    "note": "イネスの襟巻き（中）"
+  },
+  "muffler_carmine_shadow": {
+    "swatch": "carmine_shadow",
+    "kind": "ornament",
+    "note": "イネスの襟巻き（暗）"
+  },
+  "strap_cocoa_base": {
+    "swatch": "cocoa_base",
+    "kind": "ornament",
+    "note": "イネスの矢筒の肩掛けの紐（中）"
+  },
+  "strap_cocoa_shadow": {
+    "swatch": "cocoa_shadow",
+    "kind": "ornament",
+    "note": "イネスの矢筒の肩掛けの紐（暗）"
+  },
+  "hood_seafoam_hi": {
+    "swatch": "seafoam_hi",
+    "kind": "headgear",
+    "note": "ガウのフード（明）"
+  },
+  "hood_seafoam_base": {
+    "swatch": "seafoam_base",
+    "kind": "headgear",
+    "note": "ガウのフード（中）"
+  },
+  "hood_seafoam_shadow": {
+    "swatch": "seafoam_shadow",
+    "kind": "headgear",
+    "note": "ガウのフード（暗）"
+  },
+  "hair_mint_hi": {
+    "swatch": "frost_mint_hi",
+    "kind": "hair",
+    "note": "ガウの髪（明）"
+  },
+  "hair_mint_base": {
+    "swatch": "frost_mint_base",
+    "kind": "hair",
+    "note": "ガウの髪（中）"
+  },
+  "hair_mint_shadow": {
+    "swatch": "frost_mint_shadow",
+    "kind": "hair",
+    "note": "ガウの髪（暗）"
+  },
+  "vest_cove_hi": {
+    "swatch": "cove_blue_hi",
+    "kind": "cloth",
+    "note": "ガウの胴着（明）"
+  },
+  "cloak_seafoam_hi": {
+    "swatch": "seafoam_hi",
+    "kind": "cloth",
+    "note": "ガウの外套（明）"
+  },
+  "vest_cove_base": {
+    "swatch": "cove_blue_base",
+    "kind": "cloth",
+    "note": "ガウの胴着（中）"
+  },
+  "cloak_seafoam_base": {
+    "swatch": "seafoam_base",
+    "kind": "cloth",
+    "note": "ガウの外套（中）"
+  },
+  "vest_cove_shadow": {
+    "swatch": "cove_blue_shadow",
+    "kind": "cloth",
+    "note": "ガウの胴着（暗）"
+  },
+  "cloak_seafoam_shadow": {
+    "swatch": "seafoam_shadow",
+    "kind": "cloth",
+    "note": "ガウの外套（暗）"
+  },
+  "pants_oat_base": {
+    "swatch": "oat_cream_base",
+    "kind": "cloth",
+    "note": "ガウのズボン（中）"
+  },
+  "pants_oat_shadow": {
+    "swatch": "oat_cream_shadow",
+    "kind": "cloth",
+    "note": "ガウのズボン（暗）とベルト"
+  },
+  "boots_cove_base": {
+    "swatch": "cove_blue_base",
+    "kind": "cloth",
+    "note": "ガウの靴"
+  },
+  "cloak_lining_heather": {
+    "swatch": "heather_grey_base",
+    "kind": "cloth",
+    "note": "ガウの外套の裏地"
+  },
+  "collar_heather_base": {
+    "swatch": "heather_pale_base",
+    "kind": "cloth",
+    "note": "ガウの襟（灰色）"
   }
 }

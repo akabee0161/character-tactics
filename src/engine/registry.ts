@@ -1,21 +1,24 @@
-import { MAX_PARTY } from './limits';
+import { MAX_MEMBERS } from './limits';
 import { fillNames } from './names';
 import {
-  validateBondsFile, validateEnemyDef, validateGrowthFile, validateLinesFile, validateSkillsFile,
-  validateStageDef, validateTitlesFile, validateUnitDef,
+  validateBondsFile, validateEnemyDef, validateGrowthFile, validateLinesFile, validateNpcDef,
+  validateSkillsFile, validateStageDef, validateUnitDef, VISITOR_SPEAKER,
 } from './schema';
 import type {
-  BondDef, EnemyDef, GrowthDef, IntroLine, RecruitDef, SkillDef, Sprites, StageDef, TitleDef, UnitDef, Validated,
+  BondDef, EnemyDef, GrowthDef, IntroLine, NpcDef, RecruitDef, SkillDef, Sprites, StageDef, UnitDef, Validated,
   ValidationError,
 } from './schema';
 
 export type Registry = {
   units: Map<string, UnitDef>;
   enemies: Map<string, EnemyDef>;
+  /** 村人（会話の話し手だけ。戦場には出ない） */
+  npcs: Map<string, NpcDef>;
+  /** 村人の定義を読んだファイルのパス（エラーの出どころ。ファイル名と id が違っても正しく指す） */
+  npcFiles: Map<string, string>;
   /** 順序を持つのでこれだけ配列。order の昇順 */
   stages: StageDef[];
   skills: Map<string, SkillDef>;
-  titles: TitleDef[];
   bonds: BondDef[];
   lines: Map<string, string>;
   growth: GrowthDef;
@@ -26,8 +29,8 @@ export type Registry = {
  * 起動しないので実際には使われない（schema.ts のヘルパと同じ流儀）
  */
 const FALLBACK_GROWTH: GrowthDef = {
-  maxLevel: 1, xpPerLevel: 1, hpPerLevel: 0, levelsPerPower: 1,
-  hitXp: 0, healXp: 0, assistRatio: 0, clearXp: 0,
+  maxLevel: 1, xpPerLevel: 1, enemyLevelXp: 0,
+  hitXp: 0, damagedXp: 0, healXp: 0, assistRatio: 0, clearXp: 0,
 };
 
 /** 'assets/units/<id>.json' → '<id>' */
@@ -47,8 +50,8 @@ export function buildRegistry(
 ): Validated<Registry> {
   const errors: ValidationError[] = [];
   const reg: Registry = {
-    units: new Map(), enemies: new Map(), stages: [],
-    skills: new Map(), titles: [], bonds: [], lines: new Map(),
+    units: new Map(), enemies: new Map(), npcs: new Map(), npcFiles: new Map(), stages: [],
+    skills: new Map(), bonds: [], lines: new Map(),
     growth: FALLBACK_GROWTH,
   };
   let sawGrowth = false;
@@ -77,6 +80,18 @@ export function buildRegistry(
           reg.enemies.set(d.id, d);
         }
       });
+    } else if (inDir(path, 'npcs')) {
+      take(validateNpcDef(path, raw), (d) => {
+        if (d.id === VISITOR_SPEAKER) {
+          // 村の talk では訪れた仲間を指す予約の話し手なので、村人の id にはできない
+          errors.push({ file: path, path: 'id', reason: `${VISITOR_SPEAKER} は よやくされた なまえ` });
+        } else if (reg.npcs.has(d.id)) {
+          errors.push({ file: path, path: 'id', reason: `id が じゅうふくしている: ${d.id}` });
+        } else {
+          reg.npcs.set(d.id, d);
+          reg.npcFiles.set(d.id, path);
+        }
+      });
     } else if (inDir(path, 'stages')) {
       take(validateStageDef(path, raw), (d) => {
         if (d.id !== baseName(path)) {
@@ -100,8 +115,6 @@ export function buildRegistry(
       });
     } else if (baseName(path) === 'bonds') {
       take(validateBondsFile(path, raw), (d) => reg.bonds.push(...d));
-    } else if (baseName(path) === 'titles') {
-      take(validateTitlesFile(path, raw), (d) => reg.titles.push(...d));
     } else if (baseName(path) === 'growth') {
       sawGrowth = true;
       take(validateGrowthFile(path, raw), (d) => { reg.growth = d; });
@@ -115,7 +128,7 @@ export function buildRegistry(
   }
 
   // ステージの並び順は order で決める。ファイルパスの辞書順に依存すると
-  // stage10 が stage1 と stage2 の間に入る
+  // stage9 が stage1 と stage2 の間に入る
   reg.stages.sort((a, b) => a.order - b.order);
   const seenOrder = new Map<number, string>();
   for (const s of reg.stages) {
@@ -154,7 +167,7 @@ export function buildRegistry(
 
   const images = new Set(imageNames);
   const checkSprites = (file: string, sprites: Sprites): void => {
-    for (const key of ['role', 'face'] as const) {
+    for (const key of ['role', 'face', 'faceSmall'] as const) {
       const name = sprites[key];
       if (name !== null && !images.has(name)) {
         errors.push({ file, path: `sprites.${key}`, reason: `assets/images/ に ない ファイル: ${name}` });
@@ -168,6 +181,18 @@ export function buildRegistry(
       errors.push({ file, path: 'sprites.map.sheet', reason: `assets/images/ に ない ファイル: ${sheet}` });
     }
   };
+  const npcFile = (id: string): string => reg.npcFiles.get(id) ?? `assets/npcs/${id}.json`;
+  for (const [id, def] of reg.npcs) {
+    if (reg.units.has(id) || reg.enemies.has(id)) {
+      errors.push({ file: npcFile(id), path: 'id', reason: `仲間・敵の id と かさなっている: ${id}` });
+    }
+    for (const key of ['face', 'faceSmall'] as const) {
+      const name = def.sprites[key];
+      if (name !== null && !images.has(name)) {
+        errors.push({ file: npcFile(id), path: `sprites.${key}`, reason: `assets/images/ に ない ファイル: ${name}` });
+      }
+    }
+  }
   for (const [id, def] of reg.units) checkSprites(`assets/units/${id}.json`, def.sprites);
   for (const [id, def] of reg.enemies) checkSprites(`assets/enemies/${id}.json`, def.sprites);
 
@@ -210,9 +235,11 @@ export function buildRegistry(
         }
       });
     });
-    const checkLines = (kind: string, lines: IntroLine[] | undefined): void => {
+    const checkLines = (kind: string, lines: IntroLine[] | undefined, allowVisitor = false): void => {
       lines?.forEach((line, i) => {
-        if (line.speaker !== null && lookupDef(reg, line.speaker) === null) {
+        if (allowVisitor && line.speaker === VISITOR_SPEAKER) {
+          // 訪れた仲間は遊ぶたびに違うので、話し手の ID は引かない
+        } else if (line.speaker !== null && lookupSpeaker(reg, line.speaker) === null) {
           errors.push({ file, path: `${kind}[${i}].speaker`, reason: `しらない はなして: ${line.speaker}` });
         }
         if (line.lineId !== null && !reg.lines.has(line.lineId)) {
@@ -252,21 +279,19 @@ export function buildRegistry(
     });
     stage.villages.forEach((v, i) => {
       if (v.effect.type === 'recruit') checkRecruit(`villages[${i}].effect`, v.effect.recruit);
+      if (v.npc !== null && !reg.npcs.has(v.npc)) {
+        errors.push({ file, path: `villages[${i}].npc`, reason: `npcs に ない id: ${v.npc}` });
+      }
+      checkLines(`villages[${i}].talk`, v.talk, true);
     });
   }
 
-  if (recruitedAt.size + rosterAll.size > MAX_PARTY) {
+  if (recruitedAt.size + rosterAll.size > MAX_MEMBERS) {
     errors.push({
       file: 'assets/stages/', path: 'roster',
-      reason: `roster の なかま（${rosterAll.size}）と くわわる なかま（${recruitedAt.size}）の ごうけいが ${MAX_PARTY} 人を こえている`,
+      reason: `roster の なかま（${rosterAll.size}）と くわわる なかま（${recruitedAt.size}）の ごうけいが ${MAX_MEMBERS} 人を こえている`,
     });
   }
-
-  reg.titles.forEach((t, i) => {
-    if (t.owner !== null && !reg.units.has(t.owner)) {
-      errors.push({ file: 'assets/titles.json', path: `[${i}].owner`, reason: `units に ない id: ${t.owner}` });
-    }
-  });
 
   reg.bonds.forEach((b, i) => {
     if (!reg.units.has(b.a)) {
@@ -283,8 +308,8 @@ export function buildRegistry(
   const originalEnemyNames = new Map([...reg.enemies].map(([id, d]) => [id, d.name]));
   const nameOf = (id: string): string | null =>
     reg.units.get(id)?.name ?? originalEnemyNames.get(id) ?? null;
-  const fill = (file: string, path: string, text: string): string => {
-    const r = fillNames(text, nameOf);
+  const fill = (file: string, path: string, text: string, keep: readonly string[] = []): string => {
+    const r = fillNames(text, nameOf, keep);
     for (const id of r.unknown) errors.push({ file, path, reason: `しらない なまえの id: ${id}` });
     return r.text;
   };
@@ -303,7 +328,12 @@ export function buildRegistry(
     stage.joins.forEach((j, i) => fillLines(`joins[${i}].talk`, j.talk));
     stage.persuasions.forEach((p, i) => fillLines(`persuasions[${i}].talk`, p.talk));
     stage.villages.forEach((v, i) => {
-      if (v.text !== null) v.text = fill(file, `villages[${i}].text`, v.text);
+      // 村の talk と text の {visitor} は、訪れた仲間が決まる実行時に置き換える
+      const keep = ['visitor'];
+      if (v.text !== null) v.text = fill(file, `villages[${i}].text`, v.text, keep);
+      v.talk.forEach((line, j) => {
+        if (line.text !== null) line.text = fill(file, `villages[${i}].talk[${j}].text`, line.text, keep);
+      });
       if (v.effect.type === 'recruit') fillLines(`villages[${i}].effect.talk`, v.effect.recruit.talk);
     });
   }
@@ -317,6 +347,18 @@ export function buildRegistry(
 /** 味方・敵のどちらでも名前と色を引けるようにする。各種描画とセリフ欄が使う */
 export function lookupDef(reg: Registry, defId: string): UnitDef | EnemyDef | null {
   return reg.units.get(defId) ?? reg.enemies.get(defId) ?? null;
+}
+
+/** 会話の話し手の名前と絵。仲間 → 敵 → 村人の順に引く。村人は絵の形（SpriteDef）にそろえて返す */
+export type Speaker = { name: string; color: string; role: string; sprites: Sprites };
+
+export function lookupSpeaker(reg: Registry, id: string): Speaker | null {
+  const def = lookupDef(reg, id);
+  if (def !== null) return def;
+  const npc = reg.npcs.get(id);
+  if (npc === undefined) return null;
+  const { face, faceSmall } = npc.sprites;
+  return { name: npc.name, color: npc.color, role: '', sprites: { role: null, face, faceSmall, map: null } };
 }
 
 export function skillParam(

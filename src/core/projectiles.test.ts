@@ -9,6 +9,8 @@ const STAGE: StageDef = {
   mapRows: ['..........', '..........', '..........'],
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
+  enemyLevel: 1,
+  parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 216, y: 16 }, ai: { kind: 'aggressive' } }],
   spawners: [],
   joins: [],
@@ -34,7 +36,7 @@ function fresh(): { state: BattleState; shooter: Unit; target: Unit } {
 
 const sourceOf = (u: Unit, over: Partial<HitSource> = {}): HitSource => ({
   uid: u.uid, defId: u.defId, attack: u.attack, pos: { ...u.pos },
-  neraiuchi: false, power: u.power, bondBonus: 0, ...over,
+  neraiuchi: false, power: u.power, bondBonus: 0, ignoresGuard: false, ...over,
 });
 
 describe('updateProjectiles', () => {
