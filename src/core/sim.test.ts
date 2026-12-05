@@ -484,14 +484,24 @@ describe('ユニット型の とうごう', () => {
     expect(p.goalPos).toEqual(dest);
   });
 
-  it('こうせん あいては 1たいに つき 1たい', () => {
+  it('敵が味方を狙うときは、1人につき交戦する敵は1体', () => {
     const { state } = fresh();
     beginBattle(state);
-    const engaged = state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith);
     for (let i = 0; i < 300; i++) step(state, [], 1 / 60);
-    const after = state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith!);
+    const after = state.units
+      .filter((u) => u.side === 'enemy' && u.engagedWith !== null).map((u) => u.engagedWith!);
     expect(new Set(after).size).toBe(after.length);
-    void engaged;
+  });
+
+  it('味方は、すでにほかの味方が交戦している敵も攻撃できる（何人でも同じ敵を攻撃できる）', () => {
+    const { state: s } = fresh();
+    for (const u of s.units) if (u.side === 'player') u.pos = { x: 16, y: 300 };
+    unitOf(s, 'ines').pos = { x: 16, y: 80 };
+    unitOf(s, 'roran').pos = { x: 50, y: 80 };
+    const e = spawnEnemy(s, 'narazumono', { x: 70, y: 80 });
+    step(s, [], 0.1);
+    expect(unitOf(s, 'ines').engagedWith).toBe(e.uid);
+    expect(unitOf(s, 'roran').engagedWith).toBe(e.uid);
   });
 
   it('combat: false の ユニットは こうげきしない', () => {

@@ -153,7 +153,8 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
     if (!target || target.retired || distance(u.pos, target.pos) > u.range + RANGE_EPS) u.engagedWith = null;
   }
 
-  // 1ユニットにつき交戦相手は1体。すでに誰かの相手になっている相手は選ばれない
+  // 敵が味方を狙うときは、1ユニットにつき交戦相手は1体（すでに誰かの相手になっている味方は選ばれない。
+  // 足止めの壁が成り立つ決まり）。味方が敵を狙うときはこの制限が無く、何人でも同じ敵を攻撃できる
   const claimed = new Set(
     state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith as string),
   );
@@ -162,7 +163,8 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
   // （まだ位置が動く前なので、そのままだと即座に再交戦してしまう）
   for (const u of state.units) {
     if (u.retired || !u.combat || u.engagedWith !== null || movedThisTick.has(u.uid)) continue;
-    const available = hostilesOf(state, u).filter((h) => !claimed.has(h.uid));
+    const hostiles = hostilesOf(state, u);
+    const available = u.side === 'player' ? hostiles : hostiles.filter((h) => !claimed.has(h.uid));
     const target = nearestWithin(u.pos, available, u.range + RANGE_EPS);
     if (!target) continue;
 
@@ -182,11 +184,8 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
 
 /** 近接の味方が詰め寄る相手を、毎 tick 選び直す。条件から外れたら（指示・交戦・相手が遠い）null になる */
 function updateAutoClose(state: BattleState): void {
-  const claimed = new Set(
-    state.units.filter((u) => u.engagedWith !== null).map((u) => u.engagedWith as string),
-  );
   for (const u of state.units) {
-    u.closingOn = pickCloseTarget(u, hostilesOf(state, u), claimed, state.grid)?.uid ?? null;
+    u.closingOn = pickCloseTarget(u, hostilesOf(state, u), state.grid)?.uid ?? null;
   }
 }
 
