@@ -24,7 +24,7 @@
 |---|---|---|
 | 刃（剣の刃、白銀の金属） | `item_blade_hi` / `item_blade_base` / `item_blade_shadow`（`stone_*`、`blade`） | `sword` |
 | 鏃（弓の矢の先） | `item_arrowhead_hi` / `item_arrowhead_base` / `item_arrowhead_shadow`（`stone_*`、`blade`） | `bow` |
-| 弦 | `item_bowstring`（`stone_base`、`weapon`） | `bow` |
+| 弦 | `item_bowstring`（`steel_base`、`weapon`） | `bow` |
 | 柄・鍔・弓本体・矢の軸（木） | `item_shaft_hi` / `item_shaft_base` / `item_shaft_shadow`（`wood_*`、`weapon`） | `sword`・`bow` |
 | 宝石（赤。剣の柄頭） | `item_pommel_hi` / `item_pommel_base` / `item_pommel_shadow`（`roof_*`、`weapon`） | `sword` |
 | 羽根（青。矢羽根） | `item_fletching_hi` / `item_fletching_base` / `item_fletching_shadow`（`water_*`、`weapon`） | `bow` |

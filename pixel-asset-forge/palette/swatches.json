@@ -183,15 +183,15 @@
     "hex": "#4a2e18",
     "note": "木の茶の最暗"
   },
-  "metal_hi": {
+  "gold_hi": {
     "hex": "#f0d878",
     "note": "金色の明"
   },
-  "metal_base": {
+  "gold_base": {
     "hex": "#c09030",
     "note": "金色の中"
   },
-  "metal_shadow": {
+  "gold_shadow": {
     "hex": "#806018",
     "note": "金色の暗"
   },
@@ -246,6 +246,22 @@
   "stone_dark": {
     "hex": "#424854",
     "note": "冷たい灰の最暗"
+  },
+  "steel_hi": {
+    "hex": "#dfe3ea",
+    "note": "鋼・白銀の色（明。stone_hi と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
+  },
+  "steel_base": {
+    "hex": "#9fa8b4",
+    "note": "鋼・白銀の色（中。stone_base と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
+  },
+  "steel_shadow": {
+    "hex": "#6b7380",
+    "note": "鋼・白銀の色（暗。stone_shadow と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
+  },
+  "steel_dark": {
+    "hex": "#424854",
+    "note": "鋼・白銀の色（最暗。stone_dark と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
   },
   "floor_hi": {
     "hex": "#c2b49a",

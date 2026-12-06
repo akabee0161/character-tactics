@@ -100,7 +100,7 @@ cat assets/item/chest.txt
 | `uses/common.json` `unit.json` `tile.json` `face.json` `item.json` | 用途の色。絵の `map` に書く名前で、色見本の名前・種類・説明を持つ。型ごとに1つで、その型のアセットが共有する。`common.json` は全部の型が使う輪郭（`contour`） |
 
 絵の `map` の右側には**用途の色**を書く。同じ色見本でも用途が違えば別の項目にする
-（短剣の刃 `blade_hi` と兜 `helmet_steel_hi` は、どちらも色見本 `stone_hi` だが別の項目）。
+（短剣の刃 `blade_hi` と兜 `helmet_steel_hi` は、どちらも色見本 `steel_hi` だが別の項目）。
 確認の道具は色の名前から物を推測せず、種類（`kinds.json`）を読んで武器・手・髪などを見分ける。
 
 ファイルに RGB を直接書かないので、`swatches.json` の値を直せばその色を使う全アセットが変わる。
@@ -359,7 +359,7 @@ forge をゲームリポジトリへコピーして使うときは、ゲーム�
 
 対応表は `build/` からの相対パスを、書き出し先のファイル名に対応させる
 （`{"tile/forest.png": "tile-forest.png", "sets/village.png": "tile-village.png"}`）。
-`export.py` は `build/` を空にして全アセットを描き直してから、対応表どおりにコピーする。
+`export.py` は `build/` を空にして全アセット（敵のシートは `enemy/` のレシピから `enemy_build.py --all` で）を描き直してから、対応表どおりにコピーする。
 対応表が誤っていれば（生成物が無い、名前が重なる など）何もコピーせずに止まる。
 **このコマンドはリポジトリの外（書き出し先）を書き換える。** ツアーの他のコマンドと違うので注意。
 
