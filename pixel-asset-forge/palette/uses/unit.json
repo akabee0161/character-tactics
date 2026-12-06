@@ -450,17 +450,17 @@
     "note": "ボルグの赤茶の髪・髭（暗）"
   },
   "armor_grey_hi": {
-    "swatch": "plate_hi",
+    "swatch": "armor_dark_hi",
     "kind": "cloth",
     "note": "ボルグの灰色の鎧（明）"
   },
   "armor_grey_base": {
-    "swatch": "plate_base",
+    "swatch": "armor_dark_base",
     "kind": "cloth",
     "note": "ボルグの灰色の鎧（中）"
   },
   "armor_grey_shadow": {
-    "swatch": "plate_shadow",
+    "swatch": "armor_dark_shadow",
     "kind": "cloth",
     "note": "ボルグの灰色の鎧（暗）"
   },
