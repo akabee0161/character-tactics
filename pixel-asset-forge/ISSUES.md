@@ -38,6 +38,7 @@
 | **共有関数が `SystemExit` を投げる** | `tilemap.read_layout` は `sheet.py` と `sets.py` からも呼ばれるのに、エラー時に `SystemExit` で終了する。`sets.py` は `SystemExit` を定義ごとに受け止めて失敗として数えている（2026-09-29、PR #7 の CodeRabbit の指摘）。`load_tile` は型注釈が `str` なのに `Path` も受け付けている | 小 | 2026-09-23 |
 | **テストが一時ファイルを /tmp に残す** | `test_check_colors` / `test_probe_colors` / `test_sheet` / `test_tilemap` / `test_tools` の一時ファイルを作る関数が `NamedTemporaryFile(delete=False)` で作ったまま消さない。2026-10-02 時点でこの端末の /tmp に `tmp*.txt` が約3900個あった。`test_sheet_gif` は `addCleanup` で消すように直した（character-tactics の PR #24 の CodeRabbit の指摘）。同じ形に揃えれば直る | 小 | 2026-10-02 |
 | **パレットを差し替えられない** | `palette/` のディレクトリが `tools/gridfile.py` の `PALETTE_DIR` で固定で、別のパレットを渡すオプションがどのツールにも無い。2Pカラーのような色違いを作るなら `--palette` が要る。必要になるまで作らない | 小 | 2026-09-23 |
+| **`export.py` が敵のシートで止まる** | `export.py` は `build/` を空にして `render`・`sets`・`sheet` だけを流すので、`../sprites.json` にある敵のシート（`sheets/axe-bandit.png` など、`enemy_build.py` が作る）が `build/` に無く、何もコピーせずに止まる（2026-12-06 ミストの書き出しで発生）。`enemy_build.py --all` を先に流しても、`export.py` が `build/` を空にするので同じ。回避は `tools/sheet.py sheets/<id>.txt` のあと、`build/sheets/<id>.png` を `../assets/images/` へ手でコピーする。直すなら `build()` に `enemy_build` を足す | 小 | ミスト 2026-12-06 |
 | **再生ページが古いシートに気付かない** | `enemy_gallery.py` は `build/sheets/<id>.png` があるかだけを見る。元のコマを直して `enemy_build.py --all` を忘れると古い絵を見せる。レシピ・元のコマより古ければ警告する | 小 | 最終レビュー 2026-10-07 |
 
 ## アセット・構成

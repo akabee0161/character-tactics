@@ -1034,5 +1034,21 @@
   "vermilion_shadow": {
     "hex": "#8f3340",
     "note": "ガルムの赤い筋の暗（顔の #593239 より明るく）。probe_colors.py で測った（HARD 0 件）"
+  },
+  "violet_robe_hi": {
+    "hex": "#8468b8",
+    "note": "ミストのローブの紫の明（顔グラの服 #7050a0 前後に合わせた。2026-12-06。probe_colors で輪郭・肌・帽子・髪と測り HARD 0）"
+  },
+  "violet_robe_base": {
+    "hex": "#6a4c9c",
+    "note": "ミストのローブの紫の中"
+  },
+  "gem_blue": {
+    "hex": "#3f90e0",
+    "note": "ミストの帽子の青い宝石（顔グラの宝石から。2026-12-06。probe_colors で輪郭・金・帽子の紫と測り HARD 0）"
+  },
+  "violet_hat_shadow": {
+    "hex": "#4c3a80",
+    "note": "ミストの帽子の紫の暗（ローブの紫の中より暗い。顔グラの帽子から。2026-12-06。probe_colors で輪郭・ローブ・金・宝石と測り HARD 0）"
   }
 }

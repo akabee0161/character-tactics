@@ -26,19 +26,19 @@
     "eye_E0": {
       "eye": true
     },
-    "head_witch": {
+    "head_mist": {
       "head": true
     },
     "hair_mist": {},
-    "cloth_robe": {}
+    "cloth_mist": {}
   },
   "orders": {
     "down": [
       "CORE",
       "eye_E0",
-      "cloth_robe",
+      "cloth_mist",
       "hair_mist",
-      "head_witch",
+      "head_mist",
       "staff",
       "staff_hand",
       "free_hand"
@@ -49,27 +49,27 @@
       "free_hand",
       "CORE",
       "eye_E0",
-      "cloth_robe",
+      "cloth_mist",
       "hair_mist",
-      "head_witch"
+      "head_mist"
     ],
     "left": [
       "staff",
       "staff_hand",
       "CORE",
       "eye_E0",
-      "cloth_robe",
+      "cloth_mist",
       "hair_mist",
-      "head_witch",
+      "head_mist",
       "free_hand"
     ],
     "right": [
       "free_hand",
       "CORE",
       "eye_E0",
-      "cloth_robe",
+      "cloth_mist",
       "hair_mist",
-      "head_witch",
+      "head_mist",
       "staff",
       "staff_hand"
     ]

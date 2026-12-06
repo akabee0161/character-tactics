@@ -1428,5 +1428,50 @@
     "swatch": "heather_pale_base",
     "kind": "cloth",
     "note": "ガウの襟（灰色）"
+  },
+  "robe_violet_hi": {
+    "swatch": "violet_robe_hi",
+    "kind": "cloth",
+    "note": "ミストの紫のローブ（明）"
+  },
+  "robe_violet_base": {
+    "swatch": "violet_robe_base",
+    "kind": "cloth",
+    "note": "ミストの紫のローブ（中。これより暗い色は輪郭と見分けられないので 2 色）"
+  },
+  "hat_band": {
+    "swatch": "metal_base",
+    "kind": "ornament",
+    "note": "ミストの帽子の金の帯"
+  },
+  "hat_gem": {
+    "swatch": "gem_blue",
+    "kind": "ornament",
+    "note": "ミストの帽子の青い宝石"
+  },
+  "hat_violet_hi": {
+    "swatch": "violet_robe_hi",
+    "kind": "headgear",
+    "note": "ミストの紫の帽子（明。ローブの紫と同じ色）"
+  },
+  "hat_violet_base": {
+    "swatch": "violet_robe_base",
+    "kind": "headgear",
+    "note": "ミストの紫の帽子（中。ローブの紫と同じ色）"
+  },
+  "hat_violet_shadow": {
+    "swatch": "violet_hat_shadow",
+    "kind": "headgear",
+    "note": "ミストの紫の帽子（暗）"
+  },
+  "robe_trim": {
+    "swatch": "metal_base",
+    "kind": "ornament",
+    "note": "ミストのローブの金の帯・襟元の飾り"
+  },
+  "robe_buckle": {
+    "swatch": "metal_hi",
+    "kind": "ornament",
+    "note": "ミストのローブのベルトのバックル"
   }
 }
