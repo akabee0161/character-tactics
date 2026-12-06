@@ -214,7 +214,7 @@ gen/<unit>/                               1体のためのスクリプト（rora
 
 工程 4 の PR 7。依頼者の指示で、服の色・帽子の色と飾り・ローブの飾りとベルト・ウエストの形を直した。つばの裏の青は直さない（依頼者が不要とした）。髪は直さない（髪はもともと部品 `hair/mist/` に分かれていて、下向きで片側にしか見えないのは杖と手が手前に重なるため）。
 
-- 専用の部品: ローブ `assets/part/cloth/mist/cloth_mist_<向き>_base.txt`（`cloth/robe/` の複製）と帽子 `assets/part/head/mist/head_mist_<向き>_base.txt`（`head/witch/` の複製）。`cloth/robe`・`head/witch` は杖の敵 3 体（`compose/staff-{a,b,c}-f.json`）と共有なので、変えずに残した。`compose/mist.json`・`checks/mist.json` の向き先だけを新しい部品に替えた（重なり順は変えていない）
+- 専用の部品: ローブ `assets/part/cloth/mist/cloth_mist_<向き>_base.txt`（`cloth/robe/` の複製）と帽子 `assets/part/head/mist/head_mist_<向き>_base.txt`（`head/witch/` の複製）。`cloth/robe`・`head/witch` は杖の敵 3 体（`compose/staff-{a,b,c}-f.json`）と共有なので、ミストの絵のためには変えずに残した（ミストが使わなくなった後、`cloth/robe` の色の用途だけを `robe_black_*` から `robe_red_*`（色見本は `roof_base`・`roof_shadow`、敵のローブの赤）に替え、敵のレシピ `enemy/staff-{a,b,c}-f.json` の `recolor` を消した。出力の色は同じで、元のコマの背面で髪と区別できない確認が通る）。`compose/mist.json`・`checks/mist.json` の向き先だけを新しい部品に替えた（重なり順は変えていない）
 - 色: ローブと帽子の明・中は同じ紫（色見本 `violet_robe_hi` `#8468b8`・`violet_robe_base` `#6a4c9c`、用途の色 `robe_violet_*`・`hat_violet_*`）。帽子の暗は `violet_hat_shadow` `#4c3a80`（ローブの中と dE 10.7）。顔の服は `#7050a0` 前後。ローブの暗は輪郭と見分けられないので 2 色。帯・ベルト・襟元の金は `gold_base`（`hat_band`・`robe_trim`）、ベルトのバックルは `gold_hi`（`robe_buckle`）、宝石は `gem_blue` `#3f90e0`（`hat_gem`）。`probe_colors.py` で輪郭・肌・帽子・髪・金・宝石と測り、HARD 0 件
 - 帽子: 帯の 1 行を金、留め金の位置（正面・左・右）を青い宝石（2 画素）にした。背面は帯だけ
 - ローブの飾り（全身絵の候補 2 から。スカート丈は参考にしない）: 腰の 1 行（y20）を金のベルト（正面は中央に明るい金のバックル 2 画素）、裾の 1 行（y26）にローブの明と中を交互に並べた帯、胸の中央（y16）に金 2 画素（背面は無し）。文字は帽子の `K` `J` とぶつからないよう `T`（`robe_trim`）・`U`（`robe_buckle`）

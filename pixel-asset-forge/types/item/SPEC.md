@@ -22,20 +22,20 @@
 
 | 素材 | 用途の色（色見本、種類） | 使っているアセット |
 |---|---|---|
-| 刃（剣の刃、白銀の金属） | `item_blade_hi` / `item_blade_base` / `item_blade_shadow`（`stone_*`、`blade`） | `sword` |
-| 鏃（弓の矢の先） | `item_arrowhead_hi` / `item_arrowhead_base` / `item_arrowhead_shadow`（`stone_*`、`blade`） | `bow` |
+| 刃（剣の刃、白銀の金属） | `item_blade_hi` / `item_blade_base` / `item_blade_shadow`（`steel_*`、`blade`） | `sword` |
+| 鏃（弓の矢の先） | `item_arrowhead_hi` / `item_arrowhead_base` / `item_arrowhead_shadow`（`steel_*`、`blade`） | `bow` |
 | 弦 | `item_bowstring`（`steel_base`、`weapon`） | `bow` |
 | 柄・鍔・弓本体・矢の軸（木） | `item_shaft_hi` / `item_shaft_base` / `item_shaft_shadow`（`wood_*`、`weapon`） | `sword`・`bow` |
 | 宝石（赤。剣の柄頭） | `item_pommel_hi` / `item_pommel_base` / `item_pommel_shadow`（`roof_*`、`weapon`） | `sword` |
 | 羽根（青。矢羽根） | `item_fletching_hi` / `item_fletching_base` / `item_fletching_shadow`（`water_*`、`weapon`） | `bow` |
 | 箱の木 | `chest_wood_hi` / `chest_wood_base` / `chest_wood_shadow`（`wood_*`、`object`） | `chest` |
 | 箱の木の最も暗い面 | `chest_wood_dark`（`wood_dark`、`object`） | `chest` |
-| 箱の金具（金色の金属） | `chest_metal_hi` / `chest_metal_base` / `chest_metal_shadow`（`metal_*`、`object`） | `chest` |
+| 箱の金具（金色の金属） | `chest_metal_hi` / `chest_metal_base` / `chest_metal_shadow`（`gold_*`、`object`） | `chest` |
 | 輪郭 | `contour`（`outline`、`outline`） | 3点 |
 
-この割り当ては設計時に依頼者が決めた。色見本の値は変えず、用途ごとに名前を分けた（2026-10-30。ロランのユニットの剣の刃 `blade_*` も同じ色見本 `stone_*` を指す）。
+この割り当ては設計時に依頼者が決めた。色見本の値は変えず、用途ごとに名前を分けた（2026-10-30。ロランのユニットの剣の刃 `blade_*` も同じ色見本 `steel_*` を指す）。
 武器の用途の色（`blade`・`weapon`）は item の武器のアイコンだけが使う。箱は `object` で、武器として読まれない。
-色見本の名前（`stone_*` が刃、`metal_*` が金の箱・盾）と見た目の印象が合っていない件は `ISSUES.md` の「剣が `stone_*`、盾が `metal_*` で命名と見た目が合っていない」に残っている。
+色見本の名前は 2026-12-06 に見た目に合わせて付け替えた（刃・鏃・弦・兜・盾の白銀は `steel_*`、金色は `gold_*`。色の値は同じ。タイルの石は `stone_*` のまま）。
 
 実測した色数: `chest` 8、`sword` 10、`bow` 10（`outline` を含む）。
 
