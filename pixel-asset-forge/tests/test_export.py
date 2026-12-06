@@ -145,11 +145,16 @@ class BuildTest(unittest.TestCase):
         sheet_dir = root / "sheets"
         sheet_dir.mkdir()
         (sheet_dir / "hero.txt").write_text("", encoding="utf-8")
+        self.enemy_dir = root / "enemy"
+        self.enemy_dir.mkdir()
+        (self.enemy_dir / "foe.json").write_text("{}", encoding="utf-8")
         self.calls: list[str] = []
         self.render_code = 0
         patches = (
             mock.patch.object(export, "BUILD_DIR", self.build_dir),
             mock.patch.object(export, "SHEET_DIR", sheet_dir),
+            mock.patch.object(export.enemy_build, "ENEMY_DIR", self.enemy_dir),
+            mock.patch.object(export.enemy_build, "main", side_effect=lambda argv: self.record("enemy:" + " ".join(argv))),
             mock.patch.object(export.render, "main", side_effect=self.fake_render),
             mock.patch.object(export.sets, "main", side_effect=lambda argv: self.record("sets")),
             mock.patch.object(export.sheet, "main", side_effect=lambda argv: self.record("sheet")),
@@ -181,9 +186,19 @@ class BuildTest(unittest.TestCase):
         self.assertFalse(stale.exists())
         self.assertTrue((self.build_dir / "tile" / "current.png").is_file())
 
-    def test_runs_render_then_sets_then_every_sheet(self):
+    def test_runs_render_then_sets_then_every_sheet_then_the_enemy_sheets(self):
+        self.assertEqual(export.build(), 0)
+        self.assertEqual(self.calls, ["render", "sets", "sheet", "enemy:--all"])
+
+    def test_a_copy_without_enemy_recipes_skips_the_enemy_sheets(self):
+        # enemy_build --all は、レシピが 0 件だとエラーにする。レシピの無いコピーでは呼ばない。
+        (self.enemy_dir / "foe.json").unlink()
         self.assertEqual(export.build(), 0)
         self.assertEqual(self.calls, ["render", "sets", "sheet"])
+
+    def test_a_failing_enemy_build_stops_the_build_with_its_code(self):
+        with mock.patch.object(export.enemy_build, "main", return_value=2):
+            self.assertEqual(export.build(), 2)
 
     def test_a_build_folder_that_cannot_be_cleared_stops_before_drawing(self):
         # Carrying on would leave old PNGs in build/ for export() to copy.

@@ -40,7 +40,7 @@
     "note": "本棚の緑の本"
   },
   "book_yellow": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "object",
     "note": "本棚の黄色い本"
   },
@@ -70,17 +70,17 @@
     "note": "火鉢・松明の火（明）"
   },
   "furniture_metal_hi": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "object",
     "note": "火鉢・松明の台・玉座の金（明）"
   },
   "furniture_metal_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "object",
     "note": "火鉢・松明の台・玉座の金（中）"
   },
   "furniture_metal_shadow": {
-    "swatch": "metal_shadow",
+    "swatch": "gold_shadow",
     "kind": "object",
     "note": "火鉢・松明の台・玉座の金（暗）"
   },
@@ -145,7 +145,7 @@
     "note": "絨毯・旗・玉座の赤い布（明）"
   },
   "fabric_trim_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "object",
     "note": "絨毯・旗の金の飾り（中）"
   },
@@ -160,7 +160,7 @@
     "note": "絨毯・旗・玉座の赤い布（暗）"
   },
   "fabric_trim_hi": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "object",
     "note": "絨毯・旗の金の飾り（明）"
   },
@@ -200,12 +200,12 @@
     "note": "城・壁・家・柱・階段・扉の枠の石（最暗）"
   },
   "building_metal_hi": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "building",
     "note": "扉・城門の金具（明）"
   },
   "building_metal_shadow": {
-    "swatch": "metal_shadow",
+    "swatch": "gold_shadow",
     "kind": "building",
     "note": "扉・城門の金具（暗）"
   },
@@ -230,7 +230,7 @@
     "note": "土・道・川岸・畑の土（明）"
   },
   "building_metal_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "building",
     "note": "扉・城門の金具（中）"
   },
@@ -250,7 +250,7 @@
     "note": "木・森の葉（明）"
   },
   "flower_yellow": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "plant",
     "note": "草地の黄色い花"
   },
@@ -290,7 +290,7 @@
     "note": "木の幹・切り株（暗）"
   },
   "window_light": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "building",
     "note": "家の窓の明かり"
   },
@@ -305,7 +305,7 @@
     "note": "木の幹・切り株（最暗）"
   },
   "fabric_trim_shadow": {
-    "swatch": "metal_shadow",
+    "swatch": "gold_shadow",
     "kind": "object",
     "note": "絨毯・旗の金の飾り（暗）"
   },

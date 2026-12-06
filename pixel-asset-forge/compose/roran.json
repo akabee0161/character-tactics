@@ -5,6 +5,10 @@
       "body": "assets/part/body/roran/core_down_base.txt",
       "layers": [
         {
+          "part": "assets/part/hair/roran/hair_roran_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/roran/shield_hand_down_base.txt",
           "z": "front",
           "hand": true
@@ -31,6 +35,10 @@
     "down_idle2": {
       "body": "assets/part/body/roran/core_down_idle2.txt",
       "layers": [
+        {
+          "part": "assets/part/hair/roran/hair_roran_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/roran/shield_hand_down_idle2.txt",
           "z": "front",
@@ -59,6 +67,10 @@
       "body": "assets/part/body/roran/core_down_walk_a.txt",
       "layers": [
         {
+          "part": "assets/part/hair/roran/hair_roran_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/roran/shield_hand_down_base.txt",
           "z": "front",
           "hand": true
@@ -85,6 +97,10 @@
     "down_walk_b": {
       "body": "assets/part/body/roran/core_down_walk_b.txt",
       "layers": [
+        {
+          "part": "assets/part/hair/roran/hair_roran_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/roran/shield_hand_down_base.txt",
           "z": "front",
@@ -113,6 +129,10 @@
       "body": "assets/part/body/roran/core_down_atk_wind.txt",
       "layers": [
         {
+          "part": "assets/part/hair/roran/hair_roran_down_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/roran/shield_hand_down_atk_wind.txt",
           "z": "front",
           "hand": true
@@ -139,6 +159,10 @@
     "down_atk_hit": {
       "body": "assets/part/body/roran/core_down_atk_hit.txt",
       "layers": [
+        {
+          "part": "assets/part/hair/roran/hair_roran_down_base.txt",
+          "z": "front"
+        },
         {
           "part": "assets/part/fist/roran/shield_hand_down_atk_hit.txt",
           "z": "front",
@@ -187,6 +211,10 @@
         {
           "part": "assets/part/equip/sword/sword_up_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -214,6 +242,10 @@
         {
           "part": "assets/part/equip/sword/sword_up_idle2.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -241,6 +273,10 @@
         {
           "part": "assets/part/equip/sword/sword_up_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -268,6 +304,10 @@
         {
           "part": "assets/part/equip/sword/sword_up_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -295,6 +335,10 @@
         {
           "part": "assets/part/equip/sword/sword_up_atk_wind.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -322,6 +366,10 @@
         {
           "part": "assets/part/equip/sword/sword_up_atk_hit.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_up_base.txt",
+          "z": "front"
         }
       ]
     },
@@ -340,6 +388,10 @@
         {
           "part": "assets/part/equip/sword/sword_left_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_left_base.txt",
+          "z": "front"
         },
         {
           "part": "assets/part/fist/roran/shield_hand_left_base.txt",
@@ -369,6 +421,10 @@
           "z": "back"
         },
         {
+          "part": "assets/part/hair/roran/hair_roran_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/roran/shield_hand_left_idle2.txt",
           "z": "front",
           "hand": true
@@ -394,6 +450,10 @@
         {
           "part": "assets/part/equip/sword/sword_left_base.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_left_base.txt",
+          "z": "front"
         },
         {
           "part": "assets/part/fist/roran/shield_hand_left_base.txt",
@@ -423,6 +483,10 @@
           "z": "back"
         },
         {
+          "part": "assets/part/hair/roran/hair_roran_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/roran/shield_hand_left_base.txt",
           "z": "front",
           "hand": true
@@ -448,6 +512,10 @@
         {
           "part": "assets/part/equip/sword/sword_left_atk_wind.txt",
           "z": "back"
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_left_base.txt",
+          "z": "front"
         },
         {
           "part": "assets/part/fist/roran/shield_hand_left_atk_wind.txt",
@@ -477,6 +545,10 @@
           "z": "back"
         },
         {
+          "part": "assets/part/hair/roran/hair_roran_left_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/fist/roran/shield_hand_left_atk_hit.txt",
           "z": "front",
           "hand": true
@@ -498,6 +570,10 @@
           "part": "assets/part/fist/roran/shield_hand_right_base.txt",
           "z": "back",
           "hand": true
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_right_base.txt",
+          "z": "front"
         },
         {
           "part": "assets/part/equip/sword/sword_right_base.txt",
@@ -527,6 +603,10 @@
           "hand": true
         },
         {
+          "part": "assets/part/hair/roran/hair_roran_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/sword/sword_right_idle2.txt",
           "z": "front"
         },
@@ -552,6 +632,10 @@
           "part": "assets/part/fist/roran/shield_hand_right_base.txt",
           "z": "back",
           "hand": true
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_right_base.txt",
+          "z": "front"
         },
         {
           "part": "assets/part/equip/sword/sword_right_base.txt",
@@ -581,6 +665,10 @@
           "hand": true
         },
         {
+          "part": "assets/part/hair/roran/hair_roran_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/sword/sword_right_base.txt",
           "z": "front"
         },
@@ -608,6 +696,10 @@
           "hand": true
         },
         {
+          "part": "assets/part/hair/roran/hair_roran_right_base.txt",
+          "z": "front"
+        },
+        {
           "part": "assets/part/equip/sword/sword_right_atk_wind.txt",
           "z": "front"
         },
@@ -633,6 +725,10 @@
           "part": "assets/part/fist/roran/shield_hand_right_atk_hit.txt",
           "z": "back",
           "hand": true
+        },
+        {
+          "part": "assets/part/hair/roran/hair_roran_right_base.txt",
+          "z": "front"
         },
         {
           "part": "assets/part/equip/sword/sword_right_atk_hit.txt",
