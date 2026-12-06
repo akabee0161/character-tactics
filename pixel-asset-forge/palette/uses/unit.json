@@ -452,17 +452,17 @@
   "armor_grey_hi": {
     "swatch": "armor_dark_hi",
     "kind": "cloth",
-    "note": "ボルグの灰色の鎧（明）"
+    "note": "ボルグの黒に近い灰の鎧（明。名前は灰のまま。向き先は armor_dark_*）"
   },
   "armor_grey_base": {
     "swatch": "armor_dark_base",
     "kind": "cloth",
-    "note": "ボルグの灰色の鎧（中）"
+    "note": "ボルグの黒に近い灰の鎧（中）"
   },
   "armor_grey_shadow": {
     "swatch": "armor_dark_shadow",
     "kind": "cloth",
-    "note": "ボルグの灰色の鎧（暗）"
+    "note": "ボルグの黒に近い灰の鎧（暗）"
   },
   "hair_smoke_hi": {
     "swatch": "smoke_hair_hi",
