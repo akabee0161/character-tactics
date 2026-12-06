@@ -10,22 +10,22 @@
     "note": "item の武器の柄・鍔・弓の本体・矢柄（明）"
   },
   "item_arrowhead_hi": {
-    "swatch": "stone_hi",
+    "swatch": "steel_hi",
     "kind": "blade",
     "note": "item の弓のアイコンの矢の鏃（明）"
   },
   "item_arrowhead_base": {
-    "swatch": "stone_base",
+    "swatch": "steel_base",
     "kind": "blade",
     "note": "item の弓のアイコンの矢の鏃（中）"
   },
   "item_bowstring": {
-    "swatch": "stone_base",
+    "swatch": "steel_base",
     "kind": "weapon",
     "note": "item の弓の弦"
   },
   "item_arrowhead_shadow": {
-    "swatch": "stone_shadow",
+    "swatch": "steel_shadow",
     "kind": "blade",
     "note": "item の弓のアイコンの矢の鏃（暗）"
   },
@@ -60,7 +60,7 @@
     "note": "宝箱の木（中）"
   },
   "chest_metal_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "object",
     "note": "宝箱の金具（中）"
   },
@@ -75,27 +75,27 @@
     "note": "宝箱の木（最暗）"
   },
   "chest_metal_shadow": {
-    "swatch": "metal_shadow",
+    "swatch": "gold_shadow",
     "kind": "object",
     "note": "宝箱の金具（暗）"
   },
   "chest_metal_hi": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "object",
     "note": "宝箱の金具（明）"
   },
   "item_blade_hi": {
-    "swatch": "stone_hi",
+    "swatch": "steel_hi",
     "kind": "blade",
     "note": "item の剣の刃（明）"
   },
   "item_blade_base": {
-    "swatch": "stone_base",
+    "swatch": "steel_base",
     "kind": "blade",
     "note": "item の剣の刃（中）"
   },
   "item_blade_shadow": {
-    "swatch": "stone_shadow",
+    "swatch": "steel_shadow",
     "kind": "blade",
     "note": "item の剣の刃（暗）"
   },

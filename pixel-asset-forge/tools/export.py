@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import enemy_build  # noqa: E402
 import render  # noqa: E402
 import sets  # noqa: E402
 import sheet  # noqa: E402
@@ -126,6 +127,10 @@ def build() -> int:
         lambda: render.main([str(REPO_ROOT / "assets")]),
         lambda: sets.main([]),
         *(lambda p=p: sheet.main([str(p)]) for p in sorted(SHEET_DIR.glob("*.txt"))),
+        # 敵のシートは enemy/ のレシピから作る（元のコマの色替え）。build/ を空にした後に
+        # 作り直さないと、対応表の敵のシートが build/ に無くて export が止まる。
+        # enemy/ にレシピが無いコピーでは何もしない（--all はレシピ 0 件をエラーにする）。
+        lambda: enemy_build.main(["--all"]) if any(enemy_build.ENEMY_DIR.glob("*.json")) else 0,
     )
     for step in steps:
         code = step()

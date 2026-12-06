@@ -9,7 +9,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_down_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -17,7 +17,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_down_base.txt",
+          "part": "assets/part/head/mist/head_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -47,7 +47,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_down_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -55,7 +55,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_down_base.txt",
+          "part": "assets/part/head/mist/head_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -85,7 +85,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_down_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -93,7 +93,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_down_base.txt",
+          "part": "assets/part/head/mist/head_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -123,7 +123,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_down_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -131,7 +131,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_down_base.txt",
+          "part": "assets/part/head/mist/head_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -161,7 +161,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_down_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -169,7 +169,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_down_base.txt",
+          "part": "assets/part/head/mist/head_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -199,7 +199,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_down_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -207,7 +207,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_down_base.txt",
+          "part": "assets/part/head/mist/head_mist_down_base.txt",
           "z": "front"
         },
         {
@@ -254,7 +254,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_up_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_up_base.txt",
           "z": "front"
         },
         {
@@ -262,7 +262,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_up_base.txt",
+          "part": "assets/part/head/mist/head_mist_up_base.txt",
           "z": "front"
         }
       ]
@@ -292,7 +292,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_up_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_up_base.txt",
           "z": "front"
         },
         {
@@ -300,7 +300,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_up_base.txt",
+          "part": "assets/part/head/mist/head_mist_up_base.txt",
           "z": "front"
         }
       ]
@@ -330,7 +330,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_up_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_up_base.txt",
           "z": "front"
         },
         {
@@ -338,7 +338,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_up_base.txt",
+          "part": "assets/part/head/mist/head_mist_up_base.txt",
           "z": "front"
         }
       ]
@@ -368,7 +368,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_up_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_up_base.txt",
           "z": "front"
         },
         {
@@ -376,7 +376,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_up_base.txt",
+          "part": "assets/part/head/mist/head_mist_up_base.txt",
           "z": "front"
         }
       ]
@@ -406,7 +406,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_up_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_up_base.txt",
           "z": "front"
         },
         {
@@ -414,7 +414,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_up_base.txt",
+          "part": "assets/part/head/mist/head_mist_up_base.txt",
           "z": "front"
         }
       ]
@@ -444,7 +444,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_up_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_up_base.txt",
           "z": "front"
         },
         {
@@ -452,7 +452,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_up_base.txt",
+          "part": "assets/part/head/mist/head_mist_up_base.txt",
           "z": "front"
         }
       ]
@@ -477,7 +477,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_left_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -485,7 +485,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_left_base.txt",
+          "part": "assets/part/head/mist/head_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -515,7 +515,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_left_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -523,7 +523,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_left_base.txt",
+          "part": "assets/part/head/mist/head_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -553,7 +553,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_left_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -561,7 +561,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_left_base.txt",
+          "part": "assets/part/head/mist/head_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -591,7 +591,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_left_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -599,7 +599,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_left_base.txt",
+          "part": "assets/part/head/mist/head_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -629,7 +629,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_left_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -637,7 +637,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_left_base.txt",
+          "part": "assets/part/head/mist/head_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -667,7 +667,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_left_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -675,7 +675,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_left_base.txt",
+          "part": "assets/part/head/mist/head_mist_left_base.txt",
           "z": "front"
         },
         {
@@ -698,7 +698,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_right_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -706,7 +706,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_right_base.txt",
+          "part": "assets/part/head/mist/head_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -736,7 +736,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_right_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -744,7 +744,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_right_base.txt",
+          "part": "assets/part/head/mist/head_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -774,7 +774,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_right_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -782,7 +782,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_right_base.txt",
+          "part": "assets/part/head/mist/head_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -812,7 +812,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_right_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -820,7 +820,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_right_base.txt",
+          "part": "assets/part/head/mist/head_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -850,7 +850,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_right_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -858,7 +858,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_right_base.txt",
+          "part": "assets/part/head/mist/head_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -888,7 +888,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/cloth/robe/cloth_robe_right_base.txt",
+          "part": "assets/part/cloth/mist/cloth_mist_right_base.txt",
           "z": "front"
         },
         {
@@ -896,7 +896,7 @@
           "z": "front"
         },
         {
-          "part": "assets/part/head/witch/head_witch_right_base.txt",
+          "part": "assets/part/head/mist/head_mist_right_base.txt",
           "z": "front"
         },
         {
