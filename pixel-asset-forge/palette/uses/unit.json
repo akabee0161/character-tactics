@@ -369,15 +369,15 @@
     "kind": "hair",
     "note": "ミストの栗色の髪（暗）"
   },
-  "robe_black_hi": {
-    "swatch": "cloak_dark_base",
+  "robe_red_hi": {
+    "swatch": "roof_base",
     "kind": "cloth",
-    "note": "ミストの黒基調のローブ（明）"
+    "note": "杖の敵のローブの赤（明。色見本は瓦の赤の中。元は色替えで出していた色）"
   },
-  "robe_black_base": {
-    "swatch": "cloak_dark_shadow",
+  "robe_red_base": {
+    "swatch": "roof_shadow",
     "kind": "cloth",
-    "note": "ミストの黒基調のローブ（中。これより暗い色は輪郭と見分けられないので2色）"
+    "note": "杖の敵のローブの赤（中。色見本は瓦の赤の暗。これより暗い色は輪郭と見分けられないので 2 色）"
   },
   "staff_gem": {
     "swatch": "orchid_base",
