@@ -3,10 +3,11 @@
 # size: 32x32
 # light: upper-left
 # bg: transparent
-# map: o=contour q=clothes_bluegrey_base r=clothes_bluegrey_shadow f=hair_smoke_base h=hair_smoke_dark e=hair_smoke_hi g=hair_smoke_shadow d=skin_pale_deep c=skin_pale_shadow u=belt_strap v=legwear_brown
-# map: b=skin_pale_base a=skin_pale_hi
+# map: b=skin_pale_base o=contour q=clothes_bluegrey_base r=clothes_bluegrey_shadow d=skin_pale_deep c=skin_pale_shadow u=belt_strap v=legwear_brown
+# map: a=skin_pale_hi
 # map: n=shield_base m=shield_hi
 # map: R=weapon_pommel j=blade_base i=blade_hi H=weapon_shaft_base G=weapon_shaft_hi J=weapon_shaft_shadow
+# map: e=hair_smoke_hi f=hair_smoke_base g=hair_smoke_shadow h=hair_smoke_dark
 ......................oo........
 .....................oijo.......
 .....................oijo.......
