@@ -464,6 +464,41 @@
     "kind": "cloth",
     "note": "ボルグの灰色の鎧（暗）"
   },
+  "hair_smoke_hi": {
+    "swatch": "smoke_hair_hi",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（明）"
+  },
+  "hair_smoke_base": {
+    "swatch": "smoke_hair_base",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（中）"
+  },
+  "hair_smoke_shadow": {
+    "swatch": "smoke_hair_shadow",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（暗）"
+  },
+  "hair_smoke_dark": {
+    "swatch": "smoke_hair_dark",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（最暗）"
+  },
+  "clothes_bluegrey_hi": {
+    "swatch": "bluegrey_coat_hi",
+    "kind": "cloth",
+    "note": "ロランの青灰色のコートとズボン（明）"
+  },
+  "clothes_bluegrey_base": {
+    "swatch": "bluegrey_coat_base",
+    "kind": "cloth",
+    "note": "ロランの青灰色のコートとズボン（中）"
+  },
+  "clothes_bluegrey_shadow": {
+    "swatch": "bluegrey_coat_shadow",
+    "kind": "cloth",
+    "note": "ロランの青灰色のコートとズボン（暗）"
+  },
   "shield_plate_hi": {
     "swatch": "plate_hi",
     "kind": "shield",
