@@ -35,12 +35,12 @@
     "note": "眼帯（目の部品 E5 の 2x2 の塊）"
   },
   "blade_hi": {
-    "swatch": "stone_hi",
+    "swatch": "steel_hi",
     "kind": "blade",
     "note": "武器の刃・穂先（剣・短剣・斧・槍）（明）"
   },
   "blade_base": {
-    "swatch": "stone_base",
+    "swatch": "steel_base",
     "kind": "blade",
     "note": "武器の刃・穂先（剣・短剣・斧・槍）（中）"
   },
@@ -90,7 +90,7 @@
     "note": "ベルトの帯"
   },
   "belt_buckle": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "ornament",
     "note": "ベルトの留め金"
   },
@@ -115,7 +115,7 @@
     "note": "ガウの赤い髪（暗）"
   },
   "collar_white": {
-    "swatch": "stone_hi",
+    "swatch": "steel_hi",
     "kind": "cloth",
     "note": "ガウの白い襟"
   },
@@ -130,22 +130,22 @@
     "note": "フルフェイスの兜の赤い飾り（中）"
   },
   "helmet_steel_hi": {
-    "swatch": "stone_hi",
+    "swatch": "steel_hi",
     "kind": "headgear",
     "note": "鋼の兜（フルフェイス・角付き）（明）"
   },
   "helmet_steel_base": {
-    "swatch": "stone_base",
+    "swatch": "steel_base",
     "kind": "headgear",
     "note": "鋼の兜（フルフェイス・角付き）（中）"
   },
   "helmet_steel_shadow": {
-    "swatch": "stone_shadow",
+    "swatch": "steel_shadow",
     "kind": "headgear",
     "note": "鋼の兜（フルフェイス・角付き）（暗）"
   },
   "helmet_steel_dark": {
-    "swatch": "stone_dark",
+    "swatch": "steel_dark",
     "kind": "headgear",
     "note": "鋼の兜（フルフェイス・角付き）（最暗）"
   },
@@ -275,17 +275,17 @@
     "note": "青い服（素体）（暗）"
   },
   "clothes_gold_hi": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "cloth",
     "note": "イネスの金色の服（明）"
   },
   "clothes_gold_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "cloth",
     "note": "イネスの金色の服（中）"
   },
   "clothes_gold_shadow": {
-    "swatch": "metal_shadow",
+    "swatch": "gold_shadow",
     "kind": "cloth",
     "note": "イネスの金色の服（暗）"
   },
@@ -305,27 +305,27 @@
     "note": "矢羽"
   },
   "arrowhead": {
-    "swatch": "stone_base",
+    "swatch": "steel_base",
     "kind": "blade",
     "note": "矢の鏃"
   },
   "bowstring": {
-    "swatch": "stone_hi",
+    "swatch": "steel_hi",
     "kind": "weapon",
     "note": "弓の弦"
   },
   "shield_hi": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "shield",
     "note": "ロランの盾（明）"
   },
   "shield_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "shield",
     "note": "ロランの盾（中）"
   },
   "shield_shadow": {
-    "swatch": "metal_shadow",
+    "swatch": "gold_shadow",
     "kind": "shield",
     "note": "ロランの盾（暗）"
   },
@@ -350,7 +350,7 @@
     "note": "ミストのつば広の帽子（暗）"
   },
   "hat_buckle": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "ornament",
     "note": "ミストの帽子の金の留め金"
   },
@@ -369,15 +369,15 @@
     "kind": "hair",
     "note": "ミストの栗色の髪（暗）"
   },
-  "robe_black_hi": {
-    "swatch": "cloak_dark_base",
+  "robe_red_hi": {
+    "swatch": "roof_base",
     "kind": "cloth",
-    "note": "ミストの黒基調のローブ（明）"
+    "note": "杖の敵のローブの赤（明。色見本は瓦の赤の中。元は色替えで出していた色）"
   },
-  "robe_black_base": {
-    "swatch": "cloak_dark_shadow",
+  "robe_red_base": {
+    "swatch": "roof_shadow",
     "kind": "cloth",
-    "note": "ミストの黒基調のローブ（中。これより暗い色は輪郭と見分けられないので2色）"
+    "note": "杖の敵のローブの赤（中。色見本は瓦の赤の暗。これより暗い色は輪郭と見分けられないので 2 色）"
   },
   "staff_gem": {
     "swatch": "orchid_base",
@@ -415,17 +415,17 @@
     "note": "ガルムの兜の赤い筋（暗）"
   },
   "shield_steel_hi": {
-    "swatch": "stone_base",
+    "swatch": "steel_base",
     "kind": "shield",
     "note": "ガルムの盾の鋼（明）"
   },
   "shield_steel_base": {
-    "swatch": "stone_shadow",
+    "swatch": "steel_shadow",
     "kind": "shield",
     "note": "ガルムの盾の鋼（中）"
   },
   "shield_steel_shadow": {
-    "swatch": "stone_dark",
+    "swatch": "steel_dark",
     "kind": "shield",
     "note": "ガルムの盾の鋼（暗）"
   },
@@ -450,19 +450,54 @@
     "note": "ボルグの赤茶の髪・髭（暗）"
   },
   "armor_grey_hi": {
-    "swatch": "plate_hi",
+    "swatch": "armor_dark_hi",
     "kind": "cloth",
-    "note": "ボルグの灰色の鎧（明）"
+    "note": "ボルグの黒に近い灰の鎧（明。名前は灰のまま。向き先は armor_dark_*）"
   },
   "armor_grey_base": {
-    "swatch": "plate_base",
+    "swatch": "armor_dark_base",
     "kind": "cloth",
-    "note": "ボルグの灰色の鎧（中）"
+    "note": "ボルグの黒に近い灰の鎧（中）"
   },
   "armor_grey_shadow": {
-    "swatch": "plate_shadow",
+    "swatch": "armor_dark_shadow",
     "kind": "cloth",
-    "note": "ボルグの灰色の鎧（暗）"
+    "note": "ボルグの黒に近い灰の鎧（暗）"
+  },
+  "hair_smoke_hi": {
+    "swatch": "smoke_hair_hi",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（明）"
+  },
+  "hair_smoke_base": {
+    "swatch": "smoke_hair_base",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（中）"
+  },
+  "hair_smoke_shadow": {
+    "swatch": "smoke_hair_shadow",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（暗）"
+  },
+  "hair_smoke_dark": {
+    "swatch": "smoke_hair_dark",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（最暗）"
+  },
+  "clothes_bluegrey_hi": {
+    "swatch": "bluegrey_coat_hi",
+    "kind": "cloth",
+    "note": "ロランの青灰色のコートとズボン（明）"
+  },
+  "clothes_bluegrey_base": {
+    "swatch": "bluegrey_coat_base",
+    "kind": "cloth",
+    "note": "ロランの青灰色のコートとズボン（中）"
+  },
+  "clothes_bluegrey_shadow": {
+    "swatch": "bluegrey_coat_shadow",
+    "kind": "cloth",
+    "note": "ロランの青灰色のコートとズボン（暗）"
   },
   "shield_plate_hi": {
     "swatch": "plate_hi",
@@ -480,17 +515,17 @@
     "note": "ボルグの盾の面の灰（暗）"
   },
   "armor_gold_hi": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "cloth",
     "note": "ボルグの鎧の金の縁（明）"
   },
   "armor_gold_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "cloth",
     "note": "ボルグの鎧の金の縁（中）"
   },
   "armor_gold_shadow": {
-    "swatch": "metal_shadow",
+    "swatch": "gold_shadow",
     "kind": "cloth",
     "note": "ボルグの鎧の金の縁（暗）"
   },
@@ -625,12 +660,12 @@
     "note": "ミラの槍の柄（暗）"
   },
   "spear_gold_hi": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "blade",
     "note": "ミラの槍の穂先の金（明）"
   },
   "spear_gold_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "blade",
     "note": "ミラの槍の穂先の金（中）"
   },
@@ -935,7 +970,7 @@
     "note": "セラの外套の裾のレース"
   },
   "trim_gold_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "ornament",
     "note": "セラの外套の留め金（金）"
   },
@@ -1020,12 +1055,12 @@
     "note": "ノエルの旗の棒（暗）"
   },
   "flagpole_gold_hi": {
-    "swatch": "metal_hi",
+    "swatch": "gold_hi",
     "kind": "weapon",
     "note": "ノエルの旗の棒の先の飾り（明）"
   },
   "flagpole_gold_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "weapon",
     "note": "ノエルの旗の棒の先の飾り（中）"
   },
@@ -1110,7 +1145,7 @@
     "note": "ピコの襟の影と帯"
   },
   "toggle_gold_base": {
-    "swatch": "metal_base",
+    "swatch": "gold_base",
     "kind": "ornament",
     "note": "ピコの襟の留め具（金）"
   },
@@ -1393,5 +1428,50 @@
     "swatch": "heather_pale_base",
     "kind": "cloth",
     "note": "ガウの襟（灰色）"
+  },
+  "robe_violet_hi": {
+    "swatch": "violet_robe_hi",
+    "kind": "cloth",
+    "note": "ミストの紫のローブ（明）"
+  },
+  "robe_violet_base": {
+    "swatch": "violet_robe_base",
+    "kind": "cloth",
+    "note": "ミストの紫のローブ（中。これより暗い色は輪郭と見分けられないので 2 色）"
+  },
+  "hat_band": {
+    "swatch": "gold_base",
+    "kind": "ornament",
+    "note": "ミストの帽子の金の帯"
+  },
+  "hat_gem": {
+    "swatch": "gem_blue",
+    "kind": "ornament",
+    "note": "ミストの帽子の青い宝石"
+  },
+  "hat_violet_hi": {
+    "swatch": "violet_robe_hi",
+    "kind": "headgear",
+    "note": "ミストの紫の帽子（明。ローブの紫と同じ色）"
+  },
+  "hat_violet_base": {
+    "swatch": "violet_robe_base",
+    "kind": "headgear",
+    "note": "ミストの紫の帽子（中。ローブの紫と同じ色）"
+  },
+  "hat_violet_shadow": {
+    "swatch": "violet_hat_shadow",
+    "kind": "headgear",
+    "note": "ミストの紫の帽子（暗）"
+  },
+  "robe_trim": {
+    "swatch": "gold_base",
+    "kind": "ornament",
+    "note": "ミストのローブの金の帯・襟元の飾り"
+  },
+  "robe_buckle": {
+    "swatch": "gold_hi",
+    "kind": "ornament",
+    "note": "ミストのローブのベルトのバックル"
   }
 }

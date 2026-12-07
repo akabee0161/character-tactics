@@ -183,15 +183,15 @@
     "hex": "#4a2e18",
     "note": "木の茶の最暗"
   },
-  "metal_hi": {
+  "gold_hi": {
     "hex": "#f0d878",
     "note": "金色の明"
   },
-  "metal_base": {
+  "gold_base": {
     "hex": "#c09030",
     "note": "金色の中"
   },
-  "metal_shadow": {
+  "gold_shadow": {
     "hex": "#806018",
     "note": "金色の暗"
   },
@@ -246,6 +246,22 @@
   "stone_dark": {
     "hex": "#424854",
     "note": "冷たい灰の最暗"
+  },
+  "steel_hi": {
+    "hex": "#dfe3ea",
+    "note": "鋼・白銀の色（明。stone_hi と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
+  },
+  "steel_base": {
+    "hex": "#9fa8b4",
+    "note": "鋼・白銀の色（中。stone_base と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
+  },
+  "steel_shadow": {
+    "hex": "#6b7380",
+    "note": "鋼・白銀の色（暗。stone_shadow と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
+  },
+  "steel_dark": {
+    "hex": "#424854",
+    "note": "鋼・白銀の色（最暗。stone_dark と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
   },
   "floor_hi": {
     "hex": "#c2b49a",
@@ -374,6 +390,46 @@
   "plate_shadow": {
     "hex": "#8e8ca0",
     "note": "鎧の灰の暗"
+  },
+  "armor_dark_hi": {
+    "hex": "#787890",
+    "note": "ボルグの鎧の黒に近い灰の明（顔グラの鎧 #606070 に合わせた。2026-12-06。probe_colors で輪郭・肌・金・青・刃・盾の面と測り HARD 0、盾の面の暗・刃の暗と WARN）"
+  },
+  "armor_dark_base": {
+    "hex": "#5c5c70",
+    "note": "ボルグの鎧の黒に近い灰の中（顔グラの鎧の色）"
+  },
+  "armor_dark_shadow": {
+    "hex": "#3c3c4e",
+    "note": "ボルグの鎧の黒に近い灰の暗"
+  },
+  "smoke_hair_hi": {
+    "hex": "#7c7890",
+    "note": "ロランの髪の紫寄りの灰の明（顔グラの髪 #606070 前後に合わせた。2026-12-06。probe_colors で輪郭・肌・刃と測り HARD 0、刃の暗と WARN）"
+  },
+  "smoke_hair_base": {
+    "hex": "#646072",
+    "note": "ロランの髪の紫寄りの灰の中"
+  },
+  "smoke_hair_shadow": {
+    "hex": "#48465a",
+    "note": "ロランの髪の紫寄りの灰の暗"
+  },
+  "smoke_hair_dark": {
+    "hex": "#2c2a3a",
+    "note": "ロランの髪の紫寄りの灰の最暗"
+  },
+  "bluegrey_coat_hi": {
+    "hex": "#6c8ca0",
+    "note": "ロランのコートの青灰の明（顔グラの襟 #587080 前後に合わせた。2026-12-06）"
+  },
+  "bluegrey_coat_base": {
+    "hex": "#587080",
+    "note": "ロランのコートの青灰の中（顔グラの襟の色）"
+  },
+  "bluegrey_coat_shadow": {
+    "hex": "#3f5262",
+    "note": "ロランのコートの青灰の暗（髪の暗と dE 9.2 で WARN）"
   },
   "tawny_hi": {
     "hex": "#dfae92",
@@ -994,5 +1050,21 @@
   "vermilion_shadow": {
     "hex": "#8f3340",
     "note": "ガルムの赤い筋の暗（顔の #593239 より明るく）。probe_colors.py で測った（HARD 0 件）"
+  },
+  "violet_robe_hi": {
+    "hex": "#8468b8",
+    "note": "ミストのローブの紫の明（顔グラの服 #7050a0 前後に合わせた。2026-12-06。probe_colors で輪郭・肌・帽子・髪と測り HARD 0）"
+  },
+  "violet_robe_base": {
+    "hex": "#6a4c9c",
+    "note": "ミストのローブの紫の中"
+  },
+  "gem_blue": {
+    "hex": "#3f90e0",
+    "note": "ミストの帽子の青い宝石（顔グラの宝石から。2026-12-06。probe_colors で輪郭・金・帽子の紫と測り HARD 0）"
+  },
+  "violet_hat_shadow": {
+    "hex": "#4c3a80",
+    "note": "ミストの帽子の紫の暗（ローブの紫の中より暗い。顔グラの帽子から。2026-12-06。probe_colors で輪郭・ローブ・金・宝石と測り HARD 0）"
   }
 }

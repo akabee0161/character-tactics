@@ -25,15 +25,15 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_down_base.txt",
+          "part": "assets/part/equip/bow_ines/bow_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_base.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_down_base.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -42,7 +42,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_down_base.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -76,15 +76,15 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_down_idle2.txt",
+          "part": "assets/part/equip/bow_ines/bow_down_idle2.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_idle2.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_down_idle2.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_down_idle2.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_down_idle2.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -93,7 +93,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_down_idle2.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_down_idle2.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -127,15 +127,15 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_down_base.txt",
+          "part": "assets/part/equip/bow_ines/bow_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_base.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_down_base.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -144,7 +144,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_down_base.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -178,15 +178,15 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_down_base.txt",
+          "part": "assets/part/equip/bow_ines/bow_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_base.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_down_base.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_down_base.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -195,7 +195,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_down_base.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_down_base.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -229,15 +229,15 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_down_atk_wind.txt",
+          "part": "assets/part/equip/bow_ines/bow_down_atk_wind.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_atk_wind.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_down_atk_wind.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_down_atk_wind.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_down_atk_wind.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -246,7 +246,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_down_atk_wind.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_down_atk_wind.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -280,15 +280,15 @@
           "z": "front"
         },
         {
-          "part": "assets/part/equip/bow/bow_down_atk_hit.txt",
+          "part": "assets/part/equip/bow_ines/bow_down_atk_hit.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/equip/arrow/arrow_down_atk_hit.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_down_atk_hit.txt",
           "z": "front"
         },
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_down_atk_hit.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_down_atk_hit.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -297,7 +297,7 @@
           ]
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_down_atk_hit.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_down_atk_hit.txt",
           "z": "front",
           "hand": true,
           "keep": [
@@ -311,7 +311,7 @@
       "body": "assets/part/body/enemy_female/core_up_base.txt",
       "layers": [
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_up_base.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -320,11 +320,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_base.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_up_base.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -333,7 +333,7 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_base.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_base.txt",
           "z": "back"
         },
         {
@@ -362,7 +362,7 @@
       "body": "assets/part/body/enemy_female/core_up_idle2.txt",
       "layers": [
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_up_idle2.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_up_idle2.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -371,11 +371,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_idle2.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_idle2.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_up_idle2.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_up_idle2.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -384,7 +384,7 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_idle2.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_idle2.txt",
           "z": "back"
         },
         {
@@ -413,7 +413,7 @@
       "body": "assets/part/body/enemy_female/core_up_walk_a.txt",
       "layers": [
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_up_base.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -422,11 +422,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_base.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_up_base.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -435,7 +435,7 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_base.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_base.txt",
           "z": "back"
         },
         {
@@ -464,7 +464,7 @@
       "body": "assets/part/body/enemy_female/core_up_walk_b.txt",
       "layers": [
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_up_base.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -473,11 +473,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_base.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_base.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_up_base.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_up_base.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -486,7 +486,7 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_base.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_base.txt",
           "z": "back"
         },
         {
@@ -515,7 +515,7 @@
       "body": "assets/part/body/enemy_female/core_up_atk_wind.txt",
       "layers": [
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_up_atk_wind.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_up_atk_wind.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -524,11 +524,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_atk_wind.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_atk_wind.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_up_atk_wind.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_up_atk_wind.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -537,7 +537,7 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_atk_wind.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_atk_wind.txt",
           "z": "back"
         },
         {
@@ -566,7 +566,7 @@
       "body": "assets/part/body/enemy_female/core_up_atk_hit.txt",
       "layers": [
         {
-          "part": "assets/part/fist/enemy_female/bow_hand_up_atk_hit.txt",
+          "part": "assets/part/fist/enemy_bow/bow_hand_up_atk_hit.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -575,11 +575,11 @@
           ]
         },
         {
-          "part": "assets/part/equip/bow/bow_up_atk_hit.txt",
+          "part": "assets/part/equip/bow_ines/bow_up_atk_hit.txt",
           "z": "back"
         },
         {
-          "part": "assets/part/fist/enemy_female/arrow_hand_up_atk_hit.txt",
+          "part": "assets/part/fist/enemy_bow/arrow_hand_up_atk_hit.txt",
           "z": "back",
           "hand": true,
           "keep": [
@@ -588,7 +588,7 @@
           ]
         },
         {
-          "part": "assets/part/equip/arrow/arrow_up_atk_hit.txt",
+          "part": "assets/part/equip/arrow_ines/arrow_up_atk_hit.txt",
           "z": "back"
         },
         {

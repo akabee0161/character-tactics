@@ -6,7 +6,7 @@
 # map: o=contour a=skin_ruddy_hi b=skin_ruddy_base c=skin_ruddy_shadow y=legwear_brown
 # map: X=hair_ashblue_base Z=hair_ashblue_shadow
 # map: m=weapon_shaft_base g=staff_gem
-# map: H=robe_black_hi R=robe_black_base
+# map: H=robe_red_hi R=robe_red_base
 # map: A=hair_tie W=hair_ashblue_hi
 ...................ooo..........
 ..................ogggo.........

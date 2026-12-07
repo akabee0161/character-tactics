@@ -100,7 +100,7 @@ cat assets/item/chest.txt
 | `uses/common.json` `unit.json` `tile.json` `face.json` `item.json` | 用途の色。絵の `map` に書く名前で、色見本の名前・種類・説明を持つ。型ごとに1つで、その型のアセットが共有する。`common.json` は全部の型が使う輪郭（`contour`） |
 
 絵の `map` の右側には**用途の色**を書く。同じ色見本でも用途が違えば別の項目にする
-（短剣の刃 `blade_hi` と兜 `helmet_steel_hi` は、どちらも色見本 `stone_hi` だが別の項目）。
+（短剣の刃 `blade_hi` と兜 `helmet_steel_hi` は、どちらも色見本 `steel_hi` だが別の項目）。
 確認の道具は色の名前から物を推測せず、種類（`kinds.json`）を読んで武器・手・髪などを見分ける。
 
 ファイルに RGB を直接書かないので、`swatches.json` の値を直せばその色を使う全アセットが変わる。
@@ -296,7 +296,7 @@ cat sheets/roran.txt
 短剣の敵4体（`compose/dagger-{bandit,knight,horn,thug}.json`）は、敵の男性の芯（`body/enemy_male/core_*`）に、目・服・頭の部品とガウの短剣と、ガウの拳の写し（`fist/enemy_male/{dagger,free}_hand_*`）を重ねて組む。設定は `checks/dagger-*.json`。
 斧の敵7体（`compose/axe-*.json`）は、男性2体が敵の男性の芯、女性5体が敵の女性の芯（`body/enemy_female/core_*`）に、目・服・頭（女性は長い髪 `hair/{A,B,C}/` の前と後ろも）と、斧（`equip/axe/{male,female}/`）・斧を握る拳（`fist/enemy_{male,female}/axe_hand_*`）・空き手の拳（男性は `fist/enemy_male/free_hand_*`、女性は `fist/enemy_female/free_hand_*`）を重ねて組む。設定は `checks/axe-*.json`。
 弓の敵3体（`compose/bow-{thug,bandit-a-f,horn-b-f}.json`）は、元の敵（`dagger-thug`・`axe-bandit-a-f`・`axe-horn-b-f`）と同じ目・服・頭・髪に、イネスの弓（`equip/bow/`）・矢（`equip/arrow/`）と、敵の肌の色の弓の拳・矢の拳（`fist/enemy_female/{bow,arrow}_hand_*`。画素はイネスの拳と同じ。男性の `bow-thug` もこの拳を使う）を、イネスの重なり順で重ねて組む。攻撃は `atk_wind`・`atk_hit`（引き絞った絵）の2枚。設定は `checks/bow-*.json`。
-杖の敵3体（`compose/staff-{a,b,c}-f.json`）は、ミストの組み方（`compose/mist.json`）から、芯を敵の女性の芯（`body/enemy_female/core_*`。ミストの芯と画素が同じで肌の色だけ違う）に、魔女の帽子とミストの髪を長い髪 `hair/{A,B,C}/` の前と後ろに換えて組む。目 `eye/E0`・ローブ `cloth/robe`・杖 `equip/staff/` はミストと同じで、拳は敵の肌の色の杖の拳（`fist/enemy_female/staff_hand_*`。画素はミストの杖の拳と同じ）と空き手（`fist/enemy_female/free_hand_*`）。重なり順はミストの順に、後ろ髪を斧の女性の敵と同じ位置で足した。ローブの色はレシピの `recolor` で瓦の赤（`roof_base`・`roof_shadow`）に換えて、味方のミストの黒いローブと見分ける。肌は `recolor` しない（芯が敵の肌でミストと既に別なため）。設定は `checks/staff-*.json`。
+杖の敵3体（`compose/staff-{a,b,c}-f.json`）は、ミストの組み方（`compose/mist.json`）から、芯を敵の女性の芯（`body/enemy_female/core_*`。ミストの芯と画素が同じで肌の色だけ違う）に、魔女の帽子とミストの髪を長い髪 `hair/{A,B,C}/` の前と後ろに換えて組む。目 `eye/E0`・杖 `equip/staff/` はミストと同じで、ローブは `cloth/robe`（元はミストのローブの複製。今は杖の敵だけが使い、ミストは専用の `cloth/mist`）で、拳は敵の肌の色の杖の拳（`fist/enemy_female/staff_hand_*`。画素はミストの杖の拳と同じ）と空き手（`fist/enemy_female/free_hand_*`）。重なり順はミストの順に、後ろ髪を斧の女性の敵と同じ位置で足した。ローブの色は最初から赤（用途の色 `robe_red_*`、色見本 `roof_base`・`roof_shadow`）で、レシピに `recolor` は無い（2026-12-06 に元のコマの色名を赤に替えた）。味方のミストの紫のローブと見分ける。肌は `recolor` しない（芯が敵の肌でミストと既に別なため）。設定は `checks/staff-*.json`。
 盾持ちの敵2体（`compose/shield-{dagger,spear}-knight.json`）は、敵の男性の芯に、目・服・頭の部品と盾の拳・短剣（槍）を重ねて組む。盾は `assets/part/equip/shield/enemy_male/` で、ロランの盾（`equip/shield/`）の文字を換えた写し（`h g i`）。元の盾を直したら写し直す。短剣・空き手・盾の拳（`fist/enemy_male/{dagger,free,shield}_hand_*`）は、ガウ・ロランの拳（`fist/gau/`・`fist/roran/`）の写しで、元の拳を直しても敵は変わらない（敵も直すなら写し直す。2026-12-02）。弓の敵の拳（`fist/enemy_female/{bow,arrow}_hand_*`）と杖の拳（`staff_hand_*`）も、イネス・ミストの拳の肌の色だけを換えた写しなので、元を直したら写し直す。
 
 ```sh
@@ -359,7 +359,7 @@ forge をゲームリポジトリへコピーして使うときは、ゲーム�
 
 対応表は `build/` からの相対パスを、書き出し先のファイル名に対応させる
 （`{"tile/forest.png": "tile-forest.png", "sets/village.png": "tile-village.png"}`）。
-`export.py` は `build/` を空にして全アセットを描き直してから、対応表どおりにコピーする。
+`export.py` は `build/` を空にして全アセット（敵のシートは `enemy/` のレシピから `enemy_build.py --all` で）を描き直してから、対応表どおりにコピーする。
 対応表が誤っていれば（生成物が無い、名前が重なる など）何もコピーせずに止まる。
 **このコマンドはリポジトリの外（書き出し先）を書き換える。** ツアーの他のコマンドと違うので注意。
 

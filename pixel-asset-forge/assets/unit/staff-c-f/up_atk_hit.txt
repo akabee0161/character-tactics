@@ -5,7 +5,7 @@
 # bg: transparent
 # map: o=contour y=legwear_brown
 # map: n=weapon_shaft_shadow
-# map: H=robe_black_hi R=robe_black_base
+# map: H=robe_red_hi R=robe_red_base
 # map: A=hair_tie W=hair_ashblue_hi X=hair_ashblue_base Z=hair_ashblue_shadow
 ................................
 ................................

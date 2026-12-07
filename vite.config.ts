@@ -7,6 +7,20 @@ export default defineConfig({
     outDir: 'out/play/character-tactics',
     emptyOutDir: true,
   },
+  server: {
+    watch: {
+      // ゲームのソースと関係の無い大きなフォルダ（Python の仮想環境・生成物・候補の画像）を
+      // 監視しない。vite-node（npm run unit-view）が全部を監視して、ファイル監視の上限
+      // （ENOSPC）で落ちたため（2026-12-06）
+      ignored: [
+        '**/.venv/**',
+        '**/pixel-asset-forge/build/**',
+        '**/illust-asset-forge/local/**',
+        '**/out/**',
+        '**/.claude/**',
+      ],
+    },
+  },
   test: {
     globals: true,
     environment: 'node',
