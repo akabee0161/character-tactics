@@ -77,6 +77,7 @@ document.querySelectorAll(".card").forEach(function (card) {
   const canvas = card.querySelector("canvas");
   const label = card.querySelector(".frame");
   const ctx = canvas.getContext("2d");
+  let cell = 32;  // シートの幅 ÷ 4（4 列）。48px のガルムもこれで切り出せる
   const c = { state: "idle", dir: 0, frame: 0, acc: 0 };
   cards.push(c);
   card.querySelectorAll("button[data-state]").forEach(function (b) { b.onclick = function () { c.state = b.dataset.state; c.frame = 0; c.acc = 0; }; });
@@ -93,11 +94,11 @@ document.querySelectorAll(".card").forEach(function (card) {
     const col = c.frame % s.frames;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, col * 32, (s.row + c.dir) * 32, 32, 32, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, col * cell, (s.row + c.dir) * cell, cell, cell, 0, 0, canvas.width, canvas.height);
     label.textContent = "コマ " + (col + 1) + " / " + s.frames;
     requestAnimationFrame(draw);
   }
-  img.onload = function () { requestAnimationFrame(draw); };
+  img.onload = function () { cell = img.naturalWidth / 4; canvas.width = cell * 4; canvas.height = cell * 4; requestAnimationFrame(draw); };
 });
 </script></body></html>
 """)
