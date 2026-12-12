@@ -412,6 +412,8 @@ export type GrowthDef = {
   assistRatio: number;
   /** ステージクリア時、退場していない味方全員へ入る経験値 */
   clearXp: number;
+  /** 敵味方の最大 HP（初めの値と伸び）に掛ける倍率。1 以上、小数可。村のごほうびには掛けない */
+  hpScale: number;
 };
 
 export function validateGrowthFile(file: string, raw: unknown): Validated<GrowthDef> {
@@ -427,6 +429,7 @@ export function validateGrowthFile(file: string, raw: unknown): Validated<Growth
     healXp: requireNumber(ctx, 'healXp', o.healXp, { min: 0, int: true }) ?? 0,
     assistRatio: requireNumber(ctx, 'assistRatio', o.assistRatio, { min: 0, max: 1 }) ?? 0,
     clearXp: requireNumber(ctx, 'clearXp', o.clearXp, { min: 0, int: true }) ?? 0,
+    hpScale: requireNumber(ctx, 'hpScale', o.hpScale, { min: 1 }) ?? 1,
   };
   return finish(ctx, growth);
 }

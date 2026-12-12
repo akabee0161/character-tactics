@@ -326,7 +326,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - **村人** — `assets/npcs/<id>.json`（`id`・`name`・`color`・`sprites.face`・任意の `sprites.faceSmall`。意味はユニットと同じ）。ID は名前と関係ない `npcNN`。顔は `assets/images/npcNN-face.png` と `npcNN-face-small.png`（illust-asset-forge のイラスト。作り方は「アセットの大きさの規約」の顔グラの項）。絵を替えるときは PNG を上書きするだけで、コードは直さない。村の `talk` の `speaker` に書くと会話の話し手になる（仲間・敵・村人の順に ID を引く）
 - **セリフ** — `assets/lines/*.json`
 - **絆** — `assets/bonds.json`
-- **成長の調整** — `assets/growth.json`。`xpPerLevel`（レベルアップの必要量。レベル n から n+1 に n × `xpPerLevel`）、`enemyLevelXp`（敵のレベルが 1 上がるごとの撃破の経験値の加算。0 以上の整数）、`hitXp` / `damagedXp`（攻撃を受けた味方に入る。盾役が受けて育つため）/ `healXp` / `assistRatio` / `clearXp`（経験値の入り口）、`maxLevel`（30）。1 レベルの強化量は、仲間・敵それぞれの `growth`。経験値が小数にならないよう `hitXp` / `damagedXp` / `healXp` / `clearXp` は整数で検証する
+- **成長の調整** — `assets/growth.json`。`xpPerLevel`（レベルアップの必要量。レベル n から n+1 に n × `xpPerLevel`）、`enemyLevelXp`（敵のレベルが 1 上がるごとの撃破の経験値の加算。0 以上の整数）、`hitXp` / `damagedXp`（攻撃を受けた味方に入る。盾役が受けて育つため）/ `healXp` / `assistRatio` / `clearXp`（経験値の入り口）、`maxLevel`（30）、`hpScale`（敵味方の最大 HP の初めの値と伸びに掛ける倍率。1 以上、小数可。村のごほうびには掛けない）。1 レベルの強化量は、仲間・敵それぞれの `growth`。経験値が小数にならないよう `hitXp` / `damagedXp` / `healXp` / `clearXp` は整数で検証する
 
 コードが要るもの:
 

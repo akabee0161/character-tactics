@@ -86,7 +86,7 @@ function baseCard(def: UnitDef | EnemyDef, stats: UnitStats, skill: StatCard['sk
 }
 
 function progressStats(reg: Registry, def: UnitDef | EnemyDef, p: CharProgress): UnitStats {
-  return statsForLevel(def, p.level, p.bonus);
+  return statsForLevel(def, p.level, reg.growth.hpScale, p.bonus);
 }
 
 /** ステージ選択の仲間の札。セーブのレベルと、セーブに残った能力の加算から出す */
@@ -115,7 +115,7 @@ export function cardFromUnit(reg: Registry, unit: Unit, count: number | null): S
 /** 敵の札。level はそのステージの enemyLevel（敵は戦闘の中では育たない） */
 export function enemyCard(reg: Registry, defId: string, count: number, level: number): StatCard {
   const def = defOf(reg, defId);
-  const stats = statsForLevel(def, level);
+  const stats = statsForLevel(def, level, reg.growth.hpScale);
   return { ...baseCard(def, stats, skillOf(reg, def.skillId, stats.power)), level, count };
 }
 

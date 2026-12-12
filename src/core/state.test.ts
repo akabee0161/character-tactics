@@ -31,33 +31,49 @@ describe('statsForLevel', () => {
       ...base, maxHp: 30, power: 6, guard: 5, resist: 2, speed: 60,
       growth: { maxHp: 2.5, power: 0.5, guard: 0.4, resist: 0, speed: 0 },
     };
-    expect(statsForLevel(def, 1)).toEqual({ maxHp: 30, power: 6, guard: 5, resist: 2, speed: 60 });
-    expect(statsForLevel(def, 11, { maxHp: 0, power: 1, guard: 0, resist: 0, speed: 0 }))
+    expect(statsForLevel(def, 1, 1)).toEqual({ maxHp: 30, power: 6, guard: 5, resist: 2, speed: 60 });
+    expect(statsForLevel(def, 11, 1, { maxHp: 0, power: 1, guard: 0, resist: 0, speed: 0 }))
       .toEqual({ maxHp: 55, power: 12, guard: 9, resist: 2, speed: 60 });
   });
 
   it('伸び 1.16 でレベル 26 は +29（浮動小数点の誤差で 1 つ下がらない）', () => {
     const base = testRegistry().units.get('roran')!;
     const def = { ...base, maxHp: 10, growth: { maxHp: 1.16, power: 0, guard: 0, resist: 0, speed: 0 } };
-    expect(statsForLevel(def, 26).maxHp).toBe(39);
+    expect(statsForLevel(def, 26, 1).maxHp).toBe(39);
+  });
+
+  it('最大 HP は floor(hpScale × (初めの値 + 伸び × (レベル − 1))) + ごほうび。ほかの能力には掛けない', () => {
+    const base = testRegistry().units.get('roran')!;
+    const def = {
+      ...base, maxHp: 30, power: 6, guard: 5, resist: 2, speed: 60,
+      growth: { maxHp: 2.5, power: 0.5, guard: 0.4, resist: 0, speed: 0 },
+    };
+    expect(statsForLevel(def, 11, 2, { maxHp: 3, power: 1, guard: 0, resist: 0, speed: 0 }))
+      .toEqual({ maxHp: 113, power: 12, guard: 9, resist: 2, speed: 60 });
+  });
+
+  it('hpScale 1.5・伸び 1.16・レベル 26 は 75（浮動小数点の誤差で 1 つ下がらない）', () => {
+    const base = testRegistry().units.get('roran')!;
+    const def = { ...base, maxHp: 21, growth: { maxHp: 1.16, power: 0, guard: 0, resist: 0, speed: 0 } };
+    expect(statsForLevel(def, 26, 1.5).maxHp).toBe(75);
   });
 
   it('伸びが 0 の能力はレベルで上がらない', () => {
     const base = testRegistry().units.get('mist')!;
     const def = { ...base, resist: 7, growth: { maxHp: 1, power: 1, guard: 0, resist: 0, speed: 0 } };
-    expect(statsForLevel(def, 1).resist).toBe(7);
-    expect(statsForLevel(def, 30).resist).toBe(7);
+    expect(statsForLevel(def, 1, 1).resist).toBe(7);
+    expect(statsForLevel(def, 30, 1).resist).toBe(7);
   });
 
   it('レベル 1 未満でも初めの値（レベル 0 以下を渡しても下回らない）', () => {
     const base = testRegistry().units.get('roran')!;
-    expect(statsForLevel(base, 0).maxHp).toBe(base.maxHp);
+    expect(statsForLevel(base, 0, 1).maxHp).toBe(base.maxHp);
   });
 
   it('上乗せが能力値に入る', () => {
     const reg = testRegistry();
     const def = reg.units.get('roran')!;
-    const s = statsForLevel(def, 1, { maxHp: 3, power: 1, guard: 2, speed: 5, resist: 4 });
+    const s = statsForLevel(def, 1, 1, { maxHp: 3, power: 1, guard: 2, speed: 5, resist: 4 });
     expect(s).toEqual({
       maxHp: def.maxHp + 3, power: def.power + 1, guard: def.guard + 2, speed: def.speed + 5, resist: def.resist + 4,
     });
@@ -65,7 +81,7 @@ describe('statsForLevel', () => {
 
   it('レベル 1 は初めの値どおり', () => {
     const def = testRegistry().units.get('roran')!;
-    expect(statsForLevel(def, 1)).toEqual({
+    expect(statsForLevel(def, 1, 1)).toEqual({
       maxHp: def.maxHp, power: def.power, guard: def.guard, speed: def.speed, resist: def.resist,
     });
   });
@@ -74,7 +90,7 @@ describe('statsForLevel', () => {
     const reg = testRegistry();
     const u = makeUnit({
       uid: 'p1', def: reg.units.get('mist')!, side: 'player', controller: 'player', pos: { x: 0, y: 0 },
-      level: 1, xp: 0, bonus: { maxHp: 0, power: 0, guard: 0, speed: 0, resist: 2 }, ai: null,
+      level: 1, xp: 0, bonus: { maxHp: 0, power: 0, guard: 0, speed: 0, resist: 2 }, ai: null, hpScale: 1,
     });
     expect(u.resist).toBe(9);
   });
@@ -127,7 +143,7 @@ describe('createBattleState: ステージからの はいち', () => {
     for (const id of reg.units.keys()) progress[id] ??= { level: 1, xp: 0 };
     const state = createBattleState(reg, stage, { units: progress, members: [], claimed: [] }, 1);
     const roran = unitOf(state, 'roran');
-    const expected = statsForLevel(reg.units.get('roran')!, 3);
+    const expected = statsForLevel(reg.units.get('roran')!, 3, reg.growth.hpScale);
     expect(roran.maxHp).toBe(expected.maxHp);
     expect(roran.hp).toBe(expected.maxHp);
     expect(roran.power).toBe(expected.power);
@@ -245,8 +261,8 @@ describe('敵のレベル（ステージの enemyLevel）', () => {
     const def = reg.enemies.get('narazumono')!;
     const u = makeEnemyUnit(reg, 'e1', 'narazumono', { x: 0, y: 0 }, { kind: 'aggressive' }, 5);
     expect(u.level).toBe(5);
-    expect(u.maxHp).toBe(statsForLevel(def, 5).maxHp);
-    expect(u.power).toBe(statsForLevel(def, 5).power);
+    expect(u.maxHp).toBe(statsForLevel(def, 5, reg.growth.hpScale).maxHp);
+    expect(u.power).toBe(statsForLevel(def, 5, reg.growth.hpScale).power);
   });
 
   it('配置の敵は enemyLevel で出る', () => {
@@ -256,7 +272,7 @@ describe('敵のレベル（ステージの enemyLevel）', () => {
     expect(foes.length).toBeGreaterThan(0);
     for (const f of foes) {
       expect(f.level).toBe(5);
-      expect(f.maxHp).toBe(statsForLevel(reg.enemies.get(f.defId)!, 5).maxHp);
+      expect(f.maxHp).toBe(statsForLevel(reg.enemies.get(f.defId)!, 5, reg.growth.hpScale).maxHp);
     }
   });
 
@@ -268,8 +284,26 @@ describe('敵のレベル（ステージの enemyLevel）', () => {
   });
 });
 
+describe('hpScale が場のユニットに届く', () => {
+  it('createBattleState の味方と敵の最大 HP に reg.growth.hpScale が掛かる', () => {
+    const reg = testRegistry();
+    const scaled = { ...reg, growth: { ...reg.growth, hpScale: 2 } };
+    const stage = { ...reg.stages.find((s) => s.enemies.length > 0)!, enemyLevel: 3 };
+    const save = newSave(reg);
+    const s1 = createBattleState(reg, stage, save, 1);
+    const s2 = createBattleState(scaled, stage, save, 1);
+    expect(s2.units.length).toBe(s1.units.length);
+    for (const u of s2.units) {
+      const def = reg.units.get(u.defId) ?? reg.enemies.get(u.defId)!;
+      expect(u.maxHp).toBe(statsForLevel(def, u.level, 2, u.statBonus).maxHp);
+      expect(u.hp).toBe(u.maxHp);
+      expect(u.maxHp).toBeGreaterThan(s1.units.find((v) => v.uid === u.uid)!.maxHp);
+    }
+  });
+});
+
 describe('makeUnit: kindId', () => {
-  const base = { side: 'enemy', controller: 'ai', pos: { x: 0, y: 0 }, level: 1, xp: 0, ai: null } as const;
+  const base = { side: 'enemy', controller: 'ai', pos: { x: 0, y: 0 }, level: 1, xp: 0, ai: null, hpScale: 1 } as const;
 
   it('makeUnit は敵の kind を kindId に入れる', () => {
     const reg = testRegistry();

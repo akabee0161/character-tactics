@@ -933,7 +933,25 @@ describe('validateStageDef: 敵は配置範囲より上', () => {
 describe('validateGrowthFile', () => {
   const raw = () => ({
     maxLevel: 30, xpPerLevel: 12, enemyLevelXp: 2,
-    hitXp: 1, damagedXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10,
+    hitXp: 1, damagedXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10, hpScale: 1,
+  });
+
+  it('hpScale が無いとエラー', () => {
+    const o: Record<string, unknown> = raw();
+    delete o.hpScale;
+    const r = validateGrowthFile('assets/growth.json', o);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'hpScale')).toBe(true);
+  });
+
+  it('hpScale が 1 未満はエラー', () => {
+    expect(validateGrowthFile('assets/growth.json', { ...raw(), hpScale: 0.5 }).ok).toBe(false);
+  });
+
+  it('hpScale は小数を読める', () => {
+    const r = validateGrowthFile('assets/growth.json', { ...raw(), hpScale: 2.5 });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value.hpScale).toBe(2.5);
   });
 
   it('正しい形を読む', () => {

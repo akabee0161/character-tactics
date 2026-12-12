@@ -33,7 +33,7 @@ describe('敵のカード', () => {
     expect(c.traits).toEqual(['盾: 矢の ダメージは 1 まで']);
     expect(c.level).toBe(1);
     expect(c.count).toBe(1);
-    expect(c.stats).toEqual(statsForLevel(reg.enemies.get('tatemochi')!, 1));
+    expect(c.stats).toEqual(statsForLevel(reg.enemies.get('tatemochi')!, 1, reg.growth.hpScale));
   });
 
   it('敵のカードはレベルを持ち、そのレベルの能力', () => {
@@ -41,7 +41,7 @@ describe('敵のカード', () => {
     const card = enemyCard(reg, 'majinaishi', 7, 5);
     expect(card.level).toBe(5);
     expect(card.count).toBe(7);
-    expect(card.stats).toEqual(statsForLevel(reg.enemies.get('majinaishi')!, 5));
+    expect(card.stats).toEqual(statsForLevel(reg.enemies.get('majinaishi')!, 5, reg.growth.hpScale));
   });
 });
 
@@ -81,7 +81,7 @@ describe('仲間のカード', () => {
     expect(c.level).toBe(7);
     expect(c.count).toBeNull();
     expect(c.stats).toEqual(
-      statsForLevel(reg.units.get('roran')!, 7, { maxHp: 0, power: 0, guard: 1, speed: 0, resist: 0 }),
+      statsForLevel(reg.units.get('roran')!, 7, reg.growth.hpScale, { maxHp: 0, power: 0, guard: 1, speed: 0, resist: 0 }),
     );
     expect(c.skill).toEqual({ label: '踏ん張る', summary: '5秒の あいだ、受ける ダメージが 半分' });
     expect(c.before).toBeNull();
@@ -121,8 +121,8 @@ describe('レベルアップのカード', () => {
     });
     expect(c.level).toBe(4);
     const def = reg.units.get('roran')!;
-    expect(c.before).toEqual({ level: 3, stats: statsForLevel(def, 3) });
-    expect(c.stats).toEqual(statsForLevel(def, 4));
+    expect(c.before).toEqual({ level: 3, stats: statsForLevel(def, 3, reg.growth.hpScale) });
+    expect(c.stats).toEqual(statsForLevel(def, 4, reg.growth.hpScale));
   });
 
   it('上がった能力だけを順に返す', () => {
@@ -179,10 +179,10 @@ describe('BAR_MAX（棒の長さの上限）', () => {
     const check = (who: string, stats: Record<(typeof keys)[number], number>) => {
       for (const k of keys) expect(stats[k], `${who} の ${k}`).toBeLessThanOrEqual(BAR_MAX[k]);
     };
-    for (const d of reg.units.values()) check(`${d.id} Lv30`, statsForLevel(d, 30));
+    for (const d of reg.units.values()) check(`${d.id} Lv30`, statsForLevel(d, 30, reg.growth.hpScale));
     for (const st of reg.stages) {
       const ids = new Set([...st.enemies.map((e) => e.defId), ...st.spawners.map((e) => e.defId), ...st.persuasions.map((p) => p.foeId)]);
-      for (const id of ids) check(`${id} @${st.id}`, statsForLevel(reg.enemies.get(id)!, st.enemyLevel));
+      for (const id of ids) check(`${id} @${st.id}`, statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale));
     }
   });
 });
