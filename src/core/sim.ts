@@ -159,7 +159,7 @@ function updateEngagements(state: BattleState, movedThisTick: Set<string>): void
   // 成立。直前の move コマンドで交戦を解いたユニットは、その tick では再成立させない
   // （まだ位置が動く前なので、そのままだと即座に再交戦してしまう）
   for (const u of state.units) {
-    if (u.retired || !u.combat || u.engagedWith !== null || movedThisTick.has(u.uid)) continue;
+    if (u.retired || !u.combat || u.attack === 'heal' || u.engagedWith !== null || movedThisTick.has(u.uid)) continue;
     const target = nearestWithin(u.pos, hostilesOf(state, u), u.range + RANGE_EPS);
     if (!target) continue;
 
@@ -336,6 +336,42 @@ function resolvePendingHit(state: BattleState, u: Unit, byUid: Map<string, Unit>
   deliver(state, source, target);
 }
 
+/**
+ * heal のユニットが回復する相手。射程内の生きている味方（自分を含む）のうち、HP が減っていて、
+ * HP の割合が一番低い者。同じ割合なら state.units の先の者。減っている者がいなければ null
+ */
+export function healTarget(state: BattleState, self: Unit): Unit | null {
+  let best: Unit | null = null;
+  for (const o of state.units) {
+    if (o.side !== self.side || o.retired || o.hp <= 0 || o.hp >= o.maxHp) continue;
+    if (distance(self.pos, o.pos) > self.range + RANGE_EPS) continue;
+    if (best === null || o.hp / o.maxHp < best.hp / best.maxHp) best = o;
+  }
+  return best;
+}
+
+/**
+ * heal のユニットの通常の攻撃。敵とは交戦せず、攻撃の間隔ごとに healTarget を攻撃の時点の攻撃力だけ回復する
+ * （倍率は掛けない。守備・魔法防御は引かない）。相手がいなければ待ちを使わず、次の tick にまた探す。
+ * 振りかぶりは待たず、attack と heal のイベントを同じ tick に出す。絆の支援は出さない
+ */
+function resolveHealAttack(state: BattleState, u: Unit): void {
+  if (u.attackCooldown > 0) return;
+  const target = healTarget(state, u);
+  if (!target) return;
+  u.attackCooldown = effectiveInterval(u.attackInterval, u.attack, hasThreatWithinMelee(u.pos, hostilesOf(state, u)));
+  state.events.push({ type: 'attack', uid: u.uid, defId: u.defId, pos: { ...u.pos }, targetPos: { ...target.pos } });
+  const before = target.hp;
+  target.hp = Math.min(target.maxHp, target.hp + attackPower(u, state.time));
+  const healed = target.hp - before;
+  if (healed > 0) {
+    state.events.push({
+      type: 'heal', targetPos: { ...target.pos }, amount: healed,
+      sourceUid: u.uid, sourceDefId: u.defId, sourcePos: { ...u.pos },
+    });
+  }
+}
+
 function resolveAttacks(state: BattleState, dt: number): void {
   const byUid = new Map(state.units.map((u) => [u.uid, u]));
 
@@ -350,6 +386,10 @@ function resolveAttacks(state: BattleState, dt: number): void {
     }
     u.attackCooldown -= dt;
     resolvePendingHit(state, u, byUid);
+    if (u.attack === 'heal') {
+      if (u.combat) resolveHealAttack(state, u);
+      continue;
+    }
     if (!u.combat || u.engagedWith === null) continue;
     const target = byUid.get(u.engagedWith);
     if (!target || target.retired || target.hp <= 0) continue;

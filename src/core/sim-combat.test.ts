@@ -512,3 +512,79 @@ describe('振りかぶり', () => {
     expect(s.projectiles[0]!.pos).not.toEqual({ x: 200, y: 16 });
   });
 });
+
+describe('攻撃の種別 heal（通常の攻撃の代わりに味方を回復する）', () => {
+  /** ミストを heal の回復役にし、射程 60・間隔 1 秒・攻撃力 20 にする。味方は射程内に roran・ines、射程外に gau */
+  function healField(): { s: BattleState; healer: Unit; a: Unit; b: Unit; c: Unit } {
+    const s = fresh();
+    const healer = unitOf(s, 'mist');
+    healer.attack = 'heal';
+    healer.range = 60;
+    healer.attackInterval = 1;
+    healer.power = 20;
+    healer.pos = { x: 100, y: 16 };
+    const a = unitOf(s, 'roran');
+    const b = unitOf(s, 'ines');
+    const c = unitOf(s, 'gau');
+    a.pos = { x: 110, y: 16 };
+    b.pos = { x: 120, y: 16 };
+    c.pos = { x: 200, y: 16 };
+    a.hp = Math.floor(a.maxHp * 0.5);
+    b.hp = Math.floor(b.maxHp * 0.3);
+    c.hp = Math.floor(c.maxHp * 0.1);
+    return { s, healer, a, b, c };
+  }
+  const healEvents = (s: BattleState) => s.events.filter((e) => e.type === 'heal');
+
+  it('攻撃の間隔ごとに、射程内で HP の割合が一番低い味方を攻撃力だけ回復する', () => {
+    const { s, healer, a, b, c } = healField();
+    const [aHp, bHp, cHp] = [a.hp, b.hp, c.hp];
+    step(s, [], 0.01);
+    expect(b.hp).toBe(bHp + 20);
+    expect(a.hp).toBe(aHp);
+    expect(c.hp).toBe(cHp);
+    const evs = healEvents(s);
+    expect(evs).toHaveLength(1);
+    expect(evs[0]).toMatchObject({ type: 'heal', amount: 20, sourceUid: healer.uid });
+    // 間隔の途中では回復しない。間隔が過ぎるとまた回復する
+    step(s, [], 0.5);
+    expect(healEvents(s)).toHaveLength(0);
+    step(s, [], 0.6);
+    expect(healEvents(s)).toHaveLength(1);
+    expect(b.hp).toBe(bHp + 40);
+  });
+
+  it('射程内の味方が全員満タンなら回復せず、heal のイベントも出さない。待ちも使わない', () => {
+    const { s, healer, a, b } = healField();
+    a.hp = a.maxHp;
+    b.hp = b.maxHp;
+    for (let i = 0; i < 5; i++) {
+      step(s, [], 0.01);
+      expect(healEvents(s)).toHaveLength(0);
+    }
+    expect(healer.attackCooldown).toBeLessThanOrEqual(0);
+    a.hp = Math.floor(a.maxHp * 0.5);
+    step(s, [], 0.01);
+    expect(healEvents(s)).toHaveLength(1);
+  });
+
+  it('倒れた味方は回復しない', () => {
+    const { s, a, b } = healField();
+    a.hp = 0; a.retired = true;
+    b.hp = 0; b.retired = true;
+    step(s, [], 0.01);
+    expect(healEvents(s)).toHaveLength(0);
+    expect(a.hp).toBe(0);
+    expect(b.hp).toBe(0);
+  });
+
+  it('heal のユニットは目の前の敵と交戦しない（engage を出さず engagedWith は null）。敵は回復役を狙える', () => {
+    const { s, healer, a, b } = healField();
+    a.hp = a.maxHp; b.hp = b.maxHp;
+    const foe = spawnEnemy(s, 'narazumono', { x: 96, y: 36 });
+    for (let i = 0; i < 5; i++) step(s, [], 0.01);
+    expect(healer.engagedWith).toBeNull();
+    expect(s.events.some((e) => e.type === 'engage' && e.uid === healer.uid)).toBe(false);
+    expect(foe.engagedWith).not.toBeNull();
+  });
+});

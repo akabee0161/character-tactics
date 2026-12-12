@@ -174,7 +174,7 @@ export type PendingHit = {
 
 export type Projectile = {
   id: string;
-  kind: Exclude<AttackKind, 'melee'>;
+  kind: Exclude<AttackKind, 'melee' | 'heal'>;
   /** 発射時に固定した攻撃側の値。防御側は着弾時に見る */
   source: HitSource;
   targetUid: string;

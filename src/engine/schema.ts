@@ -2,9 +2,9 @@ export type StatKey = 'maxHp' | 'power' | 'guard' | 'speed' | 'resist';
 import { footCorners } from './footprint';
 
 export type Vec2 = { x: number; y: number };
-export type AttackKind = 'melee' | 'bow' | 'magic';
+export type AttackKind = 'melee' | 'bow' | 'magic' | 'heal';
 
-export const ATTACK_KINDS: readonly AttackKind[] = ['melee', 'bow', 'magic'];
+export const ATTACK_KINDS: readonly AttackKind[] = ['melee', 'bow', 'magic', 'heal'];
 
 export type ValidationError = { file: string; path: string; reason: string };
 export type Validated<T> = { ok: true; value: T } | { ok: false; errors: ValidationError[] };
