@@ -49,8 +49,8 @@
     ]
   },
   "enemyLevel": 2,
-  "expectedLevel": 3,
-  "parTimes": { "gold": 15, "silver": 20, "bronze": 30 },
+  "expectedLevel": 5,
+  "parTimes": { "gold": 82, "silver": 110, "bronze": 165 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "tatemochi-2",  "pos": { "x": 240, "y": 144 }, "ai": { "kind": "aggressive" } },

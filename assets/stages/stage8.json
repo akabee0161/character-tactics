@@ -46,8 +46,8 @@
     ]
   },
   "enemyLevel": 16,
-  "expectedLevel": 13,
-  "parTimes": { "gold": 25, "silver": 33, "bronze": 50 },
+  "expectedLevel": 15,
+  "parTimes": { "gold": 148, "silver": 197, "bronze": 296 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "majinaishi-3", "pos": { "x": 144, "y": 432 }, "ai": { "kind": "sentry", "sightRange": 140 } },

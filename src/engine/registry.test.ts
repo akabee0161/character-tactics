@@ -254,7 +254,7 @@ describe('growth', () => {
   it('assets/growth.json を読んで registry に入れる', () => {
     const reg = testRegistry();
     expect(reg.growth.maxLevel).toBe(30);
-    expect(reg.growth.xpPerLevel).toBe(4);
+    expect(reg.growth.xpPerLevel).toBe(8);
     expect(reg.growth.assistRatio).toBe(0.5);
   });
 });
