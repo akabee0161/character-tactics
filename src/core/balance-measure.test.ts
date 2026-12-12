@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BELOW_BAND, REPLAY_CAP, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
-  MAX_SEED, countReplays, formatStageTable, formatThroughTable, mergeResults, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, trialStage,
+  MAX_SEED, countReplays, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, trialStage,
 } from './balance-measure';
 import type { StageStat, StageTrial, ThroughRun } from './balance-measure';
 import { expectedSave } from './balance-party';
@@ -163,7 +163,7 @@ describe('countReplays', () => {
 
 describe('summarizeThrough', () => {
   const run = (stageId: string, replays: number | null, lv: number): ThroughRun => ({
-    stageId, cleared: true, attempts: 1, avgLevelOnArrival: lv, replays,
+    stageId, cleared: true, attempts: 1, avgLevelOnArrival: lv, levelsOnArrival: { roran: lv }, replays,
   });
 
   it('到達・平均 Lv・遊び直しの中央値と 10 超の数', () => {
@@ -203,8 +203,8 @@ describe('summarizeThrough', () => {
 describe('mergeResults', () => {
   const t = (seed: number): StageTrial => trial({ seed });
   const file = (name: string, stageTrials: StageTrial[], throughRuns: ThroughRun[][] = []) =>
-    ({ name, text: JSON.stringify({ version: 1, stageTrials, throughRuns }) });
-  const tr: ThroughRun[] = [{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, replays: null }];
+    ({ name, text: JSON.stringify({ version: 2, stageTrials, throughRuns }) });
+  const tr: ThroughRun[] = [{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, levelsOnArrival: { roran: 1 }, replays: null }];
 
   it('2 ファイルの試行と通しをつなぐ', () => {
     const r = mergeResults([file('a.json', [t(1), t(2)], [tr]), file('b.json', [t(3)], [tr, tr])]);
@@ -218,10 +218,10 @@ describe('mergeResults', () => {
   it('JSON でない・version が違う・欄が無い・型が違うファイルは、その名前を含むエラー', () => {
     const bad = [
       { name: 'broken.json', text: '{not json' },
-      { name: 'old.json', text: JSON.stringify({ version: 2, stageTrials: [], throughRuns: [] }) },
-      { name: 'nofield.json', text: JSON.stringify({ version: 1, stageTrials: [] }) },
-      { name: 'wrongtype.json', text: JSON.stringify({ version: 1, stageTrials: {}, throughRuns: [] }) },
-      { name: 'badrun.json', text: JSON.stringify({ version: 1, stageTrials: [{ stageId: 1 }], throughRuns: [] }) },
+      { name: 'old.json', text: JSON.stringify({ version: 1, stageTrials: [], throughRuns: [] }) },
+      { name: 'nofield.json', text: JSON.stringify({ version: 2, stageTrials: [] }) },
+      { name: 'wrongtype.json', text: JSON.stringify({ version: 2, stageTrials: {}, throughRuns: [] }) },
+      { name: 'badrun.json', text: JSON.stringify({ version: 2, stageTrials: [{ stageId: 1 }], throughRuns: [] }) },
     ];
     for (const b of bad) {
       const r = mergeResults([file('good.json', [t(1)]), b]);
@@ -252,5 +252,37 @@ describe('statsFromTrials', () => {
     ]);
     expect(stats.map((s) => s.stageId)).toEqual(['stage2', 'stage3']);
     expect(stats[1]).toMatchObject({ trials: 2, winRate: 50 });
+  });
+});
+
+describe('summarizeMemberLevels / formatMemberLevelTable', () => {
+  const last = reg.stages[reg.stages.length - 1]!.id;
+  const run = (stageId: string, levels: Record<string, number>): ThroughRun => ({
+    stageId, cleared: true, attempts: 1, avgLevelOnArrival: 1, levelsOnArrival: levels, replays: null,
+  });
+
+  it('最後のステージに着いた通しだけで、仲間ごとの平均レベルと通しの数を出す', () => {
+    const runs: ThroughRun[][] = [
+      [run('stage1', { roran: 1 }), run(last, { roran: 10, ines: 8 })],
+      [run('stage1', { roran: 1 }), run(last, { roran: 12 })],
+      [run('stage1', { roran: 1 }), run('stage2', { roran: 50 })], // 途中で止まった通しは使わない
+    ];
+    const s = summarizeMemberLevels(reg, runs);
+    expect(s.stageId).toBe(last);
+    expect(s.reached).toBe(2);
+    expect(s.levels).toEqual([{ id: 'roran', mean: 11, count: 2 }, { id: 'ines', mean: 8, count: 1 }]);
+  });
+
+  it('表は見出しと 1 行（名前は仲間の定義の name）。着いた通しが無ければ 1 行の知らせ', () => {
+    const text = formatMemberLevelTable(reg, summarizeMemberLevels(reg, [[run(last, { roran: 10 })]]));
+    expect(text.split('\n')[0]).toContain('平均Lv');
+    expect(text).toContain(`| ${reg.units.get('roran')!.name} | 10.0 | 1 |`);
+    expect(formatMemberLevelTable(reg, summarizeMemberLevels(reg, []))).toContain('最後のステージに着いた通しが無い');
+  });
+
+  it('レベルの欄が無い（版 1 の）通しは mergeResults が弾く', () => {
+    const bad = JSON.stringify({ version: 2, stageTrials: [], throughRuns: [[{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, replays: null }]] });
+    const r = mergeResults([{ name: 'nolevels.json', text: bad }]);
+    expect(r.ok).toBe(false);
   });
 });
