@@ -17,6 +17,8 @@
  * - 加入の村（recruit）があり、その unitId がまだ仲間にいなければ、最も speed が高い生きている味方 1 人
  *   （同じ speed なら先に並んだ方）を、敵より先に村のマスの中心へ向かわせる（歩けないマスなので
  *   resolveMoveDest が最寄りの歩けるマスに置き換える）。村を訪れた（state.visited）後は上の動きに戻る。
+ * - 回復専門の仲間（attack が heal）は敵へ向かわない（敵と交戦せず、詰めると倒れるため）。HP の割合が一番低い生きている味方
+ *   （自分を除く。全員満タンなら一番近い味方）に付いて歩く。ほかに味方がいなければ上の動きに任せる。
  * - 必殺技は canUseSkill が真のとき即座に出す。needsDest が 1 のものは、最寄りの生きている敵
  *   （距離が同じなら先に並んだ方）の位置を dest にする。敵がいなければ needsDest のものは出さない。
  *   本物のゲーム（main.ts）と同じく、skill コマンドとして step に渡す。
@@ -234,6 +236,15 @@ export function botCommands(
     if (visitor && u.uid === visitor.uid) return { key: 'village', dest: toward(village!) };
     const mine = pairs.find((p) => p.persuader.uid === u.uid);
     if (mine) return { key: mine.foe.uid, dest: toward({ ...mine.foe.pos }) };
+    // 回復専門の仲間は敵と交戦しないので、敵へ詰めさせると倒れる。HP の割合が一番低い味方（全員満タンなら一番近い味方）に付いて歩かせる
+    if (u.attack === 'heal') {
+      const mates = state.units.filter((o) => o.side === 'player' && o.uid !== u.uid && alive(o));
+      const hurt = mates.filter((o) => o.hp < o.maxHp);
+      const mate = hurt.length > 0
+        ? hurt.reduce((a, b) => (b.hp / b.maxHp < a.hp / a.maxHp ? b : a))
+        : nearestOf(u.pos, mates);
+      if (mate) return { key: `heal:${mate.uid}`, dest: toward({ ...mate.pos }) };
+    }
     const foe = nearestOf(u.pos, normal) ?? nearestOf(u.pos, enemies);
     if (foe) return { key: foe.uid, dest: toward({ ...foe.pos }) };
     if (spawnsLeft) return null;
