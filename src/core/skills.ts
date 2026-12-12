@@ -10,6 +10,7 @@ import type { BattleState, Unit, Vec2 } from './types';
 /** skills.json に値がなかったときのふぉーるばっく。JSON が正なのでふつうは使われない */
 export const FUNBARU_DURATION = 5;
 export const OMAJINAI_HEAL = 12;
+export const TEATE_HEAL = 3;
 export const KAKENUKERU_DAMAGE = 5;
 export const HIKITSUKERU_RANGE = 96;
 export const HIKITSUKERU_DURATION = 6;
@@ -89,6 +90,24 @@ export const SKILL_EFFECTS: Record<string, SkillEffect> = {
       out.affected.push({ ...target.pos });
       state.events.push({
         type: 'heal', targetPos: { ...target.pos }, amount: healed,
+        sourceUid: self.uid, sourceDefId: self.defId, sourcePos: { ...self.pos },
+      });
+    }
+    return 0;
+  },
+
+  // 範囲内の生きている味方全員（自分を含む）を回復する。HP が減っている者が 1 人もいなければ出さない（使用回数を消費しない）
+  teate: ({ state, self, out }) => {
+    const range = skillParam(state.reg, 'teate', 'range', BOND_RANGE);
+    const heal = skillAmount(state.reg, 'teate', 'heal', TEATE_HEAL, self.power);
+    const targets = playerUnits(state).filter((u) => u.hp > 0 && u.hp < u.maxHp && distance(self.pos, u.pos) <= range);
+    if (targets.length === 0) return null;
+    for (const target of targets) {
+      const before = target.hp;
+      target.hp = Math.min(target.maxHp, target.hp + heal);
+      out.affected.push({ ...target.pos });
+      state.events.push({
+        type: 'heal', targetPos: { ...target.pos }, amount: target.hp - before,
         sourceUid: self.uid, sourceDefId: self.defId, sourcePos: { ...self.pos },
       });
     }

@@ -735,3 +735,48 @@ describe('戦闘の開始から使えない時間（startCooldown）', () => {
     expect(canUseSkill(s, roran.uid)).toBe(true);
   });
 });
+
+describe('手当て', () => {
+  it('範囲内の生きている味方全員（自分を含む）を skillAmount だけ回復し、最大 HP を超えない', () => {
+    const s = fresh();
+    const mist = unitOf(s, 'mist');
+    mist.skillId = 'teate';
+    mist.power = 7;
+    mist.pos = { x: 100, y: 16 };
+    const roran = unitOf(s, 'roran');
+    const ines = unitOf(s, 'ines');
+    const gau = unitOf(s, 'gau');
+    roran.pos = { x: 130, y: 16 };
+    ines.pos = { x: 70, y: 16 };
+    gau.pos = { x: 100 + skillParam(s.reg, 'teate', 'range', 0) + 50, y: 16 }; // 範囲の外
+    for (const u of [mist, roran, ines, gau]) u.maxHp = 100000;
+    mist.hp = 1; roran.hp = 1; ines.hp = 99990; gau.hp = 1;
+    const amount = skillAmount(s.reg, 'teate', 'heal', 0, 7);
+    expect(useSkill(s, mist.uid)).toBe(true);
+    expect(mist.hp).toBe(1 + amount);
+    expect(roran.hp).toBe(1 + amount);
+    expect(ines.hp).toBe(100000); // 最大 HP で止まる
+    expect(gau.hp).toBe(1);
+    expect(s.events.filter((e) => e.type === 'heal')).toHaveLength(3);
+  });
+
+  it('範囲内に HP の減った味方がいなければ出ない（false を返し、再使用の待ちも始まらない）', () => {
+    const s = fresh();
+    const mist = unitOf(s, 'mist');
+    mist.skillId = 'teate';
+    for (const u of s.units) if (u.side === 'player') { u.pos = { x: 100, y: 16 }; u.hp = u.maxHp; }
+    expect(useSkill(s, mist.uid)).toBe(false);
+    expect(mist.skillCooldownUntil).toBe(0);
+  });
+
+  it('倒れた味方は回復しない', () => {
+    const s = fresh();
+    const mist = unitOf(s, 'mist');
+    mist.skillId = 'teate';
+    for (const u of s.units) if (u.side === 'player') { u.pos = { x: 100, y: 16 }; u.hp = u.maxHp; }
+    const roran = unitOf(s, 'roran');
+    roran.hp = 0; roran.retired = true;
+    expect(useSkill(s, mist.uid)).toBe(false);
+    expect(roran.hp).toBe(0);
+  });
+});

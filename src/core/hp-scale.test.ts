@@ -10,6 +10,7 @@ import { testRegistry } from './testing';
 const BASE_AT_HP_SCALE_1 = [
   ['omajinai', 'heal', 7], ['kakenukeru', 'damage', 2], ['hinoame', 'damage', 3],
   ['tsuki', 'damage', 4], ['tatakiwari', 'damage', 6], ['kyuukouka', 'damage', 3],
+  ['teate', 'heal', 3],
 ] as const;
 
 describe('技の基本量は hpScale に比例する', () => {
