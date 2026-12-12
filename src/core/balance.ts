@@ -25,7 +25,7 @@
  *   味方 1 人ごとに 0〜1.5 秒（seed から決める）が過ぎるまで、その人に move を出さない（必殺技は出す）。
  * - pendingRecruit が立ったら、次の tick の前に completeRecruit を呼ぶ（本物は会話のあとに呼ぶ）。
  * - 乱数は使わない。1 戦は戦闘時間 BATTLE_TIME_LIMIT 秒まで。超えたら timeout（負け扱い）。
- * 通し・集計の決まりは各関数のコメントを参照。
+ * 通しの決まりは playThrough のコメントを参照。ステージごとの測定・集計・帯・表は balance-measure.ts。
  */
 import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';
@@ -378,93 +378,4 @@ export function playThrough(reg: Registry, seed: number): StageRun[] {
     if (!cleared) break;
   }
   return runs;
-}
-
-export type StageStat = {
-  stageId: string; name: string; reached: number; firstTryRate: number; avgDeployed: number; avgSurvivors: number;
-  /** 勝った通しの、出撃した仲間のクリア後の平均レベル */
-  avgLevel: number;
-  /** 1 回目の勝ちのうち、敵が残っていた割合（％） */
-  leftoverRate: number;
-  /** 1 回目の勝ちの秒の中央値（無ければ 0） */
-  medianSeconds: number;
-};
-
-function median(xs: number[]): number {
-  if (xs.length === 0) return 0;
-  const a = [...xs].sort((x, y) => x - y);
-  const m = a.length >> 1;
-  return a.length % 2 === 1 ? a[m]! : (a[m - 1]! + a[m]!) / 2;
-}
-
-/**
- * シード 1..seeds の通しを回して集計する。1 回目の勝率 = 1 回目で勝った通し ÷ そのステージに到達した通し（％）。
- * 生き残りの平均は、勝ったステージの通しだけで取る（その通しの勝った試行）。出撃人数の平均は到達した通し全部
- */
-export function measure(reg: Registry, seeds: number): StageStat[] {
-  if (!Number.isInteger(seeds) || seeds < 1) throw new Error(`seeds は 1 以上の整数: ${seeds}`);
-  const runs: StageRun[][] = [];
-  for (let s = 1; s <= seeds; s++) runs.push(playThrough(reg, s));
-  return reg.stages.map((stage) => {
-    const reached = runs.map((r) => r.find((x) => x.stageId === stage.id)).filter((x): x is StageRun => !!x);
-    const won = reached.filter((x) => x.cleared);
-    const mean = (xs: number[]): number => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length);
-    const firstWins = reached.filter((x) => x.firstTryWon);
-    return {
-      stageId: stage.id,
-      name: stage.name,
-      reached: reached.length,
-      firstTryRate: reached.length === 0 ? 0 : (reached.filter((x) => x.firstTryWon).length / reached.length) * 100,
-      avgDeployed: mean(reached.map((x) => x.deployed)),
-      avgSurvivors: mean(won.map((x) => x.survivors)),
-      avgLevel: mean(won.map((x) => x.avgLevel)),
-      leftoverRate: firstWins.length === 0 ? 0 : (firstWins.filter((x) => x.leftover).length / firstWins.length) * 100,
-      medianSeconds: median(firstWins.map((x) => x.seconds)),
-    };
-  });
-}
-
-/** 目標の 1 回目の勝率の帯（％、通し）。stageId → [下限, 上限] */
-export const TARGET_BANDS: Record<string, [number, number]> = {
-  stage1: [95, 100],
-  stage2: [95, 100],
-  stage3: [90, 100],
-  stage4: [85, 100],
-  stage5: [80, 100],
-  stage6: [75, 95],
-  stage7: [70, 90],
-  stage8: [65, 85],
-  stage9: [60, 80],
-  stage10: [45, 70],
-};
-
-const outside = (v: number, band: [number, number]): boolean => v < band[0] || v > band[1];
-
-/** 通しが帯の外か（帯が決まっていないステージは外でない） */
-export function isOutOfBandThrough(s: StageStat): boolean {
-  const band = TARGET_BANDS[s.stageId];
-  return band ? outside(s.firstTryRate, band) : false;
-}
-
-/** 帯の外か */
-export function isOutOfBand(s: StageStat): boolean {
-  return isOutOfBandThrough(s);
-}
-
-export function formatTable(stats: StageStat[]): string {
-  const lines = [
-    '| ステージ | 名前 | 到達 | 1回目の勝率(%) | 目標(%) | 出撃(平均) | 生き残り(平均) | 平均Lv | 敵が残った勝ち(%) | クリア(秒) | 判定 |',
-    '|---|---|---|---|---|---|---|---|---|---|---|',
-  ];
-  const secs = (v: number): string => (v > 0 ? v.toFixed(1) : '-');
-  for (const s of stats) {
-    const band = TARGET_BANDS[s.stageId];
-    const flags = [isOutOfBandThrough(s) ? '帯の外(通し)' : ''].filter((x) => x);
-    lines.push(
-      `| ${s.stageId} | ${s.name} | ${s.reached} | ${s.firstTryRate.toFixed(1)} | ${band ? `${band[0]}〜${band[1]}` : '-'}`
-      + ` | ${s.avgDeployed.toFixed(1)} | ${s.avgSurvivors.toFixed(1)} | ${s.avgLevel.toFixed(1)} | ${s.leftoverRate.toFixed(1)}`
-      + ` | ${secs(s.medianSeconds)} | ${flags.join('・')} |`,
-    );
-  }
-  return lines.join('\n');
 }

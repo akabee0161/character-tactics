@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { newSave } from '../save/save';
 import {
-  BATTLE_DT, BATTLE_TIME_LIMIT, botCommands, TARGET_BANDS, formatTable, isOutOfBand, runBattle,
+  BATTLE_DT, BATTLE_TIME_LIMIT, botCommands, runBattle,
   goalSafeDest, routeAvoidingGoal, walkableSafeDest,
 } from './balance';
 import { cellCenter, cellIndexAt, distanceToSegment, isWalkableAt, makeGrid } from './field';
-import type { StageStat } from './balance';
 import { step } from './sim';
 import { beginBattle, createBattleState } from './state';
 import type { BattleState } from './types';
@@ -13,7 +12,6 @@ import { testRegistry } from './testing';
 
 const reg = testRegistry();
 const stage = (id: string) => reg.stages.find((s) => s.id === id)!;
-const MEDIAN = { medianSeconds: 0 };
 
 describe('runBattle', () => {
   it('ステージ1が上限の時間内に終わり、人数が合う', () => {
@@ -76,31 +74,6 @@ describe('runBattle', () => {
     const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage8'), newSave(reg), seed).state.joined);
     expect(joined.some((j) => j.includes('ally08'))).toBe(true);
   }, 60_000);
-});
-
-describe('TARGET_BANDS / formatTable', () => {
-  it('isOutOfBand は帯の端を含み、外を真にする', () => {
-    const row = (r: number): StageStat => ({
-      stageId: 'stage1', name: '', reached: 1, firstTryRate: r, avgDeployed: 0, avgSurvivors: 0, avgLevel: 1, leftoverRate: 0, ...MEDIAN,
-    });
-    expect([row(95), row(100), row(94.9)].map(isOutOfBand)).toEqual([false, false, true]);
-  });
-
-  it('キーがステージの id と一致する', () => {
-    expect(Object.keys(TARGET_BANDS).sort()).toEqual(reg.stages.map((s) => s.id).sort());
-  });
-
-  it('帯の外の行だけに「帯の外」が出る', () => {
-    const row = (stageId: string, firstTryRate: number): StageStat => ({
-      stageId, name: stageId, reached: 10, firstTryRate, avgDeployed: 4, avgSurvivors: 3, avgLevel: 5, leftoverRate: 0, ...MEDIAN,
-    });
-    const [lo, hi] = TARGET_BANDS['stage1']!;
-    const lines = formatTable([row('stage1', (lo + hi) / 2), row('stage2', 0)]).split('\n');
-    const l1 = lines.find((l) => l.includes('stage1'))!;
-    const l2 = lines.find((l) => l.includes('stage2'))!;
-    expect(l1).not.toContain('帯の外');
-    expect(l2).toContain('帯の外');
-  });
 });
 
 describe('botCommands の動き', () => {

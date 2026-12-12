@@ -1,6 +1,6 @@
 // ステージ全部を最後まで遊ばせる遅いテスト（合わせて約 20 分）。`npm test` は流さず、`npm run test:full` と本番反映の CI が流す。
 import { describe, expect, it } from 'vitest';
-import { MAX_ATTEMPTS, measure, playThrough } from './balance';
+import { MAX_ATTEMPTS, playThrough } from './balance';
 import { testRegistry } from './testing';
 
 const reg = testRegistry();
@@ -22,17 +22,4 @@ describe('playThrough', () => {
   it('同じシードなら同じ結果になる', () => {
     expect(playThrough(reg, 3)).toEqual(playThrough(reg, 3));
   });
-});
-
-describe('measure', () => {
-  it('ステージと同じ順・長さで、値が範囲内', () => {
-    const stats = measure(reg, 2);
-    expect(stats.map((s) => s.stageId)).toEqual(reg.stages.map((s) => s.id));
-    for (const s of stats) {
-      expect(s.firstTryRate).toBeGreaterThanOrEqual(0);
-      expect(s.firstTryRate).toBeLessThanOrEqual(100);
-      expect(s.reached).toBeGreaterThanOrEqual(0);
-    }
-    expect(stats[0]!.reached).toBe(2);
-  }, 120_000);
 });
