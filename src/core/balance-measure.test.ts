@@ -1,0 +1,254 @@
+import { describe, expect, it } from 'vitest';
+import {
+  BELOW_BAND, REPLAY_CAP, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
+  MAX_SEED, countReplays, formatStageTable, formatThroughTable, mergeResults, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, trialStage,
+} from './balance-measure';
+import type { StageStat, StageTrial, ThroughRun } from './balance-measure';
+import { expectedSave } from './balance-party';
+import { testRegistry } from './testing';
+
+const reg = testRegistry();
+const stage = (id: string) => reg.stages.find((s) => s.id === id)!;
+
+const trial = (over: Partial<StageTrial>): StageTrial => ({
+  stageId: 'stage2', seed: 1, result: 'victory', seconds: 200, deployed: 8, survivors: 5, below: 'victory', ...over,
+});
+
+const OK: StageStat = {
+  stageId: 'stage2', name: 'テスト', expectedLevel: 3, trials: 10, winRate: 90, belowRate: 50,
+  medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgFallen: 3, avgDeployed: 8,
+};
+
+describe('summarizeStage', () => {
+  it('勝率・時間切れの率・勝った回だけの秒の中央値・想定−2 の勝率', () => {
+    const s = summarizeStage(stage('stage2'), [
+      trial({ result: 'victory', seconds: 200, survivors: 6, below: 'victory' }),
+      trial({ result: 'victory', seconds: 250, survivors: 4, below: 'defeat' }),
+      trial({ result: 'defeat', seconds: 30, survivors: 0, below: 'defeat' }),
+      trial({ result: 'timeout', seconds: 900, survivors: 3, below: 'timeout' }),
+    ]);
+    expect(s).toMatchObject({
+      stageId: 'stage2', expectedLevel: stage('stage2').expectedLevel, trials: 4, winRate: 50, belowRate: 25,
+      medianSeconds: 225, timeoutRate: 25, avgSurvivors: 5, avgFallen: 3, avgDeployed: 8,
+    });
+  });
+
+  it('想定−2 を測っていない（below が全部 null）なら belowRate は null', () => {
+    const s = summarizeStage(stage('stage1'), [trial({ below: null }), trial({ below: null })]);
+    expect(s.belowRate).toBeNull();
+  });
+
+  it('勝った回が無ければ秒の中央値と生き残りは 0', () => {
+    const s = summarizeStage(stage('stage2'), [trial({ result: 'defeat', below: 'defeat' })]);
+    expect(s.winRate).toBe(0);
+    expect(s.medianSeconds).toBe(0);
+    expect(s.avgSurvivors).toBe(0);
+  });
+});
+
+describe('formatStageTable', () => {
+  it('倒れた仲間（勝った回の出撃−生き残り）の平均の列が出る', () => {
+    const text = formatStageTable([OK]);
+    expect(text.split('\n')[0]).toContain('倒れた(平均)');
+    expect(text.split('\n')[2]).toContain('| 3.0 |');
+  });
+
+  it('ステージ名の | と改行で表が崩れない', () => {
+    const row = formatStageTable([{ ...OK, name: 'a|b\nc' }]).split('\n');
+    expect(row.length).toBe(3);
+    expect(row[2]).toContain('a\\|b c');
+  });
+});
+
+describe('stageVerdict', () => {
+  it('帯の中なら空', () => {
+    expect(stageVerdict(OK)).toEqual([]);
+  });
+
+  it('帯の端は中、外は項目名が出る（4 つの帯それぞれ）', () => {
+    const [wl, wh] = WIN_BAND;
+    expect(stageVerdict({ ...OK, winRate: wl })).toEqual([]);
+    expect(stageVerdict({ ...OK, winRate: wh })).toEqual([]);
+    expect(stageVerdict({ ...OK, winRate: wl - 0.1 })).toEqual(['勝率']);
+    const [bl, bh] = BELOW_BAND;
+    expect(stageVerdict({ ...OK, belowRate: bl })).toEqual([]);
+    expect(stageVerdict({ ...OK, belowRate: bh })).toEqual([]);
+    expect(stageVerdict({ ...OK, belowRate: bl - 0.1 })).toEqual(['想定−2']);
+    expect(stageVerdict({ ...OK, belowRate: bh + 0.1 })).toEqual(['想定−2']);
+    const [sl, sh] = SECONDS_BAND;
+    expect(stageVerdict({ ...OK, medianSeconds: sl })).toEqual([]);
+    expect(stageVerdict({ ...OK, medianSeconds: sh })).toEqual([]);
+    expect(stageVerdict({ ...OK, medianSeconds: sl - 0.1 })).toEqual(['クリアの秒']);
+    expect(stageVerdict({ ...OK, medianSeconds: sh + 0.1 })).toEqual(['クリアの秒']);
+    const [tl, th] = TIMEOUT_BAND;
+    expect(stageVerdict({ ...OK, timeoutRate: tl })).toEqual([]);
+    expect(stageVerdict({ ...OK, timeoutRate: th })).toEqual([]);
+    expect(stageVerdict({ ...OK, timeoutRate: th + 0.1 })).toEqual(['時間切れ']);
+  });
+
+  it('belowRate が null なら想定−2 を見ない', () => {
+    expect(stageVerdict({ ...OK, belowRate: null })).toEqual([]);
+  });
+});
+
+describe('trialStage', () => {
+  it('想定レベル 1 のステージは below が null', () => {
+    const t = trialStage(reg, stage('stage1'), 1);
+    expect(stage('stage1').expectedLevel).toBe(1);
+    expect(t.below).toBeNull();
+    expect(t).toMatchObject({ stageId: 'stage1', seed: 1 });
+    expect(['victory', 'defeat', 'timeout']).toContain(t.result);
+    expect(t.deployed).toBe(4);
+  });
+
+  it('想定レベルが 3 以上なら想定−2 も測る', () => {
+    const t = trialStage(reg, stage('stage2'), 1);
+    expect(t.below).not.toBeNull();
+  });
+
+  it('同じ引数なら同じ結果', () => {
+    expect(trialStage(reg, stage('stage2'), 2)).toEqual(trialStage(reg, stage('stage2'), 2));
+  });
+});
+
+describe('formatStageTable', () => {
+  it('想定−2 を測らない行は「-」、外れた行だけ判定が出る', () => {
+    const bad: StageStat = { ...OK, stageId: 'stage1', expectedLevel: 1, winRate: 10, belowRate: null };
+    const lines = formatStageTable([OK, bad]).split('\n');
+    const good = lines.find((l) => l.includes('stage2'))!;
+    const out = lines.find((l) => l.includes('stage1'))!;
+    expect(good).not.toContain('帯の外');
+    expect(out).toContain('帯の外(勝率)');
+    const cells = out.split('|').map((c) => c.trim());
+    expect(cells[6]).toBe('-'); // 想定−2(%) の列
+    for (const h of ['想定Lv', '勝率(%)', '想定−2(%)', 'クリア(秒)', '時間切れ(%)', '判定']) expect(lines[0]).toContain(h);
+  });
+});
+
+describe('countReplays', () => {
+  const save = () => expectedSave(reg, stage('stage2'), 1, 1);
+
+  it('最初から届いていれば 0', () => {
+    expect(countReplays(reg, stage('stage1'), save(), 1, 1)).toBe(0);
+  });
+
+  it('seed が MAX_SEED を超えるとエラー', () => {
+    expect(() => countReplays(reg, stage('stage1'), save(), 3, MAX_SEED + 1)).toThrow(/シード/);
+  });
+
+  it('届かないまま 10 回なら 11', () => {
+    expect(countReplays(reg, stage('stage1'), save(), reg.growth.maxLevel, 1)).toBe(REPLAY_CAP + 1);
+  });
+
+  it('届くまでの回数を返す（負けた回も数える）', () => {
+    const n = countReplays(reg, stage('stage1'), save(), 3, 1);
+    expect(n).toBeGreaterThanOrEqual(1);
+    expect(n).toBeLessThanOrEqual(REPLAY_CAP);
+  });
+
+  it('同じ引数なら同じ回数、渡したセーブは書き換えない', () => {
+    const s = save();
+    const before = JSON.stringify(s);
+    expect(countReplays(reg, stage('stage1'), s, 3, 2)).toBe(countReplays(reg, stage('stage1'), s, 3, 2));
+    expect(JSON.stringify(s)).toBe(before);
+  });
+
+  it('負けた回はセーブを変えない（勝てないステージでは、経験値が入らず届かない）', () => {
+    const unwinnable = { ...stage('stage1'), enemyLevel: 30 };
+    expect(countReplays(reg, unwinnable, expectedSave(reg, stage('stage1'), 1, 1), 2, 1)).toBe(REPLAY_CAP + 1);
+  });
+});
+
+describe('summarizeThrough', () => {
+  const run = (stageId: string, replays: number | null, lv: number): ThroughRun => ({
+    stageId, cleared: true, attempts: 1, avgLevelOnArrival: lv, replays,
+  });
+
+  it('到達・平均 Lv・遊び直しの中央値と 10 超の数', () => {
+    const runs: ThroughRun[][] = [
+      [run('stage1', null, 1), run('stage2', 0, 3)],
+      [run('stage1', null, 1), run('stage2', 4, 2)],
+      [run('stage1', null, 1), run('stage2', REPLAY_CAP + 1, 1)],
+      [run('stage1', null, 1)], // ステージ 2 に着かなかった
+    ];
+    const stats = summarizeThrough(reg, runs);
+    expect(stats.map((s) => s.stageId)).toEqual(reg.stages.map((s) => s.id));
+    expect(stats[0]).toMatchObject({ stageId: 'stage1', reached: 4, medianReplays: null, over10: 0, avgLevelOnArrival: 1 });
+    expect(stats[1]).toMatchObject({
+      stageId: 'stage2', reached: 3, expectedLevel: stage('stage2').expectedLevel, medianReplays: 4, over10: 1, avgLevelOnArrival: 2,
+    });
+    expect(stats[2]).toMatchObject({ reached: 0, medianReplays: null, avgLevelOnArrival: 0 });
+  });
+
+  it('中央値に「10 超」が絡むときは、11 と平均せず 10 超にする', () => {
+    const runs: ThroughRun[][] = [
+      [run('stage1', null, 1), run('stage2', 0, 1)],
+      [run('stage1', null, 1), run('stage2', REPLAY_CAP + 1, 1)],
+    ];
+    const st = summarizeThrough(reg, runs)[1]!;
+    expect(st.medianReplays).toBe(REPLAY_CAP + 1);
+    expect(formatThroughTable([st])).toContain('10超');
+  });
+
+  it('formatThroughTable: 表に列が出て、判定の列は無い', () => {
+    const text = formatThroughTable(summarizeThrough(reg, [[run('stage1', null, 1), run('stage2', REPLAY_CAP + 1, 1)]]));
+    for (const h of ['想定Lv', '到達', '着いたときの平均Lv', '遊び直し(中央値)', '10超(回)']) expect(text.split('\n')[0]).toContain(h);
+    expect(text).not.toContain('判定');
+    expect(text.split('\n').find((l) => l.includes('stage2'))).toContain('10超');
+  });
+});
+
+describe('mergeResults', () => {
+  const t = (seed: number): StageTrial => trial({ seed });
+  const file = (name: string, stageTrials: StageTrial[], throughRuns: ThroughRun[][] = []) =>
+    ({ name, text: JSON.stringify({ version: 1, stageTrials, throughRuns }) });
+  const tr: ThroughRun[] = [{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, replays: null }];
+
+  it('2 ファイルの試行と通しをつなぐ', () => {
+    const r = mergeResults([file('a.json', [t(1), t(2)], [tr]), file('b.json', [t(3)], [tr, tr])]);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value.stageTrials.map((x) => x.seed)).toEqual([1, 2, 3]);
+      expect(r.value.throughRuns.length).toBe(3);
+    }
+  });
+
+  it('JSON でない・version が違う・欄が無い・型が違うファイルは、その名前を含むエラー', () => {
+    const bad = [
+      { name: 'broken.json', text: '{not json' },
+      { name: 'old.json', text: JSON.stringify({ version: 2, stageTrials: [], throughRuns: [] }) },
+      { name: 'nofield.json', text: JSON.stringify({ version: 1, stageTrials: [] }) },
+      { name: 'wrongtype.json', text: JSON.stringify({ version: 1, stageTrials: {}, throughRuns: [] }) },
+      { name: 'badrun.json', text: JSON.stringify({ version: 1, stageTrials: [{ stageId: 1 }], throughRuns: [] }) },
+    ];
+    for (const b of bad) {
+      const r = mergeResults([file('good.json', [t(1)]), b]);
+      expect(r.ok, b.name).toBe(false);
+      if (!r.ok) expect(r.error).toContain(b.name);
+    }
+  });
+
+  it('同じ（ステージ, シード）が重なるとエラー（ファイル名入り。同じ束を 2 回渡した事故を止める）', () => {
+    const r = mergeResults([file('a.json', [t(1)]), file('b.json', [t(2), t(1)])]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error).toContain('b.json');
+      expect(r.error).toContain('stage2');
+    }
+    expect(mergeResults([file('a.json', [t(1)]), file('b.json', [trial({ stageId: 'stage3', seed: 1 })])]).ok).toBe(true);
+  });
+
+  it('ファイルが 1 つも無ければエラー', () => {
+    expect(mergeResults([]).ok).toBe(false);
+  });
+});
+
+describe('statsFromTrials', () => {
+  it('ステージの並びで、試行のあるステージだけ集計する', () => {
+    const stats = statsFromTrials(reg, [
+      trial({ stageId: 'stage3', seed: 1 }), trial({ stageId: 'stage2', seed: 1 }), trial({ stageId: 'stage3', seed: 2, result: 'defeat' }),
+    ]);
+    expect(stats.map((s) => s.stageId)).toEqual(['stage2', 'stage3']);
+    expect(stats[1]).toMatchObject({ trials: 2, winRate: 50 });
+  });
+});

@@ -559,6 +559,8 @@ export type StageDef = {
   roster: string[];
   /** このステージの敵（配置・時間湧き・説得の相手）のレベル。1 以上の整数。必須 */
   enemyLevel: number;
+  /** そのステージに挑むときの、出撃する仲間の平均レベルの目安（バランステストが、ここから測る）。1 以上の整数。必須 */
+  expectedLevel: number;
   /** クリアの時間（秒）の金・銀・銅の目安。整数で 金 < 銀 < 銅。必須。直すと前の記録の評価も変わる */
   parTimes: ParTimes;
   enemies: EnemyPlacement[];
@@ -1001,6 +1003,7 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     placement: { minY: placement.minY, starts: placement.starts },
     roster: readStringArray(ctx, 'roster', o.roster, 1),
     enemyLevel: requireNumber(ctx, 'enemyLevel', o.enemyLevel, { min: 1, int: true }) ?? 1,
+    expectedLevel: requireNumber(ctx, 'expectedLevel', o.expectedLevel, { min: 1, int: true }) ?? 1,
     parTimes: readParTimes(ctx, o.parTimes),
     enemies,
     spawners: readSpawners(ctx, o.spawners, checkWalkable, checkAboveLine),

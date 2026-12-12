@@ -46,6 +46,7 @@
     ]
   },
   "enemyLevel": 16,
+  "expectedLevel": 13,
   "parTimes": { "gold": 25, "silver": 33, "bronze": 50 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [

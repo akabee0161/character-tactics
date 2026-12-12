@@ -359,6 +359,7 @@ const VALID_STAGE = {
   placement: { minY: 64, starts: [{ x: 48, y: 80 }] },
   roster: ['roran', 'ines'],
   enemyLevel: 1,
+  expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' } }],
   victory: { type: 'reach', pos: { x: 80, y: 80 }, radius: 24, by: 'any' },
@@ -379,6 +380,25 @@ describe('validateStageDef: enemyLevel', () => {
   it('enemyLevel が 0・小数・文字なら弾く', () => {
     for (const bad of [0, 1.5, -1, '3']) {
       const r = validateStageDef('stages/stage1.json', { ...VALID_STAGE, enemyLevel: bad });
+      expect(r.ok).toBe(false);
+    }
+  });
+});
+
+describe('validateStageDef: expectedLevel', () => {
+  it('expectedLevel を読む', () => {
+    const r = validateStageDef('stages/stage1.json', { ...VALID_STAGE, expectedLevel: 5 });
+    expect(r.ok && r.value.expectedLevel).toBe(5);
+  });
+  it('expectedLevel が無いステージは読み込みで弾く', () => {
+    const { expectedLevel: _drop, ...missing } = VALID_STAGE;
+    const r = validateStageDef('stages/stage1.json', missing);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'expectedLevel')).toBe(true);
+  });
+  it('expectedLevel が 0・小数・文字なら弾く', () => {
+    for (const bad of [0, 1.5, -1, '3']) {
+      const r = validateStageDef('stages/stage1.json', { ...VALID_STAGE, expectedLevel: bad });
       expect(r.ok).toBe(false);
     }
   });
@@ -770,6 +790,7 @@ function stageRaw(over: Record<string, unknown> = {}): Record<string, unknown> {
     placement: { minY: 64, starts: [{ x: 48, y: 80 }] },
     roster: ['roran'],
     enemyLevel: 1,
+    expectedLevel: 1,
     parTimes: { gold: 10, silver: 20, bronze: 30 },
     enemies: [],
     victory: { type: 'reach', pos: { x: 48, y: 48 }, radius: 10, by: 'any' },

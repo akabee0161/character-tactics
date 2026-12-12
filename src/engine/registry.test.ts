@@ -34,6 +34,7 @@ const STAGE = {
   placement: { minY: 64, starts: [{ x: 48, y: 80 }] },
   roster: ['roran'],
   enemyLevel: 1,
+  expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' } }],
   victory: { type: 'reach', pos: { x: 80, y: 80 }, radius: 24, by: 'any' },
@@ -117,6 +118,17 @@ describe('buildRegistry', () => {
     }), KNOWN_SKILLS);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe('roster[1]');
+  });
+
+  it('expectedLevel が growth の maxLevel を超えたら弾く', () => {
+    const r = buildRegistry(files({
+      'assets/stages/stage1.json': { ...STAGE, expectedLevel: GROWTH.maxLevel + 1 },
+    }), KNOWN_SKILLS);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'expectedLevel')).toBe(true);
+    expect(buildRegistry(files({
+      'assets/stages/stage1.json': { ...STAGE, expectedLevel: GROWTH.maxLevel },
+    }), KNOWN_SKILLS).ok).toBe(true);
   });
 
   it('存在しない defId を敵の配置に書いたら弾く', () => {

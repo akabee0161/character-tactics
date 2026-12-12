@@ -1,0 +1,347 @@
+/**
+ * ステージごとの測定・集計・帯・表（純ロジック）。ボットと 1 戦は balance.ts、編成と想定レベルのセーブは balance-party.ts。
+ *
+ * 測り方: そのステージの想定レベル（StageDef.expectedLevel）の前後に散らしたセーブで、ランダムな編成で挑み、
+ * 1 回目の結果を見る。想定レベル −2 でも同じ編成で 1 回挑む（−2 が 1 未満になるステージは測らない）。
+ * 帯の数字は仮（工程 2〜4 で依頼者と決め直す）。
+ */
+import type { Registry } from '../engine/registry';
+import type { StageDef } from '../engine/schema';
+import { runBattle } from './balance';
+import type { BattleOutcome } from './balance';
+import { expectedSave, randomSortie } from './balance-party';
+import { partyIds } from './party';
+import { applyStageClear } from '../ui/flow';
+import { newSave } from '../save/save';
+import type { SaveData } from '../save/save';
+
+/** 想定レベルの 1 回目の勝率（％） */
+export const WIN_BAND: [number, number] = [80, 100];
+/** 想定レベル −2 の 1 回目の勝率（％） */
+export const BELOW_BAND: [number, number] = [35, 65];
+/** 想定レベルでクリアした回の秒の中央値 */
+export const SECONDS_BAND: [number, number] = [180, 300];
+/** 時間切れの割合（％） */
+export const TIMEOUT_BAND: [number, number] = [0, 5];
+
+/**
+ * シードの上限。通しの遊び直しは seed * 1000 + k を戦いのシードにし、makeRng は 32 ビットに丸めるため、
+ * 上限を超えると別のシードが同じ抽選になる（1,000,000 * 1000 + 9 < 2^32）
+ */
+export const MAX_SEED = 1_000_000;
+
+/** 想定レベルから、これだけ下げたレベルでも測る */
+export const BELOW_GAP = 2;
+
+export type BattleResult = BattleOutcome['result'];
+
+export type StageTrial = {
+  stageId: string;
+  seed: number;
+  result: BattleResult;
+  seconds: number;
+  deployed: number;
+  survivors: number;
+  /** 想定 −2 の 1 回目。測らないとき（想定 −2 が 1 未満）は null */
+  below: BattleResult | null;
+};
+
+/**
+ * 1 シード分の測定。編成は randomSortie(reg, stage, members, seed)。想定レベルのセーブは expectedSave(…, seed)。
+ * 戦いのシードは seed * 100（想定）と seed * 100 + 1（想定 −2。同じ編成）
+ */
+export function trialStage(reg: Registry, stage: StageDef, seed: number): StageTrial {
+  const save = expectedSave(reg, stage, stage.expectedLevel, seed);
+  const sortie = randomSortie(reg, stage, save.members, seed);
+  const main = runBattle(reg, stage, save, seed * 100, sortie);
+  let below: BattleResult | null = null;
+  const lowLevel = stage.expectedLevel - BELOW_GAP;
+  if (lowLevel >= 1) {
+    below = runBattle(reg, stage, expectedSave(reg, stage, lowLevel, seed), seed * 100 + 1, sortie).result;
+  }
+  return {
+    stageId: stage.id, seed, result: main.result, seconds: main.seconds,
+    deployed: main.deployed, survivors: main.survivors, below,
+  };
+}
+
+export type StageStat = {
+  stageId: string;
+  name: string;
+  expectedLevel: number;
+  trials: number;
+  /** 想定レベルの 1 回目の勝率（％） */
+  winRate: number;
+  /** 想定 −2 の 1 回目の勝率（％）。測っていないステージは null */
+  belowRate: number | null;
+  /** 想定レベルで勝った回の秒の中央値（勝った回が無ければ 0） */
+  medianSeconds: number;
+  /** 想定レベルで時間切れになった割合（％） */
+  timeoutRate: number;
+  /** 想定レベルで勝った回の、生き残りの平均 */
+  avgSurvivors: number;
+  /** 勝った回の、倒れた仲間（出撃 − 生き残り）の平均 */
+  avgFallen: number;
+  avgDeployed: number;
+};
+
+export function median(xs: number[]): number {
+  if (xs.length === 0) return 0;
+  const a = [...xs].sort((x, y) => x - y);
+  const m = a.length >> 1;
+  return a.length % 2 === 1 ? a[m]! : (a[m - 1]! + a[m]!) / 2;
+}
+
+const mean = (xs: number[]): number => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length);
+const percent = (n: number, of: number): number => (of === 0 ? 0 : (n / of) * 100);
+
+export function summarizeStage(stage: StageDef, trials: StageTrial[]): StageStat {
+  const won = trials.filter((t) => t.result === 'victory');
+  const measuredBelow = trials.flatMap((t) => (t.below === null ? [] : [t.below]));
+  return {
+    stageId: stage.id,
+    name: stage.name,
+    expectedLevel: stage.expectedLevel,
+    trials: trials.length,
+    winRate: percent(won.length, trials.length),
+    belowRate: measuredBelow.length === 0 ? null : percent(measuredBelow.filter((r) => r === 'victory').length, measuredBelow.length),
+    medianSeconds: median(won.map((t) => t.seconds)),
+    timeoutRate: percent(trials.filter((t) => t.result === 'timeout').length, trials.length),
+    avgSurvivors: mean(won.map((t) => t.survivors)),
+    avgFallen: mean(won.map((t) => t.deployed - t.survivors)),
+    avgDeployed: mean(trials.map((t) => t.deployed)),
+  };
+}
+
+const outside = (v: number, band: [number, number]): boolean => v < band[0] || v > band[1];
+
+/** 帯の外になった項目の名前（空なら帯の中）。想定 −2 を測っていない（belowRate が null）ステージはそこを見ない */
+export function stageVerdict(s: StageStat): string[] {
+  const out: string[] = [];
+  if (outside(s.winRate, WIN_BAND)) out.push('勝率');
+  if (s.belowRate !== null && outside(s.belowRate, BELOW_BAND)) out.push('想定−2');
+  if (outside(s.medianSeconds, SECONDS_BAND)) out.push('クリアの秒');
+  if (outside(s.timeoutRate, TIMEOUT_BAND)) out.push('時間切れ');
+  return out;
+}
+
+/** 表の 1 マスに入れる文字列（| と改行で表が崩れないようにする） */
+const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+
+export function formatStageTable(stats: StageStat[]): string {
+  const lines = [
+    '| ステージ | 名前 | 想定Lv | 回数 | 勝率(%) | 想定−2(%) | クリア(秒) | 時間切れ(%) | 出撃(平均) | 生き残り(平均) | 倒れた(平均) | 判定 |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|',
+  ];
+  for (const s of stats) {
+    const verdict = stageVerdict(s);
+    lines.push(
+      `| ${s.stageId} | ${cell(s.name)} | ${s.expectedLevel} | ${s.trials} | ${s.winRate.toFixed(1)}`
+      + ` | ${s.belowRate === null ? '-' : s.belowRate.toFixed(1)}`
+      + ` | ${s.medianSeconds > 0 ? s.medianSeconds.toFixed(1) : '-'} | ${s.timeoutRate.toFixed(1)}`
+      + ` | ${s.avgDeployed.toFixed(1)} | ${s.avgSurvivors.toFixed(1)} | ${s.avgFallen.toFixed(1)}`
+      + ` | ${verdict.length === 0 ? '' : `帯の外(${verdict.join('・')})`} |`,
+    );
+  }
+  return lines.join('\n');
+}
+
+/** 通しで、負け・時間切れのとき同じステージをやり直す最大の回数 */
+export const MAX_ATTEMPTS = 5;
+/** 遊び直しの回数の上限。届かなければ REPLAY_CAP + 1（「10 超」） */
+export const REPLAY_CAP = 10;
+
+export type ThroughRun = {
+  stageId: string;
+  cleared: boolean;
+  attempts: number;
+  /** そのステージに着いたときの、仲間全員（partyIds）の平均レベル */
+  avgLevelOnArrival: number;
+  /** 前のステージを遊び直して想定レベルに届くまでの回数。上限を超えたら REPLAY_CAP + 1。ステージ 1 は null */
+  replays: number | null;
+};
+
+const averageLevel = (reg: Registry, save: SaveData): number => {
+  const ids = partyIds(reg, save.members);
+  return ids.length === 0 ? 0 : ids.reduce((a, id) => a + (save.units[id]?.level ?? 1), 0) / ids.length;
+};
+
+/**
+ * save から prev を、毎回 randomSortie で選び直して遊ぶ。勝てば applyStageClear で経験値を入れ、
+ * 負け・時間切れも 1 回と数えるがセーブは変えない（渡した save も書き換えない）。
+ * 仲間全員の平均レベルが target 以上になった回数を返す（最初から届いていれば 0。REPLAY_CAP 回で届かなければ REPLAY_CAP + 1）。
+ * k 回目（0 始まり）の編成と戦いのシードは seed * 1000 + k
+ */
+export function countReplays(reg: Registry, prev: StageDef, save: SaveData, target: number, seed: number): number {
+  if (!Number.isInteger(seed) || seed < 1 || seed > MAX_SEED) {
+    throw new Error(`シードは 1〜${MAX_SEED} の整数にしてください: ${seed}`);
+  }
+  let cur = save;
+  if (averageLevel(reg, cur) >= target) return 0;
+  for (let k = 0; k < REPLAY_CAP; k++) {
+    const battleSeed = seed * 1000 + k;
+    const out = runBattle(reg, prev, cur, battleSeed, randomSortie(reg, prev, cur.members, battleSeed));
+    if (out.result === 'victory') cur = applyStageClear(reg, cur, prev.id, out.state).save;
+    if (averageLevel(reg, cur) >= target) return k + 1;
+  }
+  return REPLAY_CAP + 1;
+}
+
+/**
+ * newSave から stages（省略時は reg.stages）の順に 1 本通す。勝てばセーブを持ち越し、負け・時間切れならセーブを変えず
+ * 同じ編成で同じステージをやり直す（最大 MAX_ATTEMPTS 回）。勝てなければそこで打ち切る（最後の要素が cleared:false）。
+ * 各ステージの編成は randomSortie(reg, stage, save.members, seed * 100 + i)（i はステージの番号）で 1 回だけ選ぶ。
+ * 戦いのシードは seed * 100 + 試行番号（0 始まり）。
+ * 各ステージ（2 つ目以降）に着いた時点のセーブから枝分かれして、直前のステージの遊び直しの回数も測る（通しの続きには反映しない）
+ */
+export function playThrough(reg: Registry, seed: number, stages: readonly StageDef[] = reg.stages): ThroughRun[] {
+  const runs: ThroughRun[] = [];
+  let save: SaveData = newSave(reg);
+  for (let i = 0; i < stages.length; i++) {
+    const stage = stages[i]!;
+    const avgLevelOnArrival = averageLevel(reg, save);
+    const prev = stages[i - 1];
+    const replays = prev ? countReplays(reg, prev, save, stage.expectedLevel, seed) : null;
+    const sortie = randomSortie(reg, stage, save.members, seed * 100 + i);
+    let attempts = 0;
+    let cleared = false;
+    while (attempts < MAX_ATTEMPTS && !cleared) {
+      const out = runBattle(reg, stage, save, seed * 100 + attempts, sortie);
+      attempts++;
+      if (out.result === 'victory') {
+        cleared = true;
+        save = applyStageClear(reg, save, stage.id, out.state).save;
+      }
+    }
+    runs.push({ stageId: stage.id, cleared, attempts, avgLevelOnArrival, replays });
+    if (!cleared) break;
+  }
+  return runs;
+}
+
+export type ThroughStat = {
+  stageId: string;
+  /** そのステージに着いた通しの数 */
+  reached: number;
+  expectedLevel: number;
+  /** 着いたときの仲間全員の平均レベルの平均 */
+  avgLevelOnArrival: number;
+  /** 遊び直しの回数の中央値（ステージ 1・着いた通しが無いときは null）。REPLAY_CAP + 1 は「10 超」 */
+  medianReplays: number | null;
+  /** 遊び直しが REPLAY_CAP 回で届かなかった通しの数 */
+  over10: number;
+};
+
+/** 遊び直しの中央値。中央の値に「10 超」（REPLAY_CAP + 1）が絡むときは 11 と平均せず「10 超」にする */
+function medianReplays(xs: number[]): number {
+  const a = [...xs].sort((x, y) => x - y);
+  const m = a.length >> 1;
+  const mid = a.length % 2 === 1 ? [a[m]!] : [a[m - 1]!, a[m]!];
+  return mid.some((n) => n > REPLAY_CAP) ? REPLAY_CAP + 1 : median(xs);
+}
+
+/** runs は通し（シード）ごとの結果 */
+export function summarizeThrough(reg: Registry, runs: ThroughRun[][]): ThroughStat[] {
+  return reg.stages.map((stage) => {
+    const reached = runs.flatMap((r) => r.filter((x) => x.stageId === stage.id));
+    const replays = reached.flatMap((x) => (x.replays === null ? [] : [x.replays]));
+    return {
+      stageId: stage.id,
+      reached: reached.length,
+      expectedLevel: stage.expectedLevel,
+      avgLevelOnArrival: mean(reached.map((x) => x.avgLevelOnArrival)),
+      medianReplays: replays.length === 0 ? null : medianReplays(replays),
+      over10: replays.filter((n) => n > REPLAY_CAP).length,
+    };
+  });
+}
+
+/** 通しの表。この工程では判定を付けない（目安は工程 4 で決める） */
+export function formatThroughTable(stats: ThroughStat[]): string {
+  const lines = [
+    '| ステージ | 想定Lv | 到達 | 着いたときの平均Lv | 遊び直し(中央値) | 10超(回) |',
+    '|---|---|---|---|---|---|',
+  ];
+  for (const s of stats) {
+    const med = s.medianReplays === null ? '-' : s.medianReplays > REPLAY_CAP ? '10超' : String(s.medianReplays);
+    lines.push(`| ${s.stageId} | ${s.expectedLevel} | ${s.reached} | ${s.avgLevelOnArrival.toFixed(1)} | ${med} | ${s.over10} |`);
+  }
+  return lines.join('\n');
+}
+
+/** CLI が JSON に書く生の結果 */
+export type RawResults = { version: 1; stageTrials: StageTrial[]; throughRuns: ThroughRun[][] };
+export const RESULTS_VERSION = 1;
+
+const RESULTS = ['victory', 'defeat', 'timeout'];
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isNum = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v);
+
+function trialProblem(t: unknown): string | null {
+  if (!isObj(t)) return 'stageTrials の要素がオブジェクトでない';
+  if (typeof t.stageId !== 'string') return 'stageTrials の stageId が文字列でない';
+  if (!isNum(t.seed) || !isNum(t.seconds) || !isNum(t.deployed) || !isNum(t.survivors)) return 'stageTrials の数の欄が数でない';
+  if (!RESULTS.includes(t.result as string)) return 'stageTrials の result が不正';
+  if (t.below !== null && !RESULTS.includes(t.below as string)) return 'stageTrials の below が不正';
+  return null;
+}
+
+function runProblem(r: unknown): string | null {
+  if (!isObj(r)) return 'throughRuns の要素がオブジェクトでない';
+  if (typeof r.stageId !== 'string' || typeof r.cleared !== 'boolean') return 'throughRuns の stageId・cleared が不正';
+  if (!isNum(r.attempts) || !isNum(r.avgLevelOnArrival)) return 'throughRuns の数の欄が数でない';
+  if (r.replays !== null && !isNum(r.replays)) return 'throughRuns の replays が不正';
+  return null;
+}
+
+/**
+ * CLI が書いた JSON（複数）をつなぐ。読めない・形が違う・version が違うファイルがあれば、
+ * そのファイル名を含むエラーを返す（黙って少ない数で集計しない）。ファイルの読み書きは CLI 側
+ */
+export function mergeResults(
+  files: { name: string; text: string }[],
+): { ok: true; value: { stageTrials: StageTrial[]; throughRuns: ThroughRun[][] } } | { ok: false; error: string } {
+  if (files.length === 0) return { ok: false, error: '集計する JSON がありません' };
+  const stageTrials: StageTrial[] = [];
+  const throughRuns: ThroughRun[][] = [];
+  const seen = new Set<string>();
+  for (const f of files) {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(f.text);
+    } catch (e) {
+      return { ok: false, error: `${f.name}: JSON として読めません（${(e as Error).message}）` };
+    }
+    if (!isObj(raw)) return { ok: false, error: `${f.name}: 最上位がオブジェクトでない` };
+    if (raw.version !== RESULTS_VERSION) return { ok: false, error: `${f.name}: version が ${RESULTS_VERSION} でない（${String(raw.version)}）` };
+    if (!Array.isArray(raw.stageTrials) || !Array.isArray(raw.throughRuns)) {
+      return { ok: false, error: `${f.name}: stageTrials・throughRuns が配列でない` };
+    }
+    for (const t of raw.stageTrials) {
+      const p = trialProblem(t);
+      if (p) return { ok: false, error: `${f.name}: ${p}` };
+    }
+    for (const run of raw.throughRuns) {
+      if (!Array.isArray(run)) return { ok: false, error: `${f.name}: throughRuns の要素が配列でない` };
+      for (const r of run) {
+        const p = runProblem(r);
+        if (p) return { ok: false, error: `${f.name}: ${p}` };
+      }
+    }
+    for (const t of raw.stageTrials as StageTrial[]) {
+      const key = `${t.stageId}:${t.seed}`;
+      if (seen.has(key)) return { ok: false, error: `${f.name}: 同じステージ・シードの結果が重なっています（${t.stageId}, シード ${t.seed}）` };
+      seen.add(key);
+      stageTrials.push(t);
+    }
+    for (const run of raw.throughRuns as ThroughRun[][]) throughRuns.push(run);
+  }
+  return { ok: true, value: { stageTrials, throughRuns } };
+}
+
+/** 試行をステージごとに集計する（ステージの並びで、試行のあるステージだけ） */
+export function statsFromTrials(reg: Registry, trials: StageTrial[]): StageStat[] {
+  return reg.stages
+    .filter((stage) => trials.some((t) => t.stageId === stage.id))
+    .map((stage) => summarizeStage(stage, trials.filter((t) => t.stageId === stage.id)));
+}

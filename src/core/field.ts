@@ -114,11 +114,28 @@ function canStep(grid: Grid, cx: number, cy: number, dx: number, dy: number): bo
   return true;
 }
 
+/** grid ごと・ゴールのマスごとに覚えておく（同じマスへの経路は、ユニットをまたいで同じ。返した dist は書き換えない） */
+const flowFieldCache = new WeakMap<Grid, Map<number, FlowField>>();
+
 export function computeFlowField(grid: Grid, goal: Vec2): FlowField {
+  const start = cellIndexAt(grid, goal);
+  let perGrid = flowFieldCache.get(grid);
+  if (!perGrid) {
+    perGrid = new Map();
+    flowFieldCache.set(grid, perGrid);
+  }
+  let field = perGrid.get(start);
+  if (!field) {
+    field = buildFlowField(grid, start);
+    perGrid.set(start, field);
+  }
+  return field;
+}
+
+function buildFlowField(grid: Grid, start: number): FlowField {
   const n = grid.cols * grid.rows;
   const dist = new Int32Array(n).fill(-1);
   const field: FlowField = { cols: grid.cols, rows: grid.rows, dist };
-  const start = cellIndexAt(grid, goal);
   if (start < 0 || grid.walkable[start] !== true) return field;
 
   // グリッドは最大でも 30x14 なので、優先度キューは持たず素朴に最小値を線形探索する

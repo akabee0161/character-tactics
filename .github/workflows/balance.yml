@@ -1,0 +1,154 @@
+name: balance
+
+# 手で始めたときだけ流す（ステージごと・通しの束ごとに並べて動かし、最後に表にまとめる）。
+# 帯の数字は仮。見方は README の「難易度を測る」を参照。
+on:
+  workflow_dispatch:
+    inputs:
+      stages:
+        description: '測るステージの ID を , で区切る（空なら全ステージ。例: stage3,stage7）'
+        type: string
+        default: ''
+      seeds:
+        description: 'シードの数（ステージごと・通しの合計）'
+        type: string
+        default: '40'
+      through:
+        description: '通し（着いたときの平均レベル・遊び直しの回数）も測る'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      stages: ${{ steps.matrix.outputs.stages }}
+      bundles: ${{ steps.matrix.outputs.bundles }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - id: matrix
+        env:
+          STAGES_INPUT: ${{ inputs.stages }}
+          SEEDS_INPUT: ${{ inputs.seeds }}
+        run: |
+          set -eu
+          case "$SEEDS_INPUT" in
+            ''|*[!0-9]*|0|0[0-9]*) echo "seeds は 1 以上の整数: $SEEDS_INPUT" >&2; exit 1 ;;
+          esac
+          if [ -n "$STAGES_INPUT" ]; then
+            ids="$STAGES_INPUT"
+          else
+            ids=$(ls assets/stages | sed 's/\.json$//' | sort -V | paste -sd, -)
+          fi
+          echo "stages=$(printf '%s' "$ids" | jq -Rc 'split(",")')" >> "$GITHUB_OUTPUT"
+          # 通しは、シードを最大 4 つの束に分ける（束 k は from から count 個）
+          n=4
+          if [ "$SEEDS_INPUT" -lt 4 ]; then n="$SEEDS_INPUT"; fi
+          from=1
+          items=""
+          for k in $(seq 0 $((n - 1))); do
+            count=$((SEEDS_INPUT / n))
+            if [ "$k" -lt $((SEEDS_INPUT % n)) ]; then count=$((count + 1)); fi
+            items="${items:+$items,}{\"k\":$k,\"from\":$from,\"count\":$count}"
+            from=$((from + count))
+          done
+          echo "bundles=[$items]" >> "$GITHUB_OUTPUT"
+
+  stage:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.stages) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: ステージを測る
+        env:
+          STAGE: ${{ matrix.stage }}
+          SEEDS: ${{ inputs.seeds }}
+        run: npm run balance -- --stages "$STAGE" --seeds "$SEEDS" --json "stage-$STAGE.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: stage-${{ matrix.stage }}
+          path: stage-${{ matrix.stage }}.json
+          if-no-files-found: error
+          retention-days: 7
+
+  through:
+    if: ${{ inputs.through }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        bundle: ${{ fromJSON(needs.plan.outputs.bundles) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: 通しを測る
+        env:
+          FROM: ${{ matrix.bundle.from }}
+          COUNT: ${{ matrix.bundle.count }}
+          K: ${{ matrix.bundle.k }}
+        run: npm run balance -- --no-stages --through --seed-from "$FROM" --seeds "$COUNT" --json "through-$K.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: through-${{ matrix.bundle.k }}
+          path: through-${{ matrix.bundle.k }}.json
+          if-no-files-found: error
+          retention-days: 7
+
+  report:
+    # どれかが落ちたら集計しない（少ない数で集計して合否を出さないため）。通しを流さないとき through は skipped
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
+    needs: [plan, stage, through]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: results
+          merge-multiple: true
+      - name: 集計して表を出す
+        run: |
+          set +e
+          npm run balance:report -- results/*.json --check > report.md 2> report.err
+          code=$?
+          {
+            echo '## バランステスト'
+            echo
+            echo '帯の数字は仮です。「判定」に「帯の外」が出た行が、帯から外れたステージです。'
+            echo
+            cat report.md
+            if [ -s report.err ]; then
+              echo
+              echo '```'
+              cat report.err
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat report.md
+          cat report.err >&2
+          exit "$code"
