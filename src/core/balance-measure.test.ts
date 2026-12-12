@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BELOW_BAND, REPLAY_CAP, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
-  countReplays, formatStageTable, formatThroughTable, stageVerdict, summarizeStage, summarizeThrough, trialStage,
+  countReplays, formatStageTable, formatThroughTable, mergeResults, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, trialStage,
 } from './balance-measure';
 import type { StageStat, StageTrial, ThroughRun } from './balance-measure';
 import { expectedSave } from './balance-party';
@@ -167,5 +167,50 @@ describe('summarizeThrough', () => {
     for (const h of ['想定Lv', '到達', '着いたときの平均Lv', '遊び直し(中央値)', '10超(回)']) expect(text.split('\n')[0]).toContain(h);
     expect(text).not.toContain('判定');
     expect(text.split('\n').find((l) => l.includes('stage2'))).toContain('10超');
+  });
+});
+
+describe('mergeResults', () => {
+  const t = (seed: number): StageTrial => trial({ seed });
+  const file = (name: string, stageTrials: StageTrial[], throughRuns: ThroughRun[][] = []) =>
+    ({ name, text: JSON.stringify({ version: 1, stageTrials, throughRuns }) });
+  const tr: ThroughRun[] = [{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, replays: null }];
+
+  it('2 ファイルの試行と通しをつなぐ', () => {
+    const r = mergeResults([file('a.json', [t(1), t(2)], [tr]), file('b.json', [t(3)], [tr, tr])]);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value.stageTrials.map((x) => x.seed)).toEqual([1, 2, 3]);
+      expect(r.value.throughRuns.length).toBe(3);
+    }
+  });
+
+  it('JSON でない・version が違う・欄が無い・型が違うファイルは、その名前を含むエラー', () => {
+    const bad = [
+      { name: 'broken.json', text: '{not json' },
+      { name: 'old.json', text: JSON.stringify({ version: 2, stageTrials: [], throughRuns: [] }) },
+      { name: 'nofield.json', text: JSON.stringify({ version: 1, stageTrials: [] }) },
+      { name: 'wrongtype.json', text: JSON.stringify({ version: 1, stageTrials: {}, throughRuns: [] }) },
+      { name: 'badrun.json', text: JSON.stringify({ version: 1, stageTrials: [{ stageId: 1 }], throughRuns: [] }) },
+    ];
+    for (const b of bad) {
+      const r = mergeResults([file('good.json', [t(1)]), b]);
+      expect(r.ok, b.name).toBe(false);
+      if (!r.ok) expect(r.error).toContain(b.name);
+    }
+  });
+
+  it('ファイルが 1 つも無ければエラー', () => {
+    expect(mergeResults([]).ok).toBe(false);
+  });
+});
+
+describe('statsFromTrials', () => {
+  it('ステージの並びで、試行のあるステージだけ集計する', () => {
+    const stats = statsFromTrials(reg, [
+      trial({ stageId: 'stage3', seed: 1 }), trial({ stageId: 'stage2', seed: 1 }), trial({ stageId: 'stage3', seed: 2, result: 'defeat' }),
+    ]);
+    expect(stats.map((s) => s.stageId)).toEqual(['stage2', 'stage3']);
+    expect(stats[1]).toMatchObject({ trials: 2, winRate: 50 });
   });
 });

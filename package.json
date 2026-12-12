@@ -13,6 +13,7 @@
     "test:full": "FULL=1 vitest run",
     "test:watch": "vitest",
     "balance": "vite-node tools/balance.ts --",
+    "balance:report": "vite-node tools/balance-report.ts --",
     "unit-view": "vite-node tools/unit-view.ts --"
   },
   "devDependencies": {

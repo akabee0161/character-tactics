@@ -245,3 +245,74 @@ export function formatThroughTable(stats: ThroughStat[]): string {
   }
   return lines.join('\n');
 }
+
+/** CLI が JSON に書く生の結果 */
+export type RawResults = { version: 1; stageTrials: StageTrial[]; throughRuns: ThroughRun[][] };
+export const RESULTS_VERSION = 1;
+
+const RESULTS = ['victory', 'defeat', 'timeout'];
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isNum = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v);
+
+function trialProblem(t: unknown): string | null {
+  if (!isObj(t)) return 'stageTrials の要素がオブジェクトでない';
+  if (typeof t.stageId !== 'string') return 'stageTrials の stageId が文字列でない';
+  if (!isNum(t.seed) || !isNum(t.seconds) || !isNum(t.deployed) || !isNum(t.survivors)) return 'stageTrials の数の欄が数でない';
+  if (!RESULTS.includes(t.result as string)) return 'stageTrials の result が不正';
+  if (t.below !== null && !RESULTS.includes(t.below as string)) return 'stageTrials の below が不正';
+  return null;
+}
+
+function runProblem(r: unknown): string | null {
+  if (!isObj(r)) return 'throughRuns の要素がオブジェクトでない';
+  if (typeof r.stageId !== 'string' || typeof r.cleared !== 'boolean') return 'throughRuns の stageId・cleared が不正';
+  if (!isNum(r.attempts) || !isNum(r.avgLevelOnArrival)) return 'throughRuns の数の欄が数でない';
+  if (r.replays !== null && !isNum(r.replays)) return 'throughRuns の replays が不正';
+  return null;
+}
+
+/**
+ * CLI が書いた JSON（複数）をつなぐ。読めない・形が違う・version が違うファイルがあれば、
+ * そのファイル名を含むエラーを返す（黙って少ない数で集計しない）。ファイルの読み書きは CLI 側
+ */
+export function mergeResults(
+  files: { name: string; text: string }[],
+): { ok: true; value: { stageTrials: StageTrial[]; throughRuns: ThroughRun[][] } } | { ok: false; error: string } {
+  if (files.length === 0) return { ok: false, error: '集計する JSON がありません' };
+  const stageTrials: StageTrial[] = [];
+  const throughRuns: ThroughRun[][] = [];
+  for (const f of files) {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(f.text);
+    } catch (e) {
+      return { ok: false, error: `${f.name}: JSON として読めません（${(e as Error).message}）` };
+    }
+    if (!isObj(raw)) return { ok: false, error: `${f.name}: 最上位がオブジェクトでない` };
+    if (raw.version !== RESULTS_VERSION) return { ok: false, error: `${f.name}: version が ${RESULTS_VERSION} でない（${String(raw.version)}）` };
+    if (!Array.isArray(raw.stageTrials) || !Array.isArray(raw.throughRuns)) {
+      return { ok: false, error: `${f.name}: stageTrials・throughRuns が配列でない` };
+    }
+    for (const t of raw.stageTrials) {
+      const p = trialProblem(t);
+      if (p) return { ok: false, error: `${f.name}: ${p}` };
+    }
+    for (const run of raw.throughRuns) {
+      if (!Array.isArray(run)) return { ok: false, error: `${f.name}: throughRuns の要素が配列でない` };
+      for (const r of run) {
+        const p = runProblem(r);
+        if (p) return { ok: false, error: `${f.name}: ${p}` };
+      }
+    }
+    stageTrials.push(...(raw.stageTrials as StageTrial[]));
+    throughRuns.push(...(raw.throughRuns as ThroughRun[][]));
+  }
+  return { ok: true, value: { stageTrials, throughRuns } };
+}
+
+/** 試行をステージごとに集計する（ステージの並びで、試行のあるステージだけ） */
+export function statsFromTrials(reg: Registry, trials: StageTrial[]): StageStat[] {
+  return reg.stages
+    .filter((stage) => trials.some((t) => t.stageId === stage.id))
+    .map((stage) => summarizeStage(stage, trials.filter((t) => t.stageId === stage.id)));
+}

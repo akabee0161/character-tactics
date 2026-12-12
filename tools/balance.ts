@@ -1,32 +1,48 @@
-// ステージの難易度を測る CLI。使い方: npm run balance [-- <シード数（既定 40）>] [--check]
-// （Task 8 でステージ・シードの指定と JSON の書き出しを足す）
+// ステージの難易度を測る CLI。使い方は BALANCE_USAGE（src/core/balance-args.ts）。
+// 生の結果を --json で書き、tools/balance-report.ts で集計できる（GitHub Actions はこの形で並べて動かす）
+import { writeFileSync } from 'node:fs';
 import { loadRegistry } from '../src/engine/loader';
 import { SKILL_EFFECT_IDS } from '../src/core/skills';
-import { formatStageTable, stageVerdict, summarizeStage, trialStage } from '../src/core/balance-measure';
-import type { StageTrial } from '../src/core/balance-measure';
-
-let seeds = 40;
-let check = false;
-for (const a of process.argv.slice(2)) {
-  if (a === '--') continue;
-  if (a === '--check') check = true;
-  else if (/^[1-9][0-9]*$/.test(a) && Number.isSafeInteger(Number(a))) seeds = Number(a);
-  else {
-    console.error(`引数が不正です: ${a}\n使い方: npm run balance [-- <シード数（正の整数）>] [--check]`);
-    process.exit(2);
-  }
-}
+import { BALANCE_USAGE, parseBalanceArgs } from '../src/core/balance-args';
+import {
+  RESULTS_VERSION, formatStageTable, formatThroughTable, playThrough, stageVerdict, statsFromTrials, summarizeThrough, trialStage,
+} from '../src/core/balance-measure';
+import type { StageTrial, ThroughRun } from '../src/core/balance-measure';
 
 const r = loadRegistry(SKILL_EFFECT_IDS);
 if (!r.ok) {
   console.error('assets の よみこみに しっぱい:\n' + r.errors.map((e) => `  ${e.file} ${e.path}: ${e.reason}`).join('\n'));
   process.exit(2);
 }
+const reg = r.value;
 
-const stats = r.value.stages.map((stage) => {
-  const trials: StageTrial[] = [];
-  for (let seed = 1; seed <= seeds; seed++) trials.push(trialStage(r.value, stage, seed));
-  return summarizeStage(stage, trials);
-});
-console.log(formatStageTable(stats));
-if (check && stats.some((s) => stageVerdict(s).length > 0)) process.exit(1);
+const parsed = parseBalanceArgs(process.argv.slice(2), reg.stages.map((s) => s.id));
+if (!parsed.ok) {
+  console.error(`${parsed.error}\n${BALANCE_USAGE}`);
+  process.exit(2);
+}
+const args = parsed.value;
+const seeds = Array.from({ length: args.seeds }, (_, i) => args.seedFrom + i);
+
+const stageTrials: StageTrial[] = [];
+if (!args.noStages) {
+  for (const stage of reg.stages) {
+    if (!args.stages.includes(stage.id)) continue;
+    for (const seed of seeds) stageTrials.push(trialStage(reg, stage, seed));
+  }
+}
+const throughRuns: ThroughRun[][] = args.through ? seeds.map((seed) => playThrough(reg, seed)) : [];
+
+const stats = statsFromTrials(reg, stageTrials);
+if (stats.length > 0) console.log(formatStageTable(stats));
+if (throughRuns.length > 0) console.log(`${stats.length > 0 ? '\n' : ''}${formatThroughTable(summarizeThrough(reg, throughRuns))}`);
+
+if (args.json !== null) {
+  try {
+    writeFileSync(args.json, JSON.stringify({ version: RESULTS_VERSION, stageTrials, throughRuns }));
+  } catch (e) {
+    console.error(`${args.json} に書けません: ${(e as Error).message}`);
+    process.exit(2);
+  }
+}
+if (args.check && stats.some((s) => stageVerdict(s).length > 0)) process.exit(1);
