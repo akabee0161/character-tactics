@@ -10,7 +10,7 @@
 段階: 実装計画
 次にやること:
 - 工程 2（最大 HP を増やす）の実装計画を書く（設計書 `docs/superpowers/specs/2026-12-12-balance-overhaul-design.md`。倍率 `hpScale` を決め、1 戦 3〜5 分・時間切れ 0 に入れる）
-- 工程 1 の push と PR は、依頼者の指示を待つ。`balance.yml` を実際に動かすのは push の後
+- 工程 1 の PR のマージ後に、Actions の `balance`（Run workflow）を 1 度動かし、表と job summary が出ることを確かめる（保留した直し: job summary の npm 見出し 2 行、`stages` 入力の空白と重複）
 
 前の作業「全員分のユニットのドット絵を作る」は工程 1〜5 すべて完了（下の経緯メモ）。
 
