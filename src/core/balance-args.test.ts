@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseBalanceArgs } from './balance-args';
+import { MAX_SEED } from './balance-measure';
 
 const IDS = ['stage1', 'stage2', 'stage3', 'stage7'];
 
@@ -34,6 +35,12 @@ describe('parseBalanceArgs', () => {
   it('数だけの引数は、これまでどおりシード数', () => {
     const r = parseBalanceArgs(['2'], IDS);
     expect(r.ok && r.value.seeds).toBe(2);
+  });
+
+  it('最後のシードが MAX_SEED を超えるとエラー（seed*1000+k が 32 ビットに収まらなくなる）', () => {
+    expect(parseBalanceArgs(['--seed-from', String(MAX_SEED), '--seeds', '1'], IDS).ok).toBe(true);
+    expect(parseBalanceArgs(['--seed-from', String(MAX_SEED), '--seeds', '2'], IDS).ok).toBe(false);
+    expect(parseBalanceArgs(['--seed-from', String(MAX_SEED + 1)], IDS).ok).toBe(false);
   });
 
   it('知らないステージ ID・0 や小数のシード数・知らないフラグ・値の無いフラグはエラー', () => {

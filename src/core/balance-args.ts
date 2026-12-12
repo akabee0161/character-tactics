@@ -1,3 +1,5 @@
+import { MAX_SEED } from './balance-measure';
+
 /** tools/balance.ts の引数の解釈（純関数。process には触れない） */
 
 export type BalanceArgs = {
@@ -68,6 +70,10 @@ export function parseBalanceArgs(
         if (isPositiveInt(a)) { value.seeds = Number(a); break; }
         return { ok: false, error: `引数が不正です: ${a}` };
     }
+  }
+  const lastSeed = value.seedFrom + value.seeds - 1;
+  if (lastSeed > MAX_SEED) {
+    return { ok: false, error: `シードは ${MAX_SEED} までです（最後のシードが ${lastSeed} になります）` };
   }
   if (value.noStages && !value.through) {
     return { ok: false, error: '--no-stages だけでは何も測りません。--through を付けてください' };

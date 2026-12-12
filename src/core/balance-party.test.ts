@@ -42,6 +42,23 @@ describe('randomSortie', () => {
     }
   });
 
+  it('victory.by が特定のユニットなら、そのユニットも必ず入る', () => {
+    const base = stage('stage10');
+    const candidates = sortieCandidates(reg, base, allMembers);
+    const target = candidates.find((id) => !lockedIds(base).includes(id) && !base.persuasions.some((p) => p.persuader === id))!;
+    const s = { ...base, victory: { ...base.victory, by: target } };
+    for (let seed = 1; seed <= 30; seed++) {
+      expect(randomSortie(reg, s, allMembers, seed)).toContain(target);
+    }
+  });
+
+  it('必ず入れる仲間が MAX_PARTY 人を超えるなら、黙って切らずエラー（ステージ ID と人数入り）', () => {
+    const base = stage('stage10');
+    const candidates = sortieCandidates(reg, base, allMembers);
+    const s = { ...base, defeat: [{ type: 'unitLost' as const, defIds: candidates.slice(0, MAX_PARTY + 1) }] };
+    expect(() => randomSortie(reg, s, allMembers, 1)).toThrow(new RegExp(`${base.id}.*${MAX_PARTY + 1}`));
+  });
+
   it('説得役が候補にいれば必ず入る（ステージ 8 の gau）', () => {
     const s = stage('stage8');
     expect(s.persuasions.map((p) => p.persuader)).toEqual(['gau']);

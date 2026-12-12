@@ -29,6 +29,7 @@ describe('playThrough', () => {
     expect(runs[0]!.replays).toBeNull();
     expect(runs[0]!.avgLevelOnArrival).toBe(1);
     const second = runs[1];
+    if (runs[0]!.cleared) expect(second).toBeDefined(); // ステージ 1 に勝ったなら、ステージ 2 に進んでいる
     if (second) {
       expect(second.replays).toBeGreaterThanOrEqual(0);
       expect(second.replays).toBeLessThanOrEqual(REPLAY_CAP + 1);
