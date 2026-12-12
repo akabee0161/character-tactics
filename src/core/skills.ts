@@ -53,14 +53,15 @@ export function skillHit(state: BattleState, self: Unit, enemy: Unit, damage: nu
 }
 
 /**
- * 技のダメージ・回復量。skills.json の基本量（damage / heal）+ round(使ったユニットの攻撃力（魔力）× hpScale)。
- * 基本量は skills.json で hpScale 倍済み。攻撃力の分にも同じ倍率を掛け、最大 HP に対する効き目を倍率 1 のときに保つ。
+ * 技のダメージ・回復量。skills.json の基本量（damage / heal）+ 使ったユニットの攻撃力（魔力）。
+ * 基本量は skills.json で hpScale 倍済み。回復（heal）だけは魔力の分にも hpScale を掛け、最大 HP に対する回復の割合を倍率 1 のときに保つ。
+ * ダメージ（damage）の攻撃力の分は倍率を掛けない（工程 2 の式のまま）。
  * はげます・村の加算（cheerPower・stagePower）は含めない（カードに出る数と同じにするため）
  */
 export function skillAmount(
   reg: Registry, skillId: string, key: 'damage' | 'heal', fallback: number, power: number,
 ): number {
-  return skillParam(reg, skillId, key, fallback) + Math.round(power * reg.growth.hpScale);
+  return skillParam(reg, skillId, key, fallback) + (key === 'heal' ? Math.round(power * reg.growth.hpScale) : power);
 }
 
 export const SKILL_EFFECTS: Record<string, SkillEffect> = {

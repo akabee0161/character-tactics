@@ -551,10 +551,10 @@ describe('たたき割り', () => {
 });
 
 describe('技の量 = 技の基本量 + 使ったユニットの攻撃力（魔力）', () => {
-  it('技の量は 基本量 + round(攻撃力 × hpScale)', () => {
+  it('回復の量は 基本量 + round(魔力 × hpScale)、ダメージの量は 基本量 + 攻撃力（倍率を掛けない）', () => {
     const reg = testRegistry();
     const sc = reg.growth.hpScale;
-    expect(skillAmount(reg, 'tatakiwari', 'damage', 0, 10)).toBe(skillParam(reg, 'tatakiwari', 'damage', 0) + Math.round(10 * sc));
+    expect(skillAmount(reg, 'tatakiwari', 'damage', 0, 10)).toBe(skillParam(reg, 'tatakiwari', 'damage', 0) + 10);
     expect(skillAmount(reg, 'omajinai', 'heal', 0, 5)).toBe(skillParam(reg, 'omajinai', 'heal', 0) + Math.round(5 * sc));
     expect(skillAmount(reg, 'omajinai', 'heal', 0, 0)).toBe(skillParam(reg, 'omajinai', 'heal', 0));
   });
