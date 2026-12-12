@@ -306,8 +306,11 @@ function runLoop(state: BattleState, commands: (tick: number) => SimCommand[]): 
   return outcomeOf(state, result);
 }
 
-export function runBattle(reg: Registry, stage: StageDef, party: PartyProgress, seed: number): BattleOutcome {
-  const state = createBattleState(reg, stage, party, seed);
+/** sortie を渡すと、その編成で出撃する（省略時はゲームの自動の決め方） */
+export function runBattle(
+  reg: Registry, stage: StageDef, party: PartyProgress, seed: number, sortie?: readonly string[],
+): BattleOutcome {
+  const state = createBattleState(reg, stage, party, seed, sortie);
   const rng = makeRng(seed);
   const players = state.units.filter((u) => u.side === 'player');
   const spots = players.map((u) => ({ ...u.pos }));

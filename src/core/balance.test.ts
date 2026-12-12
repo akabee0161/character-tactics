@@ -307,3 +307,16 @@ describe('出発のマスの中心が円の中のとき: 脱出先までの経�
     expect(w).toEqual(from);
   });
 });
+
+describe('runBattle の編成', () => {
+  it('渡した編成で出撃する', () => {
+    const out = runBattle(reg, stage('stage1'), newSave(reg), 1, ['roran', 'ines', 'mist']);
+    const defIds = out.state.units.filter((u) => u.side === 'player').map((u) => u.defId).sort();
+    expect(defIds).toEqual(['ines', 'mist', 'roran']);
+  });
+
+  it('編成を渡さなければ自動の決め方（4 人）', () => {
+    const out = runBattle(reg, stage('stage1'), newSave(reg), 1);
+    expect(out.state.units.filter((u) => u.side === 'player').length).toBe(4);
+  });
+});
