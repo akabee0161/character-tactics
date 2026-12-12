@@ -53,7 +53,7 @@
   - 技「手当て」の倍率 1 の基本量 = おまじないの倍率 1 の基本量（`hp-scale.test.ts` の `BASE_AT_HP_SCALE_1`）の半分を切り捨てた値。`skills.json` の `heal` は `round(その値 × hpScale)`。範囲 = はげますの `range`。再使用の時間 = おまじないの `cooldown` の 2 倍（全員に効くため）
   - `xpRate` は 0.5
   - 加わるレベルは、ステージ 2 のボルグ（ally05）の `level` と同じ
-- **オルト（ally13）の外し方**: ゲームの側（`assets/units/ally13.json`・ステージ 7 の `joins` の ally13 の項・`assets/lines/allies.json` の 4 行・`assets/images/ally13-*.png` の 3 枚・`sprites.json` の `sheets/ally13.png` の行・仮の絵の生成器の `CHARS` の ally13）を消す。オルトの元の絵（`pixel-asset-forge/compose/ally13.json`・`checks/ally13.json`・`assets/part/*/ally13`・`assets/unit/ally13`・`palette/uses/unit.json` のオルトの色・`illust-asset-forge/characters/ally13/`）は残す（依頼者の確認待ち。下の「依頼者に確かめること」）。ステージ 7 の加入は ピコ（ally11）だけになる。古いセーブのオルトは、読み込み（`reconcile`）が知らない ID として捨てるので、`SAVE_VERSION` は上げない。ID `ally13` は空き番のままにし、ほかの仲間に使い回さない（セーブに残った古いオルトの進行を別の仲間が引き継がないため）
+- **オルト（ally13）の外し方**: ゲームの側（`assets/units/ally13.json`・ステージ 7 の `joins` の ally13 の項・`assets/lines/allies.json` の 4 行・`assets/images/ally13-*.png` の 3 枚・`sprites.json` の `sheets/ally13.png` の行・仮の絵の生成器の `CHARS` の ally13）を消す。オルトの元の絵（`pixel-asset-forge/compose/ally13.json`・`checks/ally13.json`・`assets/part/*/ally13`・`assets/unit/ally13`・`palette/uses/unit.json` のオルトの色・`illust-asset-forge/characters/ally13/`）は残す（依頼者が決めた 2026-12-12）。ステージ 7 の加入は ピコ（ally11）だけになる。古いセーブのオルトは、読み込み（`reconcile`）が知らない ID として捨てるので、`SAVE_VERSION` は上げない。ID `ally13` は空き番のままにし、ほかの仲間に使い回さない（セーブに残った古いオルトの進行を別の仲間が引き継がないため）
 - **仮の顔**: 生成器に `--face` を足す。`--face ally16` で `ally16-face.png`（256px）と `ally16-face-small.png`（128px）を書く（透明の地に、ユニットの色の丸）。同じ名前の PNG がすでにあれば書かずに 1 で終わる（本番の顔を上書きしないため）
 - **ボットの回復専門の仲間**: 敵へ向かわせず、HP の割合が一番低い生きている味方（自分を除く）の位置へ向かわせる（減っている者がいなければ一番近い味方）。ほかに生きている味方がいなければ、今の決め方（最寄りの敵 → ゴール）に任せる。動かし方を味方の近くにいさせる形にするのは、設計の「敵へ詰めさせると倒れる」のため
 - **仮の名前と文**（依頼者が後で直す）:
@@ -661,11 +661,11 @@ push と PR は依頼者の指示を待つ。依頼者に最後にまとめて�
 
 ---
 
-## 依頼者に確かめたこと・確かめること
+## 依頼者に確かめたこと
 
 決まったこと（2026-12-12）:
 1. 技の量の攻撃力の分にも最大 HP の倍率を掛け、おまじない・ダメージの技の効き目を倍率 1 のときに戻す（Task 1）
 2. 仲間の上限（15 人）は変えず、オルト（ally13）を外して入れ替える（Task 5）
+3. オルトの元の絵（`pixel-asset-forge/` の部品とコンポーズ・`illust-asset-forge/characters/ally13/`）は消さずに残す（Task 5 Step 3）
 
-確かめること:
-1. オルトの元の絵（`pixel-asset-forge/` の部品とコンポーズ・`illust-asset-forge/characters/ally13/`）も消すか（計画は残す前提。消すなら Task 5 Step 3 で一緒に消す）
+確かめることは残っていない。
