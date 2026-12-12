@@ -3,13 +3,14 @@
 ## 進捗
 作業: バランスの作り直し
 工程:
-1. バランステストの作り直し ← 今ここ
-2. 最大 HP を増やす
+1. バランステストの作り直し（完了）
+2. 最大 HP を増やす ← 今ここ
 3. 回復専門の仲間
 4. 必要経験値と想定レベル
-段階: 実装（10 タスク中 0）
+段階: 実装計画
 次にやること:
-- 工程 1 の計画 `docs/superpowers/plans/2026-12-12-balance-overhaul-1.md` をネイティブで実装する（設計書 `docs/superpowers/specs/2026-12-12-balance-overhaul-design.md` は依頼者が承認済み）
+- 工程 2（最大 HP を増やす）の実装計画を書く（設計書 `docs/superpowers/specs/2026-12-12-balance-overhaul-design.md`。倍率 `hpScale` を決め、1 戦 3〜5 分・時間切れ 0 に入れる）
+- 工程 1 の push と PR は、依頼者の指示を待つ。`balance.yml` を実際に動かすのは push の後
 
 前の作業「全員分のユニットのドット絵を作る」は工程 1〜5 すべて完了（下の経緯メモ）。
 
