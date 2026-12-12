@@ -25,14 +25,11 @@
  *   味方 1 人ごとに 0〜1.5 秒（seed から決める）が過ぎるまで、その人に move を出さない（必殺技は出す）。
  * - pendingRecruit が立ったら、次の tick の前に completeRecruit を呼ぶ（本物は会話のあとに呼ぶ）。
  * - 乱数は使わない。1 戦は戦闘時間 BATTLE_TIME_LIMIT 秒まで。超えたら timeout（負け扱い）。
- * 通しの決まりは playThrough のコメントを参照。ステージごとの測定・集計・帯・表は balance-measure.ts。
+ * 通し・ステージごとの測定・集計・帯・表は balance-measure.ts。
  */
 import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import type { StageDef, VictoryCond } from '../engine/schema';
-import { applyStageClear } from '../ui/flow';
-import { newSave } from '../save/save';
-import type { SaveData } from '../save/save';
 import { completeRecruit } from './events';
 import { cellCenter, cellIndexAt, computeFlowField, distance, distanceToSegment, flowDirection, hasClearPath, isWalkableAt } from './field';
 import { makeRng, nextFloat } from './rng';
@@ -44,7 +41,6 @@ import type { BattleState, FlowField, Grid, PartyProgress, Unit, Vec2 } from './
 
 export const BATTLE_DT = 1 / 60;
 export const BATTLE_TIME_LIMIT = 900; // 秒
-export const MAX_ATTEMPTS = 5;
 const MOVE_REISSUE_TICKS = 60;
 const MAX_REACTION_DELAY = 1.5; // 秒
 /** 敵が残る間、ゴールの半径にこの余白を足した円の内側へは向かわない */
@@ -328,54 +324,4 @@ export function runBattle(
   beginBattle(state);
   const memory: MoveMemory = new Map();
   return runLoop(state, (tick) => botCommands(state, tick, memory, delays));
-}
-
-export type StageRun = {
-  stageId: string; firstTryWon: boolean; attempts: number; cleared: boolean; deployed: number; survivors: number;
-  /** 勝った試行の出撃した仲間の、クリア後のセーブでの平均レベル（勝てなかったときは 0） */
-  avgLevel: number;
-  /** 1 回目で勝ち、そのとき敵が残っていた（enemiesLeft > 0） */
-  leftover: boolean;
-  /** 1 回目で勝ったときのその秒（勝てなかったら 0） */
-  seconds: number;
-};
-
-/**
- * newSave から reg.stages の順に 1 本通す。勝てばセーブを持ち越し、負け・時間切れならセーブを変えず
- * 同じステージをやり直す（最大 MAX_ATTEMPTS 回）。勝てなければそこで打ち切る（最後の要素が cleared:false）。
- * createBattleState のシードは seed * 100 + 試行番号（0 始まり）。
- * deployed・survivors は、勝った試行のもの（勝てなかったときは最後の試行のもの）
- */
-export function playThrough(reg: Registry, seed: number): StageRun[] {
-  const runs: StageRun[] = [];
-  let save: SaveData = newSave(reg);
-  for (const stage of reg.stages) {
-    let last: BattleOutcome | null = null;
-    let attempts = 0;
-    let firstTryWon = false;
-    let cleared = false;
-    let leftover = false;
-    let avgLevel = 0;
-    let seconds = 0;
-    while (attempts < MAX_ATTEMPTS) {
-      last = runBattle(reg, stage, save, seed * 100 + attempts);
-      attempts++;
-      if (last.result === 'victory') {
-        cleared = true;
-        firstTryWon = attempts === 1;
-        leftover = firstTryWon && last.enemiesLeft > 0;
-        seconds = firstTryWon ? last.seconds : 0;
-        save = applyStageClear(reg, save, stage.id, last.state).save;
-        const ids = last.state.units.filter((u) => u.side === 'player').map((u) => u.defId);
-        avgLevel = ids.length === 0 ? 0 : ids.reduce((a, id) => a + (save.units[id]?.level ?? 1), 0) / ids.length;
-        break;
-      }
-    }
-    runs.push({
-      stageId: stage.id, firstTryWon, attempts, cleared,
-      deployed: last!.deployed, survivors: last!.survivors, avgLevel, leftover, seconds,
-    });
-    if (!cleared) break;
-  }
-  return runs;
 }

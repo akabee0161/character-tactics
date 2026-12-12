@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BELOW_BAND, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
-  formatStageTable, stageVerdict, summarizeStage, trialStage,
+  BELOW_BAND, REPLAY_CAP, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
+  countReplays, formatStageTable, formatThroughTable, stageVerdict, summarizeStage, summarizeThrough, trialStage,
 } from './balance-measure';
-import type { StageStat, StageTrial } from './balance-measure';
+import type { StageStat, StageTrial, ThroughRun } from './balance-measure';
+import { expectedSave } from './balance-party';
 import { testRegistry } from './testing';
 
 const reg = testRegistry();
@@ -107,5 +108,64 @@ describe('formatStageTable', () => {
     const cells = out.split('|').map((c) => c.trim());
     expect(cells[6]).toBe('-'); // 想定−2(%) の列
     for (const h of ['想定Lv', '勝率(%)', '想定−2(%)', 'クリア(秒)', '時間切れ(%)', '判定']) expect(lines[0]).toContain(h);
+  });
+});
+
+describe('countReplays', () => {
+  const save = () => expectedSave(reg, stage('stage2'), 1, 1);
+
+  it('最初から届いていれば 0', () => {
+    expect(countReplays(reg, stage('stage1'), save(), 1, 1)).toBe(0);
+  });
+
+  it('届かないまま 10 回なら 11', () => {
+    expect(countReplays(reg, stage('stage1'), save(), reg.growth.maxLevel, 1)).toBe(REPLAY_CAP + 1);
+  });
+
+  it('届くまでの回数を返す（負けた回も数える）', () => {
+    const n = countReplays(reg, stage('stage1'), save(), 3, 1);
+    expect(n).toBeGreaterThanOrEqual(1);
+    expect(n).toBeLessThanOrEqual(REPLAY_CAP);
+  });
+
+  it('同じ引数なら同じ回数、渡したセーブは書き換えない', () => {
+    const s = save();
+    const before = JSON.stringify(s);
+    expect(countReplays(reg, stage('stage1'), s, 3, 2)).toBe(countReplays(reg, stage('stage1'), s, 3, 2));
+    expect(JSON.stringify(s)).toBe(before);
+  });
+
+  it('負けた回はセーブを変えない（勝てないステージでは、経験値が入らず届かない）', () => {
+    const unwinnable = { ...stage('stage1'), enemyLevel: 30 };
+    expect(countReplays(reg, unwinnable, expectedSave(reg, stage('stage1'), 1, 1), 2, 1)).toBe(REPLAY_CAP + 1);
+  });
+});
+
+describe('summarizeThrough', () => {
+  const run = (stageId: string, replays: number | null, lv: number): ThroughRun => ({
+    stageId, cleared: true, attempts: 1, avgLevelOnArrival: lv, replays,
+  });
+
+  it('到達・平均 Lv・遊び直しの中央値と 10 超の数', () => {
+    const runs: ThroughRun[][] = [
+      [run('stage1', null, 1), run('stage2', 0, 3)],
+      [run('stage1', null, 1), run('stage2', 4, 2)],
+      [run('stage1', null, 1), run('stage2', REPLAY_CAP + 1, 1)],
+      [run('stage1', null, 1)], // ステージ 2 に着かなかった
+    ];
+    const stats = summarizeThrough(reg, runs);
+    expect(stats.map((s) => s.stageId)).toEqual(reg.stages.map((s) => s.id));
+    expect(stats[0]).toMatchObject({ stageId: 'stage1', reached: 4, medianReplays: null, over10: 0, avgLevelOnArrival: 1 });
+    expect(stats[1]).toMatchObject({
+      stageId: 'stage2', reached: 3, expectedLevel: stage('stage2').expectedLevel, medianReplays: 4, over10: 1, avgLevelOnArrival: 2,
+    });
+    expect(stats[2]).toMatchObject({ reached: 0, medianReplays: null, avgLevelOnArrival: 0 });
+  });
+
+  it('formatThroughTable: 表に列が出て、判定の列は無い', () => {
+    const text = formatThroughTable(summarizeThrough(reg, [[run('stage1', null, 1), run('stage2', REPLAY_CAP + 1, 1)]]));
+    for (const h of ['想定Lv', '到達', '着いたときの平均Lv', '遊び直し(中央値)', '10超(回)']) expect(text.split('\n')[0]).toContain(h);
+    expect(text).not.toContain('判定');
+    expect(text.split('\n').find((l) => l.includes('stage2'))).toContain('10超');
   });
 });
