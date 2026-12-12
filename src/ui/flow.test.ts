@@ -298,3 +298,18 @@ describe('applyStageClear: 一番速いクリアの記録', () => {
     expect(base.bestTimes).toEqual({ stage2: 33 });
   });
 });
+
+describe('applyStageClear: xpRate', () => {
+  it('xpRate 0.5 の仲間のクリアボーナスは floor(clearXp × 0.5)。経験値は整数', () => {
+    const base = testRegistry();
+    const units = new Map(base.units);
+    units.set('roran', { ...base.units.get('roran')!, xpRate: 0.5 });
+    const reg: Registry = { ...base, units, growth: { ...base.growth, clearXp: 7 } };
+    const state = freshBattle(reg);
+    const r = applyStageClear(reg, newSave(reg), state.stage.id, state);
+    expect(r.save.units.roran).toEqual(applyXp({ level: 1, xp: 0 }, 3, reg.growth));
+    expect(Number.isInteger(r.save.units.roran!.xp)).toBe(true);
+    // xpRate を書かない仲間は clearXp そのまま
+    expect(r.save.units.gau).toEqual(applyXp({ level: 1, xp: 0 }, 7, reg.growth));
+  });
+});

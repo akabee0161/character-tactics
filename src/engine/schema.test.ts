@@ -1267,3 +1267,21 @@ describe('faceSmall（小さい顔）', () => {
     if (!ng.ok) expect(ng.errors[0]?.path).toBe('sprites.faceSmall');
   });
 });
+
+describe('xpRate（経験値の倍率）', () => {
+  it('xpRate を読む', () => {
+    const r = validateUnitDef('units/x.json', { ...VALID_UNIT, xpRate: 0.5 });
+    expect(r.ok && r.value.xpRate).toBe(0.5);
+  });
+
+  it('xpRate が無ければ undefined（省略時 1 は読む側で補う）', () => {
+    const r = validateUnitDef('units/x.json', VALID_UNIT);
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.value.xpRate).toBeUndefined();
+  });
+
+  it.each([0, 1.5, -1])('xpRate %s は読み込みで弾く', (bad) => {
+    const r = validateUnitDef('units/x.json', { ...VALID_UNIT, xpRate: bad });
+    expect(!r.ok && r.errors.some((e) => e.path === 'xpRate')).toBe(true);
+  });
+});
