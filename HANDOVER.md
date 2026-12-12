@@ -9,7 +9,7 @@
 4. 必要経験値と想定レベル
 段階: 実装計画
 次にやること:
-- 工程 3（回復専門の仲間）を実装する（計画 `docs/superpowers/plans/2026-12-12-healer-ally.md`、ブランチ `feat/healer-ally`。別のセッションがネイティブで）。計画の末尾の「依頼者に確かめること」2 点の答えを先に計画へ反映する
+- 工程 3（回復専門の仲間）を実装する（計画 `docs/superpowers/plans/2026-12-12-healer-ally.md`、ブランチ `feat/healer-ally`。別のセッションがネイティブで）。技の効き目を倍率 1 のときに戻すこと・オルト（ally13）を外して入れ替えることは依頼者が決めた。オルトの元の絵を消すかは計画の末尾で確認中
 - 工程 2 の結果は `docs/superpowers/specs/2026-12-12-hp-scale-results.md`。倍率 85.5 で stage1・2・4 が帯の下に外れた（工程 4 の範囲）
 - 工程 1 の PR のマージ後に、Actions の `balance`（Run workflow）を 1 度動かし、表と job summary が出ることを確かめる（保留した直し: job summary の npm 見出し 2 行、`stages` 入力の空白と重複）
 

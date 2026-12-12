@@ -4,7 +4,7 @@
 
 **Goal:** ステージ 2 で加わる回復専門の仲間 `ally16` を足し、その数字と経験値の倍率 `xpRate` を測って決める。1 戦の長さ（180〜300 秒）と時間切れ 0 を崩さない。
 
-**Architecture:** 攻撃の種別に `heal` を足し、`heal` のユニットは敵と交戦せず、攻撃の間隔ごとに射程内で一番弱っている味方を回復する。技「手当て」は範囲内の味方全員を回復する。ユニットの定義に `xpRate`（省略時 1）を足し、戦闘中の経験値（`awardXp`）とクリアの報酬（`applyStageClear`）に掛ける。経験値は整数のまま保ち、端数は戦闘の間だけ持ち越す。仲間が 16 人になるので `MAX_MEMBERS` と出撃・仲間一覧の枠を 16 人分にする。数字は「仮の値 → `npm run balance` → 決めた値」で決める。
+**Architecture:** 攻撃の種別に `heal` を足し、`heal` のユニットは敵と交戦せず、攻撃の間隔ごとに射程内で一番弱っている味方を回復する。技「手当て」は範囲内の味方全員を回復する。ユニットの定義に `xpRate`（省略時 1）を足し、戦闘中の経験値（`awardXp`）とクリアの報酬（`applyStageClear`）に掛ける。経験値は整数のまま保ち、端数は戦闘の間だけ持ち越す。仲間の上限（`MAX_MEMBERS` 15 人）と出撃・仲間一覧の枠は変えず、オルト（ally13）をゲームから外して入れ替える（依頼者の決定）。数字は「仮の値 → `npm run balance` → 決めた値」で決める。
 
 **Tech Stack:** TypeScript / Vitest / vite-node（`npm run balance`）/ Node のスクリプト（`tools/gen-placeholder-sprites.mjs`）
 
@@ -18,6 +18,7 @@
 - ミストの「おまじない」の技の中身・再使用の時間・範囲・経験値の入り方は変えない。ミストの `xpRate` は 1（JSON に書かない）
 - 敵の値・`enemyLevel`・`expectedLevel`・`xpPerLevel` など経験値の数字・既存の仲間の加わるレベル・敵の配置は動かさない（工程 4 の範囲）
 - 回復専門の仲間の ID は `ally16`。ステージ 2 の `joins` に、ボルグ（ally05）の後の 2 人目として加える
+- オルト（ally13）をゲームから外す（依頼者の決定 2026-12-12）。仲間の上限 `MAX_MEMBERS`（15）と出撃・仲間一覧の枠は変えない。オルトの元の絵（`pixel-asset-forge/` の部品・`illust-asset-forge/characters/ally13/`）は残す（下の「決めたこと」）
 - 名前・加わる会話・戦闘のセリフは仮（下の「決めたこと」の文）。依頼者が後で直す
 - 絵は仮（`tools/gen-placeholder-sprites.mjs`）。ドット絵・顔の本番の絵は作らない
 - 回復専門の仲間の数字と `xpRate` は測ってから決める。計画にも途中のコミットにも決め打ちの数字を書かない（仮の値は下の「決めたこと」の決まりから出す）
@@ -34,13 +35,13 @@
 2. 回復専門の仲間の目の前に敵がいるとき — 敵と交戦しない（`engage` のイベントを出さず、`engagedWith` は null のまま）。敵からは狙われる（Task 3 のテスト）
 3. `xpRate` が 1 未満で、1 ずつの経験値を何度も受けるとき — 端数が捨てられずに積み上がる（倍率 0.5 で 1 を 2 回 → 1 入る）。クリアの後のセーブの経験値は整数（Task 2 のテスト）
 4. 村の一度きりの経験値のごほうび — `xpRate` が掛かる（村は `awardXp` を通る。Task 2 のテスト）
-5. 16 人目の仲間 — 出撃の一覧と仲間一覧の 16 番目の枠が画面に収まり、断りの文の行・「決める」に重ならない（Task 5 のテストと画面）
+5. オルトを仲間にした古いセーブ — 読み込むとオルトは `members`・`sortie`・`units` から消え、ほかの仲間の進行・クリア記録は残る（Task 5 のテスト）
 
 ---
 
 ## 決めたこと（私の判断。理由つき）
 
-- **技の量の攻撃力の分にも倍率を掛ける（依頼者の確認待ち。下の「依頼者に確かめること」）**: `skillAmount` を `基本量 + round(攻撃力 × hpScale)` にする。工程 2 は基本量だけに倍率を掛けたため、技の効き目が最大 HP に対して下がった（おまじないをロランに当てると Lv1 で 40% → 24%）。設計の「おまじないの効き方は今のまま残す」に戻すため。ダメージの技も同じ式で、工程 2 の前の効き目に戻る。`skills.json` の基本量は変えない（README の掛け直しの決まりはそのまま）。通常の攻撃（攻撃力 − 守備）には掛けない
+- **技の量の攻撃力の分にも倍率を掛ける（依頼者が決めた 2026-12-12）**: `skillAmount` を `基本量 + round(攻撃力 × hpScale)` にする。工程 2 は基本量だけに倍率を掛けたため、技の効き目が最大 HP に対して下がった（おまじないをロランに当てると Lv1 で 40% → 24%）。設計の「おまじないの効き方は今のまま残す」に戻すため。ダメージの技も同じ式で、工程 2 の前の効き目に戻る。`skills.json` の基本量は変えない（README の掛け直しの決まりはそのまま）。通常の攻撃（攻撃力 − 守備）には掛けない
 - **通常の回復の量は攻撃の時点の攻撃力**（`attackPower(u, time)`。倍率は掛けない）。通常の攻撃のダメージに倍率を掛けていないのと合わせ、1 回の回復が敵の 1 回の攻撃と同じ桁になる（設計の「少し回復する」）。守備・魔法防御は引かない
 - **通常の回復の相手**: 射程内（`range`）の生きている味方（自分を含む）のうち、HP が減っていて、HP の割合が一番低い者。同じ割合なら `state.units` の先の者。減っている者がいなければ回復せず、攻撃の待ち（`attackCooldown`）も使わない（待ちは 0 以下のまま、次の tick にまた探す）。敵が近くにいるときの間隔の倍化（`effectiveInterval`）は、弓・魔法と同じく掛かる
 - **通常の回復は振りかぶりを待たずに出す**（`attack` のイベントと同じ tick に `heal` のイベント）。仮の絵で、モーションに合わせる値打ちが小さいため
@@ -52,7 +53,7 @@
   - 技「手当て」の倍率 1 の基本量 = おまじないの倍率 1 の基本量（`hp-scale.test.ts` の `BASE_AT_HP_SCALE_1`）の半分を切り捨てた値。`skills.json` の `heal` は `round(その値 × hpScale)`。範囲 = はげますの `range`。再使用の時間 = おまじないの `cooldown` の 2 倍（全員に効くため）
   - `xpRate` は 0.5
   - 加わるレベルは、ステージ 2 のボルグ（ally05）の `level` と同じ
-- **仲間の上限**: `MAX_MEMBERS` を 16 にする。出撃の一覧（`sortieSlot`）と仲間一覧（`rosterSlot`）は 3 列のまま 6 行にし、行の間隔と高さを詰める（出撃: 間隔 72・高さ 66、仲間一覧: 間隔 50・高さ 46）。枠の幅と列の位置は変えない
+- **オルト（ally13）の外し方**: ゲームの側（`assets/units/ally13.json`・ステージ 7 の `joins` の ally13 の項・`assets/lines/allies.json` の 4 行・`assets/images/ally13-*.png` の 3 枚・`sprites.json` の `sheets/ally13.png` の行・仮の絵の生成器の `CHARS` の ally13）を消す。オルトの元の絵（`pixel-asset-forge/compose/ally13.json`・`checks/ally13.json`・`assets/part/*/ally13`・`assets/unit/ally13`・`palette/uses/unit.json` のオルトの色・`illust-asset-forge/characters/ally13/`）は残す（依頼者の確認待ち。下の「依頼者に確かめること」）。ステージ 7 の加入は ピコ（ally11）だけになる。古いセーブのオルトは、読み込み（`reconcile`）が知らない ID として捨てるので、`SAVE_VERSION` は上げない。ID `ally13` は空き番のままにし、ほかの仲間に使い回さない（セーブに残った古いオルトの進行を別の仲間が引き継がないため）
 - **仮の顔**: 生成器に `--face` を足す。`--face ally16` で `ally16-face.png`（256px）と `ally16-face-small.png`（128px）を書く（透明の地に、ユニットの色の丸）。同じ名前の PNG がすでにあれば書かずに 1 で終わる（本番の顔を上書きしないため）
 - **ボットの回復専門の仲間**: 敵へ向かわせず、HP の割合が一番低い生きている味方（自分を除く）の位置へ向かわせる（減っている者がいなければ一番近い味方）。ほかに生きている味方がいなければ、今の決め方（最寄りの敵 → ゴール）に任せる。動かし方を味方の近くにいさせる形にするのは、設計の「敵へ詰めさせると倒れる」のため
 - **仮の名前と文**（依頼者が後で直す）:
@@ -63,9 +64,7 @@
 
 ---
 
-### Task 1: 技の量の攻撃力の分に倍率を掛け、基準を測る（依頼者の確認待ち）
-
-依頼者が「技の量の攻撃力の分に倍率を掛けない」と答えたら、Step 1〜6 を飛ばし、Step 7（基準の測定）だけ行う。
+### Task 1: 技の量の攻撃力の分に倍率を掛け、基準を測る
 
 **Files:**
 - Modify: `src/core/skills.ts`（`skillAmount`）
@@ -142,7 +141,7 @@ git commit -m "fix: 技の量の攻撃力の分にも最大 HP の倍率を掛�
 - [ ] **Step 7: 基準を測る（回復専門の仲間がいない状態）**
 
 Run: `npm run balance -- --json /tmp/healer-base.json`（全ステージ・40 シード）
-Expected: 表が出る。結果の文書の「1. 基準（回復専門の仲間なし）」に表を写す。Task 1 を実施したなら、工程 2 の 3 節の表とのクリア(秒)の違いも書く（技の効き目を戻したため短くなる見込み）。時間切れがあれば、ステージと割合を書く
+Expected: 表が出る。結果の文書の「1. 基準（回復専門の仲間なし）」に表を写す。工程 2 の 3 節の表とのクリア(秒)の違いも書く（技の効き目を戻したため短くなる見込み）。時間切れがあれば、ステージと割合を書く
 
 `hpScale` はこの工程では動かさない。帯（180〜300）に入るステージが工程 2 より減っても、数を結果の文書に書いて進む（最後にまとめて依頼者に報告する）。
 
@@ -348,32 +347,30 @@ git commit -m "feat: 範囲の味方全員を回復する技「手当て」を�
 
 ---
 
-### Task 5: 回復専門の仲間 ally16 を足し、ステージ 2 で加える（仲間の上限を 16 人に）
+### Task 5: オルト（ally13）を外し、回復専門の仲間 ally16 を足してステージ 2 で加える
 
-上限を 16 にすると「仲間は MAX_MEMBERS 人」のテストが ally16 を足すまで落ちるので、上限・枠・仲間を 1 つの Task にする。
+オルトを外すだけだと仲間が 14 人になり、「仲間は MAX_MEMBERS 人」のテストが ally16 を足すまで落ちる。そのため、外すのと足すのを 1 つの Task にする。
 
 **Files:**
-- Modify: `src/engine/limits.ts`（`MAX_MEMBERS`）
-- Modify: `src/ui/layout.ts`（`sortieSlot`・`rosterSlot` と、その上のコメントの「15」）
+- Delete: `assets/units/ally13.json`・`assets/images/ally13-map.png`・`ally13-face.png`・`ally13-face-small.png`
+- Modify: `assets/stages/stage7.json`（`joins` から ally13 の項を消す）
+- Modify: `sprites.json`（`"sheets/ally13.png"` の行を消す）
 - Create: `assets/units/ally16.json`
 - Modify: `assets/stages/stage2.json`（`joins` に 2 人目）
-- Modify: `assets/lines/allies.json`（4 行）
-- Modify: `tools/gen-placeholder-sprites.mjs`（`CHARS` に ally16、`ROLES` に `role-kaifuku`、`--face`）
+- Modify: `assets/lines/allies.json`（ally13 の 4 行を消し、ally16 の 4 行を足す）
+- Modify: `tools/gen-placeholder-sprites.mjs`（`CHARS` の ally13 を消し ally16 を足す、`ROLES` に `role-kaifuku`、`--face`）
 - Create: `assets/images/ally16-map.png`・`ally16-face.png`・`ally16-face-small.png`・`role-kaifuku.png`（生成器で書く）
-- Modify: `src/engine/stage-limits.test.ts`・`src/ui/layout.test.ts`・`src/engine/registry.test.ts`（468 行「仲間は 15 人」、600〜605 行の「15 人」の文）・`src/core/party.test.ts:34` の文
-- Test: `src/core/state.test.ts`（ステージ 2 の加入）
-- Modify: `README.md`（「仲間は最大 15 人」・「仮の絵の作り直し」）
+- Modify: `src/engine/registry.test.ts:488,496-498`・`src/core/sortie.test.ts`・`src/core/state.test.ts:448-484`・`src/ui/overlay.test.ts:51`（ally13 を使うテスト）
+- Test: `src/core/state.test.ts`（ステージ 2 の加入）・`src/save/save.test.ts`（オルトの入った古いセーブ）
+- Modify: `README.md`（「仮の絵の作り直し」）
 
 **Interfaces:**
 - Consumes: Task 2 の `xpRate`、Task 3 の `attack: "heal"`、Task 4 の `teate`
-- Produces: `MAX_MEMBERS = 16`、仲間 `ally16`
+- Produces: 仲間 `ally16`。`ally13` はゲームの登録簿から消える
 
 - [ ] **Step 1: 失敗するテストを書く**
 
-- `stage-limits.test.ts` の `expect(MAX_MEMBERS).toBe(15)` を 16 に、題を「16 番目の枠は断りの文の行・「決める」にかからない」に直す
-- `layout.test.ts` の仲間一覧のテストの題を「16 人」に直し、出撃の枠の縦の並び（`sortieSlot(3).y >= sortieSlot(0).y + sortieSlot(0).h`）と、出撃の枠の中の「強さ」の当たり判定（`sortieStrengthHit`）が枠の内側にあることを足す
-- `registry.test.ts` の「仲間は 15 人」を「仲間は 16 人」に直す（`expect(reg.units.size).toBe(MAX_MEMBERS)` はそのまま）。ほかの「15 人」の文も 16 に
-- `src/core/state.test.ts`:
+`src/core/state.test.ts`:
 
 ```ts
 it('ステージ 2 を始めると ally05 と ally16 が加わり、ally16 は heal・手当て・xpRate < 1', () => {
@@ -384,16 +381,40 @@ it('ステージ 2 を始めると ally05 と ally16 が加わり、ally16 は h
   // reg.units.get('ally16')!.xpRate は 0 より大きく 1 未満
   // ally16 のレベルはステージ 2 の joins の ally05 の level と同じ
 });
+
+it('オルト（ally13）は仲間にいない。ステージ 7 の加入は ally11 だけ', () => {
+  const reg = testRegistry();
+  expect(reg.units.has('ally13')).toBe(false);
+  expect(reg.stages.find((s) => s.id === 'stage7')!.joins.map((j) => j.unitId)).toEqual(['ally11']);
+});
 ```
+
+`src/save/save.test.ts`:
+
+```ts
+it('オルト（ally13）の入った古いセーブを読むと、オルトだけが消え、ほかの進行は残る', () => {
+  // raw の units に ally13: { level: 9, xp: 3 } とロランの進行、members・sortie に 'ally13' と 'roran'、clearedStageIds に stage1〜7
+  // loadSave の結果: units に ally13 が無い、members・sortie は ['roran']、ロランの進行と clearedStageIds はそのまま
+});
+```
+
+ally13 を使う既存のテストを直す（意図は変えない）:
+- `registry.test.ts:488` の加入の一覧から `['stage7', 'ally13']` を消し、`['stage2', 'ally16']` を足す（一覧の並びの決まりに合わせる）。`496-498` の「ally09・ally13 は守備を無視し」は ally09 だけにする
+- `sortie.test.ts`・`state.test.ts`・`overlay.test.ts` の `M9`（ステージ 9 の前までの仲間の並び）などの手で書いた仲間の一覧から ally13 を消す。8 人を超える候補が要るテストは、消した分を ally16 で埋め、期待する並び（`sortieCandidates` の並び: roster → 加わった順 → 開始時の加入）を ally16 がステージ 2 で加わることに合わせて直す。`state.test.ts:484` の `membersBefore.has('ally13')` は、ステージ 8 の前に加わる別の仲間（ally11）で同じことを確かめる
 
 - [ ] **Step 2: 失敗を確かめる**
 
-Run: `npx vitest run src/engine/stage-limits.test.ts src/ui/layout.test.ts src/engine/registry.test.ts src/core/state.test.ts`
-Expected: FAIL（`MAX_MEMBERS` が 15、16 番目の枠がはみ出す、ally16 が無い）
+Run: `npx vitest run src/core/state.test.ts src/save/save.test.ts src/engine/registry.test.ts src/core/sortie.test.ts src/ui/overlay.test.ts`
+Expected: FAIL（ally16 が無い、ally13 がいる）
 
-- [ ] **Step 3: 上限と枠を直す**
+- [ ] **Step 3: オルトを外す**
 
-`MAX_MEMBERS` を 16 に。`sortieSlot` と `rosterSlot` の行の間隔と高さを「決めたこと」の値にする。描画（`card-view.ts`・`screens.ts`）で枠の高さに頼る位置（顔・名前・レベル・「強さ」のボタン）は、Step 7 の画面で確かめる。
+「決めたこと」の「オルト（ally13）の外し方」のゲームの側を消す（`git rm` で PNG と JSON）。`pixel-asset-forge/` と `illust-asset-forge/` のオルトの元の絵は触らない。
+
+`sprites.json` の行を消した後、forge の書き出しでオルトのシートが `assets/images/` に戻ってこないことと、forge のテストが通ることを確かめる:
+
+Run: `cd pixel-asset-forge && .venv/bin/python -m pytest -q && cd ..`
+Expected: PASS（`sprites.json` とコンポーズの対応を見るテストが落ちたら、オルトのコンポーズを書き出しの対象から外す形でテストに合わせる。直し方に迷ったら止めて最後に依頼者に報告する）
 
 - [ ] **Step 4: 仮の絵と顔を作る**
 
@@ -412,21 +433,23 @@ Expected: 4 つの PNG ができる。もう一度 `node tools/gen-placeholder-s
 - [ ] **Step 6: テストと型チェック**
 
 Run: `npx tsc --noEmit && npm test`
-Expected: 型エラー 0、全件 PASS（`sheet-size.test.ts` が仮のシートの大きさを見る）
+Expected: 型エラー 0、全件 PASS（`sheet-size.test.ts` が仮のシートの大きさを見る。`registry.test.ts` の「仲間は 15 人」がそのまま通る）
 
 - [ ] **Step 7: 画面で確かめる**
 
-README「描画と入力をブラウザで確認する」の CDP の手順で撮る: ステージ 2 の開始の会話（ally05 の後に ally16 の会話が続く）、戦闘中に ally16 が味方を回復する様子（緑の輪）、カード（種別「回復」・「回復力」・手当ての説明）、16 人がいるセーブでの出撃の画面とステージ選択の仲間一覧（顔・名前・「強さ」のボタンが枠に収まっているか）。はみ出していたら Step 3 の枠の中の描画位置を直す。撮った PNG は結果の文書の付録に置き、最後に依頼者にまとめて見せる（PNG を埋め込んだ HTML を Artifact で）
+README「描画と入力をブラウザで確認する」の CDP の手順で撮る: ステージ 2 の開始の会話（ally05 の後に ally16 の会話が続く）、戦闘中に ally16 が味方を回復する様子（緑の輪）、カード（種別「回復」・「回復力」・手当ての説明）、ステージ 7 の開始の会話（ピコだけが加わる）。撮った PNG は結果の文書の付録に置き、最後に依頼者にまとめて見せる（PNG を埋め込んだ HTML を Artifact で）
 
 - [ ] **Step 8: README を直す**
 
-「仲間は最大 15 人」を 16 人に。「仮の絵の作り直し」の今の仮の絵の一覧に ally16（マップの絵・顔）と `role-kaifuku` を足し、`--face` の使い方を足す。
+「仮の絵の作り直し」の今の仮の絵の一覧から ally13 を消し、ally16（マップの絵・顔）と `role-kaifuku` を足し、`--face` の使い方を足す。README にオルト・ally13 の記述がほかにあれば消す（`grep -n "ally13\|オルト" README.md CLAUDE.md`）。
 
 - [ ] **Step 9: コミット**
 
+オルトを外すだけのコミットはテストが落ちる（14 人）ので、1 つのコミットにする:
+
 ```bash
-git add assets tools src README.md
-git commit -m "feat: 回復専門の仲間 ally16 を仮の絵で足し、ステージ 2 で加える（仲間の上限を 16 人に）"
+git add -A assets tools src sprites.json README.md
+git commit -m "feat: オルトを仲間から外し、回復専門の仲間 ally16 を仮の絵で足してステージ 2 で加える"
 ```
 
 ---
@@ -541,7 +564,7 @@ git commit -m "feat: 通しの結果に仲間ごとのレベルを出す"
 - [ ] **Step 1: 仮の値で測る**
 
 Run: `npm run balance -- --seeds 10 --json /tmp/healer-try1.json`
-Expected: 表が出る。結果の文書の「2. 回復専門の仲間（仮の値）」に、ally16 の値（能力・伸び・射程・間隔・手当ての 3 つ・`xpRate`）と表を写す。Task 1 Step 7 の基準と、クリア(秒)・時間切れ(%) をステージごとに並べる（編成の候補が 1 人増えたので、ランダムな編成の選ばれ方も変わる。差のすべてが回復のせいではないことを書き添える）
+Expected: 表が出る。結果の文書の「2. 回復専門の仲間（仮の値）」に、ally16 の値（能力・伸び・射程・間隔・手当ての 3 つ・`xpRate`）と表を写す。Task 1 Step 7 の基準と、クリア(秒)・時間切れ(%) をステージごとに並べる（ステージ 2 からは編成の候補に ally16 が入り、ステージ 7 からはオルトがいなくなるので、ランダムな編成の選ばれ方も変わる。差のすべてが回復のせいではないことを書き添える）
 
 - [ ] **Step 2: 回復の量を直して測り直す（最大 3 回）**
 
@@ -572,7 +595,7 @@ Expected: 全件 PASS。工程 2 の 9 節の秒数（`npm test` 約 36 秒・`t
 
 - [ ] **Step 6: 結果の文書を仕上げる**
 
-冒頭「作成時点のログ。設計は `2026-12-12-balance-overhaul-design.md`、計画は `../plans/2026-12-12-healer-ally.md`」。各回の値と表、決めた値（ally16 の能力・伸び・射程・間隔、手当ての 3 つ、`xpRate`）、技の量の式の直し（Task 1 を実施したかどうか）、帯に入らなかったステージ、`npm test` の時間、付録に Task 5 の画面の PNG。
+冒頭「作成時点のログ。設計は `2026-12-12-balance-overhaul-design.md`、計画は `../plans/2026-12-12-healer-ally.md`」。各回の値と表、決めた値（ally16 の能力・伸び・射程・間隔、手当ての 3 つ、`xpRate`）、技の量の式の直しの前後（Task 1）、オルトを外したこと、帯に入らなかったステージ、`npm test` の時間、付録に Task 5 の画面の PNG。
 
 - [ ] **Step 7: コミット**
 
@@ -638,7 +661,11 @@ push と PR は依頼者の指示を待つ。依頼者に最後にまとめて�
 
 ---
 
-## 依頼者に確かめること（計画を書いた時点）
+## 依頼者に確かめたこと・確かめること
 
-1. 技の量の攻撃力の分にも最大 HP の倍率を掛けて、おまじない・ダメージの技の効き目を倍率 1 のときに戻すか（Task 1）。戻さないなら Task 1 は基準の測定だけになる
-2. 仲間が 16 人になるので、出撃の画面と仲間一覧を 3 列 × 6 行にし、行の高さを詰める形でよいか（Task 5）
+決まったこと（2026-12-12）:
+1. 技の量の攻撃力の分にも最大 HP の倍率を掛け、おまじない・ダメージの技の効き目を倍率 1 のときに戻す（Task 1）
+2. 仲間の上限（15 人）は変えず、オルト（ally13）を外して入れ替える（Task 5）
+
+確かめること:
+1. オルトの元の絵（`pixel-asset-forge/` の部品とコンポーズ・`illust-asset-forge/characters/ally13/`）も消すか（計画は残す前提。消すなら Task 5 Step 3 で一緒に消す）
