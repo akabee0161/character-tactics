@@ -4,12 +4,13 @@
 作業: バランスの作り直し
 工程:
 1. バランステストの作り直し（完了）
-2. 最大 HP を増やす ← 今ここ
-3. 回復専門の仲間
+2. 最大 HP を増やす（完了）
+3. 回復専門の仲間 ← 今ここ
 4. 必要経験値と想定レベル
 段階: 実装計画
 次にやること:
-- 工程 2（最大 HP を増やす）の実装計画を書く（設計書 `docs/superpowers/specs/2026-12-12-balance-overhaul-design.md`。倍率 `hpScale` を決め、1 戦 3〜5 分・時間切れ 0 に入れる）
+- 工程 3（回復専門の仲間）の実装計画を書く（設計書 `docs/superpowers/specs/2026-12-12-balance-overhaul-design.md`）
+- 工程 2 の結果（`docs/superpowers/specs/2026-12-12-hp-scale-results.md`）の報告への返事を待つ: 倍率 85.5 で stage1・2・4 が帯の下に外れた（工程 4 の範囲）、`npm test` が 36〜38 秒から約 60 秒（1.6 倍）に延びた
 - 工程 1 の PR のマージ後に、Actions の `balance`（Run workflow）を 1 度動かし、表と job summary が出ることを確かめる（保留した直し: job summary の npm 見出し 2 行、`stages` 入力の空白と重複）
 
 前の作業「全員分のユニットのドット絵を作る」は工程 1〜5 すべて完了（下の経緯メモ）。
