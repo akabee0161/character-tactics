@@ -145,6 +145,8 @@ describe('おまじない', () => {
   it('最大 HP を超えて回復しない', () => {
     const s = fresh();
     for (const u of s.units) if (u.side === 'player') u.pos = { x: 100, y: 16 };
+    // hpScale に左右されないよう、最大 HP は数字で決める
+    unitOf(s, 'ines').maxHp = 20;
     unitOf(s, 'ines').hp = 19;
     useSkill(s, unitOf(s, 'mist').uid);
     expect(unitOf(s, 'ines').hp).toBe(20);
@@ -166,6 +168,8 @@ describe('おまじない', () => {
     const roran = unitOf(s, 'roran');
     roran.hp = 1;
     roran.retired = true;
+    // hpScale に左右されないよう、最大 HP は数字で決める
+    unitOf(s, 'ines').maxHp = 20;
     unitOf(s, 'ines').hp = 10;
     useSkill(s, unitOf(s, 'mist').uid);
     expect(unitOf(s, 'roran').hp).toBe(1);
@@ -561,7 +565,7 @@ describe('技の量 = 技の基本量 + 使ったユニットの攻撃力（魔�
     const roran = unitOf(s, 'roran');
     roran.pos = { x: 150, y: 16 };
     roran.hp = 1;
-    roran.maxHp = 100;
+    roran.maxHp = 100000; // 回復量が最大 HP で頭打ちにならない大きさ
     useSkill(s, mist.uid);
     expect(roran.hp).toBe(1 + skillParam(s.reg, 'omajinai', 'heal', 0) + 7);
   });

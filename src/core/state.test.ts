@@ -287,10 +287,11 @@ describe('敵のレベル（ステージの enemyLevel）', () => {
 describe('hpScale が場のユニットに届く', () => {
   it('createBattleState の味方と敵の最大 HP に reg.growth.hpScale が掛かる', () => {
     const reg = testRegistry();
+    const plain = { ...reg, growth: { ...reg.growth, hpScale: 1 } };
     const scaled = { ...reg, growth: { ...reg.growth, hpScale: 2 } };
     const stage = { ...reg.stages.find((s) => s.enemies.length > 0)!, enemyLevel: 3 };
     const save = newSave(reg);
-    const s1 = createBattleState(reg, stage, save, 1);
+    const s1 = createBattleState(plain, stage, save, 1);
     const s2 = createBattleState(scaled, stage, save, 1);
     expect(s2.units.length).toBe(s1.units.length);
     for (const u of s2.units) {
