@@ -265,6 +265,9 @@ export function validateEnemyDef(file: string, raw: unknown): Validated<EnemyDef
   const ctx = makeCtx(file);
   const o = requireObject(ctx, '', raw);
   if (!o) return { ok: false, errors: ctx.errors };
+  // 仲間だけの項目。敵には効かない（xpRate は reg.units しか見ず、heal の敵は味方を攻撃しない）ので、黙って通さない
+  if (o.xpRate !== undefined) fail(ctx, 'xpRate', '敵には かけない（仲間だけの項目）');
+  if (o.attack === 'heal') fail(ctx, 'attack', 'heal は 仲間だけ');
   const base = readUnitFields(ctx, o);
   const def: EnemyDef = {
     ...base,

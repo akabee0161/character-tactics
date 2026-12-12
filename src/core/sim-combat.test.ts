@@ -585,6 +585,6 @@ describe('攻撃の種別 heal（通常の攻撃の代わりに味方を回復�
     for (let i = 0; i < 5; i++) step(s, [], 0.01);
     expect(healer.engagedWith).toBeNull();
     expect(s.events.some((e) => e.type === 'engage' && e.uid === healer.uid)).toBe(false);
-    expect(foe.engagedWith).not.toBeNull();
+    expect(foe.engagedWith).toBe(healer.uid);
   });
 });

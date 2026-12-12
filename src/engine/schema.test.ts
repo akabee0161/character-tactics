@@ -1285,3 +1285,15 @@ describe('xpRate（経験値の倍率）', () => {
     expect(!r.ok && r.errors.some((e) => e.path === 'xpRate')).toBe(true);
   });
 });
+
+describe('敵の定義に仲間だけの項目を書いたとき', () => {
+  it('xpRate はエラー（敵には効かないのに黙って通さない）', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, xpRate: 0.5 });
+    expect(!r.ok && r.errors.some((e) => e.path === 'xpRate')).toBe(true);
+  });
+
+  it('attack: heal はエラー（敵は回復専門にならない）', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, attack: 'heal' });
+    expect(!r.ok && r.errors.some((e) => e.path === 'attack')).toBe(true);
+  });
+});

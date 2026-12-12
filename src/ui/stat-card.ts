@@ -29,7 +29,7 @@ export const KIND_LABEL: Record<AttackKind, string> = { melee: '近接', bow: '�
 export const KIND_COLOR: Record<AttackKind, string> = { melee: '#e8c48a', bow: '#9fd38a', magic: '#c8a2ff', heal: '#6fd6c0' };
 export const KIND_NOTE: Record<AttackKind, string> = {
   melee: '相手の 守備で 減る', bow: '相手の 守備で 減る', magic: '相手の 魔法防御で 減る',
-  heal: '敵は 攻撃しない。近くで 一番 弱っている 仲間を 回復する',
+  heal: '敵を 攻撃しない。近くで 一番 弱っている 仲間を 回復する',
 };
 
 export type StatCard = {
