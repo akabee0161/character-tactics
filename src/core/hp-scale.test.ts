@@ -13,6 +13,14 @@ const BASE_AT_HP_SCALE_1 = [
 ] as const;
 
 describe('技の基本量は hpScale に比例する', () => {
+  it('heal か damage を持つ技は、すべて上の一覧にある（足した技の掛け忘れを見つける）', () => {
+    const listed = new Set<string>(BASE_AT_HP_SCALE_1.map(([id]) => id));
+    const scaled = [...testRegistry().skills.values()]
+      .filter((sk) => 'heal' in sk.params || 'damage' in sk.params)
+      .map((sk) => sk.id);
+    expect(scaled.filter((id) => !listed.has(id))).toEqual([]);
+  });
+
   it.each(BASE_AT_HP_SCALE_1)('%s の %s は round(%i × hpScale)', (id, key, base) => {
     const reg = testRegistry();
     expect(skillParam(reg, id, key, -1)).toBe(Math.round(base * reg.growth.hpScale));

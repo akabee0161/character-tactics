@@ -62,7 +62,7 @@ function defOf(reg: Registry, defId: string): { name: string; color: string } & 
   return lookupDef(reg, defId) ?? { ...FALLBACK_DEF, name: defId };
 }
 
-/** EnemyDef.maxHp から見た目の半径を導く。ID を直書きしない */
+/** EnemyDef.maxHp（hpScale を掛ける前の値）から見た目の半径を導く。ID を直書きしない */
 function enemyRadius(maxHp: number): number {
   return maxHp >= 40 ? UNIT_R + 3 : UNIT_R;
 }
@@ -343,7 +343,7 @@ function drawUnits(
       ? { x: kb.dir.x * (kb.ttl / KNOCKBACK_DURATION) * 6, y: kb.dir.y * (kb.ttl / KNOCKBACK_DURATION) * 6 }
       : { x: 0, y: 0 };
     const def = defOf(reg, unit.defId);
-    const radius = isAlly ? UNIT_R : enemyRadius(unit.maxHp);
+    const radius = isAlly ? UNIT_R : enemyRadius(reg.enemies.get(unit.defId)?.maxHp ?? unit.maxHp);
     // unit.pos は足元。絵と、絵に付いて回る HPバー・旗・リングは絵の中心を基準に置く
     const shown = displayPos(effects, unit.uid, unit.pos);
     const foot = mapToLogical({ x: shown.x + kbOffset.x, y: shown.y + kbOffset.y });

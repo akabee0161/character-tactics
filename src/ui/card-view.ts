@@ -96,9 +96,9 @@ export function drawStatCard(
     ctx.font = '20px sans-serif';
     ctx.fillText(statLabel(key, card.attack), left, y + 22, 100);
     ctx.fillStyle = '#2a3642';
-    ctx.fillRect(left + 108, y + 8, 200, 14);
+    ctx.fillRect(left + 108, y + 8, 190, 14);
     ctx.fillStyle = up ? GOLD : '#7fb3e0';
-    ctx.fillRect(left + 108, y + 8, 200 * barRatio(key, card.stats[key]), 14);
+    ctx.fillRect(left + 108, y + 8, 190 * barRatio(key, card.stats[key]), 14);
     ctx.textAlign = 'right';
     ctx.fillStyle = up ? GOLD : INK;
     const value = card.before && up ? `${card.before.stats[key]} → ${card.stats[key]}` : `${card.stats[key]}`;
