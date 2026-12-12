@@ -121,6 +121,7 @@ npm run balance:report -- <json>... [--check]
 - `hpScale` を変えたら、技の基本量（おまじないの `heal`・技の `damage`）を `round(倍率 1 のときの値 × hpScale)` に掛け直し、`BAR_MAX.maxHp`（`src/ui/stat-card.ts`）を `120 × hpScale` を 10 の倍数に切り上げた値にする。`hp-scale.test.ts` は技の基本量が倍率に合っているかを見る（倍率 1 の基本量の一覧 `BASE_AT_HP_SCALE_1` と、`heal`・`damage` を持つ技が一覧に全部あるかも見る。技の基本量を調整・追加するときは、この一覧も直す）。`stat-card.test.ts` は `BAR_MAX.maxHp` が足りているか（上限の側だけ。倍率を下げて大きすぎる値が残っても落ちない）を見る。`bowDamageCap` は掛けない（通常の攻撃のダメージにかかる上限で、そのダメージは倍率を掛けないため）
 - 2026-12-12 より前の調整の記録は `docs/superpowers/specs/2026-11-16-growth-classes-results.md`（旧い測り方。突っ込み・急ぎ・育てた場合・ステージごとの通しの帯）にある。いまは測らない
 - 工程 2（最大 HP の倍率 `hpScale`）の測定は `docs/superpowers/specs/2026-12-12-hp-scale-results.md`
+- 工程 3（回復専門の仲間）の測定は `docs/superpowers/specs/2026-12-12-healer-ally-results.md`
 
 ### 描画と入力をブラウザで確認する
 
