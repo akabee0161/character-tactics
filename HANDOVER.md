@@ -7,10 +7,9 @@
 2. 最大 HP を増やす
 3. 回復専門の仲間
 4. 必要経験値と想定レベル
-段階: 設計の相談
+段階: 実装（10 タスク中 0）
 次にやること:
-- 依頼者が設計書 `docs/superpowers/specs/2026-12-12-balance-overhaul-design.md` を確かめる
-- 承認後、工程 1 の実装計画を書く
+- 工程 1 の計画 `docs/superpowers/plans/2026-12-12-balance-overhaul-1.md` をネイティブで実装する（設計書 `docs/superpowers/specs/2026-12-12-balance-overhaul-design.md` は依頼者が承認済み）
 
 前の作業「全員分のユニットのドット絵を作る」は工程 1〜5 すべて完了（下の経緯メモ）。
 
