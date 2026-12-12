@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { recruitUnitIds } from './party';
 import { MAX_PARTY } from './constants';
 import { lockedIds, sortieCandidates } from './sortie';
-import { randomSortie } from './balance-party';
+import { expectedSave, membersBefore, randomSortie } from './balance-party';
+import { partyIds } from './party';
 import { testRegistry } from './testing';
 
 const reg = testRegistry();
@@ -65,5 +66,66 @@ describe('randomSortie', () => {
     const kinds = new Set<string>();
     for (let seed = 1; seed <= 20; seed++) kinds.add(randomSortie(reg, s, allMembers, seed).join(','));
     expect(kinds.size).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('membersBefore', () => {
+  it('ステージ 1 は空、ステージ 3 には ally05（ステージ 2 の加入）だけ', () => {
+    expect(membersBefore(reg, stage('stage1'))).toEqual([]);
+    expect(membersBefore(reg, stage('stage3'))).toEqual(['ally05']);
+  });
+  it('村で加わる仲間（ステージ 3 の ally07）と、次のステージの加入（ally09）が順に並ぶ', () => {
+    expect(membersBefore(reg, stage('stage4'))).toEqual(['ally05', 'ally07']);
+    expect(membersBefore(reg, stage('stage5'))).toEqual(['ally05', 'ally07', 'ally09']);
+  });
+  it('ステージ内は 加入 → 村 → 説得 の順で、重複がない', () => {
+    const ids = membersBefore(reg, stage('stage10'));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.indexOf('ally10')).toBeLessThan(ids.indexOf('ally06')); // ステージ 6: joins の ally10 が persuasions の ally06 より先
+    for (const id of ids) expect(recruitUnitIds(reg).has(id)).toBe(true);
+  });
+});
+
+describe('expectedSave', () => {
+  const s4 = stage('stage4');
+  it('仲間全員が level−1〜level+1、経験値 0、前のステージはクリア済み', () => {
+    const members = membersBefore(reg, s4);
+    for (let seed = 1; seed <= 10; seed++) {
+      const save = expectedSave(reg, s4, 10, seed);
+      expect(save.members).toEqual(members);
+      expect(save.clearedStageIds).toEqual(['stage1', 'stage2', 'stage3']);
+      expect(save.claimed).toEqual([]);
+      for (const id of partyIds(reg, members)) {
+        const p = save.units[id]!;
+        expect(p.level).toBeGreaterThanOrEqual(9);
+        expect(p.level).toBeLessThanOrEqual(11);
+        expect(p.xp).toBe(0);
+      }
+    }
+  });
+  it('シードで ±1 に散る（全員が同じ値にはならない）', () => {
+    const levels = new Set<number>();
+    for (let seed = 1; seed <= 10; seed++) {
+      const save = expectedSave(reg, s4, 10, seed);
+      for (const id of partyIds(reg, membersBefore(reg, s4))) levels.add(save.units[id]!.level);
+    }
+    expect([...levels].sort((a, b) => a - b)).toEqual([9, 10, 11]);
+  });
+  it('level 1 でも 1 を下回らず、maxLevel を超えない', () => {
+    const maxLevel = reg.growth.maxLevel;
+    for (let seed = 1; seed <= 10; seed++) {
+      for (const [level, ok] of [[1, (v: number) => v >= 1 && v <= 2], [maxLevel, (v: number) => v >= maxLevel - 1 && v <= maxLevel]] as const) {
+        const save = expectedSave(reg, s4, level, seed);
+        for (const id of partyIds(reg, membersBefore(reg, s4))) expect(ok(save.units[id]!.level)).toBe(true);
+      }
+    }
+  });
+  it('同じシードなら同じ', () => {
+    expect(expectedSave(reg, s4, 10, 3)).toEqual(expectedSave(reg, s4, 10, 3));
+  });
+  it('ステージ 1 は前のステージも仲間もいない', () => {
+    const save = expectedSave(reg, stage('stage1'), 1, 1);
+    expect(save.members).toEqual([]);
+    expect(save.clearedStageIds).toEqual([]);
   });
 });
