@@ -224,6 +224,26 @@ describe('throughVerdict', () => {
     expect(throughVerdict({ ...OK_THROUGH, medianReplays: REPLAY_CAP + 1 })).toEqual(['遊び直し']);
   });
 
+  it('割り算の誤差で端からわずかにずれても帯の中（ステージの帯も同じ）', () => {
+    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + ARRIVAL_BAND[0] - 1e-12 })).toEqual([]);
+    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + ARRIVAL_BAND[1] + 1e-12 })).toEqual([]);
+    expect(stageVerdict({ ...OK, winRate: WIN_BAND[0] - 1e-12 })).toEqual([]);
+  });
+
+  it('遊び直しの中央値が偶数個の平均で REPLAY_MAX を超える（3.5 など）と外', () => {
+    expect(throughVerdict({ ...OK_THROUGH, medianReplays: REPLAY_MAX + 0.5 })).toEqual(['遊び直し']);
+  });
+
+  it('formatThroughTable: 帯の中の行は判定のマスが空、到達 0 の行は「到達」', () => {
+    const lines = formatThroughTable([OK_THROUGH, { ...OK_THROUGH, stageId: 'stage6', reached: 0, avgLevelOnArrival: 0, medianReplays: null }]).split('\n');
+    expect(lines[2]).toMatch(/\| {2}\|$/);
+    expect(lines[3]).toContain('帯の外(到達)');
+  });
+
+  it('anyOutOfBand: 到達 0 だけでも true', () => {
+    expect(anyOutOfBand([OK], [{ ...OK_THROUGH, reached: 0, avgLevelOnArrival: 0, medianReplays: null }])).toBe(true);
+  });
+
   it('遊び直しを測らないステージ（null）はそこを見ない', () => {
     expect(throughVerdict({ ...OK_THROUGH, medianReplays: null })).toEqual([]);
   });

@@ -113,7 +113,9 @@ export function summarizeStage(stage: StageDef, trials: StageTrial[]): StageStat
   };
 }
 
-const outside = (v: number, band: [number, number]): boolean => v < band[0] || v > band[1];
+/** 平均・割合の割り算の誤差（10.999999999999998 など）で、ちょうど端の値を外と見ないための幅 */
+const EPS = 1e-9;
+const outside = (v: number, band: [number, number]): boolean => v < band[0] - EPS || v > band[1] + EPS;
 
 /** 帯の外になった項目の名前（空なら帯の中）。想定 −2 を測っていない（belowRate が null）ステージはそこを見ない */
 export function stageVerdict(s: StageStat): string[] {
