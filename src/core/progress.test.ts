@@ -22,6 +22,7 @@ describe('applyXp', () => {
     healXp: 1,
     assistRatio: 0.5,
     clearXp: 10,
+    hpScale: 1,
   });
 
   it('applyXp は bonus を残す', () => {

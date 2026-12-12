@@ -242,7 +242,7 @@ describe('上限 12 のころの古いセーブ（上限 30 の今）', () => {
     expect(save.units.roran).toEqual({ level: 12, xp: 400 });
     const card = allyCardFromSave(reg, save, 'roran');
     expect(card.level).toBe(12);
-    expect(card.stats).toEqual(statsForLevel(reg.units.get('roran')!, 12));
+    expect(card.stats).toEqual(statsForLevel(reg.units.get('roran')!, 12, reg.growth.hpScale));
   });
 
   it('ためた経験値が新しい式の必要量を超えていても読め、次に経験値が入ったときに上がる', () => {

@@ -11,11 +11,14 @@ import type { BattleState } from './types';
 import { testRegistry } from './testing';
 
 const reg = testRegistry();
+// ボットの仕組み（編成・説得・加入・時間切れ）を確かめるテストは、倍率を見ない。
+// 実アセットの倍率（戦闘が長い）で回すと遅いので、最大 HP の倍率 1 の登録簿で回す
+const fast = { ...reg, growth: { ...reg.growth, hpScale: 1 } };
 const stage = (id: string) => reg.stages.find((s) => s.id === id)!;
 
 describe('runBattle', () => {
   it('ステージ1が上限の時間内に終わり、人数が合う', () => {
-    const out = runBattle(reg, stage('stage1'), newSave(reg), 1);
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
     expect(['victory', 'defeat', 'timeout']).toContain(out.result);
     expect(out.seconds).toBeLessThanOrEqual(BATTLE_TIME_LIMIT + BATTLE_DT);
     expect(out.deployed).toBe(4);
@@ -23,19 +26,19 @@ describe('runBattle', () => {
   });
 
   it('同じ引数なら同じ結果になる', () => {
-    const a = runBattle(reg, stage('stage1'), newSave(reg), 7);
-    const b = runBattle(reg, stage('stage1'), newSave(reg), 7);
+    const a = runBattle(fast, stage('stage1'), newSave(reg), 7);
+    const b = runBattle(fast, stage('stage1'), newSave(reg), 7);
     expect([a.result, a.seconds, a.survivors]).toEqual([b.result, b.seconds, b.survivors]);
   });
 
   it('ステージ4で村へ寄って ally07 が加わる', () => {
     const save = { ...newSave(reg), members: [] };
-    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage3'), save, seed).state.joined);
+    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(fast, stage('stage3'), save, seed).state.joined);
     expect(joined.some((j) => j.includes('ally07'))).toBe(true);
   });
 
   it('ステージ2は開始時に ally05 が加わり5人で出る', () => {
-    const out = runBattle(reg, stage('stage2'), { ...newSave(reg), members: [] }, 1);
+    const out = runBattle(fast, stage('stage2'), { ...newSave(reg), members: [] }, 1);
     expect(out.state.joined).toContain('ally05');
     expect(out.deployed).toBe(5);
   });
@@ -61,17 +64,17 @@ describe('runBattle', () => {
   });
 
   it('ステージ2は seed が違えば seconds が全部同じにはならない', () => {
-    const secs = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => runBattle(reg, stage('stage2'), { ...newSave(reg), members: [] }, seed).seconds);
+    const secs = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => runBattle(fast, stage('stage2'), { ...newSave(reg), members: [] }, seed).seconds);
     expect(new Set(secs).size).toBeGreaterThan(1);
   }, 60_000);
 
   it('ステージ7で ally06 が説得で加わる', () => {
-    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage6'), newSave(reg), seed).state.joined);
+    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(fast, stage('stage6'), newSave(reg), seed).state.joined);
     expect(joined.some((j) => j.includes('ally06'))).toBe(true);
   }, 60_000);
 
   it('ステージ9で ally08 が説得で加わる', () => {
-    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage8'), newSave(reg), seed).state.joined);
+    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(fast, stage('stage8'), newSave(reg), seed).state.joined);
     expect(joined.some((j) => j.includes('ally08'))).toBe(true);
   }, 60_000);
 });
@@ -103,7 +106,7 @@ describe('botCommands の動き', () => {
   it('敵がいなくても湧き残りがあれば move を出さず、時間切れになる', () => {
     const s = spawnerOnly();
     expect(moves(botCommands(battleOf(s), 0))).toEqual([]);
-    const out = runBattle(reg, s, newSave(reg), 1);
+    const out = runBattle(fast, s, newSave(reg), 1);
     expect(out.result).toBe('timeout');
     // 1/60 の足し算の誤差で 54001 tick 目に入らない（ちょうど 54000 tick で打ち切る）
     expect(Math.round(out.seconds / BATTLE_DT)).toBe(Math.round(BATTLE_TIME_LIMIT / BATTLE_DT));
@@ -165,7 +168,7 @@ it('ボットは敵が残っている間、ゴールの半径 + 20 の内側へ 
 });
 
 it('runBattle は終了時の敵の残り（生きている敵 + 湧き残り）を返す', () => {
-  const out = runBattle(reg, stage('stage1'), newSave(reg), 1);
+  const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
   const alive = out.state.units.filter((u) => u.side === 'enemy' && !u.retired && u.hp > 0).length;
   const spawnLeft = out.state.stage.spawners.reduce((a, sp, i) => a + sp.total - (out.state.spawnCounts[i] ?? 0), 0);
   expect(out.enemiesLeft).toBe(alive + spawnLeft);
@@ -283,13 +286,13 @@ describe('出発のマスの中心が円の中のとき: 脱出先までの経�
 
 describe('runBattle の編成', () => {
   it('渡した編成で出撃する', () => {
-    const out = runBattle(reg, stage('stage1'), newSave(reg), 1, ['roran', 'ines', 'mist']);
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1, ['roran', 'ines', 'mist']);
     const defIds = out.state.units.filter((u) => u.side === 'player').map((u) => u.defId).sort();
     expect(defIds).toEqual(['ines', 'mist', 'roran']);
   });
 
   it('編成を渡さなければ自動の決め方（4 人）', () => {
-    const out = runBattle(reg, stage('stage1'), newSave(reg), 1);
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
     expect(out.state.units.filter((u) => u.side === 'player').length).toBe(4);
   });
 });

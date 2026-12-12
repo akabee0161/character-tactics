@@ -21,7 +21,7 @@ export function statLabel(key: StatKey, attack: AttackKind): string {
   return key === 'power' && attack === 'magic' ? '魔力' : STAT_LABEL[key];
 }
 /** 棒の長さの上限。仲間と敵で共通（同じ物差しで比べられるように）。レベル 30 の仲間と、各ステージの敵が収まる値 */
-export const BAR_MAX: Record<StatKey, number> = { maxHp: 120, power: 40, guard: 36, resist: 36, speed: 100 };
+export const BAR_MAX: Record<StatKey, number> = { maxHp: 10260, power: 40, guard: 36, resist: 36, speed: 100 };
 export const KIND_LABEL: Record<AttackKind, string> = { melee: '近接', bow: '弓', magic: '魔法' };
 /** 攻撃の種類の色（札と、ステージ選択の仲間一覧の印で共通） */
 export const KIND_COLOR: Record<AttackKind, string> = { melee: '#e8c48a', bow: '#9fd38a', magic: '#c8a2ff' };
@@ -86,7 +86,7 @@ function baseCard(def: UnitDef | EnemyDef, stats: UnitStats, skill: StatCard['sk
 }
 
 function progressStats(reg: Registry, def: UnitDef | EnemyDef, p: CharProgress): UnitStats {
-  return statsForLevel(def, p.level, p.bonus);
+  return statsForLevel(def, p.level, reg.growth.hpScale, p.bonus);
 }
 
 /** ステージ選択の仲間の札。セーブのレベルと、セーブに残った能力の加算から出す */
@@ -115,7 +115,7 @@ export function cardFromUnit(reg: Registry, unit: Unit, count: number | null): S
 /** 敵の札。level はそのステージの enemyLevel（敵は戦闘の中では育たない） */
 export function enemyCard(reg: Registry, defId: string, count: number, level: number): StatCard {
   const def = defOf(reg, defId);
-  const stats = statsForLevel(def, level);
+  const stats = statsForLevel(def, level, reg.growth.hpScale);
   return { ...baseCard(def, stats, skillOf(reg, def.skillId, stats.power)), level, count };
 }
 

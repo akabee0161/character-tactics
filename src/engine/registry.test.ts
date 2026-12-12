@@ -26,7 +26,7 @@ const INES = {
 };
 const GROWTH = {
   maxLevel: 30, xpPerLevel: 12, enemyLevelXp: 2,
-  hitXp: 1, damagedXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10,
+  hitXp: 1, damagedXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10, hpScale: 1,
 };
 const STAGE = {
   id: 'stage1', order: 10, name: 'はじまりの しま', cell: 32,

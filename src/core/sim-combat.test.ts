@@ -209,6 +209,8 @@ describe('攻撃の解決', () => {
   it('敵の攻撃で味方の HP が減る', () => {
     const s = fresh();
     unitOf(s, 'roran').pos = { x: 16, y: 16 };
+    unitOf(s, 'roran').maxHp = 30; // hpScale に左右されないよう、最大 HP は数字で決める
+    unitOf(s, 'roran').hp = 30;
     spawnEnemy(s, 'garum', { x: 30, y: 16 });
     engageAndAttack(s, 1.5);
     expect(unitOf(s, 'roran').hp).toBe(30 - 4); // 9 - 5
@@ -218,6 +220,8 @@ describe('攻撃の解決', () => {
     const s = fresh();
     const roran = unitOf(s, 'roran');
     roran.pos = { x: 16, y: 16 };
+    roran.maxHp = 30; // hpScale に左右されないよう、最大 HP は数字で決める
+    roran.hp = 30;
     spawnEnemy(s, 'garum', { x: 30, y: 16 });
     step(s, [{ type: 'skill', uid: roran.uid }], 0.01);
     step(s, [], 1.5);
@@ -230,6 +234,7 @@ describe('ピンチ', () => {
     const s = fresh();
     const roran = unitOf(s, 'roran');
     roran.pos = { x: 16, y: 16 };
+    roran.maxHp = 30; // hpScale に左右されないよう、最大 HP は数字で決める
     roran.hp = 11;
     spawnEnemy(s, 'garum', { x: 30, y: 16 });
     engageAndAttack(s, 1.5);

@@ -6,5 +6,6 @@
   "damagedXp": 1,
   "healXp": 1,
   "assistRatio": 0.5,
-  "clearXp": 12
+  "clearXp": 12,
+  "hpScale": 85.5
 }

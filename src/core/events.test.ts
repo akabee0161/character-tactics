@@ -6,7 +6,7 @@ import {
   completeRecruit, isVisiting, rewardKey, updatePersuasions, updateVillages, VILLAGE_DONE_TEXT,
 } from './events';
 import { step } from './sim';
-import { beginBattle, createBattleState } from './state';
+import { beginBattle, createBattleState, statsForLevel } from './state';
 import { testRegistry } from './testing';
 import type { BattleState, Unit } from './types';
 
@@ -335,6 +335,19 @@ describe('completeRecruit: レベル', () => {
     const joined = completeRecruit(s);
     expect(joined?.defId).toBe('ally05');
     expect(joined?.level).toBe(3);
+  });
+});
+
+describe('completeRecruit: 最大 HP の倍率', () => {
+  it('加わった仲間の最大 HP に reg.growth.hpScale が掛かる', () => {
+    const { s } = withPersuasion();
+    s.reg = { ...s.reg, growth: { ...s.reg.growth, hpScale: 3 } };
+    roranOf(s).pos = { x: 310, y: 300 };
+    updatePersuasions(s);
+    const joined = completeRecruit(s)!;
+    const expected = statsForLevel(s.reg.units.get('ally05')!, 3, 3).maxHp;
+    expect(joined.maxHp).toBe(expected);
+    expect(joined.hp).toBe(expected);
   });
 });
 

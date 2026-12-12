@@ -155,7 +155,9 @@ describe('countReplays', () => {
 
   it('負けた回はセーブを変えない（勝てないステージでは、経験値が入らず届かない）', () => {
     const unwinnable = { ...stage('stage1'), enemyLevel: 30 };
-    expect(countReplays(reg, unwinnable, expectedSave(reg, stage('stage1'), 1, 1), 2, 1)).toBe(REPLAY_CAP + 1);
+    // 倍率が大きいと敵も味方も硬く、レベル差で負けるとは限らない。倍率 1 の登録簿で確かめる
+    const plain = { ...reg, growth: { ...reg.growth, hpScale: 1 } };
+    expect(countReplays(plain, unwinnable, expectedSave(plain, stage('stage1'), 1, 1), 2, 1)).toBe(REPLAY_CAP + 1);
   });
 });
 
