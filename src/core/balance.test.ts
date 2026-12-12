@@ -37,10 +37,10 @@ describe('runBattle', () => {
     expect(joined.some((j) => j.includes('ally07'))).toBe(true);
   });
 
-  it('ステージ2は開始時に ally05 が加わり5人で出る', () => {
+  it('ステージ2は開始時に ally05・ally16 が加わり6人で出る', () => {
     const out = runBattle(fast, stage('stage2'), { ...newSave(reg), members: [] }, 1);
-    expect(out.state.joined).toContain('ally05');
-    expect(out.deployed).toBe(5);
+    expect(out.state.joined).toEqual(['ally05', 'ally16']);
+    expect(out.deployed).toBe(6);
   });
 
   it('敵が残っている間は、全員の move の目的地が敵の位置のどれかになる', () => {
@@ -294,5 +294,42 @@ describe('runBattle の編成', () => {
   it('編成を渡さなければ自動の決め方（4 人）', () => {
     const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
     expect(out.state.units.filter((u) => u.side === 'player').length).toBe(4);
+  });
+});
+
+describe('botCommands: 回復専門の仲間', () => {
+  const dist = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y);
+  /** ステージ 2 を始め、ally16 の近くに敵を置いて、ほかの味方を決まった HP・位置にする */
+  function healerField(): { state: BattleState; healer: BattleState['units'][number] } {
+    const state = createBattleState(reg, stage('stage2'), { ...newSave(reg), members: [] }, 1);
+    beginBattle(state);
+    const healer = state.units.find((u) => u.defId === 'ally16')!;
+    return { state, healer };
+  }
+  const moveOf = (cmds: ReturnType<typeof botCommands>, uid: string) =>
+    cmds.find((c) => c.type === 'move' && c.uid === uid) as { type: 'move'; uid: string; dest: { x: number; y: number } } | undefined;
+
+  it('heal のユニットには、敵でなく HP の割合が一番低い味方（自分を除く）の方へ move を出す', () => {
+    const { state, healer } = healerField();
+    const others = state.units.filter((u) => u.side === 'player' && u.uid !== healer.uid);
+    for (const u of others) u.hp = Math.floor(u.maxHp * 0.8);
+    // 一番遠い味方を一番弱らせる。敵は回復役のすぐ近くに置く
+    const weakest = others.reduce((a, b) => (dist(b.pos, healer.pos) > dist(a.pos, healer.pos) ? b : a));
+    weakest.hp = Math.floor(weakest.maxHp * 0.4);
+    const foe = state.units.find((u) => u.side === 'enemy')!;
+    foe.pos = { x: healer.pos.x + 20, y: healer.pos.y };
+    const dest = moveOf(botCommands(state, 0, new Map()), healer.uid)!.dest;
+    expect(dist(dest, weakest.pos)).toBeLessThan(dist(dest, foe.pos));
+  });
+
+  it('味方が全員満タンなら一番近い味方の方へ向かう', () => {
+    const { state, healer } = healerField();
+    const others = state.units.filter((u) => u.side === 'player' && u.uid !== healer.uid);
+    for (const u of others) u.hp = u.maxHp;
+    const nearest = others.reduce((a, b) => (dist(b.pos, healer.pos) < dist(a.pos, healer.pos) ? b : a));
+    const foe = state.units.find((u) => u.side === 'enemy')!;
+    foe.pos = { x: healer.pos.x - 20, y: healer.pos.y };
+    const dest = moveOf(botCommands(state, 0, new Map()), healer.uid)!.dest;
+    expect(dist(dest, nearest.pos)).toBeLessThan(dist(dest, foe.pos));
   });
 });

@@ -2,9 +2,9 @@ export type StatKey = 'maxHp' | 'power' | 'guard' | 'speed' | 'resist';
 import { footCorners } from './footprint';
 
 export type Vec2 = { x: number; y: number };
-export type AttackKind = 'melee' | 'bow' | 'magic';
+export type AttackKind = 'melee' | 'bow' | 'magic' | 'heal';
 
-export const ATTACK_KINDS: readonly AttackKind[] = ['melee', 'bow', 'magic'];
+export const ATTACK_KINDS: readonly AttackKind[] = ['melee', 'bow', 'magic', 'heal'];
 
 export type ValidationError = { file: string; path: string; reason: string };
 export type Validated<T> = { ok: true; value: T } | { ok: false; errors: ValidationError[] };
@@ -190,6 +190,8 @@ export type UnitDef = {
   ignoresGuard: boolean;
   /** true なら歩けないマスの上も一直線に飛ぶ。JSON では省略でき、そのとき false */
   flying?: boolean;
+  /** 入る経験値に掛ける倍率。0 より大きく 1 以下、省略時 1。レベルを上がりにくくする仲間に使う */
+  xpRate?: number;
   attack: AttackKind;
   range: number;
   attackInterval: number;
@@ -222,6 +224,12 @@ function readStatGrowth(ctx: Ctx, v: unknown): StatGrowth {
   return out;
 }
 
+function readXpRate(ctx: Ctx, v: unknown): number {
+  const n = requireNumber(ctx, 'xpRate', v, { max: 1 }) ?? 1;
+  if (n <= 0) fail(ctx, 'xpRate', '0 より大きい かずが ひつよう');
+  return n;
+}
+
 function readUnitFields(ctx: Ctx, o: Record<string, unknown>): UnitDef {
   return {
     id: requireString(ctx, 'id', o.id) ?? '',
@@ -233,6 +241,7 @@ function readUnitFields(ctx: Ctx, o: Record<string, unknown>): UnitDef {
     guard: requireNumber(ctx, 'guard', o.guard, { min: 0 }) ?? 0,
     resist: requireNumber(ctx, 'resist', o.resist, { min: 0 }) ?? 0,
     ignoresGuard: o.ignoresGuard === undefined ? false : (requireBoolean(ctx, 'ignoresGuard', o.ignoresGuard) ?? false),
+    ...(o.xpRate === undefined ? {} : { xpRate: readXpRate(ctx, o.xpRate) }),
     ...(o.flying === undefined ? {} : { flying: requireBoolean(ctx, 'flying', o.flying) ?? false }),
     attack: requireEnum(ctx, 'attack', o.attack, ATTACK_KINDS) ?? 'melee',
     range: requireNumber(ctx, 'range', o.range, { min: 1 }) ?? 1,
@@ -256,6 +265,9 @@ export function validateEnemyDef(file: string, raw: unknown): Validated<EnemyDef
   const ctx = makeCtx(file);
   const o = requireObject(ctx, '', raw);
   if (!o) return { ok: false, errors: ctx.errors };
+  // 仲間だけの項目。敵には効かない（xpRate は reg.units しか見ず、heal の敵は味方を攻撃しない）ので、黙って通さない
+  if (o.xpRate !== undefined) fail(ctx, 'xpRate', '敵には かけない（仲間だけの項目）');
+  if (o.attack === 'heal') fail(ctx, 'attack', 'heal は 仲間だけ');
   const base = readUnitFields(ctx, o);
   const def: EnemyDef = {
     ...base,

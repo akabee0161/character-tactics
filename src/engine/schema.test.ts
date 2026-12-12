@@ -1267,3 +1267,33 @@ describe('faceSmall（小さい顔）', () => {
     if (!ng.ok) expect(ng.errors[0]?.path).toBe('sprites.faceSmall');
   });
 });
+
+describe('xpRate（経験値の倍率）', () => {
+  it('xpRate を読む', () => {
+    const r = validateUnitDef('units/x.json', { ...VALID_UNIT, xpRate: 0.5 });
+    expect(r.ok && r.value.xpRate).toBe(0.5);
+  });
+
+  it('xpRate が無ければ undefined（省略時 1 は読む側で補う）', () => {
+    const r = validateUnitDef('units/x.json', VALID_UNIT);
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.value.xpRate).toBeUndefined();
+  });
+
+  it.each([0, 1.5, -1])('xpRate %s は読み込みで弾く', (bad) => {
+    const r = validateUnitDef('units/x.json', { ...VALID_UNIT, xpRate: bad });
+    expect(!r.ok && r.errors.some((e) => e.path === 'xpRate')).toBe(true);
+  });
+});
+
+describe('敵の定義に仲間だけの項目を書いたとき', () => {
+  it('xpRate はエラー（敵には効かないのに黙って通さない）', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, xpRate: 0.5 });
+    expect(!r.ok && r.errors.some((e) => e.path === 'xpRate')).toBe(true);
+  });
+
+  it('attack: heal はエラー（敵は回復専門にならない）', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, attack: 'heal' });
+    expect(!r.ok && r.errors.some((e) => e.path === 'attack')).toBe(true);
+  });
+});

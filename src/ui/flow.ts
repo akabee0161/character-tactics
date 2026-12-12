@@ -1,3 +1,4 @@
+import { xpRateOf } from '../core/growth';
 import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema';
@@ -64,7 +65,7 @@ export function applyStageClear(
     const base: CharProgress = hasBonus(u.statBonus)
       ? { level: u.level, xp: u.xp, bonus: { ...u.statBonus } }
       : { level: u.level, xp: u.xp };
-    const after = u.retired ? base : applyXp(base, reg.growth.clearXp, reg.growth);
+    const after = u.retired ? base : applyXp(base, Math.floor(reg.growth.clearXp * xpRateOf(reg, u.defId) + 1e-9), reg.growth);
     units[u.defId] = after;
     gains.push({ id: u.defId, before, after, leveledUp: after.level > before.level, joined: battle.joined.includes(u.defId) });
   }

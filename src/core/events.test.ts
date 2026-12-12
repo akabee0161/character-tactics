@@ -468,3 +468,18 @@ describe('村の出来事の fresh と pendingRecruit.village', () => {
     expect(s.events[0]).toMatchObject({ type: 'villageVisited', fresh: true, text: VILLAGE_DONE_TEXT });
   });
 });
+
+describe('村の経験値と xpRate', () => {
+  it('xpRate 0.5 の仲間が村の経験値 2 を受けると 1 入る', () => {
+    const s = fresh([village({ type: 'xp', amount: 2 })]);
+    const u = players(s)[0]!;
+    const units = new Map(s.reg.units);
+    units.set(u.defId, { ...units.get(u.defId)!, xpRate: 0.5 });
+    s.reg = { ...s.reg, units };
+    placeAll(s, FAR);
+    u.pos = { ...NEAR };
+    const before = u.xp;
+    updateVillages(s);
+    expect(u.xp).toBe(before + 1);
+  });
+});

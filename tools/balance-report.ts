@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { loadRegistry } from '../src/engine/loader';
 import { SKILL_EFFECT_IDS } from '../src/core/skills';
 import {
-  formatStageTable, formatThroughTable, mergeResults, stageVerdict, statsFromTrials, summarizeThrough,
+  formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, stageVerdict, statsFromTrials, summarizeThrough,
 } from '../src/core/balance-measure';
 
 const USAGE = '使い方: npm run balance:report -- <json>... [--check]';
@@ -48,5 +48,7 @@ const stats = statsFromTrials(r.value, merged.value.stageTrials);
 if (stats.length > 0) console.log(formatStageTable(stats));
 if (merged.value.throughRuns.length > 0) {
   console.log(`${stats.length > 0 ? '\n' : ''}${formatThroughTable(summarizeThrough(r.value, merged.value.throughRuns))}`);
+  const ml = summarizeMemberLevels(r.value, merged.value.throughRuns);
+  console.log(`\n仲間ごとのレベル（${ml.stageId} に着いたとき）\n${formatMemberLevelTable(r.value, ml)}`);
 }
 if (check && stats.some((s) => stageVerdict(s).length > 0)) process.exit(1);

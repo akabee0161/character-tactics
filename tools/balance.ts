@@ -5,7 +5,7 @@ import { loadRegistry } from '../src/engine/loader';
 import { SKILL_EFFECT_IDS } from '../src/core/skills';
 import { BALANCE_USAGE, parseBalanceArgs } from '../src/core/balance-args';
 import {
-  RESULTS_VERSION, formatStageTable, formatThroughTable, playThrough, stageVerdict, statsFromTrials, summarizeThrough, trialStage,
+  RESULTS_VERSION, formatStageTable, formatThroughTable, formatMemberLevelTable, summarizeMemberLevels, playThrough, stageVerdict, statsFromTrials, summarizeThrough, trialStage,
 } from '../src/core/balance-measure';
 import type { StageTrial, ThroughRun } from '../src/core/balance-measure';
 
@@ -36,6 +36,10 @@ const throughRuns: ThroughRun[][] = args.through ? seeds.map((seed) => playThrou
 const stats = statsFromTrials(reg, stageTrials);
 if (stats.length > 0) console.log(formatStageTable(stats));
 if (throughRuns.length > 0) console.log(`${stats.length > 0 ? '\n' : ''}${formatThroughTable(summarizeThrough(reg, throughRuns))}`);
+if (throughRuns.length > 0) {
+  const ml = summarizeMemberLevels(reg, throughRuns);
+  console.log(`\n仲間ごとのレベル（${ml.stageId} に着いたとき）\n${formatMemberLevelTable(reg, ml)}`);
+}
 
 if (args.json !== null) {
   try {

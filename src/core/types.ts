@@ -108,6 +108,8 @@ export type Unit = {
   closingOn: string | null;
   attackCooldown: number;
   retired: boolean;
+  /** 経験値の倍率（xpRate）で出た端数。戦闘の間だけ持ち、セーブしない */
+  xpCarry: number;
 
   /** 攻撃を出してからダメージが入るまでの秒数。攻撃モーションの最後のコマが出る時刻。シートが無ければ 0 */
   windup: number;
@@ -172,7 +174,7 @@ export type PendingHit = {
 
 export type Projectile = {
   id: string;
-  kind: Exclude<AttackKind, 'melee'>;
+  kind: Exclude<AttackKind, 'melee' | 'heal'>;
   /** 発射時に固定した攻撃側の値。防御側は着弾時に見る */
   source: HitSource;
   targetUid: string;

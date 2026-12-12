@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BAR_MAX, allyCardFromSave, barRatio, cardFromGain, cardFromUnit, enemyCard, stageEnemies, statGains, statLabel,
+  BAR_MAX, KIND_COLOR, KIND_LABEL, KIND_NOTE, allyCardFromSave, barRatio, cardFromGain, cardFromUnit, enemyCard, stageEnemies, statGains, statLabel,
 } from './stat-card';
 import { statsForLevel } from '../core/state';
 import { beginBattle, createBattleState } from '../core/state';
@@ -67,7 +67,7 @@ describe('仲間のカード: 技の一言', () => {
     const save = newSave(reg);
     save.units.mist = { level: 10, xp: 0 };
     const c = allyCardFromSave(reg, save, 'mist');
-    const heal = reg.skills.get('omajinai')!.params.heal! + c.stats.power;
+    const heal = reg.skills.get('omajinai')!.params.heal! + Math.round(c.stats.power * reg.growth.hpScale);
     expect(c.skill!.summary).toContain(`HPを ${heal} 回復`);
   });
 });
@@ -184,5 +184,14 @@ describe('BAR_MAX（棒の長さの上限）', () => {
       const ids = new Set([...st.enemies.map((e) => e.defId), ...st.spawners.map((e) => e.defId), ...st.persuasions.map((p) => p.foeId)]);
       for (const id of ids) check(`${id} @${st.id}`, statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale));
     }
+  });
+});
+
+describe('攻撃の種別 heal の札', () => {
+  it('回復力・回復の名前・色・説明がある', () => {
+    expect(statLabel('power', 'heal')).toBe('回復力');
+    expect(KIND_LABEL.heal).toBe('回復');
+    expect(KIND_COLOR.heal).toMatch(/^#/);
+    expect(KIND_NOTE.heal).toContain('回復');
   });
 });

@@ -28,6 +28,8 @@ describe('playThrough', () => {
     const runs = playThrough(reg, 1, stages);
     expect(runs[0]!.replays).toBeNull();
     expect(runs[0]!.avgLevelOnArrival).toBe(1);
+    expect(Object.values(runs[0]!.levelsOnArrival).every((lv) => lv === 1)).toBe(true);
+    expect(Object.keys(runs[0]!.levelsOnArrival).length).toBeGreaterThan(0);
     const second = runs[1];
     if (runs[0]!.cleared) expect(second).toBeDefined(); // ステージ 1 に勝ったなら、ステージ 2 に進んでいる
     if (second) {

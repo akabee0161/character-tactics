@@ -87,13 +87,13 @@ describe('randomSortie', () => {
 });
 
 describe('membersBefore', () => {
-  it('ステージ 1 は空、ステージ 3 には ally05（ステージ 2 の加入）だけ', () => {
+  it('ステージ 1 は空、ステージ 3 には ally05・ally16（ステージ 2 の加入）だけ', () => {
     expect(membersBefore(reg, stage('stage1'))).toEqual([]);
-    expect(membersBefore(reg, stage('stage3'))).toEqual(['ally05']);
+    expect(membersBefore(reg, stage('stage3'))).toEqual(['ally05', 'ally16']);
   });
   it('村で加わる仲間（ステージ 3 の ally07）と、次のステージの加入（ally09）が順に並ぶ', () => {
-    expect(membersBefore(reg, stage('stage4'))).toEqual(['ally05', 'ally07']);
-    expect(membersBefore(reg, stage('stage5'))).toEqual(['ally05', 'ally07', 'ally09']);
+    expect(membersBefore(reg, stage('stage4'))).toEqual(['ally05', 'ally16', 'ally07']);
+    expect(membersBefore(reg, stage('stage5'))).toEqual(['ally05', 'ally16', 'ally07', 'ally09']);
   });
   it('ステージ内は 加入 → 村 → 説得 の順で、重複がない', () => {
     const ids = membersBefore(reg, stage('stage10'));

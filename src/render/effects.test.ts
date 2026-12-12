@@ -219,10 +219,10 @@ describe('技の見た目（skillFx）', () => {
     expect(fx[0]).toMatchObject({ skillId: id, ttl: SKILL_FX_DURATION[id], duration: SKILL_FX_DURATION[id] });
   });
 
-  it('SKILL_FX は SKILL_FX_DURATION と同じ 11 個の技を持つ', () => {
+  it('SKILL_FX は SKILL_FX_DURATION と同じ 12 個の技を持つ', () => {
     expect(Object.keys(SKILL_FX).sort()).toEqual([...ids].sort());
     expect(Object.keys(SKILL_FX_DURATION).sort()).toEqual([...ids].sort());
-    expect(ids).toHaveLength(11);
+    expect(ids).toHaveLength(12);
   });
 
   it('駆け抜けるは dash を始め、displayPos は半分の時刻で中点', () => {

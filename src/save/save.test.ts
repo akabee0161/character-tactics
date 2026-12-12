@@ -287,3 +287,22 @@ describe('bestTimes（ステージごとの一番速いクリアの秒）', () =
     expect(loadSave(st, reg)?.bestTimes).toEqual({ stage1: 61.25 });
   });
 });
+
+describe('オルト（ally13）を外したあとの古いセーブ', () => {
+  it('オルトの入った古いセーブを読むと、オルトだけが消え、ほかの進行は残る', () => {
+    const reg = testRegistry();
+    const raw = {
+      version: SAVE_VERSION,
+      clearedStageIds: ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7'],
+      units: { roran: { level: 7, xp: 2 }, ally13: { level: 9, xp: 3 } },
+      members: ['ally13', 'roran'],
+      sortie: ['ally13', 'roran'],
+    };
+    const s = loadSave(memoryStorage(JSON.stringify(raw)), reg)!;
+    expect(s.units.ally13).toBeUndefined();
+    expect(s.members).toEqual(['roran']);
+    expect(s.sortie).toEqual(['roran']);
+    expect(s.units.roran).toEqual({ level: 7, xp: 2 });
+    expect(s.clearedStageIds).toEqual(raw.clearedStageIds);
+  });
+});

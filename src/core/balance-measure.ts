@@ -157,9 +157,14 @@ export type ThroughRun = {
   attempts: number;
   /** そのステージに着いたときの、仲間全員（partyIds）の平均レベル */
   avgLevelOnArrival: number;
+  /** そのステージに着いたときの、仲間全員（partyIds）のレベル。仲間の ID → レベル */
+  levelsOnArrival: Record<string, number>;
   /** 前のステージを遊び直して想定レベルに届くまでの回数。上限を超えたら REPLAY_CAP + 1。ステージ 1 は null */
   replays: number | null;
 };
+
+const levelsOf = (reg: Registry, save: SaveData): Record<string, number> =>
+  Object.fromEntries(partyIds(reg, save.members).map((id) => [id, save.units[id]?.level ?? 1]));
 
 const averageLevel = (reg: Registry, save: SaveData): number => {
   const ids = partyIds(reg, save.members);
@@ -200,6 +205,7 @@ export function playThrough(reg: Registry, seed: number, stages: readonly StageD
   for (let i = 0; i < stages.length; i++) {
     const stage = stages[i]!;
     const avgLevelOnArrival = averageLevel(reg, save);
+    const levelsOnArrival = levelsOf(reg, save);
     const prev = stages[i - 1];
     const replays = prev ? countReplays(reg, prev, save, stage.expectedLevel, seed) : null;
     const sortie = randomSortie(reg, stage, save.members, seed * 100 + i);
@@ -213,7 +219,7 @@ export function playThrough(reg: Registry, seed: number, stages: readonly StageD
         save = applyStageClear(reg, save, stage.id, out.state).save;
       }
     }
-    runs.push({ stageId: stage.id, cleared, attempts, avgLevelOnArrival, replays });
+    runs.push({ stageId: stage.id, cleared, attempts, avgLevelOnArrival, levelsOnArrival, replays });
     if (!cleared) break;
   }
   return runs;
@@ -269,9 +275,45 @@ export function formatThroughTable(stats: ThroughStat[]): string {
   return lines.join('\n');
 }
 
+export type MemberLevelSummary = {
+  /** 最後のステージ（reg.stages の最後）の ID */
+  stageId: string;
+  /** 最後のステージに着いた通しの数 */
+  reached: number;
+  /** 仲間ごとの平均レベル。count はその仲間がいた通しの数。並びは最初に現れた順（partyIds の並び） */
+  levels: { id: string; mean: number; count: number }[];
+};
+
+/** 最後のステージに着いた通しだけを使い、そのとき仲間ごとのレベルの平均を出す（xpRate を決めるため） */
+export function summarizeMemberLevels(reg: Registry, runs: ThroughRun[][]): MemberLevelSummary {
+  const stageId = reg.stages[reg.stages.length - 1]!.id;
+  const reached = runs.flatMap((r) => r.filter((x) => x.stageId === stageId));
+  const byId = new Map<string, number[]>();
+  for (const run of reached) {
+    for (const [id, lv] of Object.entries(run.levelsOnArrival)) {
+      const list = byId.get(id) ?? [];
+      list.push(lv);
+      byId.set(id, list);
+    }
+  }
+  return {
+    stageId,
+    reached: reached.length,
+    levels: [...byId].map(([id, lvs]) => ({ id, mean: mean(lvs), count: lvs.length })),
+  };
+}
+
+/** 仲間ごとのレベルの表。着いた通しが 0 なら 1 行の知らせ */
+export function formatMemberLevelTable(reg: Registry, s: MemberLevelSummary): string {
+  if (s.reached === 0) return '最後のステージに着いた通しが無い';
+  const lines = ['| 仲間 | 平均Lv | 通しの数 |', '|---|---|---|'];
+  for (const l of s.levels) lines.push(`| ${reg.units.get(l.id)?.name ?? l.id} | ${l.mean.toFixed(1)} | ${l.count} |`);
+  return lines.join('\n');
+}
+
 /** CLI が JSON に書く生の結果 */
-export type RawResults = { version: 1; stageTrials: StageTrial[]; throughRuns: ThroughRun[][] };
-export const RESULTS_VERSION = 1;
+export type RawResults = { version: 2; stageTrials: StageTrial[]; throughRuns: ThroughRun[][] };
+export const RESULTS_VERSION = 2;
 
 const RESULTS = ['victory', 'defeat', 'timeout'];
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -290,6 +332,7 @@ function runProblem(r: unknown): string | null {
   if (!isObj(r)) return 'throughRuns の要素がオブジェクトでない';
   if (typeof r.stageId !== 'string' || typeof r.cleared !== 'boolean') return 'throughRuns の stageId・cleared が不正';
   if (!isNum(r.attempts) || !isNum(r.avgLevelOnArrival)) return 'throughRuns の数の欄が数でない';
+  if (!isObj(r.levelsOnArrival) || !Object.values(r.levelsOnArrival).every(isNum)) return 'throughRuns の levelsOnArrival が不正';
   if (r.replays !== null && !isNum(r.replays)) return 'throughRuns の replays が不正';
   return null;
 }
