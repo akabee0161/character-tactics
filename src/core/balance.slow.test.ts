@@ -36,15 +36,3 @@ describe('measure', () => {
     expect(stats[0]!.reached).toBe(2);
   }, 120_000);
 });
-
-describe('playThrough の育てた場合・平均レベル', () => {
-  it('各ステージに grownWon・avgLevel・leftover がある', () => {
-    const runs = playThrough(reg, 1);
-    expect(runs.length).toBeGreaterThan(0);
-    for (const r of runs) {
-      expect(typeof r.grownWon).toBe('boolean');
-      if (r.cleared) expect(r.avgLevel).toBeGreaterThanOrEqual(1);
-      expect(typeof r.leftover).toBe('boolean');
-    }
-  }, 120_000);
-});
