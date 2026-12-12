@@ -62,7 +62,7 @@ function defOf(reg: Registry, defId: string): UnitDef | EnemyDef {
 function skillOf(reg: Registry, skillId: string | null, power: number): StatCard['skill'] {
   if (skillId === null) return null;
   const skill = reg.skills.get(skillId);
-  return skill ? { label: skill.label, summary: skillSummary(skill, power) } : null;
+  return skill ? { label: skill.label, summary: skillSummary(skill, power, reg.growth.hpScale) } : null;
 }
 
 function traitsOf(flying: boolean, ignoresGuard: boolean, bowDamageCap: number | null): string[] {

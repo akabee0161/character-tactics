@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { beginBattle, createBattleState } from './state';
+import { beginBattle, createBattleState, statsForLevel } from './state';
 import { isFunbaruActive } from './combat';
 import { skillParam } from '../engine/registry';
 import { canUseSkill, limitReach, skillAmount, useSkill, FUNBARU_DURATION, SKILL_EFFECTS, SKILL_EFFECT_IDS } from './skills';
@@ -124,7 +124,7 @@ describe('おまじない', () => {
     gau.pos = { x: 120, y: 16 };
     gau.hp = 20;
     useSkill(s, unitOf(s, 'mist').uid);
-    expect(unitOf(s, 'roran').hp).toBe(5 + skillParam(s.reg, 'omajinai', 'heal', 0) + unitOf(s, 'mist').power);
+    expect(unitOf(s, 'roran').hp).toBe(5 + skillAmount(s.reg, 'omajinai', 'heal', 0, unitOf(s, 'mist').power));
     expect(unitOf(s, 'gau').hp).toBe(20);
   });
 
@@ -137,7 +137,7 @@ describe('おまじない', () => {
     roran.hp = 5;
     useSkill(s, mist.uid);
     expect(s.events).toContainEqual({
-      type: 'heal', targetPos: roran.pos, amount: skillParam(s.reg, 'omajinai', 'heal', 0) + mist.power,
+      type: 'heal', targetPos: roran.pos, amount: skillAmount(s.reg, 'omajinai', 'heal', 0, mist.power),
       sourceUid: mist.uid, sourceDefId: 'mist', sourcePos: mist.pos,
     });
   });
@@ -159,7 +159,7 @@ describe('おまじない', () => {
     for (const u of s.units) if (u.side === 'player' && u.defId !== 'mist') u.pos = { x: 300, y: 80 };
     mist.hp = 5;
     useSkill(s, mist.uid);
-    expect(unitOf(s, 'mist').hp).toBe(Math.min(mist.maxHp, 5 + skillParam(s.reg, 'omajinai', 'heal', 0) + mist.power));
+    expect(unitOf(s, 'mist').hp).toBe(Math.min(mist.maxHp, 5 + skillAmount(s.reg, 'omajinai', 'heal', 0, mist.power)));
   });
 
   it('たいきゃく中の味方は対象にならない', () => {
@@ -186,7 +186,7 @@ describe('かけぬける', () => {
     const offPath = addEnemy(s, 160, 272);
     expect(useSkill(s, gau.uid, { x: 200, y: 208 })).toBe(true);
     expect(unitOf(s, 'gau').pos).toEqual({ x: 200, y: 208 });
-    expect(onPath.hp).toBe(onPath.maxHp - (skillParam(s.reg, 'kakenukeru', 'damage', 0) + gau.power));
+    expect(onPath.hp).toBe(onPath.maxHp - (skillAmount(s.reg, 'kakenukeru', 'damage', 0, gau.power)));
     expect(offPath.hp).toBe(offPath.maxHp);
     expect(s.events).toContainEqual({
       type: 'skill', uid: gau.uid, defId: 'gau', skillId: 'kakenukeru',
@@ -330,7 +330,7 @@ describe('火の雨', () => {
     const b = addEnemy(s, 230, 208);
     const far = addEnemy(s, 260, 208);
     expect(useSkill(s, caster.uid, { x: 200, y: 208 })).toBe(true);
-    const rain = skillParam(s.reg, 'hinoame', 'damage', 0) + caster.power;
+    const rain = skillAmount(s.reg, 'hinoame', 'damage', 0, caster.power);
     expect(a.hp).toBe(a.maxHp - rain);
     expect(b.hp).toBe(b.maxHp - rain);
     expect(far.hp).toBe(far.maxHp);
@@ -357,8 +357,8 @@ describe('突き', () => {
     const aside = addEnemy(s, 120, 238);
     lancer.engagedWith = near.uid;
     expect(useSkill(s, lancer.uid)).toBe(true);
-    expect(near.hp).toBe(near.maxHp - (skillParam(s.reg, 'tsuki', 'damage', 0) + lancer.power));
-    expect(far.hp).toBe(far.maxHp - (skillParam(s.reg, 'tsuki', 'damage', 0) + lancer.power));
+    expect(near.hp).toBe(near.maxHp - (skillAmount(s.reg, 'tsuki', 'damage', 0, lancer.power)));
+    expect(far.hp).toBe(far.maxHp - (skillAmount(s.reg, 'tsuki', 'damage', 0, lancer.power)));
     expect(aside.hp).toBe(aside.maxHp);
     expect(near.lastHitBy).toBe(lancer.uid);
     expect(unitOf(s, 'roran').pos).toEqual({ x: 80, y: 208 });
@@ -373,7 +373,7 @@ describe('突き', () => {
     const north = addEnemy(s, 80, 208 - 70);
     const east = addEnemy(s, 80 + 40, 208);
     expect(useSkill(s, lancer.uid)).toBe(true);
-    expect(east.hp).toBe(east.maxHp - (skillParam(s.reg, 'tsuki', 'damage', 0) + lancer.power));
+    expect(east.hp).toBe(east.maxHp - (skillAmount(s.reg, 'tsuki', 'damage', 0, lancer.power)));
     expect(north.hp).toBe(north.maxHp);
   });
 
@@ -499,7 +499,7 @@ describe('急降下', () => {
     const far = addEnemy(s, 280, 48, 30);
     expect(useSkill(s, u.uid, { x: 126, y: 48 })).toBe(true);
     expect(u.pos).toEqual({ x: 126, y: 48 });
-    expect(near.hp).toBe(30 - (skillParam(s.reg, 'kyuukouka', 'damage', 0) + u.power));
+    expect(near.hp).toBe(30 - (skillAmount(s.reg, 'kyuukouka', 'damage', 0, u.power)));
     expect(far.hp).toBe(30);
     expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'kyuukouka' }));
   });
@@ -533,7 +533,7 @@ describe('たたき割り', () => {
     const near = addEnemy(s, 100, 208, 30);
     const other = addEnemy(s, 108, 208, 30);
     expect(useSkill(s, axe.uid)).toBe(true);
-    expect(near.hp).toBe(30 - (skillParam(s.reg, 'tatakiwari', 'damage', 0) + axe.power));
+    expect(near.hp).toBe(30 - (skillAmount(s.reg, 'tatakiwari', 'damage', 0, axe.power)));
     expect(other.hp).toBe(30);
     expect(near.lastHitBy).toBe(axe.uid);
     expect(s.events).toContainEqual(expect.objectContaining({ type: 'skill', skillId: 'tatakiwari' }));
@@ -551,10 +551,23 @@ describe('たたき割り', () => {
 });
 
 describe('技の量 = 技の基本量 + 使ったユニットの攻撃力（魔力）', () => {
-  it('skillAmount は skills.json の基本量に power を足す', () => {
+  it('技の量は 基本量 + round(攻撃力 × hpScale)', () => {
     const reg = testRegistry();
-    expect(skillAmount(reg, 'tatakiwari', 'damage', 0, 10)).toBe(skillParam(reg, 'tatakiwari', 'damage', 0) + 10);
+    const sc = reg.growth.hpScale;
+    expect(skillAmount(reg, 'tatakiwari', 'damage', 0, 10)).toBe(skillParam(reg, 'tatakiwari', 'damage', 0) + Math.round(10 * sc));
+    expect(skillAmount(reg, 'omajinai', 'heal', 0, 5)).toBe(skillParam(reg, 'omajinai', 'heal', 0) + Math.round(5 * sc));
     expect(skillAmount(reg, 'omajinai', 'heal', 0, 0)).toBe(skillParam(reg, 'omajinai', 'heal', 0));
+  });
+
+  it('おまじないの最大 HP に対する割合は倍率 1 のときと同じ（Lv1 のミストが Lv1 のロランに当てる）', () => {
+    const reg = testRegistry();
+    const one = { ...reg, growth: { ...reg.growth, hpScale: 1 } };
+    const mist = reg.units.get('mist')!;
+    const roran = reg.units.get('roran')!;
+    const ratio = (r: typeof reg, base: number) =>
+      (base + Math.round(statsForLevel(mist, 1, r.growth.hpScale).power * r.growth.hpScale)) / statsForLevel(roran, 1, r.growth.hpScale).maxHp;
+    // 倍率 1 の基本量は hp-scale.test.ts の BASE_AT_HP_SCALE_1 の omajinai
+    expect(ratio(reg, skillParam(reg, 'omajinai', 'heal', 0))).toBeCloseTo(ratio(one, 7), 1);
   });
 
   it('おまじないの回復量は heal + 使った人の攻撃力（魔力）', () => {
@@ -567,7 +580,7 @@ describe('技の量 = 技の基本量 + 使ったユニットの攻撃力（魔�
     roran.hp = 1;
     roran.maxHp = 100000; // 回復量が最大 HP で頭打ちにならない大きさ
     useSkill(s, mist.uid);
-    expect(roran.hp).toBe(1 + skillParam(s.reg, 'omajinai', 'heal', 0) + 7);
+    expect(roran.hp).toBe(1 + skillAmount(s.reg, 'omajinai', 'heal', 0, 7));
   });
 
   it('たたき割りのダメージは damage + 攻撃力（守備を引かない）', () => {
@@ -579,7 +592,7 @@ describe('技の量 = 技の基本量 + 使ったユニットの攻撃力（魔�
     const foe = addEnemy(s, 100, 208, 100);
     foe.guard = 50;
     expect(useSkill(s, axe.uid)).toBe(true);
-    expect(foe.hp).toBe(100 - (skillParam(s.reg, 'tatakiwari', 'damage', 0) + 10));
+    expect(foe.hp).toBe(100 - skillAmount(s.reg, 'tatakiwari', 'damage', 0, 10));
   });
 
   it('はげます・村の加算（cheerPower・stagePower）は技の量に含めない', () => {
@@ -593,7 +606,7 @@ describe('技の量 = 技の基本量 + 使ったユニットの攻撃力（魔�
     axe.pos = { x: 80, y: 208 };
     const foe = addEnemy(s, 100, 208, 100);
     useSkill(s, axe.uid);
-    expect(foe.hp).toBe(100 - (skillParam(s.reg, 'tatakiwari', 'damage', 0) + 10));
+    expect(foe.hp).toBe(100 - skillAmount(s.reg, 'tatakiwari', 'damage', 0, 10));
   });
 });
 

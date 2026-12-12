@@ -67,7 +67,7 @@ describe('仲間のカード: 技の一言', () => {
     const save = newSave(reg);
     save.units.mist = { level: 10, xp: 0 };
     const c = allyCardFromSave(reg, save, 'mist');
-    const heal = reg.skills.get('omajinai')!.params.heal! + c.stats.power;
+    const heal = reg.skills.get('omajinai')!.params.heal! + Math.round(c.stats.power * reg.growth.hpScale);
     expect(c.skill!.summary).toContain(`HPを ${heal} 回復`);
   });
 });
