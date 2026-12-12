@@ -445,7 +445,7 @@ describe('出撃メンバーと開始位置', () => {
 describe('出撃の一覧を渡した戦いの状態', () => {
   const reg = testRegistry();
   const stage8 = reg.stages.find((s) => s.id === 'stage8')!;
-  const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13'];
+  const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16'];
   const party = () => ({ units: {}, members: M9, claimed: [] as string[] });
   const players = (s: BattleState) => s.units.filter((u) => u.side === 'player');
   const playerDefIds = (s: BattleState) => players(s).map((u) => u.defId);
@@ -462,8 +462,8 @@ describe('出撃の一覧を渡した戦いの状態', () => {
 
   it('出撃の一覧を渡すと、その仲間だけが候補の並びで場に出る', () => {
     const s = createBattleState(reg, stage8, party(), 1,
-      ['ally13', 'roran', 'ally12', 'ines', 'ally06', 'ally11', 'ally10', 'mist']);
-    expect(playerDefIds(s)).toEqual(['roran', 'ines', 'mist', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13']);
+      ['ally16', 'roran', 'ally12', 'ines', 'ally06', 'ally11', 'ally10', 'mist']);
+    expect(playerDefIds(s)).toEqual(['roran', 'ines', 'mist', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16']);
   });
   it('一覧の 9 人目以降・候補にいない ID は場に出ない', () => {
     const s = createBattleState(reg, stage8, party(), 1,
@@ -481,7 +481,7 @@ describe('出撃の一覧を渡した戦いの状態', () => {
     expect(s.benchedRecruits).toEqual([{ defId: 'ally14', level: stage8.joins[0]!.level }]);
   });
   it('membersBefore に加入済みの仲間が入る', () => {
-    expect(createBattleState(reg, stage8, party(), 1).membersBefore.has('ally13')).toBe(true);
+    expect(createBattleState(reg, stage8, party(), 1).membersBefore.has('ally11')).toBe(true);
   });
   it('残した仲間は置いた場所のまま、入れた仲間は空いた開始位置に重ならずに出る', () => {
     const first = createBattleState(reg, stage8, party(), 1);
@@ -510,5 +510,29 @@ describe('freeStartSpot', () => {
   });
   it('何も置かれていなければ、最初の開始位置を返す', () => {
     expect(freeStartSpot(stage8, grid, [])).toEqual(stage8.placement.starts[0]);
+  });
+});
+
+describe('回復専門の仲間 ally16 とオルトの入れ替え', () => {
+  const reg = testRegistry();
+
+  it('ステージ 2 を始めると ally05 と ally16 が加わり、ally16 は heal・手当て・xpRate < 1', () => {
+    const stage = reg.stages.find((s) => s.id === 'stage2')!;
+    const s = createBattleState(reg, stage, { units: {}, members: [], claimed: [] }, 1);
+    expect(s.joined).toEqual(['ally05', 'ally16']);
+    const healer = s.units.find((u) => u.side === 'player' && u.defId === 'ally16')!;
+    expect(healer.attack).toBe('heal');
+    expect(healer.skillId).toBe('teate');
+    const rate = reg.units.get('ally16')!.xpRate!;
+    expect(rate).toBeGreaterThan(0);
+    expect(rate).toBeLessThan(1);
+    const levelOf = (id: string) => stage.joins.find((j) => j.unitId === id)!.level;
+    expect(healer.level).toBe(levelOf('ally16'));
+    expect(levelOf('ally16')).toBe(levelOf('ally05'));
+  });
+
+  it('オルト（ally13）は仲間にいない。ステージ 7 の加入は ally11 だけ', () => {
+    expect(reg.units.has('ally13')).toBe(false);
+    expect(reg.stages.find((s) => s.id === 'stage7')!.joins.map((j) => j.unitId)).toEqual(['ally11']);
   });
 });

@@ -5,7 +5,7 @@ import { testRegistry } from './testing';
 const reg = testRegistry();
 const stage = (id: string) => reg.stages.find((s) => s.id === id)!;
 // s9 の時点で加わっている 8 人（並びは加わった順の例）
-const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13'];
+const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16'];
 
 describe('出撃の決め方', () => {
   it('外せない仲間は負けの条件の unitLost の仲間', () => {
@@ -21,13 +21,13 @@ describe('出撃の決め方', () => {
       ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally14']);
   });
   it('前回の出撃を引き継ぎ、外せない仲間と開始時の加入を先に入れ、あふれた分は前回の後ろから外れる', () => {
-    const prev = ['roran', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13', 'ines', 'mist'];
+    const prev = ['roran', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16', 'ines', 'mist'];
     expect(initialSortie(reg, stage('stage8'), M9, prev)).toEqual(
-      ['roran', 'ines', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13', 'ally14']);
+      ['roran', 'ines', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16', 'ally14']);
   });
   it('前回の出撃のうち候補にいない ID・重複は飛ばし、足りない分を自動の順で埋める', () => {
-    expect(initialSortie(reg, stage('stage8'), M9, ['ghost', 'ally13', 'ally13', 'ally08'])).toEqual(
-      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally13', 'ally14']);
+    expect(initialSortie(reg, stage('stage8'), M9, ['ghost', 'ally16', 'ally16', 'ally08'])).toEqual(
+      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally16', 'ally14']);
   });
   it('入れる・外す・外せない・8 人', () => {
     const s = stage('stage8');

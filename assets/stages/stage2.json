@@ -69,6 +69,7 @@
     { "speaker": "ines", "text": "見張りはもういない。\n先を急ぎましょう。" }
   ],
   "joins": [
-    {"unitId": "ally05", "level": 2, "talk": [{"speaker": "ally05", "text": "砦の 見張りに 追い出されて 困っていたんだ。\n俺も 連れて いってくれ！"}, {"speaker": "roran", "text": "心強いよ。よろしく、{ally05}！"}, {"text": "{ally05}が 仲間に 加わった！"}]}
+    {"unitId": "ally05", "level": 2, "talk": [{"speaker": "ally05", "text": "砦の 見張りに 追い出されて 困っていたんだ。\n俺も 連れて いってくれ！"}, {"speaker": "roran", "text": "心強いよ。よろしく、{ally05}！"}, {"text": "{ally05}が 仲間に 加わった！"}]},
+    {"unitId": "ally16", "level": 2, "talk": [{"speaker": "ally16", "text": "けがを している 人は いない？\nわたしが 手当てを するよ。"}, {"speaker": "roran", "text": "助かるよ。よろしく、{ally16}！"}, {"text": "{ally16}が 仲間に 加わった！"}]}
   ]
 }

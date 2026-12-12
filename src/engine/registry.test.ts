@@ -485,7 +485,7 @@ describe('実アセットの仲間', () => {
   // 加わったときのレベルの数字は、成長の調整のたびに変わる（勝率の帯に合わせる）ので、ここでは固定しない
   it.each([
     ['stage4', 'ally09'], ['stage5', 'ally12'], ['stage6', 'ally10'], ['stage7', 'ally11'],
-    ['stage7', 'ally13'], ['stage8', 'ally14'], ['stage9', 'ally15'],
+    ['stage2', 'ally16'], ['stage8', 'ally14'], ['stage9', 'ally15'],
   ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行）', (stageId, unitId) => {
     const stage = reg.stages.find((x) => x.id === stageId)!;
     const j = stage.joins.find((x) => x.unitId === unitId);
@@ -493,9 +493,8 @@ describe('実アセットの仲間', () => {
     expect(j!.talk.length).toBe(3);
   });
 
-  it('ally09・ally13 は守備を無視し、ally11 は飛ぶ', () => {
+  it('ally09 は守備を無視し、ally11 は飛ぶ', () => {
     expect(reg.units.get('ally09')!.ignoresGuard).toBe(true);
-    expect(reg.units.get('ally13')!.ignoresGuard).toBe(true);
     expect(reg.units.get('ally11')!.flying).toBe(true);
     expect(reg.units.get('ally10')!.resist).toBe(10);
     expect(reg.units.get('ally10')!.skillId).toBe('kekkai');

@@ -37,10 +37,10 @@ describe('runBattle', () => {
     expect(joined.some((j) => j.includes('ally07'))).toBe(true);
   });
 
-  it('ステージ2は開始時に ally05 が加わり5人で出る', () => {
+  it('ステージ2は開始時に ally05・ally16 が加わり6人で出る', () => {
     const out = runBattle(fast, stage('stage2'), { ...newSave(reg), members: [] }, 1);
-    expect(out.state.joined).toContain('ally05');
-    expect(out.deployed).toBe(5);
+    expect(out.state.joined).toEqual(['ally05', 'ally16']);
+    expect(out.deployed).toBe(6);
   });
 
   it('敵が残っている間は、全員の move の目的地が敵の位置のどれかになる', () => {
