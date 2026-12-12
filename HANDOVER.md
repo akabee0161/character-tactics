@@ -9,8 +9,8 @@
 4. 必要経験値と想定レベル
 段階: 実装計画
 次にやること:
-- 工程 3（回復専門の仲間）の実装計画を書く（設計書 `docs/superpowers/specs/2026-12-12-balance-overhaul-design.md`）
-- 工程 2 の結果は `docs/superpowers/specs/2026-12-12-hp-scale-results.md`。倍率 85.5 で stage1・2・4 が帯の下に外れた（工程 4 の範囲）。技の量は「基本量 + 攻撃力」で攻撃力に倍率を掛けていないため、技の効き目は下がったままにした（おまじないの量は工程 3 で合わせて決める）
+- 工程 3（回復専門の仲間）を実装する（計画 `docs/superpowers/plans/2026-12-12-healer-ally.md`、ブランチ `feat/healer-ally`。別のセッションがネイティブで）。計画の末尾の「依頼者に確かめること」2 点の答えを先に計画へ反映する
+- 工程 2 の結果は `docs/superpowers/specs/2026-12-12-hp-scale-results.md`。倍率 85.5 で stage1・2・4 が帯の下に外れた（工程 4 の範囲）
 - 工程 1 の PR のマージ後に、Actions の `balance`（Run workflow）を 1 度動かし、表と job summary が出ることを確かめる（保留した直し: job summary の npm 見出し 2 行、`stages` 入力の空白と重複）
 
 前の作業「全員分のユニットのドット絵を作る」は工程 1〜5 すべて完了（下の経緯メモ）。
