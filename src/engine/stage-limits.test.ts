@@ -27,6 +27,17 @@ describe('ステージの敵の総数', () => {
   });
 });
 
+describe('想定レベル（expectedLevel）', () => {
+  it('遊ぶ順に下がらない', () => {
+    const reg = testRegistry();
+    for (let i = 1; i < reg.stages.length; i++) {
+      const prev = reg.stages[i - 1]!;
+      const cur = reg.stages[i]!;
+      expect(cur.expectedLevel, `${cur.id} は ${prev.id} より後なので想定レベルが下がらない`).toBeGreaterThanOrEqual(prev.expectedLevel);
+    }
+  });
+});
+
 describe('敵のレベル（enemyLevel）', () => {
   it('遊ぶ順に下がらない（進むほど敵は強くなる。カードで見えるレベルが逆戻りしない）', () => {
     const reg = testRegistry();
