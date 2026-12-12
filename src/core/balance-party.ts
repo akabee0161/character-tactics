@@ -12,8 +12,8 @@ import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
 
 /**
- * そのステージの出撃をシードで選ぶ。外せない仲間（lockedIds）と、そのステージの説得役
- * （候補にいるときだけ。いなければ強制しない）を必ず入れ、残りの候補を Fisher–Yates で並べ替えて
+ * そのステージの出撃をシードで選ぶ。外せない仲間（lockedIds）・そのステージの説得役・victory.by で指定された仲間を
+ * （候補にいるときだけ。いなければ強制しない）必ず入れ（その数が MAX_PARTY を超えるならエラー）、残りの候補を Fisher–Yates で並べ替えて
  * MAX_PARTY 人まで足す。候補が MAX_PARTY 人以下なら全員。返す並びは sortieCandidates の並び
  */
 export function randomSortie(reg: Registry, stage: StageDef, members: readonly string[], seed: number): string[] {
@@ -21,9 +21,10 @@ export function randomSortie(reg: Registry, stage: StageDef, members: readonly s
   if (candidates.length <= MAX_PARTY) return candidates;
 
   const must = [...lockedIds(stage), ...stage.persuasions.map((p) => p.persuader)];
-  const picked: string[] = [];
-  for (const id of must) {
-    if (candidates.includes(id) && !picked.includes(id) && picked.length < MAX_PARTY) picked.push(id);
+  if (stage.victory.by !== 'any') must.push(stage.victory.by);
+  const picked = [...new Set(must)].filter((id) => candidates.includes(id));
+  if (picked.length > MAX_PARTY) {
+    throw new Error(`必ず出す仲間が ${picked.length} 人で、出撃の上限 ${MAX_PARTY} 人を超えています: ${stage.id}（${picked.join(', ')}）`);
   }
 
   const rest = candidates.filter((id) => !picked.includes(id));

@@ -105,8 +105,8 @@ describe('botCommands の動き', () => {
     expect(moves(botCommands(battleOf(s), 0))).toEqual([]);
     const out = runBattle(reg, s, newSave(reg), 1);
     expect(out.result).toBe('timeout');
-    expect(out.seconds).toBeGreaterThanOrEqual(BATTLE_TIME_LIMIT);
-    expect(out.seconds).toBeLessThanOrEqual(BATTLE_TIME_LIMIT + BATTLE_DT);
+    // 1/60 の足し算の誤差で 54001 tick 目に入らない（ちょうど 54000 tick で打ち切る）
+    expect(Math.round(out.seconds / BATTLE_DT)).toBe(Math.round(BATTLE_TIME_LIMIT / BATTLE_DT));
   }, 60_000);
 
   it('敵が 0 体で湧き残りも無ければ、全員がゴールへ move する', () => {

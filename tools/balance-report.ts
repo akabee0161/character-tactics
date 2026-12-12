@@ -37,7 +37,8 @@ if (!r.ok) {
   console.error('assets の よみこみに しっぱい:\n' + r.errors.map((e) => `  ${e.file} ${e.path}: ${e.reason}`).join('\n'));
   process.exit(2);
 }
-const unknown = [...new Set(merged.value.stageTrials.map((t) => t.stageId))].filter((id) => !r.value.stages.some((s) => s.id === id));
+const usedIds = [...merged.value.stageTrials.map((t) => t.stageId), ...merged.value.throughRuns.flat().map((x) => x.stageId)];
+const unknown = [...new Set(usedIds)].filter((id) => !r.value.stages.some((s) => s.id === id));
 if (unknown.length > 0) {
   console.error(`知らないステージ ID が結果にあります: ${unknown.join(', ')}`);
   process.exit(2);

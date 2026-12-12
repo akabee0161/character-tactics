@@ -24,6 +24,12 @@ export const SECONDS_BAND: [number, number] = [180, 300];
 /** 時間切れの割合（％） */
 export const TIMEOUT_BAND: [number, number] = [0, 5];
 
+/**
+ * シードの上限。通しの遊び直しは seed * 1000 + k を戦いのシードにし、makeRng は 32 ビットに丸めるため、
+ * 上限を超えると別のシードが同じ抽選になる（1,000,000 * 1000 + 9 < 2^32）
+ */
+export const MAX_SEED = 1_000_000;
+
 /** 想定レベルから、これだけ下げたレベルでも測る */
 export const BELOW_GAP = 2;
 
@@ -74,6 +80,8 @@ export type StageStat = {
   timeoutRate: number;
   /** 想定レベルで勝った回の、生き残りの平均 */
   avgSurvivors: number;
+  /** 勝った回の、倒れた仲間（出撃 − 生き残り）の平均 */
+  avgFallen: number;
   avgDeployed: number;
 };
 
@@ -100,6 +108,7 @@ export function summarizeStage(stage: StageDef, trials: StageTrial[]): StageStat
     medianSeconds: median(won.map((t) => t.seconds)),
     timeoutRate: percent(trials.filter((t) => t.result === 'timeout').length, trials.length),
     avgSurvivors: mean(won.map((t) => t.survivors)),
+    avgFallen: mean(won.map((t) => t.deployed - t.survivors)),
     avgDeployed: mean(trials.map((t) => t.deployed)),
   };
 }
@@ -116,18 +125,21 @@ export function stageVerdict(s: StageStat): string[] {
   return out;
 }
 
+/** 表の 1 マスに入れる文字列（| と改行で表が崩れないようにする） */
+const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+
 export function formatStageTable(stats: StageStat[]): string {
   const lines = [
-    '| ステージ | 名前 | 想定Lv | 回数 | 勝率(%) | 想定−2(%) | クリア(秒) | 時間切れ(%) | 出撃(平均) | 生き残り(平均) | 判定 |',
-    '|---|---|---|---|---|---|---|---|---|---|---|',
+    '| ステージ | 名前 | 想定Lv | 回数 | 勝率(%) | 想定−2(%) | クリア(秒) | 時間切れ(%) | 出撃(平均) | 生き残り(平均) | 倒れた(平均) | 判定 |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|',
   ];
   for (const s of stats) {
     const verdict = stageVerdict(s);
     lines.push(
-      `| ${s.stageId} | ${s.name} | ${s.expectedLevel} | ${s.trials} | ${s.winRate.toFixed(1)}`
+      `| ${s.stageId} | ${cell(s.name)} | ${s.expectedLevel} | ${s.trials} | ${s.winRate.toFixed(1)}`
       + ` | ${s.belowRate === null ? '-' : s.belowRate.toFixed(1)}`
       + ` | ${s.medianSeconds > 0 ? s.medianSeconds.toFixed(1) : '-'} | ${s.timeoutRate.toFixed(1)}`
-      + ` | ${s.avgDeployed.toFixed(1)} | ${s.avgSurvivors.toFixed(1)}`
+      + ` | ${s.avgDeployed.toFixed(1)} | ${s.avgSurvivors.toFixed(1)} | ${s.avgFallen.toFixed(1)}`
       + ` | ${verdict.length === 0 ? '' : `帯の外(${verdict.join('・')})`} |`,
     );
   }
@@ -161,6 +173,9 @@ const averageLevel = (reg: Registry, save: SaveData): number => {
  * k 回目（0 始まり）の編成と戦いのシードは seed * 1000 + k
  */
 export function countReplays(reg: Registry, prev: StageDef, save: SaveData, target: number, seed: number): number {
+  if (!Number.isInteger(seed) || seed < 1 || seed > MAX_SEED) {
+    throw new Error(`シードは 1〜${MAX_SEED} の整数にしてください: ${seed}`);
+  }
   let cur = save;
   if (averageLevel(reg, cur) >= target) return 0;
   for (let k = 0; k < REPLAY_CAP; k++) {
@@ -217,6 +232,14 @@ export type ThroughStat = {
   over10: number;
 };
 
+/** 遊び直しの中央値。中央の値に「10 超」（REPLAY_CAP + 1）が絡むときは 11 と平均せず「10 超」にする */
+function medianReplays(xs: number[]): number {
+  const a = [...xs].sort((x, y) => x - y);
+  const m = a.length >> 1;
+  const mid = a.length % 2 === 1 ? [a[m]!] : [a[m - 1]!, a[m]!];
+  return mid.some((n) => n > REPLAY_CAP) ? REPLAY_CAP + 1 : median(xs);
+}
+
 /** runs は通し（シード）ごとの結果 */
 export function summarizeThrough(reg: Registry, runs: ThroughRun[][]): ThroughStat[] {
   return reg.stages.map((stage) => {
@@ -227,7 +250,7 @@ export function summarizeThrough(reg: Registry, runs: ThroughRun[][]): ThroughSt
       reached: reached.length,
       expectedLevel: stage.expectedLevel,
       avgLevelOnArrival: mean(reached.map((x) => x.avgLevelOnArrival)),
-      medianReplays: replays.length === 0 ? null : median(replays),
+      medianReplays: replays.length === 0 ? null : medianReplays(replays),
       over10: replays.filter((n) => n > REPLAY_CAP).length,
     };
   });
@@ -281,6 +304,7 @@ export function mergeResults(
   if (files.length === 0) return { ok: false, error: '集計する JSON がありません' };
   const stageTrials: StageTrial[] = [];
   const throughRuns: ThroughRun[][] = [];
+  const seen = new Set<string>();
   for (const f of files) {
     let raw: unknown;
     try {
@@ -304,8 +328,13 @@ export function mergeResults(
         if (p) return { ok: false, error: `${f.name}: ${p}` };
       }
     }
-    stageTrials.push(...(raw.stageTrials as StageTrial[]));
-    throughRuns.push(...(raw.throughRuns as ThroughRun[][]));
+    for (const t of raw.stageTrials as StageTrial[]) {
+      const key = `${t.stageId}:${t.seed}`;
+      if (seen.has(key)) return { ok: false, error: `${f.name}: 同じステージ・シードの結果が重なっています（${t.stageId}, シード ${t.seed}）` };
+      seen.add(key);
+      stageTrials.push(t);
+    }
+    for (const run of raw.throughRuns as ThroughRun[][]) throughRuns.push(run);
   }
   return { ok: true, value: { stageTrials, throughRuns } };
 }

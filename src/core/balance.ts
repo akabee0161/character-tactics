@@ -290,12 +290,13 @@ function outcomeOf(state: BattleState, result: BattleOutcome['result']): BattleO
 /** 勝敗が付く（または時間切れ）まで、毎 tick commands の返すコマンドで進める */
 function runLoop(state: BattleState, commands: (tick: number) => SimCommand[]): BattleOutcome {
   let tick = 0;
+  const maxTicks = Math.round(BATTLE_TIME_LIMIT / BATTLE_DT);
   let result: BattleOutcome['result'] = 'timeout';
   for (;;) {
     if (state.pendingRecruit !== null) completeRecruit(state);
     if (state.phase === 'victory') { result = 'victory'; break; }
     if (state.phase === 'defeat') { result = 'defeat'; break; }
-    if (state.time >= BATTLE_TIME_LIMIT) break;
+    if (tick >= maxTicks) break; // 時間でなく tick 数で数える（1/60 の足し算の誤差で 1 tick 多く回さない）
     step(state, commands(tick), BATTLE_DT);
     tick++;
   }

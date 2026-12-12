@@ -120,6 +120,17 @@ describe('buildRegistry', () => {
     if (!r.ok) expect(r.errors[0]?.path).toBe('roster[1]');
   });
 
+  it('expectedLevel が growth の maxLevel を超えたら弾く', () => {
+    const r = buildRegistry(files({
+      'assets/stages/stage1.json': { ...STAGE, expectedLevel: GROWTH.maxLevel + 1 },
+    }), KNOWN_SKILLS);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'expectedLevel')).toBe(true);
+    expect(buildRegistry(files({
+      'assets/stages/stage1.json': { ...STAGE, expectedLevel: GROWTH.maxLevel },
+    }), KNOWN_SKILLS).ok).toBe(true);
+  });
+
   it('存在しない defId を敵の配置に書いたら弾く', () => {
     const r = buildRegistry(files({
       'assets/stages/stage1.json': {

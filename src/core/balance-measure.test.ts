@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BELOW_BAND, REPLAY_CAP, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
-  countReplays, formatStageTable, formatThroughTable, mergeResults, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, trialStage,
+  MAX_SEED, countReplays, formatStageTable, formatThroughTable, mergeResults, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, trialStage,
 } from './balance-measure';
 import type { StageStat, StageTrial, ThroughRun } from './balance-measure';
 import { expectedSave } from './balance-party';
@@ -16,7 +16,7 @@ const trial = (over: Partial<StageTrial>): StageTrial => ({
 
 const OK: StageStat = {
   stageId: 'stage2', name: 'テスト', expectedLevel: 3, trials: 10, winRate: 90, belowRate: 50,
-  medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgDeployed: 8,
+  medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgFallen: 3, avgDeployed: 8,
 };
 
 describe('summarizeStage', () => {
@@ -29,7 +29,7 @@ describe('summarizeStage', () => {
     ]);
     expect(s).toMatchObject({
       stageId: 'stage2', expectedLevel: stage('stage2').expectedLevel, trials: 4, winRate: 50, belowRate: 25,
-      medianSeconds: 225, timeoutRate: 25, avgSurvivors: 5, avgDeployed: 8,
+      medianSeconds: 225, timeoutRate: 25, avgSurvivors: 5, avgFallen: 3, avgDeployed: 8,
     });
   });
 
@@ -43,6 +43,20 @@ describe('summarizeStage', () => {
     expect(s.winRate).toBe(0);
     expect(s.medianSeconds).toBe(0);
     expect(s.avgSurvivors).toBe(0);
+  });
+});
+
+describe('formatStageTable', () => {
+  it('倒れた仲間（勝った回の出撃−生き残り）の平均の列が出る', () => {
+    const text = formatStageTable([OK]);
+    expect(text.split('\n')[0]).toContain('倒れた(平均)');
+    expect(text.split('\n')[2]).toContain('| 3.0 |');
+  });
+
+  it('ステージ名の | と改行で表が崩れない', () => {
+    const row = formatStageTable([{ ...OK, name: 'a|b\nc' }]).split('\n');
+    expect(row.length).toBe(3);
+    expect(row[2]).toContain('a\\|b c');
   });
 });
 
@@ -118,6 +132,10 @@ describe('countReplays', () => {
     expect(countReplays(reg, stage('stage1'), save(), 1, 1)).toBe(0);
   });
 
+  it('seed が MAX_SEED を超えるとエラー', () => {
+    expect(() => countReplays(reg, stage('stage1'), save(), 3, MAX_SEED + 1)).toThrow(/シード/);
+  });
+
   it('届かないまま 10 回なら 11', () => {
     expect(countReplays(reg, stage('stage1'), save(), reg.growth.maxLevel, 1)).toBe(REPLAY_CAP + 1);
   });
@@ -164,6 +182,16 @@ describe('summarizeThrough', () => {
     expect(stats[2]).toMatchObject({ reached: 0, medianReplays: null, avgLevelOnArrival: 0 });
   });
 
+  it('中央値に「10 超」が絡むときは、11 と平均せず 10 超にする', () => {
+    const runs: ThroughRun[][] = [
+      [run('stage1', null, 1), run('stage2', 0, 1)],
+      [run('stage1', null, 1), run('stage2', REPLAY_CAP + 1, 1)],
+    ];
+    const st = summarizeThrough(reg, runs)[1]!;
+    expect(st.medianReplays).toBe(REPLAY_CAP + 1);
+    expect(formatThroughTable([st])).toContain('10超');
+  });
+
   it('formatThroughTable: 表に列が出て、判定の列は無い', () => {
     const text = formatThroughTable(summarizeThrough(reg, [[run('stage1', null, 1), run('stage2', REPLAY_CAP + 1, 1)]]));
     for (const h of ['想定Lv', '到達', '着いたときの平均Lv', '遊び直し(中央値)', '10超(回)']) expect(text.split('\n')[0]).toContain(h);
@@ -200,6 +228,16 @@ describe('mergeResults', () => {
       expect(r.ok, b.name).toBe(false);
       if (!r.ok) expect(r.error).toContain(b.name);
     }
+  });
+
+  it('同じ（ステージ, シード）が重なるとエラー（ファイル名入り。同じ束を 2 回渡した事故を止める）', () => {
+    const r = mergeResults([file('a.json', [t(1)]), file('b.json', [t(2), t(1)])]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error).toContain('b.json');
+      expect(r.error).toContain('stage2');
+    }
+    expect(mergeResults([file('a.json', [t(1)]), file('b.json', [trial({ stageId: 'stage3', seed: 1 })])]).ok).toBe(true);
   });
 
   it('ファイルが 1 つも無ければエラー', () => {

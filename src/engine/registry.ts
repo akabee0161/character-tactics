@@ -209,6 +209,12 @@ export function buildRegistry(
         errors.push({ file, path: `legend.${key}.tile`, reason: `assets/images/ に ない ファイル: ${entry.tile}` });
       }
     }
+    if (sawGrowth && stage.expectedLevel > reg.growth.maxLevel) {
+      errors.push({
+        file, path: 'expectedLevel',
+        reason: `expectedLevel が growth.json の maxLevel（${reg.growth.maxLevel}）を こえている: ${stage.expectedLevel}`,
+      });
+    }
     stage.roster.forEach((defId, i) => {
       if (!reg.units.has(defId)) {
         errors.push({ file, path: `roster[${i}]`, reason: `units に ない id: ${defId}` });
