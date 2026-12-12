@@ -19,7 +19,7 @@ Task 9: complete (commits f665916..00eed88, tests: git diff --stat HEAD~1 →  1
 Task 10: complete (commits 00eed88..c956db6, tests: npm test →    Duration  32.53s (transform 2.30s, setup 0ms, collect 9.99s, tests 6.69s, environment 16ms, prepare 4.87s))
 Final: review (opus): no Critical/Important. Verdict ship.
 Final: minor (deferred): balance.yml の report が npm run の見出し 2 行を job summary に入れる（npm run -s にする）
-Final: minor (deferred): trialStage が expectedSave と randomSortie に同じ seed を渡し、選ばれた仲間のレベルが平均 +0.17 ほど高く偏る（直すと測った数字が変わるので工程 2 の前なら入れやすい）
+Final: Ruling: レビューの Minor「trialStage が expectedSave と randomSortie に同じ seed を渡し偏る」は直さない — 3000 シードで選ばれた仲間と選ばれなかった仲間のレベル差は 0.01〜0.02（ノイズ）で、レビューの +0.17 は開始時加入者（セーブ上のレベルが別）を含めた計測の見かけだった — 直すと測った数字が変わるだけ
 Final: minor (deferred): balance.yml の stages 入力は空白・重複を整えない（"stage3, stage7" や重複でジョブが落ちる）
 Final: minor (deferred): mergeResults は同じ stageId+seed の重複に気付かない（古い JSON が残っていると二重に数える。Actions 内では起きない）
 Final: minor (deferred): fields.ts の冒頭コメントの「保持する枚数は固定」が、computeFlowField の共有キャッシュと食い違う（動きは問題なし）
