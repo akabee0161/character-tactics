@@ -23,33 +23,35 @@ export const BELOW_BAND: [number, number] = [35, 65];
 export const SECONDS_BAND: [number, number] = [90, 300];
 
 /**
- * ステージごとの難しさの目安（2026-12-13 工程 3）: 想定−2 の勝率（％）。後半ほどレベル不足に厳しい。帯は ±10 ポイント。
- * ステージ 1 は対象外（TUTORIAL_STAGE_IDS）。倒れた人数は、ボットが退かないので難しさと並ばず（測ると 0.7〜3.1 人で、
- * 想定−2 の勝率と逆に動くステージもあった）、ステージごとの目安は置かず FALLEN_BAND の 1 つにした（工程 3 の結果の文書）。
- * stage10 は勝率 80% 以上を保つと想定−2 が 60% 前後より下がらなかった（ガルム戦）ので、目安を 62 にした
+ * ステージごとの難しさの目安（2026-12-13 工程 3）。fallen = 倒れた（勝った回の平均、人）、below = 想定−2 の勝率（％）。
+ * 後半ほど倒れやすく、レベル不足に厳しい。帯は fallen ±0.5 人・below ±10 ポイント。ステージ 1 は対象外（TUTORIAL_STAGE_IDS）
  */
-export const STAGE_TARGETS: Readonly<Record<string, { below: number }>> = {
-  stage2: { below: 70 },
-  stage3: { below: 67 },
-  stage4: { below: 64 },
-  stage5: { below: 61 },
-  stage6: { below: 58 },
-  stage7: { below: 54 },
-  stage8: { below: 51 },
-  stage9: { below: 48 },
-  stage10: { below: 62 },
+export const STAGE_TARGETS: Readonly<Record<string, { fallen: number; below: number }>> = {
+  stage2: { fallen: 0.8, below: 70 },
+  stage3: { fallen: 0.95, below: 67 },
+  stage4: { fallen: 1.1, below: 64 },
+  stage5: { fallen: 1.25, below: 61 },
+  stage6: { fallen: 1.4, below: 58 },
+  stage7: { fallen: 1.55, below: 54 },
+  stage8: { fallen: 1.7, below: 51 },
+  stage9: { fallen: 1.85, below: 48 },
+  stage10: { fallen: 2.0, below: 45 },
 };
 /** 勝率と時間切れだけ見るステージ（倒れた・ピンチ・敵なしなどの帯は見ない） */
 export const TUTORIAL_STAGE_IDS: readonly string[] = ['stage1'];
 
+export function fallenBandOf(stageId: string): [number, number] {
+  const t = STAGE_TARGETS[stageId];
+  return t === undefined ? FALLEN_BAND : [Math.max(0, t.fallen - 0.5), t.fallen + 0.5];
+}
 export function belowBandOf(stageId: string): [number, number] {
   const t = STAGE_TARGETS[stageId];
   return t === undefined ? BELOW_BAND : [t.below - 10, t.below + 10];
 }
 /** 時間切れの割合（％） */
 export const TIMEOUT_BAND: [number, number] = [0, 5];
-/** 倒れた仲間（勝った回の平均、人）。子供向けは人が遊んで 1 人前後が目標（2026-12-13 依頼者）。ボットは退かず人より倒れるので、ボットの帯は緩める（依頼者了承。工程 2 は 2 人以下。工程 3 で、ステージ 4・6・9 が 2.3〜3.1 人になるので 3.5 人以下にした）。下限は置かない */
-export const FALLEN_BAND: [number, number] = [0, 3.5];
+/** 倒れた仲間（勝った回の平均、人）。子供向けは人が遊んで 1 人前後が目標（2026-12-13 依頼者）。ボットは退かず人より倒れるので、ボットの帯は 2 人以下に緩める（依頼者了承）。下限は置かない（ステージ 1 は倒れなくてよい）。ステージごとの目安がある所は fallenBandOf */
+export const FALLEN_BAND: [number, number] = [0, 2];
 /** ピンチになった仲間（勝った回の平均、人）。力押しで危うくならずに勝てていないかを見る下限と、厳しすぎの上限（2026-12-13 私の判断。遊んだ手応えで直す） */
 export const PINCH_BAND: [number, number] = [1.5, 4];
 /** 敵が 1 体もいない時間が戦闘に占める割合（％。勝った回の平均）。ダレの目安（2026-12-13 依頼者の感想から。全体の約 5% 以下） */
@@ -181,7 +183,7 @@ export function stageVerdict(s: StageStat): string[] {
   if (outside(s.timeoutRate, TIMEOUT_BAND)) out.push('時間切れ');
   // 倒れた・ピンチ・敵なしは勝った回の平均なので、勝った回が無いステージは見ない
   if (s.winRate > 0) {
-    if (outside(s.avgFallen, FALLEN_BAND)) out.push('倒れた');
+    if (outside(s.avgFallen, fallenBandOf(s.stageId))) out.push('倒れた');
     if (outside(s.avgPinched, PINCH_BAND)) out.push('ピンチ');
     if (outside(s.avgEmptyShare, EMPTY_SHARE_BAND)) out.push('敵なし');
     if (outside(s.avgLongestEmpty, LONGEST_EMPTY_BAND)) out.push('最長の敵なし');

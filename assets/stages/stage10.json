@@ -45,7 +45,7 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 9,
+  "enemyLevel": 10,
   "expectedLevel": 18,
   "parTimes": { "gold": 103, "silver": 117, "bronze": 142 },
   "roster": ["roran", "ines", "mist", "gau"],
@@ -66,56 +66,53 @@
     { "at": 5.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 10.5, "enemies": [
+    { "at": 10.8, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
     ] },
-    { "at": 16.0, "enemies": [
+    { "at": 16.6, "enemies": [
       { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 432, "y": 80 } }
     ] },
-    { "at": 21.5, "enemies": [
+    { "at": 22.4, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 27.0, "enemies": [
+    { "at": 28.2, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 32.5, "enemies": [
+    { "at": 34.0, "enemies": [
       { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 38.0, "enemies": [
+    { "at": 39.8, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 43.5, "enemies": [
+    { "at": 45.6, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
     ] },
-    { "at": 49.0, "enemies": [
+    { "at": 51.4, "enemies": [
       { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 432, "y": 80 } }
     ] },
-    { "at": 54.5, "enemies": [
+    { "at": 57.199999999999996, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 60.0, "enemies": [
+    { "at": 63.0, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 65.5, "enemies": [
+    { "at": 68.8, "enemies": [
       { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 71.0, "enemies": [
+    { "at": 74.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 76.5, "enemies": [
+    { "at": 80.39999999999999, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
     ] },
-    { "at": 82.0, "enemies": [
+    { "at": 86.2, "enemies": [
       { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 432, "y": 80 } }
     ] },
-    { "at": 87.5, "enemies": [
+    { "at": 92.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 93.0, "enemies": [
+    { "at": 97.8, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
-    ] },
-    { "at": 98.5, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
     ] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 24, "by": "any" },

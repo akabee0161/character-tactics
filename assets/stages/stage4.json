@@ -43,7 +43,7 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 4,
+  "enemyLevel": 5,
   "expectedLevel": 9,
   "parTimes": { "gold": 90, "silver": 102, "bronze": 125 },
   "roster": ["roran", "ines", "mist", "gau"],
@@ -52,76 +52,84 @@
     { "defId": "tatemochi",  "pos": { "x": 240, "y": 336 }, "ai": { "kind": "sentry", "sightRange": 110 } },
     { "defId": "narazumono", "pos": { "x": 144, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 90 } },
     { "defId": "narazumono-2", "pos": { "x": 336, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 90 } },
-    { "defId": "yumihei-3",    "pos": { "x": 240, "y": 144 }, "ai": { "kind": "sentry", "sightRange": 130 } },
     { "defId": "tatemochi-2",  "pos": { "x": 336, "y": 336 }, "ai": { "kind": "sentry", "sightRange": 110 } },
-    { "defId": "yumihei",    "pos": { "x": 336, "y": 144 }, "ai": { "kind": "sentry", "sightRange": 130 } },
     { "defId": "narazumono-13", "pos": { "x": 48, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 48, "y": 176 }, "leash": 2, "sightRange": 120 } },
     { "defId": "narazumono-14", "pos": { "x": 176, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 176, "y": 176 }, "leash": 2, "sightRange": 120 } },
-    { "defId": "narazumono-3", "pos": { "x": 208, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 208, "y": 176 }, "leash": 2, "sightRange": 120 } },
-    { "defId": "narazumono-4", "pos": { "x": 304, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 304, "y": 176 }, "leash": 2, "sightRange": 120 } },
     { "defId": "narazumono-5", "pos": { "x": 336, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 336, "y": 176 }, "leash": 2, "sightRange": 120 } },
     { "defId": "narazumono-6", "pos": { "x": 464, "y": 176 }, "ai": { "kind": "guard", "post": { "x": 464, "y": 176 }, "leash": 2, "sightRange": 120 } }
   ],
   "waves": [
-    { "at": 5.0, "enemies": [
+    { "at": 14.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 9.4, "enemies": [
+    { "at": 17.2, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 13.8, "enemies": [
+    { "at": 20.4, "enemies": [
       { "defId": "yumihei", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 18.200000000000003, "enemies": [
+    { "at": 23.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 22.6, "enemies": [
+    { "at": 26.8, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 27.0, "enemies": [
+    { "at": 30.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "yumihei", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 31.400000000000002, "enemies": [
+    { "at": 33.2, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 35.800000000000004, "enemies": [
+    { "at": 36.400000000000006, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 40.2, "enemies": [
+    { "at": 39.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 44.6, "enemies": [
+    { "at": 42.8, "enemies": [
       { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 49.0, "enemies": [
+    { "at": 46.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 53.400000000000006, "enemies": [
+    { "at": 49.2, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 57.800000000000004, "enemies": [
+    { "at": 52.400000000000006, "enemies": [
       { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 62.2, "enemies": [
+    { "at": 55.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 66.60000000000001, "enemies": [
+    { "at": 58.800000000000004, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 71.0, "enemies": [
+    { "at": 62.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 75.4, "enemies": [
+    { "at": 65.2, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 79.80000000000001, "enemies": [
+    { "at": 68.4, "enemies": [
       { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 84.2, "enemies": [
+    { "at": 71.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 88.60000000000001, "enemies": [
+    { "at": 74.80000000000001, "enemies": [
       { "defId": "yumihei", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 78.0, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 81.2, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 84.4, "enemies": [
+      { "defId": "yumihei", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 87.60000000000001, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
