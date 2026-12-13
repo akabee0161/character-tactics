@@ -23,6 +23,14 @@ export const BELOW_BAND: [number, number] = [35, 65];
 export const SECONDS_BAND: [number, number] = [180, 300];
 /** 時間切れの割合（％） */
 export const TIMEOUT_BAND: [number, number] = [0, 5];
+/** 倒れた仲間（勝った回の平均、人）。子供が遊べるように 1 人前後（2026-12-13 依頼者）。下限は置かない（ステージ 1 は倒れなくてよい） */
+export const FALLEN_BAND: [number, number] = [0, 1.5];
+/** ピンチになった仲間（勝った回の平均、人）。力押しで危うくならずに勝てていないかを見る下限と、厳しすぎの上限（2026-12-13 私の判断。遊んだ手応えで直す） */
+export const PINCH_BAND: [number, number] = [1.5, 4];
+/** 敵が 1 体もいない時間が戦闘に占める割合（％。勝った回の平均）。ダレの目安（2026-12-13 依頼者の感想から。全体の約 5% 以下） */
+export const EMPTY_SHARE_BAND: [number, number] = [0, 5];
+/** 敵が 1 体もいない状態が続いた最長の秒数（勝った回の平均）。平均が小さくても 1 回の空白が長いとダレる（私の判断。意図した切れ目の長さの上限） */
+export const LONGEST_EMPTY_BAND: [number, number] = [0, 10];
 
 /**
  * シードの上限。通しの遊び直しは seed * 1000 + k を戦いのシードにし、makeRng は 32 ビットに丸めるため、
@@ -46,6 +54,8 @@ export type StageTrial = {
   pinched: number;
   /** 戦闘中に、生きている敵が 1 体もいなかった秒数 */
   emptySeconds: number;
+  /** 敵が 1 体もいない状態が続いた最長の秒数 */
+  longestEmptySeconds: number;
   /** 想定 −2 の 1 回目。測らないとき（想定 −2 が 1 未満）は null */
   below: BattleResult | null;
 };
@@ -65,7 +75,7 @@ export function trialStage(reg: Registry, stage: StageDef, seed: number): StageT
   }
   return {
     stageId: stage.id, seed, result: main.result, seconds: main.seconds,
-    deployed: main.deployed, survivors: main.survivors, pinched: main.pinched, emptySeconds: main.emptySeconds, below,
+    deployed: main.deployed, survivors: main.survivors, pinched: main.pinched, emptySeconds: main.emptySeconds, longestEmptySeconds: main.longestEmptySeconds, below,
   };
 }
 
@@ -90,6 +100,10 @@ export type StageStat = {
   avgPinched: number;
   /** 勝った回の、敵が 1 体もいなかった秒数の平均（波の合間の「ダレ」の目安） */
   avgEmpty: number;
+  /** 勝った回の、敵なしが戦闘に占める割合（％）の平均 */
+  avgEmptyShare: number;
+  /** 勝った回の、最長の敵なし（秒）の平均 */
+  avgLongestEmpty: number;
   avgDeployed: number;
 };
 
@@ -119,6 +133,8 @@ export function summarizeStage(stage: StageDef, trials: StageTrial[]): StageStat
     avgFallen: mean(won.map((t) => t.deployed - t.survivors)),
     avgPinched: mean(won.map((t) => t.pinched)),
     avgEmpty: mean(won.map((t) => t.emptySeconds)),
+    avgEmptyShare: mean(won.map((t) => percent(t.emptySeconds, t.seconds))),
+    avgLongestEmpty: mean(won.map((t) => t.longestEmptySeconds)),
     avgDeployed: mean(trials.map((t) => t.deployed)),
   };
 }
@@ -134,6 +150,13 @@ export function stageVerdict(s: StageStat): string[] {
   if (s.belowRate !== null && outside(s.belowRate, BELOW_BAND)) out.push('想定−2');
   if (outside(s.medianSeconds, SECONDS_BAND)) out.push('クリアの秒');
   if (outside(s.timeoutRate, TIMEOUT_BAND)) out.push('時間切れ');
+  // 倒れた・ピンチ・敵なしは勝った回の平均なので、勝った回が無いステージは見ない
+  if (s.winRate > 0) {
+    if (outside(s.avgFallen, FALLEN_BAND)) out.push('倒れた');
+    if (outside(s.avgPinched, PINCH_BAND)) out.push('ピンチ');
+    if (outside(s.avgEmptyShare, EMPTY_SHARE_BAND)) out.push('敵なし');
+    if (outside(s.avgLongestEmpty, LONGEST_EMPTY_BAND)) out.push('最長の敵なし');
+  }
   return out;
 }
 
@@ -142,8 +165,8 @@ const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/\r?\n
 
 export function formatStageTable(stats: StageStat[]): string {
   const lines = [
-    '| ステージ | 名前 | 想定Lv | 回数 | 勝率(%) | 想定−2(%) | クリア(秒) | 時間切れ(%) | 出撃(平均) | 生き残り(平均) | 倒れた(平均) | ピンチ(平均) | 敵なし(秒) | 判定 |',
-    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+    '| ステージ | 名前 | 想定Lv | 回数 | 勝率(%) | 想定−2(%) | クリア(秒) | 時間切れ(%) | 出撃(平均) | 生き残り(平均) | 倒れた(平均) | ピンチ(平均) | 敵なし(秒) | 最長の敵なし(秒) | 判定 |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
   ];
   for (const s of stats) {
     const verdict = stageVerdict(s);
@@ -151,7 +174,7 @@ export function formatStageTable(stats: StageStat[]): string {
       `| ${s.stageId} | ${cell(s.name)} | ${s.expectedLevel} | ${s.trials} | ${s.winRate.toFixed(1)}`
       + ` | ${s.belowRate === null ? '-' : s.belowRate.toFixed(1)}`
       + ` | ${s.medianSeconds > 0 ? s.medianSeconds.toFixed(1) : '-'} | ${s.timeoutRate.toFixed(1)}`
-      + ` | ${s.avgDeployed.toFixed(1)} | ${s.avgSurvivors.toFixed(1)} | ${s.avgFallen.toFixed(1)} | ${s.avgPinched.toFixed(1)} | ${s.avgEmpty.toFixed(1)}`
+      + ` | ${s.avgDeployed.toFixed(1)} | ${s.avgSurvivors.toFixed(1)} | ${s.avgFallen.toFixed(1)} | ${s.avgPinched.toFixed(1)} | ${s.avgEmpty.toFixed(1)} | ${s.avgLongestEmpty.toFixed(1)}`
       + ` | ${verdict.length === 0 ? '' : `帯の外(${verdict.join('・')})`} |`,
     );
   }
@@ -353,8 +376,8 @@ export function formatMemberLevelTable(reg: Registry, s: MemberLevelSummary): st
 }
 
 /** CLI が JSON に書く生の結果 */
-export type RawResults = { version: 4; stageTrials: StageTrial[]; throughRuns: ThroughRun[][] };
-export const RESULTS_VERSION = 4;
+export type RawResults = { version: 5; stageTrials: StageTrial[]; throughRuns: ThroughRun[][] };
+export const RESULTS_VERSION = 5;
 
 const RESULTS = ['victory', 'defeat', 'timeout'];
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -363,7 +386,7 @@ const isNum = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(
 function trialProblem(t: unknown): string | null {
   if (!isObj(t)) return 'stageTrials の要素がオブジェクトでない';
   if (typeof t.stageId !== 'string') return 'stageTrials の stageId が文字列でない';
-  if (!isNum(t.seed) || !isNum(t.seconds) || !isNum(t.deployed) || !isNum(t.survivors) || !isNum(t.pinched) || !isNum(t.emptySeconds)) return 'stageTrials の数の欄が数でない';
+  if (!isNum(t.seed) || !isNum(t.seconds) || !isNum(t.deployed) || !isNum(t.survivors) || !isNum(t.pinched) || !isNum(t.emptySeconds) || !isNum(t.longestEmptySeconds)) return 'stageTrials の数の欄が数でない';
   if (!RESULTS.includes(t.result as string)) return 'stageTrials の result が不正';
   if (t.below !== null && !RESULTS.includes(t.below as string)) return 'stageTrials の below が不正';
   return null;

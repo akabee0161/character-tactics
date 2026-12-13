@@ -411,3 +411,17 @@ describe('emptySeconds（敵が 1 体もいない秒数）', () => {
     expect(out.emptySeconds).toBeLessThan(out.seconds);
   });
 });
+
+describe('longestEmptySeconds（敵が 1 体もいない状態が続いた最長の秒数）', () => {
+  it('敵も波も無いステージでは、戦闘の秒数とほぼ同じ（途切れない 1 区間）', () => {
+    const bare = { ...stage('stage1'), enemies: [], waves: [] };
+    const out = runBattle(fast, bare, newSave(reg), 1);
+    expect(out.longestEmptySeconds).toBeCloseTo(out.seconds, 1);
+  });
+
+  it('合計（emptySeconds）を超えない', () => {
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
+    expect(out.longestEmptySeconds).toBeGreaterThanOrEqual(0);
+    expect(out.longestEmptySeconds).toBeLessThanOrEqual(out.emptySeconds + 1e-9);
+  });
+});

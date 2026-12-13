@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARRIVAL_BAND, BELOW_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
+  ARRIVAL_BAND, BELOW_BAND, EMPTY_SHARE_BAND, FALLEN_BAND, LONGEST_EMPTY_BAND, PINCH_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
   MAX_SEED, countReplays, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, throughVerdict, trialStage, anyOutOfBand,
 } from './balance-measure';
 import type { StageStat, StageTrial, ThroughRun, ThroughStat } from './balance-measure';
@@ -11,12 +11,12 @@ const reg = testRegistry();
 const stage = (id: string) => reg.stages.find((s) => s.id === id)!;
 
 const trial = (over: Partial<StageTrial>): StageTrial => ({
-  stageId: 'stage2', seed: 1, result: 'victory', seconds: 200, deployed: 8, survivors: 5, pinched: 1, emptySeconds: 20, below: 'victory', ...over,
+  stageId: 'stage2', seed: 1, result: 'victory', seconds: 200, deployed: 8, survivors: 5, pinched: 1, emptySeconds: 20, longestEmptySeconds: 8, below: 'victory', ...over,
 });
 
 const OK: StageStat = {
   stageId: 'stage2', name: 'テスト', expectedLevel: 3, trials: 10, winRate: 90, belowRate: 50,
-  medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgFallen: 3, avgPinched: 1.5, avgEmpty: 12, avgDeployed: 8,
+  medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgFallen: 1, avgPinched: 2, avgEmpty: 12, avgEmptyShare: 5, avgLongestEmpty: 8, avgDeployed: 8,
 };
 
 describe('summarizeStage', () => {
@@ -59,13 +59,13 @@ describe('formatStageTable', () => {
   it('倒れた仲間（勝った回の出撃−生き残り）の平均の列が出る', () => {
     const text = formatStageTable([OK]);
     expect(text.split('\n')[0]).toContain('倒れた(平均)');
-    expect(text.split('\n')[2]).toContain('| 3.0 |');
+    expect(text.split('\n')[2]).toContain('| 1.0 |');
   });
 
   it('倒れた(平均)の後にピンチ(平均)の列があり、値は小数 1 桁', () => {
     const lines = formatStageTable([OK]).split('\n');
-    expect(lines[0]).toContain('倒れた(平均) | ピンチ(平均) | 敵なし(秒) | 判定');
-    expect(lines[2]).toContain('| 3.0 | 1.5 | 12.0 |');
+    expect(lines[0]).toContain('倒れた(平均) | ピンチ(平均) | 敵なし(秒) | 最長の敵なし(秒) | 判定');
+    expect(lines[2]).toContain('| 1.0 | 2.0 | 12.0 | 8.0 |');
   });
 
   it('ステージ名の | と改行で表が崩れない', () => {
@@ -278,7 +278,7 @@ describe('throughVerdict', () => {
 describe('mergeResults', () => {
   const t = (seed: number): StageTrial => trial({ seed });
   const file = (name: string, stageTrials: StageTrial[], throughRuns: ThroughRun[][] = []) =>
-    ({ name, text: JSON.stringify({ version: 4, stageTrials, throughRuns }) });
+    ({ name, text: JSON.stringify({ version: 5, stageTrials, throughRuns }) });
   const tr: ThroughRun[] = [{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, levelsOnArrival: { roran: 1 }, replays: null }];
 
   it('2 ファイルの試行と通しをつなぐ', () => {
@@ -295,9 +295,9 @@ describe('mergeResults', () => {
       { name: 'broken.json', text: '{not json' },
       { name: 'old.json', text: JSON.stringify({ version: 1, stageTrials: [], throughRuns: [] }) },
       { name: 'v2.json', text: JSON.stringify({ version: 2, stageTrials: [], throughRuns: [] }) },
-      { name: 'nofield.json', text: JSON.stringify({ version: 4, stageTrials: [] }) },
-      { name: 'wrongtype.json', text: JSON.stringify({ version: 4, stageTrials: {}, throughRuns: [] }) },
-      { name: 'badrun.json', text: JSON.stringify({ version: 4, stageTrials: [{ stageId: 1 }], throughRuns: [] }) },
+      { name: 'nofield.json', text: JSON.stringify({ version: 5, stageTrials: [] }) },
+      { name: 'wrongtype.json', text: JSON.stringify({ version: 5, stageTrials: {}, throughRuns: [] }) },
+      { name: 'badrun.json', text: JSON.stringify({ version: 5, stageTrials: [{ stageId: 1 }], throughRuns: [] }) },
     ];
     for (const b of bad) {
       const r = mergeResults([file('good.json', [t(1)]), b]);
@@ -357,7 +357,7 @@ describe('summarizeMemberLevels / formatMemberLevelTable', () => {
   });
 
   it('レベルの欄が無い（版 1 の）通しは mergeResults が弾く', () => {
-    const bad = JSON.stringify({ version: 4, stageTrials: [], throughRuns: [[{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, replays: null }]] });
+    const bad = JSON.stringify({ version: 5, stageTrials: [], throughRuns: [[{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, replays: null }]] });
     const r = mergeResults([{ name: 'nolevels.json', text: bad }]);
     expect(r.ok).toBe(false);
   });
@@ -380,8 +380,45 @@ describe('敵なし（emptySeconds）の集計', () => {
   });
 
   it('JSON の試行に emptySeconds が無いと弾く', () => {
-    const bad = JSON.stringify({ version: 4, stageTrials: [{ stageId: 'stage2', seed: 1, result: 'victory', seconds: 1, deployed: 1, survivors: 1, pinched: 0, below: null }], throughRuns: [] });
+    const bad = JSON.stringify({ version: 5, stageTrials: [{ stageId: 'stage2', seed: 1, result: 'victory', seconds: 1, deployed: 1, survivors: 1, pinched: 0, below: null }], throughRuns: [] });
     const r = mergeResults([{ name: 'bad.json', text: bad }]);
     expect(r.ok).toBe(false);
+  });
+});
+
+describe('敵なし・倒れた・ピンチの帯', () => {
+  it('敵なしの割合と、最長の敵なしの平均は、勝った回だけで数える', () => {
+    const s = summarizeStage(stage('stage2'), [
+      trial({ result: 'victory', seconds: 200, emptySeconds: 20, longestEmptySeconds: 6 }),
+      trial({ result: 'victory', seconds: 100, emptySeconds: 0, longestEmptySeconds: 0 }),
+      trial({ result: 'defeat', seconds: 50, emptySeconds: 50, longestEmptySeconds: 50 }),
+    ]);
+    expect(s.avgEmptyShare).toBeCloseTo(5, 6); // (10% + 0%) / 2
+    expect(s.avgLongestEmpty).toBe(3);
+  });
+
+  it('倒れた・ピンチ・敵なしの割合・最長の敵なし: 帯の端は中、外は項目名が出る', () => {
+    const [fl, fh] = FALLEN_BAND;
+    expect(stageVerdict({ ...OK, avgFallen: fl })).toEqual([]);
+    expect(stageVerdict({ ...OK, avgFallen: fh })).toEqual([]);
+    expect(stageVerdict({ ...OK, avgFallen: fh + 0.1 })).toEqual(['倒れた']);
+    const [pl, ph] = PINCH_BAND;
+    expect(stageVerdict({ ...OK, avgPinched: pl })).toEqual([]);
+    expect(stageVerdict({ ...OK, avgPinched: ph })).toEqual([]);
+    expect(stageVerdict({ ...OK, avgPinched: pl - 0.1 })).toEqual(['ピンチ']);
+    expect(stageVerdict({ ...OK, avgPinched: ph + 0.1 })).toEqual(['ピンチ']);
+    const [el, eh] = EMPTY_SHARE_BAND;
+    expect(stageVerdict({ ...OK, avgEmptyShare: el })).toEqual([]);
+    expect(stageVerdict({ ...OK, avgEmptyShare: eh })).toEqual([]);
+    expect(stageVerdict({ ...OK, avgEmptyShare: eh + 0.1 })).toEqual(['敵なし']);
+    const [ll, lh] = LONGEST_EMPTY_BAND;
+    expect(stageVerdict({ ...OK, avgLongestEmpty: ll })).toEqual([]);
+    expect(stageVerdict({ ...OK, avgLongestEmpty: lh })).toEqual([]);
+    expect(stageVerdict({ ...OK, avgLongestEmpty: lh + 0.1 })).toEqual(['最長の敵なし']);
+  });
+
+  it('勝った回が無いステージは、倒れた・ピンチ・敵なしの帯を見ない（負けの回の数字で判定しない）', () => {
+    const s = summarizeStage(stage('stage2'), [trial({ result: 'defeat', below: 'defeat' })]);
+    expect(stageVerdict(s)).toEqual(['勝率', '想定−2', 'クリアの秒']);
   });
 });
