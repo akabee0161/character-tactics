@@ -101,7 +101,7 @@ npm run balance:report -- <json>... # balance の --json で書いた結果を�
 
 ### 難易度を測る
 
-ボットに、想定レベルのセーブから、ランダムな編成でステージを遊ばせ、1 回目の結果を表にする。帯の数字は、バランスの作り直し（`docs/superpowers/specs/2026-12-12-balance-overhaul-design.md`）の工程 4 で置いた値。ただし今の戦闘の形（最大 HP は `hpScale` 倍、敵の通常の攻撃は倍率なし）では、敵が仲間をほとんど倒せず、レベルが勝敗に効かないため、「想定−2」は stage2〜10 で帯の外になり、`--check` と Actions の `balance` は直すまで失敗のまま（工程 3 から同じ。回帰ではない。工程 4 の結果 `docs/superpowers/specs/2026-12-12-xp-curve-results.md`。直し方は依頼者が決める）。
+ボットに、想定レベルのセーブから、ランダムな編成でステージを遊ばせ、1 回目の結果を表にする。帯の数字は、バランスの作り直し（`docs/superpowers/specs/2026-12-12-balance-overhaul-design.md`）の工程 4 で置いた値。ただし戦闘の形は、戦闘のテンポの作り直し（`docs/superpowers/specs/2026-12-13-combat-tempo-design.md`）の工程 1 で作り直した。最大 HP の倍率 `hpScale` を 1 に戻した（旧い形では、敵の通常の攻撃だけ倍率が掛からず、敵が仲間をほとんど倒せなかった。工程 4 の結果 `docs/superpowers/specs/2026-12-12-xp-curve-results.md`）ため、ステージ 4〜10 は 1 戦が短くなり、帯の外になる。`--check` と Actions の `balance` は、全ステージを合わせ直す工程 3 まで失敗のまま（回帰ではない）。
 
 ```bash
 npm run balance -- [--stages <id,id,...>] [--seeds <N>] [--seed-from <N>] [--no-stages] [--through] [--json <path>] [--check]

@@ -514,14 +514,14 @@ describe('振りかぶり', () => {
 });
 
 describe('攻撃の種別 heal（通常の攻撃の代わりに味方を回復する）', () => {
-  /** ミストを heal の回復役にし、射程 60・間隔 1 秒・攻撃力 20 にする。味方は射程内に roran・ines、射程外に gau */
+  /** ミストを heal の回復役にし、射程 60・間隔 1 秒・攻撃力 2 にする。味方は射程内に roran・ines、射程外に gau */
   function healField(): { s: BattleState; healer: Unit; a: Unit; b: Unit; c: Unit } {
     const s = fresh();
     const healer = unitOf(s, 'mist');
     healer.attack = 'heal';
     healer.range = 60;
     healer.attackInterval = 1;
-    healer.power = 20;
+    healer.power = 2;
     healer.pos = { x: 100, y: 16 };
     const a = unitOf(s, 'roran');
     const b = unitOf(s, 'ines');
@@ -540,18 +540,18 @@ describe('攻撃の種別 heal（通常の攻撃の代わりに味方を回復�
     const { s, healer, a, b, c } = healField();
     const [aHp, bHp, cHp] = [a.hp, b.hp, c.hp];
     step(s, [], 0.01);
-    expect(b.hp).toBe(bHp + 20);
+    expect(b.hp).toBe(bHp + 2);
     expect(a.hp).toBe(aHp);
     expect(c.hp).toBe(cHp);
     const evs = healEvents(s);
     expect(evs).toHaveLength(1);
-    expect(evs[0]).toMatchObject({ type: 'heal', amount: 20, sourceUid: healer.uid });
+    expect(evs[0]).toMatchObject({ type: 'heal', amount: 2, sourceUid: healer.uid });
     // 間隔の途中では回復しない。間隔が過ぎるとまた回復する
     step(s, [], 0.5);
     expect(healEvents(s)).toHaveLength(0);
     step(s, [], 0.6);
     expect(healEvents(s)).toHaveLength(1);
-    expect(b.hp).toBe(bHp + 40);
+    expect(b.hp).toBe(bHp + 4);
   });
 
   it('射程内の味方が全員満タンなら回復せず、heal のイベントも出さない。待ちも使わない', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { skillParam } from '../engine/registry';
 import { testRegistry } from './testing';
+import { BAR_MAX } from '../ui/stat-card';
 
 /**
  * hpScale 1 の時点（工程 1 の終わり）の技の基本量。
@@ -25,5 +26,11 @@ describe('技の基本量は hpScale に比例する', () => {
   it.each(BASE_AT_HP_SCALE_1)('%s の %s は round(%i × hpScale)', (id, key, base) => {
     const reg = testRegistry();
     expect(skillParam(reg, id, key, -1)).toBe(Math.round(base * reg.growth.hpScale));
+  });
+});
+
+describe('BAR_MAX.maxHp は hpScale に合う（README の決まり）', () => {
+  it('120 × hpScale を 10 の倍数に切り上げた値', () => {
+    expect(BAR_MAX.maxHp).toBe(Math.ceil((120 * testRegistry().growth.hpScale) / 10) * 10);
   });
 });
