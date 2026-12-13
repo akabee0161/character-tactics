@@ -11,10 +11,16 @@ if (!r.ok) {
   process.exit(2);
 }
 const reg = r.value;
-const stageId = process.argv.slice(2).find((a) => a !== '--');
+const argv = process.argv.slice(2).filter((a) => a !== '--');
+const stageId = argv[0];
+const levelArg = argv[1] === undefined ? null : Number(argv[1]);
+if (levelArg !== null && !(Number.isInteger(levelArg) && levelArg >= 1)) {
+  console.error('使い方: npm run hits -- <stageId> [enemyLevel]（レベルは 1 以上の整数。決める前に試す）');
+  process.exit(2);
+}
 const stage = reg.stages.find((s) => s.id === stageId);
 if (stage === undefined) {
-  console.error(`使い方: npm run hits -- <stageId>（${reg.stages.map((s) => s.id).join('・')}）`);
+  console.error(`使い方: npm run hits -- <stageId> [enemyLevel]（${reg.stages.map((s) => s.id).join('・')}）`);
   process.exit(2);
 }
 
@@ -22,9 +28,10 @@ const party = expectedSave(reg, stage, stage.expectedLevel, 1);
 const state = createBattleState(reg, stage, party, 1);
 const attackers = state.units.filter((u) => u.side === 'player' && (u.attack === 'melee' || u.attack === 'bow'));
 const defIds = [...new Set([...stage.enemies.map((e) => e.defId), ...stage.waves.flatMap((w) => w.enemies.map((e) => e.defId))])];
-console.log(`${stage.id} enemyLevel=${stage.enemyLevel} 想定Lv=${stage.expectedLevel}（想定レベルの仲間 ${attackers.length} 人の通常の攻撃で倒す回数）`);
+const level = levelArg ?? stage.enemyLevel;
+console.log(`${stage.id} enemyLevel=${level} 想定Lv=${stage.expectedLevel}（想定レベルの仲間 ${attackers.length} 人の通常の攻撃で倒す回数）`);
 for (const defId of defIds) {
-  const victim = makeEnemyUnit(reg, 'x', defId, { x: 0, y: 0 }, { kind: 'aggressive' }, stage.enemyLevel);
+  const victim = makeEnemyUnit(reg, 'x', defId, { x: 0, y: 0 }, { kind: 'aggressive' }, level);
   const range = (kind: string): string => {
     const hits = attackers.filter((a) => a.attack === kind).map((a) => hitsToKill(a, victim));
     return hits.length === 0 ? '-' : `${Math.min(...hits)}〜${Math.max(...hits)}`;
