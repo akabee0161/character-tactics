@@ -66,59 +66,56 @@
     { "at": 5.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 10.42, "enemies": [
+    { "at": 10.5, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
     ] },
-    { "at": 15.84, "enemies": [
+    { "at": 16.0, "enemies": [
       { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 432, "y": 80 } }
     ] },
-    { "at": 21.259999999999998, "enemies": [
+    { "at": 21.5, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 26.68, "enemies": [
+    { "at": 27.0, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 32.1, "enemies": [
+    { "at": 32.5, "enemies": [
       { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 37.519999999999996, "enemies": [
+    { "at": 38.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 42.94, "enemies": [
+    { "at": 43.5, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
     ] },
-    { "at": 48.36, "enemies": [
+    { "at": 49.0, "enemies": [
       { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 432, "y": 80 } }
     ] },
-    { "at": 53.78, "enemies": [
+    { "at": 54.5, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 59.2, "enemies": [
+    { "at": 60.0, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 64.62, "enemies": [
+    { "at": 65.5, "enemies": [
       { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 70.03999999999999, "enemies": [
+    { "at": 71.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 75.46, "enemies": [
+    { "at": 76.5, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
     ] },
-    { "at": 80.88, "enemies": [
+    { "at": 82.0, "enemies": [
       { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 432, "y": 80 } }
     ] },
-    { "at": 86.3, "enemies": [
+    { "at": 87.5, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 91.72, "enemies": [
+    { "at": 93.0, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 97.14, "enemies": [
+    { "at": 98.5, "enemies": [
       { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
-    ] },
-    { "at": 102.56, "enemies": [
-      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 24, "by": "any" },
