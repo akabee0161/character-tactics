@@ -8,9 +8,9 @@ import { BUFF_COLOR, activeBuffs, drawUpTriangle } from '../render/buff-marks';
 import { readyGlowAlpha } from '../render/effects';
 import { LOGICAL_H, LOGICAL_W, mapToLogical } from '../render/viewport';
 import {
-  BOTTOM_PANEL_Y, BTN, FACE_PX, MESSAGE_BAR, SORTIE_BTN, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
+  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_W, CONDITION_CARD_X, FACE_PX, MESSAGE_BAR, SORTIE_BTN, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
   SPEECH_MAX_LINES, STAGE_LIST_VIEW, START_BTN, TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW,
-  enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
+  conditionCardY, enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
 } from './layout';
 import { currentSpeaker, pageCount, visibleLines } from './talk';
 import { isStageUnlocked } from './flow';
@@ -219,9 +219,11 @@ export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState,
 
   // 勝ちの条件の札（見本で依頼者と合わせた形）。着くは、マップにゴールの旗が見えるので出さない
   if (state.stage.victory.type !== 'reach') {
+    const foes = state.units.filter((u) => u.side === 'enemy' && !u.retired && u.hp > 0).map((u) => mapToLogical(u.pos));
+    const cy = conditionCardY(foes, edgeY);
     ctx.fillStyle = 'rgba(16, 24, 32, 0.92)';
     ctx.beginPath();
-    ctx.roundRect(50, 340, 440, 92, 10);
+    ctx.roundRect(CONDITION_CARD_X, cy, CONDITION_CARD_W, CONDITION_CARD_H, 10);
     ctx.fill();
     ctx.strokeStyle = '#ffd479';
     ctx.lineWidth = 3;
@@ -229,10 +231,10 @@ export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState,
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9fb3c4';
     ctx.font = '16px sans-serif';
-    ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, 368);
+    ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, cy + 28);
     ctx.fillStyle = INK;
     ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, 410);
+    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, cy + 70);
     ctx.textAlign = 'left';
   }
 

@@ -262,6 +262,10 @@ export function botCommands(
     const t = state.time < (delays.get(u.uid) ?? 0) ? null : targetFor(u);
     // 交戦中に move を出すと交戦が解け、再び成立するたびに攻撃のクールダウンが振り出しに戻って攻撃できなくなる。
     // 交戦中は出さない（相手が倒れて交戦が解けたら、次の tick で新しい目標へ出す）
+    // 目標が無い（survive・annihilate で敵が 0 体）のに移動中なら、今の位置で止める。goalPos が旧い敵の位置に残ったままだと歩き続ける
+    if (!t && u.goalPos !== null && u.engagedWith === null && state.time >= (delays.get(u.uid) ?? 0)) {
+      cmds.push({ type: 'move', uid: u.uid, dest: { ...u.pos } });
+    }
     if (t && u.engagedWith === null) {
       const mem = memory.get(u.uid);
       const nearGoal = goal !== null && t.key !== 'goal' && distance(u.pos, goal.pos) < goal.radius + GOAL_ALERT_MARGIN;

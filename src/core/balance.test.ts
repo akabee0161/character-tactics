@@ -125,6 +125,16 @@ describe('botCommands の動き', () => {
     expect(moves(botCommands(battleOf(s), 0))).toEqual([]);
   });
 
+  it('survive のステージで敵が 0 体になったとき、移動中の味方には今の位置への move を出して止める', () => {
+    const s = { ...stage('stage1'), enemies: [], waves: [], victory: { type: 'survive' as const, seconds: 240 } };
+    const state = battleOf(s);
+    const walking = players(state)[0]!;
+    walking.goalPos = { x: walking.pos.x + 100, y: walking.pos.y };
+    const ms = moves(botCommands(state, 0));
+    expect(ms.map((c) => c.uid)).toEqual([walking.uid]);
+    expect(ms[0]!.dest).toEqual(walking.pos);
+  });
+
   it('survive のステージで敵がいるとき、ボットは最寄りの敵へ move する', () => {
     const s = { ...stage('stage1'), victory: { type: 'survive' as const, seconds: 240 } };
     const state = battleOf(s);
