@@ -1,6 +1,7 @@
 /** 敵 1 体を通常の攻撃で倒すのに要る回数（ステージの enemyLevel を決める目安。npm run hits） */
 import { computeDamage } from './combat';
-import type { Stage, Unit } from './types';
+import type { StageDef } from '../engine/schema';
+import type { Unit } from './types';
 
 export function hitsToKill(attacker: Unit, victim: Unit): number {
   const dmg = computeDamage({
@@ -25,7 +26,7 @@ export function parseLevelArg(text: string): number {
 }
 
 /** そのステージに出る敵の defId（最初の敵・波の敵・説得の相手。重ねない） */
-export function stageEnemyDefIds(stage: Stage): string[] {
+export function stageEnemyDefIds(stage: StageDef): string[] {
   return [...new Set([
     ...stage.enemies.map((e) => e.defId),
     ...stage.waves.flatMap((w) => w.enemies.map((e) => e.defId)),
