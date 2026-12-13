@@ -45,7 +45,7 @@
   },
   "enemyLevel": 5,
   "expectedLevel": 9,
-  "parTimes": { "gold": 90, "silver": 102, "bronze": 125 },
+  "parTimes": { "gold": 93, "silver": 105, "bronze": 127 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "yumihei-2",    "pos": { "x": 112, "y": 336 }, "ai": { "kind": "sentry", "sightRange": 130 } },

@@ -47,7 +47,7 @@
   },
   "enemyLevel": 10,
   "expectedLevel": 18,
-  "parTimes": { "gold": 103, "silver": 117, "bronze": 142 },
+  "parTimes": { "gold": 94, "silver": 107, "bronze": 129 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "garum",      "pos": { "x": 240, "y": 112 }, "ai": { "kind": "aggressive" } },

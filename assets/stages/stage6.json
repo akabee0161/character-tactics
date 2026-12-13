@@ -49,7 +49,7 @@
   },
   "enemyLevel": 5,
   "expectedLevel": 12,
-  "parTimes": { "gold": 107, "silver": 122, "bronze": 150 },
+  "parTimes": { "gold": 113, "silver": 129, "bronze": 155 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "narazumono-11", "pos": { "x": 112, "y": 432 }, "ai": { "kind": "sentry", "sightRange": 100 } },
