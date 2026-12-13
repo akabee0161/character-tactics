@@ -238,7 +238,7 @@ it('runBattle は終了時の敵の残り（生きている敵 + 湧き残り）
 });
 
 describe('ゴールの円を避ける目的地', () => {
-  const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
+  const s6 = () => createBattleState(reg, stage('stage6'), newSave(reg), 1);
   it('walkableSafeDest: 押し出した先が石のマスなら、円の外の歩けるマスへ寄せる（s6 の湧き位置）', () => {
     const state = s6();
     const v = reachOf(state.stage);
@@ -263,7 +263,7 @@ describe('ゴールの円を避ける目的地', () => {
 });
 
 describe('ゴールの円に入りかけた味方', () => {
-  const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
+  const s6 = () => createBattleState(reg, stage('stage6'), newSave(reg), 1);
   it('routeAvoidingGoal: 円の中にいる点からは、まず円の外（半径 + 20 以上、すぐ近く）へ出る点を返す', () => {
     const state = s6();
     const v = reachOf(state.stage);

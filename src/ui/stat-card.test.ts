@@ -15,14 +15,14 @@ describe('stageEnemies', () => {
     const stage = reg.stages.find((s) => s.name === '魔導士の塔')!;
     const foe = reg.enemies.get('ally06-foe')!.name; // 説得できる敵（セラ）
     expect(stageEnemies(reg, stage).map((e) => [e.name, e.count])).toEqual(
-      [['ならず者', 6], ['盾持ち', 1], ['まじない師', 7], ['弓兵', 2], [foe, 1]],
+      [['ならず者', 18], ['盾持ち', 5], ['まじない師', 11], ['弓兵', 6], [foe, 1]],
     );
   });
 
-  it('波の敵も数える（石切り場のならず者は配置 6 + 3 つの波の各 1 体）', () => {
+  it('波の敵も数える（石切り場のならず者は配置 6 + 波の分）', () => {
     const reg = testRegistry();
     const stage = reg.stages.find((s) => s.name === '石切り場')!;
-    expect(stageEnemies(reg, stage).find((e) => e.name === 'ならず者')!.count).toBe(9);
+    expect(stageEnemies(reg, stage).find((e) => e.name === 'ならず者')!.count).toBe(56);
   });
 });
 

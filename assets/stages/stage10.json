@@ -45,9 +45,9 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 20,
+  "enemyLevel": 9,
   "expectedLevel": 18,
-  "parTimes": { "gold": 104, "silver": 139, "bronze": 208 },
+  "parTimes": { "gold": 103, "silver": 117, "bronze": 142 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "garum",      "pos": { "x": 240, "y": 112 }, "ai": { "kind": "aggressive" } },
@@ -63,11 +63,65 @@
     { "defId": "narazumono", "pos": { "x": 244, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 244, "y": 432 }, "leash": 2, "sightRange": 140 } }
   ],
   "waves": [
-    { "at": 15, "enemies": [{ "defId": "narazumono", "pos": { "x": 80, "y": 80 } }] },
-    { "at": 27, "enemies": [{ "defId": "narazumono", "pos": { "x": 80, "y": 80 } }] },
-    { "at": 39, "enemies": [{ "defId": "narazumono", "pos": { "x": 80, "y": 80 } }] }
+    { "at": 5.0, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 10.42, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
+    ] },
+    { "at": 15.84, "enemies": [
+      { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 432, "y": 80 } }
+    ] },
+    { "at": 21.259999999999998, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 26.68, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 32.1, "enemies": [
+      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 37.519999999999996, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 42.94, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
+    ] },
+    { "at": 48.36, "enemies": [
+      { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 432, "y": 80 } }
+    ] },
+    { "at": 53.78, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 59.2, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 64.62, "enemies": [
+      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 70.03999999999999, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 75.46, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
+    ] },
+    { "at": 80.88, "enemies": [
+      { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 432, "y": 80 } }
+    ] },
+    { "at": 86.3, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 91.72, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 97.14, "enemies": [
+      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 102.56, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] }
   ],
-  "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
+  "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 24, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran", "mist"] }],
   "intro": [
     { "speaker": "garum", "text": "暴れまわってくれたな。\nしかしそれもここで終わりだ！" },
