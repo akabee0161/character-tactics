@@ -62,8 +62,10 @@
     { "defId": "majinaishi-2", "pos": { "x": 444, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 444, "y": 432 }, "leash": 2, "sightRange": 140 } },
     { "defId": "narazumono", "pos": { "x": 244, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 244, "y": 432 }, "leash": 2, "sightRange": 140 } }
   ],
-  "spawners": [
-    { "defId": "narazumono", "pos": { "x": 80, "y": 80 }, "firstAfter": 15, "every": 12, "total": 3 }
+  "waves": [
+    { "at": 15, "enemies": [{ "defId": "narazumono", "pos": { "x": 80, "y": 80 } }] },
+    { "at": 27, "enemies": [{ "defId": "narazumono", "pos": { "x": 80, "y": 80 } }] },
+    { "at": 39, "enemies": [{ "defId": "narazumono", "pos": { "x": 80, "y": 80 } }] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran", "mist"] }],

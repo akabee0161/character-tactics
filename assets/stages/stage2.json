@@ -59,8 +59,8 @@
     { "defId": "narazumono-7", "pos": { "x": 272, "y": 208 }, "ai": { "kind": "guard", "post": { "x": 272, "y": 208 }, "leash": 2, "sightRange": 120 } },
     { "defId": "narazumono-9", "pos": { "x": 464, "y": 208 }, "ai": { "kind": "guard", "post": { "x": 464, "y": 208 }, "leash": 2, "sightRange": 120 } }
   ],
-  "spawners": [
-    { "defId": "narazumono", "pos": { "x": 400, "y": 80 }, "firstAfter": 20, "every": 15, "total": 1 }
+  "waves": [
+    { "at": 20, "enemies": [{ "defId": "narazumono", "pos": { "x": 400, "y": 80 } }] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],

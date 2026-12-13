@@ -1,39 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { dueSpawns } from './spawns';
-import type { SpawnerDef } from '../engine/schema';
+import { dueWaves } from './spawns';
+import type { WaveDef } from '../engine/schema';
 
-const sp = (over: Partial<SpawnerDef> = {}): SpawnerDef => ({
-  defId: 'narazumono', pos: { x: 0, y: 0 }, firstAfter: 10, every: 5, total: 3, ...over,
-});
+const wave = (at: number): WaveDef => ({ at, enemies: [{ defId: 'narazumono', pos: { x: 0, y: 0 } }] });
 
-describe('dueSpawns', () => {
-  it('firstAfter より前は湧かない', () => {
-    expect(dueSpawns([sp()], [0], 9.9)).toEqual([]);
+describe('dueWaves', () => {
+  const waves = [wave(5), wave(10)];
+
+  it('at より前は出さない', () => {
+    expect(dueWaves(waves, 0, 4.99)).toEqual([]);
   });
 
-  it('firstAfter に達したら1体目が湧く', () => {
-    expect(dueSpawns([sp()], [0], 10)).toEqual([{ index: 0, spawner: sp() }]);
+  it('at ちょうどで出す', () => {
+    expect(dueWaves(waves, 0, 5)).toEqual([0]);
   });
 
-  it('2体目は every ぶん待つ', () => {
-    expect(dueSpawns([sp()], [1], 14.9)).toEqual([]);
-    expect(dueSpawns([sp()], [1], 15)).toHaveLength(1);
+  it('時刻が飛んでいたら、出ていない波を昇順にすべて返す', () => {
+    expect(dueWaves(waves, 0, 12)).toEqual([0, 1]);
   });
 
-  it('total に達したら湧かない', () => {
-    expect(dueSpawns([sp()], [3], 9999)).toEqual([]);
+  it('出し終えた波は返さない', () => {
+    expect(dueWaves(waves, 1, 12)).toEqual([1]);
+    expect(dueWaves(waves, 2, 99)).toEqual([]);
   });
 
-  it('1回の呼び出しで湧き口ごとに最大1体', () => {
-    expect(dueSpawns([sp()], [0], 9999)).toHaveLength(1);
-  });
-
-  it('湧き口ごとに独立して数える', () => {
-    const r = dueSpawns([sp({ total: 1 }), sp({ firstAfter: 0 })], [1, 0], 10);
-    expect(r.map((d) => d.index)).toEqual([1]);
-  });
-
-  it('湧き口が無ければ何も返さない', () => {
-    expect(dueSpawns([], [], 9999)).toEqual([]);
+  it('波が無ければ空', () => {
+    expect(dueWaves([], 0, 9999)).toEqual([]);
   });
 });

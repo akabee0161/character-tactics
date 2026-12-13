@@ -799,34 +799,58 @@ function stageRaw(over: Record<string, unknown> = {}): Record<string, unknown> {
   };
 }
 
-describe('validateStageDef: spawners', () => {
+describe('validateStageDef: waves', () => {
+  const enemy = (x: number, y: number) => ({ defId: 'narazumono', pos: { x, y } });
+
   it('書かなければ空配列', () => {
     const r = validateStageDef('assets/stages/t.json', stageRaw());
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.value.spawners).toEqual([]);
+    if (r.ok) expect(r.value.waves).toEqual([]);
   });
 
   it('読める', () => {
+    const raw = stageRaw({ waves: [{ at: 20, enemies: [enemy(48, 48)] }] });
+    const r = validateStageDef('assets/stages/t.json', raw);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value.waves).toEqual([{ at: 20, enemies: [enemy(48, 48)] }]);
+  });
+
+  it('at が前の波と同じ秒ならエラー（パスは waves[1].at）', () => {
+    const raw = stageRaw({ waves: [{ at: 20, enemies: [enemy(48, 48)] }, { at: 20, enemies: [enemy(48, 48)] }] });
+    const r = validateStageDef('assets/stages/t.json', raw);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'waves[1].at')).toBe(true);
+  });
+
+  it('at が前の波より小さいとエラー', () => {
+    const raw = stageRaw({ waves: [{ at: 20, enemies: [enemy(48, 48)] }, { at: 10, enemies: [enemy(48, 48)] }] });
+    expect(validateStageDef('assets/stages/t.json', raw).ok).toBe(false);
+  });
+
+  it('enemies が空だとエラー', () => {
+    const raw = stageRaw({ waves: [{ at: 20, enemies: [] }] });
+    expect(validateStageDef('assets/stages/t.json', raw).ok).toBe(false);
+  });
+
+  it('歩けないマスはエラー', () => {
+    const raw = stageRaw({ waves: [{ at: 20, enemies: [enemy(0, 0)] }] });
+    const r = validateStageDef('assets/stages/t.json', raw);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'waves[0].enemies[0].pos')).toBe(true);
+  });
+
+  it('配置の線（placement.minY）より下でもエラーにしない', () => {
+    const raw = stageRaw({ waves: [{ at: 20, enemies: [enemy(48, 80)] }] });
+    expect(validateStageDef('assets/stages/t.json', raw).ok).toBe(true);
+  });
+
+  it('spawners が書かれていたらエラー', () => {
     const raw = stageRaw({
       spawners: [{ defId: 'narazumono', pos: { x: 48, y: 48 }, firstAfter: 5, every: 10, total: 2 }],
     });
     const r = validateStageDef('assets/stages/t.json', raw);
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.value.spawners[0]!.total).toBe(2);
-  });
-
-  it('歩けないマスはエラー', () => {
-    const raw = stageRaw({
-      spawners: [{ defId: 'narazumono', pos: { x: 0, y: 0 }, firstAfter: 5, every: 10, total: 2 }],
-    });
-    expect(validateStageDef('assets/stages/t.json', raw).ok).toBe(false);
-  });
-
-  it('total が 0 以下はエラー', () => {
-    const raw = stageRaw({
-      spawners: [{ defId: 'narazumono', pos: { x: 48, y: 48 }, firstAfter: 5, every: 10, total: 0 }],
-    });
-    expect(validateStageDef('assets/stages/t.json', raw).ok).toBe(false);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'spawners' && e.reason.includes('waves に 書きかえる'))).toBe(true);
   });
 });
 
@@ -878,15 +902,6 @@ describe('validateStageDef: 敵は配置範囲より上', () => {
       enemies: [{ defId: 'narazumono', pos: { x: 48, y: 48 }, ai: { kind: 'aggressive' } }],
     });
     expect(validateStageDef('assets/stages/t.json', raw).ok).toBe(true);
-  });
-
-  it('時間湧きが minY より下だとエラー', () => {
-    const raw = stageRaw({
-      spawners: [{ defId: 'narazumono', pos: { x: 48, y: 80 }, firstAfter: 5, every: 10, total: 2 }],
-    });
-    const r = validateStageDef('assets/stages/t.json', raw);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors.some((e) => e.path === 'spawners[0].pos')).toBe(true);
   });
 
   it('placement 自体が無いときは、敵の位置では弾かない', () => {

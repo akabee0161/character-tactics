@@ -12,7 +12,7 @@
  *   全員が相手へ向かう。persuader が死んでいる（いない）ときは普通の敵として扱う。
  * - 敵（説得の相手を含む）への move の目的地は、goalSafeDest でゴールの半径 + 20 の外へ押し出す
  *   （敵が残ったままゴールに入って勝つ、を防ぐ。ゲームの決まりは変えない）。
- * - 敵が 0 体で、spawners に湧き残り（spawnCounts[i] < total）があれば、その場に留まる（move を出さない）。
+ * - 敵が 0 体で、まだ出ていない波（wavesSpawned < waves.length）があれば、その場に留まる（move を出さない）。
  *   湧き残りも無く敵が全滅したら、全員がゴール（victory.pos）へ move する。
  * - 加入の村（recruit）があり、その unitId がまだ仲間にいなければ、最も speed が高い生きている味方 1 人
  *   （同じ speed なら先に並んだ方）を、敵より先に村のマスの中心へ向かわせる（歩けないマスなので
@@ -38,6 +38,7 @@ import { makeRng, nextFloat } from './rng';
 import { step } from './sim';
 import type { SimCommand } from './sim';
 import { canUseSkill } from './skills';
+import { wavesLeft } from './spawns';
 import { beginBattle, createBattleState, placeUnit } from './state';
 import type { BattleState, FlowField, Grid, PartyProgress, Unit, Vec2 } from './types';
 
@@ -227,7 +228,7 @@ export function botCommands(
   const normal = enemies.filter((e) => !persuadable.has(e.uid));
   const village = pendingVillageCenter(state);
   const visitor = village ? fastestPlayer(state) : null;
-  const spawnsLeft = state.stage.spawners.some((sp, i) => (state.spawnCounts[i] ?? 0) < sp.total);
+  const spawnsLeft = state.wavesSpawned < state.stage.waves.length;
 
   const targetFor = (u: Unit): Target => {
     const toward = (dest: Vec2) => (): Vec2 => routeAvoidingGoal(
@@ -287,7 +288,7 @@ export function botCommands(
 
 function outcomeOf(state: BattleState, result: BattleOutcome['result']): BattleOutcome {
   const finalPlayers = state.units.filter((u) => u.side === 'player');
-  const spawnLeft = state.stage.spawners.reduce((a, sp, i) => a + Math.max(0, sp.total - (state.spawnCounts[i] ?? 0)), 0);
+  const spawnLeft = wavesLeft(state);
   return {
     result,
     seconds: state.time,

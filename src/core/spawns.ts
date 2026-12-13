@@ -1,21 +1,22 @@
-import type { SpawnerDef } from '../engine/schema';
-
-export type DueSpawn = { index: number; spawner: SpawnerDef };
+import type { WaveDef } from '../engine/schema';
+import type { BattleState } from './types';
 
 /**
- * いま湧かせるべき敵を返す。1回の呼び出しで湧き口ごとに最大1体。
- * n 体目が出る時刻は firstAfter + every × (n - 1)。
- * counts[index] が total に達した湧き口は返さない
+ * いま出す波の添字を昇順で返す。spawned は出し終えた波の数（waves の先頭から数える）。
+ * 時刻が飛んでいて複数の波が同時に出る時刻になっていたら、まとめて返す
  */
-export function dueSpawns(
-  spawners: SpawnerDef[], counts: number[], time: number,
-): DueSpawn[] {
-  const out: DueSpawn[] = [];
-  spawners.forEach((spawner, index) => {
-    const done = counts[index] ?? 0;
-    if (done >= spawner.total) return;
-    if (time < spawner.firstAfter + spawner.every * done) return;
-    out.push({ index, spawner });
-  });
+export function dueWaves(waves: WaveDef[], spawned: number, time: number): number[] {
+  const out: number[] = [];
+  for (let i = spawned; i < waves.length; i++) {
+    if (waves[i]!.at > time) break;
+    out.push(i);
+  }
   return out;
+}
+
+/** まだ出ていない波の敵の数の合計 */
+export function wavesLeft(state: BattleState): number {
+  let n = 0;
+  for (let i = state.wavesSpawned; i < state.stage.waves.length; i++) n += state.stage.waves[i]!.enemies.length;
+  return n;
 }

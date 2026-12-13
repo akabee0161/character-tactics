@@ -132,7 +132,7 @@ export function stageEnemies(reg: Registry, stage: StageDef): StageEnemy[] {
     else rows.set(name, { defId, name, count: n });
   };
   for (const e of stage.enemies) add(e.defId, 1);
-  for (const s of stage.spawners) add(s.defId, s.total);
+  for (const w of stage.waves) for (const e of w.enemies) add(e.defId, 1);
   for (const p of stage.persuasions) add(p.foeId, 1);
   return [...rows.values()];
 }

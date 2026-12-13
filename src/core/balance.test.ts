@@ -91,7 +91,7 @@ describe('botCommands の動き', () => {
   const spawnerOnly = (): StageDefLike => ({
     ...stage('stage1'),
     enemies: [],
-    spawners: [{ defId: 'narazumono', pos: { x: 48, y: 208 }, firstAfter: 9999, every: 15, total: 1 }],
+    waves: [{ at: 9999, enemies: [{ defId: 'narazumono', pos: { x: 48, y: 208 } }] }],
   });
 
   it('交戦中（engagedWith あり）の味方には move を出さない', () => {
@@ -113,7 +113,7 @@ describe('botCommands の動き', () => {
   }, 60_000);
 
   it('敵が 0 体で湧き残りも無ければ、全員がゴールへ move する', () => {
-    const s = { ...stage('stage1'), enemies: [], spawners: [] };
+    const s = { ...stage('stage1'), enemies: [], waves: [] };
     const state = battleOf(s);
     const ms = moves(botCommands(state, 0));
     expect(ms.length).toBe(players(state).length);
@@ -170,7 +170,9 @@ it('ボットは敵が残っている間、ゴールの半径 + 20 の内側へ 
 it('runBattle は終了時の敵の残り（生きている敵 + 湧き残り）を返す', () => {
   const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
   const alive = out.state.units.filter((u) => u.side === 'enemy' && !u.retired && u.hp > 0).length;
-  const spawnLeft = out.state.stage.spawners.reduce((a, sp, i) => a + sp.total - (out.state.spawnCounts[i] ?? 0), 0);
+  const spawnLeft = out.state.stage.waves
+    .slice(out.state.wavesSpawned)
+    .reduce((a, w) => a + w.enemies.length, 0);
   expect(out.enemiesLeft).toBe(alive + spawnLeft);
 });
 

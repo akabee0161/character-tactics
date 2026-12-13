@@ -62,8 +62,10 @@
     { "defId": "yumihei-2",    "pos": { "x": 336, "y": 336 }, "ai": { "kind": "aggressive" } },
     { "defId": "narazumono-10", "pos": { "x": 240, "y": 400 }, "ai": { "kind": "sentry", "sightRange": 100 } }
   ],
-  "spawners": [
-    { "defId": "narazumono", "pos": { "x": 240, "y": 80 }, "firstAfter": 25, "every": 18, "total": 3 }
+  "waves": [
+    { "at": 25, "enemies": [{ "defId": "narazumono", "pos": { "x": 240, "y": 80 } }] },
+    { "at": 43, "enemies": [{ "defId": "narazumono", "pos": { "x": 240, "y": 80 } }] },
+    { "at": 61, "enemies": [{ "defId": "narazumono", "pos": { "x": 240, "y": 80 } }] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],

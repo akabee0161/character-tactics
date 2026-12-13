@@ -18,11 +18,19 @@ describe('仲間の数（出撃の一覧の枠）', () => {
 });
 
 describe('ステージの敵の総数', () => {
-  it('どのステージも enemies と spawners の total の合計が 16 体以下', () => {
+  it('どのステージも最初からいる敵（enemies）は 16 体以下', () => {
     const reg = testRegistry();
     for (const s of reg.stages) {
-      const total = s.enemies.length + s.spawners.reduce((sum, sp) => sum + sp.total, 0);
-      expect(total, `${s.id} の敵の総数`).toBeLessThanOrEqual(16);
+      expect(s.enemies.length, `${s.id} の最初の敵`).toBeLessThanOrEqual(16);
+    }
+  });
+
+  it('どのステージも 1 つの波の敵は 8 体以下', () => {
+    const reg = testRegistry();
+    for (const s of reg.stages) {
+      s.waves.forEach((w, i) => {
+        expect(w.enemies.length, `${s.id} waves[${i}]`).toBeLessThanOrEqual(8);
+      });
     }
   });
 });
