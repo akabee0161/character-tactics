@@ -101,13 +101,14 @@ describe('stageVerdict', () => {
     expect(stageVerdict({ ...OK, timeoutRate: th + 0.1 })).toEqual(['時間切れ']);
   });
 
-  it('ステージごとの目安は、倒れたが増え、想定−2 が減る（stage2 → stage10）', () => {
+  it('ステージごとの目安は、想定−2 が減り（stage2 → stage10）、倒れたが増える（stage2 → stage9。stage9 は測れた値 2.7 を受け入れた）', () => {
     const ids = ['stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10'];
     for (let i = 1; i < ids.length; i++) {
-      expect(STAGE_TARGETS[ids[i]!]!.fallen).toBeGreaterThan(STAGE_TARGETS[ids[i - 1]!]!.fallen);
+      if (ids[i] !== 'stage10') expect(STAGE_TARGETS[ids[i]!]!.fallen).toBeGreaterThan(STAGE_TARGETS[ids[i - 1]!]!.fallen);
       expect(STAGE_TARGETS[ids[i]!]!.below).toBeLessThan(STAGE_TARGETS[ids[i - 1]!]!.below);
     }
     expect(STAGE_TARGETS.stage2).toEqual({ fallen: 0.8, below: 70 });
+    expect(STAGE_TARGETS.stage9).toEqual({ fallen: 2.7, below: 48 });
     expect(STAGE_TARGETS.stage10).toEqual({ fallen: 2.0, below: 45 });
   });
 

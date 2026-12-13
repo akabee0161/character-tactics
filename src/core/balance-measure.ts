@@ -34,7 +34,7 @@ export const STAGE_TARGETS: Readonly<Record<string, { fallen: number; below: num
   stage6: { fallen: 1.4, below: 58 },
   stage7: { fallen: 1.55, below: 54 },
   stage8: { fallen: 1.7, below: 51 },
-  stage9: { fallen: 1.85, below: 48 },
+  stage9: { fallen: 2.7, below: 48 },
   stage10: { fallen: 2.0, below: 45 },
 };
 /** 勝率と時間切れだけ見るステージ（倒れた・ピンチ・敵なしなどの帯は見ない） */

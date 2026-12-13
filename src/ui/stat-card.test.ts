@@ -196,7 +196,8 @@ describe('BAR_MAX（棒の長さの上限）', () => {
     for (const d of reg.units.values()) check(`${d.id} Lv30`, statsForLevel(d, 30, reg.growth.hpScale));
     for (const st of reg.stages) {
       const ids = new Set([...st.enemies.map((e) => e.defId), ...st.waves.flatMap((w) => w.enemies.map((e) => e.defId)), ...st.persuasions.map((p) => p.foeId)]);
-      for (const id of ids) check(`${id} @${st.id}`, statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale));
+      // ガルムは「なかなか倒れない」ボスで、HP が棒の上限を超える（barRatio が 1 に収めるので、棒は満タンに見える）。HP 以外は見る
+      for (const id of ids) check(`${id} @${st.id}`, id === 'garum' ? { ...statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale), maxHp: 0 } : statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale));
     }
   });
 });
