@@ -5,7 +5,7 @@ import { MELEE_RANGE, MIN_SEPARATION } from './constants';
 import { distance, fitsAt, isWalkableAt, speedAt } from './field';
 import { hostilesOf, step } from './sim';
 import { beginBattle, createBattleState } from './state';
-import { instantAttacks, testRegistry } from './testing';
+import { instantAttacks, reachOf, testRegistry } from './testing';
 import { NO_BONUS } from './types';
 import type { AiDef, BattleState, CharProgress, StageDef, Unit, Vec2 } from './types';
 
@@ -1023,7 +1023,7 @@ describe('森', () => {
     mapRows: ['...FFFF...', '...FFFF...', '...FFFF...', '..........'],
     legend: FOREST_LEGEND,
     enemies: [],
-    victory: { ...STAGE.victory, by: 'ines' },
+    victory: { ...reachOf(STAGE), by: 'ines' },
   };
 
   it('まっすぐの線が森を通るときは、森を回って目的地に着く', () => {

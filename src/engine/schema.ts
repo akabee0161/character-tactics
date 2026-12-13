@@ -456,13 +456,25 @@ export const AI_KINDS: readonly AiDef['kind'][] = ['sentry', 'aggressive', 'guar
 /** ステージの1マスの大きさ。これ以外の cell は受け付けない（README「アセットの大きさの規約」） */
 export const CELL_PX = 32;
 
-export type VictoryCond = {
+/** 着く。目標地点を小さくし、その前に強い敵を置けば、実質的に「ボスを倒したら勝ち」になる */
+export type ReachCond = {
   type: 'reach';
   pos: Vec2;
   radius: number;
   /** 'any' なら味方のだれでもよい。それ以外は到達すべき UnitDef id */
   by: 'any' | string;
 };
+
+/**
+ * 勝ちの条件。
+ * - reach: 目標地点に着けば勝ち
+ * - survive: 戦闘の時間が seconds に達した時点で、負けの条件に当たっていなければ勝ち
+ * - annihilate: 生きている敵が 0 体で、出ていない波も無ければ勝ち
+ */
+export type VictoryCond =
+  | ReachCond
+  | { type: 'survive'; seconds: number }
+  | { type: 'annihilate' };
 
 export type DefeatCond =
   | { type: 'unitLost'; defIds: string[] }
@@ -676,10 +688,15 @@ function readAiDef(ctx: Ctx, path: string, v: unknown): AiDef {
 }
 
 function readVictory(ctx: Ctx, v: unknown): VictoryCond {
-  const fallback: VictoryCond = { type: 'reach', pos: { x: 0, y: 0 }, radius: 1, by: 'any' };
+  const fallback: ReachCond = { type: 'reach', pos: { x: 0, y: 0 }, radius: 1, by: 'any' };
   const o = requireObject(ctx, 'victory', v);
   if (!o) return fallback;
-  if (requireEnum(ctx, 'victory.type', o.type, ['reach'] as const) === null) return fallback;
+  const type = requireEnum(ctx, 'victory.type', o.type, ['reach', 'survive', 'annihilate'] as const);
+  if (type === null) return fallback;
+  if (type === 'annihilate') return { type: 'annihilate' };
+  if (type === 'survive') {
+    return { type: 'survive', seconds: requireNumber(ctx, 'victory.seconds', o.seconds, { min: 1 }) ?? 1 };
+  }
   return {
     type: 'reach',
     pos: requireVec2(ctx, 'victory.pos', o.pos) ?? { x: 0, y: 0 },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { beginBattle, createBattleState } from './state';
 import { isDefeated, isVictorious, updateObjectives } from './objectives';
-import { testRegistry } from './testing';
+import { reachOf, testRegistry } from './testing';
 import type { BattleState, Unit } from './types';
 
 function fresh(): BattleState {
@@ -102,7 +102,7 @@ describe('isDefeated', () => {
 describe('updateObjectives', () => {
   it('とうたつしたら phase が victory に なる', () => {
     const s = fresh();
-    playerOf(s, 'roran').pos = { ...s.stage.victory.pos };
+    playerOf(s, 'roran').pos = { ...reachOf(s.stage).pos };
     updateObjectives(s);
     expect(s.phase).toBe('victory');
   });
@@ -117,7 +117,7 @@ describe('updateObjectives', () => {
   it('どうじに せいりつしたら はいぼくが かつ', () => {
     const s = fresh();
     const roran = playerOf(s, 'roran');
-    roran.pos = { ...s.stage.victory.pos };
+    roran.pos = { ...reachOf(s.stage).pos };
     roran.retired = true;
     updateObjectives(s);
     expect(s.phase).toBe('defeat');
@@ -126,8 +126,74 @@ describe('updateObjectives', () => {
   it('battle いがいの フェーズでは なにも しない', () => {
     const s = fresh();
     s.phase = 'placement';
-    playerOf(s, 'roran').pos = { ...s.stage.victory.pos };
+    playerOf(s, 'roran').pos = { ...reachOf(s.stage).pos };
     updateObjectives(s);
     expect(s.phase).toBe('placement');
+  });
+});
+
+describe('isVictorious: survive', () => {
+  const cond = { type: 'survive' as const, seconds: 240 };
+
+  it('時間が seconds に達する前は戦闘中、達したら勝ち', () => {
+    const s = fresh();
+    s.stage = { ...s.stage, victory: cond };
+    s.time = 239.99;
+    updateObjectives(s);
+    expect(s.phase).toBe('battle');
+    s.time = 240;
+    updateObjectives(s);
+    expect(s.phase).toBe('victory');
+  });
+
+  it('ロランが倒れた tick に seconds に達したら負け（負けを先に見る）', () => {
+    const s = fresh();
+    s.stage = { ...s.stage, victory: cond, defeat: [{ type: 'unitLost', defIds: ['roran'] }] };
+    s.time = 240;
+    playerOf(s, 'roran').retired = true;
+    updateObjectives(s);
+    expect(s.phase).toBe('defeat');
+  });
+});
+
+describe('isVictorious: annihilate', () => {
+  const cond = { type: 'annihilate' as const };
+  const wave = { at: 30, enemies: [{ defId: 'narazumono', pos: { x: 48, y: 48 } }] };
+  const clearEnemies = (s: BattleState) => {
+    for (const u of s.units) if (u.side === 'enemy') u.retired = true;
+  };
+
+  it('生きている敵がいる間は勝ちにならない', () => {
+    const s = fresh();
+    expect(s.units.some((u) => u.side === 'enemy' && !u.retired)).toBe(true);
+    expect(isVictorious(s, cond)).toBe(false);
+  });
+
+  it('敵が 0 体でも、まだ出ていない波があれば戦闘中', () => {
+    const s = fresh();
+    s.stage = { ...s.stage, victory: cond, waves: [wave] };
+    clearEnemies(s);
+    updateObjectives(s);
+    expect(s.phase).toBe('battle');
+  });
+
+  it('波も出し終えて敵が 0 体なら勝ち', () => {
+    const s = fresh();
+    s.stage = { ...s.stage, victory: cond, waves: [wave] };
+    s.wavesSpawned = 1;
+    clearEnemies(s);
+    updateObjectives(s);
+    expect(s.phase).toBe('victory');
+  });
+
+  it('説得の相手（敵の側で生きている）が残っていれば戦闘中', () => {
+    const s = fresh();
+    s.stage = { ...s.stage, victory: cond };
+    clearEnemies(s);
+    const foe = s.units.find((u) => u.side === 'enemy')!;
+    foe.retired = false;
+    foe.persuasion = 0;
+    updateObjectives(s);
+    expect(s.phase).toBe('battle');
   });
 });

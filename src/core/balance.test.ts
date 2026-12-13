@@ -8,7 +8,7 @@ import { cellCenter, cellIndexAt, distanceToSegment, isWalkableAt, makeGrid } fr
 import { step } from './sim';
 import { beginBattle, createBattleState } from './state';
 import type { BattleState } from './types';
-import { testRegistry } from './testing';
+import { reachOf, testRegistry } from './testing';
 
 const reg = testRegistry();
 // ボットの仕組み（編成・説得・加入・時間切れ）を確かめるテストは、倍率を見ない。
@@ -117,8 +117,45 @@ describe('botCommands の動き', () => {
     const state = battleOf(s);
     const ms = moves(botCommands(state, 0));
     expect(ms.length).toBe(players(state).length);
-    for (const c of ms) expect(c.dest).toEqual(s.victory.pos);
+    for (const c of ms) expect(c.dest).toEqual(reachOf(s).pos);
   });
+
+  it('survive のステージで敵が 0 体のとき、ボットは move を出さない（ゴールへ向かわない）', () => {
+    const s = { ...stage('stage1'), enemies: [], waves: [], victory: { type: 'survive' as const, seconds: 240 } };
+    expect(moves(botCommands(battleOf(s), 0))).toEqual([]);
+  });
+
+  it('survive のステージで敵がいるとき、ボットは最寄りの敵へ move する', () => {
+    const s = { ...stage('stage1'), victory: { type: 'survive' as const, seconds: 240 } };
+    const state = battleOf(s);
+    const ms = moves(botCommands(state, 0));
+    expect(ms.length).toBeGreaterThan(0);
+    const foes = state.units.filter((u) => u.side === 'enemy');
+    for (const c of ms) expect(foes.some((e) => e.pos.x === c.dest.x && e.pos.y === c.dest.y)).toBe(true);
+  });
+
+  it('annihilate のステージで、ボットは最寄りの敵へ move する。敵が 0 体なら留まる', () => {
+    const s = { ...stage('stage1'), victory: { type: 'annihilate' as const } };
+    const state = battleOf(s);
+    const ms = moves(botCommands(state, 0));
+    expect(ms.length).toBeGreaterThan(0);
+    const foes = state.units.filter((u) => u.side === 'enemy');
+    for (const c of ms) expect(foes.some((e) => e.pos.x === c.dest.x && e.pos.y === c.dest.y)).toBe(true);
+    const empty = { ...s, enemies: [], waves: [] };
+    expect(moves(botCommands(battleOf(empty), 0))).toEqual([]);
+  });
+
+  it('annihilate のステージを、ボットが最後まで戦って勝てる（出ていない波が残る間は留まる）', () => {
+    const s = {
+      ...stage('stage1'),
+      victory: { type: 'annihilate' as const },
+      waves: [{ at: 5, enemies: [{ defId: 'narazumono', pos: stage('stage1').enemies[0]!.pos }] }],
+    };
+    const out = runBattle(fast, s, newSave(reg), 1);
+    expect(out.result).toBe('victory');
+    expect(out.state.wavesSpawned).toBe(1);
+    expect(out.enemiesLeft).toBe(0);
+  }, 60_000);
 
   it('反応の遅れが過ぎるまで move は出さないが、必殺技は出す', () => {
     const state = battleOf(stage('stage1'));
@@ -156,7 +193,7 @@ describe('goalSafeDest', () => {
 it('ボットは敵が残っている間、ゴールの半径 + 20 の内側へ move を出さない', () => {
   const state = createBattleState(reg, stage('stage1'), newSave(reg), 1);
   beginBattle(state);
-  const { pos, radius } = state.stage.victory;
+  const { pos, radius } = reachOf(state.stage);
   const foe = state.units.find((u) => u.side === 'enemy')!;
   foe.pos = { x: pos.x + 5, y: pos.y + 5 }; // ゴールの中に敵がいる
   const ms = botCommands(state, 0, new Map()).filter((c) => c.type === 'move');
@@ -180,14 +217,14 @@ describe('ゴールの円を避ける目的地', () => {
   const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
   it('walkableSafeDest: 押し出した先が石のマスなら、円の外の歩けるマスへ寄せる（s6 の湧き位置）', () => {
     const state = s6();
-    const v = state.stage.victory;
+    const v = reachOf(state.stage);
     const out = walkableSafeDest(state.grid, { x: 240, y: 80 }, v);
     expect(isWalkableAt(state.grid, out)).toBe(true);
     expect(Math.hypot(out.x - v.pos.x, out.y - v.pos.y)).toBeGreaterThanOrEqual(v.radius + 20 - 1e-6);
   });
   it('routeAvoidingGoal: 最短の道がゴールを横切るとき、円を通らない道の途中の点を返す（s6 の上の通路）', () => {
     const state = s6();
-    const v = state.stage.victory;
+    const v = reachOf(state.stage);
     const from = { x: 270, y: 230 };
     const dest = { x: 112, y: 100 };
     const w = routeAvoidingGoal(state.grid, from, dest, v);
@@ -197,7 +234,7 @@ describe('ゴールの円を避ける目的地', () => {
   it('routeAvoidingGoal: まっすぐ行けて円を通らないなら dest のまま', () => {
     const state = s6();
     const dest = { x: 240, y: 560 };
-    expect(routeAvoidingGoal(state.grid, { x: 240, y: 620 }, dest, state.stage.victory)).toEqual(dest);
+    expect(routeAvoidingGoal(state.grid, { x: 240, y: 620 }, dest, reachOf(state.stage))).toEqual(dest);
   });
 });
 
@@ -205,7 +242,7 @@ describe('ゴールの円に入りかけた味方', () => {
   const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
   it('routeAvoidingGoal: 円の中にいる点からは、まず円の外（半径 + 20 以上、すぐ近く）へ出る点を返す', () => {
     const state = s6();
-    const v = state.stage.victory;
+    const v = reachOf(state.stage);
     const from = { x: v.pos.x - 16, y: v.pos.y + 30 }; // 円の中（距離 34）
     const w = routeAvoidingGoal(state.grid, from, { x: 112, y: 100 }, v);
     const d = Math.hypot(w.x - v.pos.x, w.y - v.pos.y);
@@ -216,7 +253,7 @@ describe('ゴールの円に入りかけた味方', () => {
   it('ボットは、敵が残るのに半径 + 14 の内側へ入りかけた味方へ、60 tick を待たず move を出し直す', () => {
     const state = s6();
     beginBattle(state);
-    const v = state.stage.victory;
+    const v = reachOf(state.stage);
     const roran = state.units.find((u) => u.side === 'player' && u.defId === 'roran')!;
     roran.pos = { x: v.pos.x + 10, y: v.pos.y + v.radius + 6 }; // 縁のすぐ外（距離 46 < 54）
     roran.engagedWith = null;
@@ -229,7 +266,7 @@ describe('ゴールの円に入りかけた味方', () => {
   it('縁から遠い味方には、今までどおり 60 tick は出し直さない', () => {
     const state = s6();
     beginBattle(state);
-    const v = state.stage.victory;
+    const v = reachOf(state.stage);
     const roran = state.units.find((u) => u.side === 'player' && u.defId === 'roran')!;
     roran.pos = { x: v.pos.x, y: v.pos.y + 300 };
     roran.engagedWith = null;

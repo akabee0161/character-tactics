@@ -3,6 +3,7 @@ import { testRegistry } from '../core/testing';
 import { sortieSlot } from '../ui/layout';
 import { SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y } from '../ui/layout';
 import { MAX_MEMBERS } from './limits';
+import { BATTLE_TIME_LIMIT } from '../core/balance';
 
 describe('仲間の数（出撃の一覧の枠）', () => {
   it('仲間の定義は出撃の一覧の枠（15）以下', () => {
@@ -53,6 +54,16 @@ describe('敵のレベル（enemyLevel）', () => {
       const prev = reg.stages[i - 1]!;
       const cur = reg.stages[i]!;
       expect(cur.enemyLevel, `${cur.id} は ${prev.id} より後なのでレベルが下がらない`).toBeGreaterThanOrEqual(prev.enemyLevel);
+    }
+  });
+});
+
+describe('勝ちの条件 survive', () => {
+  it('seconds は戦闘の時間切れ（BATTLE_TIME_LIMIT）より小さい', () => {
+    const reg = testRegistry();
+    for (const s of reg.stages) {
+      if (s.victory.type !== 'survive') continue;
+      expect(s.victory.seconds, `${s.id} の survive`).toBeLessThan(BATTLE_TIME_LIMIT);
     }
   });
 });

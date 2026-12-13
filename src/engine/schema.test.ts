@@ -542,10 +542,30 @@ describe('validateStageDef', () => {
 
   it('未知の victory.type を弾く', () => {
     const r = validateStageDef('stages/x.json', {
-      ...VALID_STAGE, victory: { type: 'annihilate' },
+      ...VALID_STAGE, victory: { type: 'escort' },
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe('victory.type');
+  });
+
+  it('victory: survive を読む', () => {
+    const r = validateStageDef('stages/x.json', { ...VALID_STAGE, victory: { type: 'survive', seconds: 240 } });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value.victory).toEqual({ type: 'survive', seconds: 240 });
+  });
+
+  it('victory: survive の seconds が無い・1 未満ならエラー', () => {
+    for (const victory of [{ type: 'survive' }, { type: 'survive', seconds: 0.5 }]) {
+      const r = validateStageDef('stages/x.json', { ...VALID_STAGE, victory });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.some((e) => e.path === 'victory.seconds')).toBe(true);
+    }
+  });
+
+  it('victory: annihilate を読む', () => {
+    const r = validateStageDef('stages/x.json', { ...VALID_STAGE, victory: { type: 'annihilate' } });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value.victory).toEqual({ type: 'annihilate' });
   });
 
   it('defeat が からなら弾く（敗北しないステージは作れない）', () => {

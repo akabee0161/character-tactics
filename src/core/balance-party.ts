@@ -21,7 +21,7 @@ export function randomSortie(reg: Registry, stage: StageDef, members: readonly s
   if (candidates.length <= MAX_PARTY) return candidates;
 
   const must = [...lockedIds(stage), ...stage.persuasions.map((p) => p.persuader)];
-  if (stage.victory.by !== 'any') must.push(stage.victory.by);
+  if (stage.victory.type === 'reach' && stage.victory.by !== 'any') must.push(stage.victory.by);
   const picked = [...new Set(must)].filter((id) => candidates.includes(id));
   if (picked.length > MAX_PARTY) {
     throw new Error(`必ず出す仲間が ${picked.length} 人で、出撃の上限 ${MAX_PARTY} 人を超えています: ${stage.id}（${picked.join(', ')}）`);

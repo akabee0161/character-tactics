@@ -232,7 +232,7 @@ export function buildRegistry(
         }
       });
     });
-    if (stage.victory.by !== 'any' && !roster.has(stage.victory.by)) {
+    if (stage.victory.type === 'reach' && stage.victory.by !== 'any' && !roster.has(stage.victory.by)) {
       errors.push({ file, path: 'victory.by', reason: `roster に ない id: ${stage.victory.by}` });
     }
     stage.defeat.forEach((cond, i) => {

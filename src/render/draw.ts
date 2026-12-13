@@ -199,6 +199,8 @@ function drawAlertMarks(ctx: CanvasRenderingContext2D, reg: Registry, state: Bat
 }
 
 function drawVictoryMarker(ctx: CanvasRenderingContext2D, stage: StageDef): void {
+  // ゴールがあるのは reach だけ（survive・annihilate は上の帯に条件を出す。工程 1 の Task 7）
+  if (stage.victory.type !== 'reach') return;
   const p = mapToLogical(stage.victory.pos);
   ctx.strokeStyle = COLORS.goal;
   ctx.lineWidth = 3;
