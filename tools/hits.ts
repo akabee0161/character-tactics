@@ -1,0 +1,33 @@
+// 敵 1 体を倒すのに要る通常の攻撃の回数を、ステージの敵ごとに出す。使い方: npm run hits -- <stageId>
+import { loadRegistry } from '../src/engine/loader';
+import { SKILL_EFFECT_IDS } from '../src/core/skills';
+import { hitsToKill } from '../src/core/balance-hits';
+import { expectedSave } from '../src/core/balance-party';
+import { createBattleState, makeEnemyUnit } from '../src/core/state';
+
+const r = loadRegistry(SKILL_EFFECT_IDS);
+if (!r.ok) {
+  console.error('assets の よみこみに しっぱい:\n' + r.errors.map((e) => `  ${e.file} ${e.path}: ${e.reason}`).join('\n'));
+  process.exit(2);
+}
+const reg = r.value;
+const stageId = process.argv.slice(2).find((a) => a !== '--');
+const stage = reg.stages.find((s) => s.id === stageId);
+if (stage === undefined) {
+  console.error(`使い方: npm run hits -- <stageId>（${reg.stages.map((s) => s.id).join('・')}）`);
+  process.exit(2);
+}
+
+const party = expectedSave(reg, stage, stage.expectedLevel, 1);
+const state = createBattleState(reg, stage, party, 1);
+const attackers = state.units.filter((u) => u.side === 'player' && (u.attack === 'melee' || u.attack === 'bow'));
+const defIds = [...new Set([...stage.enemies.map((e) => e.defId), ...stage.waves.flatMap((w) => w.enemies.map((e) => e.defId))])];
+console.log(`${stage.id} enemyLevel=${stage.enemyLevel} 想定Lv=${stage.expectedLevel}（想定レベルの仲間 ${attackers.length} 人の通常の攻撃で倒す回数）`);
+for (const defId of defIds) {
+  const victim = makeEnemyUnit(reg, 'x', defId, { x: 0, y: 0 }, { kind: 'aggressive' }, stage.enemyLevel);
+  const range = (kind: string): string => {
+    const hits = attackers.filter((a) => a.attack === kind).map((a) => hitsToKill(a, victim));
+    return hits.length === 0 ? '-' : `${Math.min(...hits)}〜${Math.max(...hits)}`;
+  };
+  console.log(`${defId.padEnd(18)} HP ${String(victim.hp).padStart(3)} 守備 ${String(victim.guard).padStart(2)}  近接 ${range('melee')} 回  弓 ${range('bow')} 回`);
+}

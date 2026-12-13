@@ -97,6 +97,7 @@ npm test        # ユニットテスト (Vitest)。ステージを最後まで�
 npm run test:full # 遅いテストも含めて全部（約 40 秒。本番反映の CI が流す）
 npm run build   # 型チェック + 本番ビルド (out/play/character-tactics/)
 npm run balance # ステージの難易度を測る（下の「難易度を測る」）
+npm run hits -- <stageId>   # そのステージの敵ごとに、想定レベルの仲間の通常の攻撃で倒す回数（近接・弓の最小〜最大）を出す。enemyLevel を決める目安（2〜4 回）
 npm run balance:report -- <json>... # balance の --json で書いた結果を集計する（GitHub Actions が使う）
 ```
 
