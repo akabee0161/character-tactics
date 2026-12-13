@@ -57,6 +57,7 @@ export type BattleOutcome = {
   deployed: number; // 出撃した人数（会話で加わった人も含む。最終）
   survivors: number; // 終了時に生きている味方の数
   enemiesLeft: number; // 終了時に生きている敵の数 + 湧き残りの数
+  emptySeconds: number; // 戦闘中に、生きている敵が 1 体もいなかった秒数（波待ちの「ダレ」の目安。湧き残りは数えない）
   pinched: number; // 終了時に pinchShown が立っている味方の数（生きたまま PINCH_RATIO 以上から下回った仲間。一撃で倒れた仲間は数えない）
   state: BattleState;
 };
@@ -297,7 +298,7 @@ export function botCommands(
   return cmds;
 }
 
-function outcomeOf(state: BattleState, result: BattleOutcome['result']): BattleOutcome {
+function outcomeOf(state: BattleState, result: BattleOutcome['result'], emptySeconds: number): BattleOutcome {
   const finalPlayers = state.units.filter((u) => u.side === 'player');
   const spawnLeft = wavesLeft(state);
   return {
@@ -306,6 +307,7 @@ function outcomeOf(state: BattleState, result: BattleOutcome['result']): BattleO
     deployed: finalPlayers.length,
     survivors: finalPlayers.filter(alive).length,
     enemiesLeft: state.units.filter((u) => u.side === 'enemy' && alive(u)).length + spawnLeft,
+    emptySeconds,
     pinched: pinchedCount(state),
     state,
   };
@@ -316,6 +318,7 @@ function runLoop(state: BattleState, commands: (tick: number) => SimCommand[]): 
   let tick = 0;
   const maxTicks = Math.round(BATTLE_TIME_LIMIT / BATTLE_DT);
   let result: BattleOutcome['result'] = 'timeout';
+  let emptyTicks = 0;
   for (;;) {
     if (state.pendingRecruit !== null) completeRecruit(state);
     if (state.phase === 'victory') { result = 'victory'; break; }
@@ -323,8 +326,9 @@ function runLoop(state: BattleState, commands: (tick: number) => SimCommand[]): 
     if (tick >= maxTicks) break; // 時間でなく tick 数で数える（1/60 の足し算の誤差で 1 tick 多く回さない）
     step(state, commands(tick), BATTLE_DT);
     tick++;
+    if (!state.units.some((u) => u.side === 'enemy' && alive(u))) emptyTicks++;
   }
-  return outcomeOf(state, result);
+  return outcomeOf(state, result, emptyTicks * BATTLE_DT);
 }
 
 /** sortie を渡すと、その編成で出撃する（省略時はゲームの自動の決め方） */

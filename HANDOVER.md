@@ -9,8 +9,7 @@
 4. 経験値と想定レベル
 段階: 設計の相談
 次にやること:
-- 依頼者が develop のプレビューでステージ 1〜3（仮の値）を遊び、工程 2 の調整の方針を決める（測定結果は `docs/superpowers/specs/2026-12-13-combat-tempo-step1-results.md`）
-- ニナ（ally16）の通常の回復の間隔を 2.4 秒から伸ばす（依頼者が案 B を選択、4〜5 秒。値は工程 2 でニナ入りの測定と合わせて決める。技 `teate` の回復量も測る）
+- 依頼者が develop のプレビューでステージ 2・3（敵が絶え間なく出る形に直した値）とニナの回復（4 秒）を遊び、手応えを伝える（測定結果は `docs/superpowers/specs/2026-12-13-combat-tempo-step2-results.md`）
 - ニナ（ally16）の顔とドット絵を本番の絵にする（別の作業。先に作ってもよい）
 - ステージ 2 をクリア済みの古いセーブでニナが加わらない件の扱いを依頼者に聞く
 - Actions の `balance`（Run workflow）を 1 度動かし、表と job summary が出ることを確かめる（保留した直し: job summary の npm 見出し 2 行、`stages` 入力の空白と重複）
