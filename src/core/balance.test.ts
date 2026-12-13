@@ -396,3 +396,18 @@ describe('botCommands: 回復専門の仲間', () => {
     expect(dist(dest, nearest.pos)).toBeLessThan(dist(dest, foe.pos));
   });
 });
+
+describe('emptySeconds（敵が 1 体もいない秒数）', () => {
+  it('敵も波も無いステージでは、戦闘の秒数とほぼ同じ', () => {
+    const bare = { ...stage('stage1'), enemies: [], waves: [] };
+    const out = runBattle(fast, bare, newSave(reg), 1);
+    expect(out.seconds).toBeGreaterThan(0);
+    expect(out.emptySeconds).toBeCloseTo(out.seconds, 1);
+  });
+
+  it('敵がいる間は数えない（0 以上、戦闘の秒数より短い）', () => {
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
+    expect(out.emptySeconds).toBeGreaterThanOrEqual(0);
+    expect(out.emptySeconds).toBeLessThan(out.seconds);
+  });
+});
