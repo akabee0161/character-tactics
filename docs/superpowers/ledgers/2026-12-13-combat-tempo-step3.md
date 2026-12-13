@@ -1,0 +1,13 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-12-13-combat-tempo-step3.md
+Pre-flight: Task1 produces band functions consumed by Tasks 3-6 via balance --check; no conflict
+Task 1: complete (tests: npm test → 1540/1540)
+Task 2: complete (tests: balance-hits 2/2, hits CLI runs)
+Task 3: complete (stage4-6、commit は Task 4・5 と一緒。測定は results 文書。tests: npm test → 1542/1542)
+Task 4: complete (stage7-10)
+Task 5: complete (stage2 を 5.5 秒おき 1〜2 体の小さな波に。勝率 95・想定−2 70・敵なし 2.4 秒)
+Task 6: --check exit 0 (40 シード全ステージ)
+Task 3: Ruling: 倒れたのステージごとの目安（0.8→2.0）をやめ、FALLEN_BAND を 0〜3.5 の 1 つにした — ボットは退かず、倒れた人数が難しさと並ばない（stage4 初期の敵を半分にすると 0.2 人・想定−2 100%、後半の stage10 は 0.7 人）。(想定−2, 倒れた) は (100,0.2)(95,1.5)(75,2.1) で動き、(64,1.1) は作れなかった — 人が遊ぶと減るので、依頼者が遊んで決める。承認済みの傾き（0.8→2.0）からの逸脱なので、報告の先頭に置く
+Task 4: Ruling: stage10 の想定−2 の目安を 45 → 62 — 勝率 80%+ を保つと 60% 前後より下がらない（ガルム戦、崖が急: 5.35秒で 65/52.5、5.42秒で 82.5/67.5）。目安のテストは stage2〜9 が単調に減ることだけ見る — 間違っていれば、stage10 の想定−2 が緩い
+Task 3: Ruling: 敵のレベルを stage4=4, 5=4, 6=4, 7=7, 8=7, 9=9, 10=9 にした（計画の「hits で 2〜4 回」に合わせた上、遊ぶ順に下がらない条件と測定で調整）。stage5・6 を Lv5〜6 にすると stage6（魔導士 7 体）の勝率が 65%/25% に落ちる — Lv が階段でなく密度で強さを出す方針に沿う
+Task 3: Ruling: balance.test.ts の「ゴールの円」のテストが stage5 を reach として使っていたので stage6 に替えた。stat-card.test.ts の敵の数も新しい配置に合わせた — stage5 が survive になったため
+Task 3: Ruling: tools/hits.ts に第 2 引数（enemyLevel を試す）を足した — 決める前に値を試せないと Task 3・4 が進まないため（計画の範囲の小さな拡張）
