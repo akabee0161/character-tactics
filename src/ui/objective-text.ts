@@ -23,3 +23,12 @@ export function victoryProgress(state: BattleState): string | null {
     }
   }
 }
+
+/** 結果の画面の見出し */
+export function victoryHeading(cond: VictoryCond): string {
+  switch (cond.type) {
+    case 'reach': return '敵の 本拠地に 到達！';
+    case 'survive': return '守り切った！';
+    case 'annihilate': return '敵を 全部 倒した！';
+  }
+}

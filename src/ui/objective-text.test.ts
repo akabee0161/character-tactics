@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { beginBattle, createBattleState } from '../core/state';
 import { testRegistry } from '../core/testing';
 import type { BattleState, StageDef, VictoryCond } from '../core/types';
-import { victoryLabel, victoryProgress } from './objective-text';
+import { victoryHeading, victoryLabel, victoryProgress } from './objective-text';
 
 function stateWith(victory: VictoryCond, over: Partial<StageDef> = {}): BattleState {
   const reg = testRegistry();
@@ -46,5 +46,13 @@ describe('victoryProgress', () => {
 
   it('reach は null（残りを出さない）', () => {
     expect(victoryProgress(stateWith({ type: 'reach', pos: { x: 0, y: 0 }, radius: 10, by: 'any' }))).toBeNull();
+  });
+});
+
+describe('victoryHeading（結果の画面の見出し）', () => {
+  it('勝ちの条件ごとの見出し', () => {
+    expect(victoryHeading({ type: 'reach', pos: { x: 0, y: 0 }, radius: 10, by: 'any' })).toBe('敵の 本拠地に 到達！');
+    expect(victoryHeading({ type: 'survive', seconds: 240 })).toBe('守り切った！');
+    expect(victoryHeading({ type: 'annihilate' })).toBe('敵を 全部 倒した！');
   });
 });

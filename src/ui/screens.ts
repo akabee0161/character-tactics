@@ -17,6 +17,7 @@ import { isStageUnlocked } from './flow';
 import { formatClearTime, hasTimeRank, rankFor, RANK_COLOR, RANK_LABEL } from './clear-time';
 import { maxScroll } from './scroll';
 import { resultLine } from './result-text';
+import { victoryHeading, victoryLabel } from './objective-text';
 import { KIND_COLOR, KIND_LABEL } from './stat-card';
 import type { Speech } from './speech';
 import type { TalkState } from './talk';
@@ -215,6 +216,25 @@ export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState,
   ctx.lineTo(LOGICAL_W, edgeY);
   ctx.stroke();
   ctx.setLineDash([]);
+
+  // 勝ちの条件の札（見本で依頼者と合わせた形）。着くは、マップにゴールの旗が見えるので出さない
+  if (state.stage.victory.type !== 'reach') {
+    ctx.fillStyle = 'rgba(16, 24, 32, 0.92)';
+    ctx.beginPath();
+    ctx.roundRect(50, 340, 440, 92, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd479';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9fb3c4';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, 368);
+    ctx.fillStyle = INK;
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, 410);
+    ctx.textAlign = 'left';
+  }
 
   ctx.fillStyle = INK;
   ctx.font = '20px sans-serif';
@@ -427,7 +447,7 @@ export function drawResult(
   ctx.fillStyle = INK;
   ctx.font = '28px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('敵の 本拠地に 到達！', LOGICAL_W / 2, 52);
+  ctx.fillText(victoryHeading(stage.victory), LOGICAL_W / 2, 52);
   // survive は時間が制限時間そのものになるので、時間と評価を出さない（設計 2 節）
   if (hasTimeRank(stage.victory)) drawClearTime(ctx, clearRec, stage.parTimes);
   ctx.textAlign = 'left';
