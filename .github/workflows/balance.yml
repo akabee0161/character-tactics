@@ -1,7 +1,7 @@
 name: balance
 
 # 手で始めたときだけ流す（ステージごと・通しの束ごとに並べて動かし、最後に表にまとめる）。
-# 帯の数字は仮。見方は README の「難易度を測る」を参照。
+# 帯の数字と見方は README の「難易度を測る」を参照。
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +10,7 @@ on:
         type: string
         default: ''
       seeds:
-        description: 'シードの数（ステージごと・通しの合計）'
+        description: 'シードの数（ステージごと・通しの合計）。帯の判定は 40 で使う（少ないと勝率・通しの平均 Lv がぶれる）'
         type: string
         default: '40'
       through:
@@ -139,7 +139,7 @@ jobs:
           {
             echo '## バランステスト'
             echo
-            echo '帯の数字は仮です。「判定」に「帯の外」が出た行が、帯から外れたステージです。'
+            echo '「判定」に「帯の外」が出た行が、帯から外れたステージです（ステージの表と通しの表）。帯の数字は README の「難易度を測る」にあります。'
             echo
             cat report.md
             if [ -s report.err ]; then

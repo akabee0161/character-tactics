@@ -5,7 +5,7 @@ import { loadRegistry } from '../src/engine/loader';
 import { SKILL_EFFECT_IDS } from '../src/core/skills';
 import { BALANCE_USAGE, parseBalanceArgs } from '../src/core/balance-args';
 import {
-  RESULTS_VERSION, formatStageTable, formatThroughTable, formatMemberLevelTable, summarizeMemberLevels, playThrough, stageVerdict, statsFromTrials, summarizeThrough, trialStage,
+  RESULTS_VERSION, formatStageTable, formatThroughTable, formatMemberLevelTable, summarizeMemberLevels, playThrough, anyOutOfBand, statsFromTrials, summarizeThrough, trialStage,
 } from '../src/core/balance-measure';
 import type { StageTrial, ThroughRun } from '../src/core/balance-measure';
 
@@ -34,8 +34,9 @@ if (!args.noStages) {
 const throughRuns: ThroughRun[][] = args.through ? seeds.map((seed) => playThrough(reg, seed)) : [];
 
 const stats = statsFromTrials(reg, stageTrials);
+const throughStats = throughRuns.length > 0 ? summarizeThrough(reg, throughRuns) : [];
 if (stats.length > 0) console.log(formatStageTable(stats));
-if (throughRuns.length > 0) console.log(`${stats.length > 0 ? '\n' : ''}${formatThroughTable(summarizeThrough(reg, throughRuns))}`);
+if (throughRuns.length > 0) console.log(`${stats.length > 0 ? '\n' : ''}${formatThroughTable(throughStats)}`);
 if (throughRuns.length > 0) {
   const ml = summarizeMemberLevels(reg, throughRuns);
   console.log(`\n仲間ごとのレベル（${ml.stageId} に着いたとき）\n${formatMemberLevelTable(reg, ml)}`);
@@ -49,4 +50,4 @@ if (args.json !== null) {
     process.exit(2);
   }
 }
-if (args.check && stats.some((s) => stageVerdict(s).length > 0)) process.exit(1);
+if (args.check && anyOutOfBand(stats, throughStats)) process.exit(1);

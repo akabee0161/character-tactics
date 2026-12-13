@@ -1,6 +1,6 @@
 {
   "maxLevel": 30,
-  "xpPerLevel": 4,
+  "xpPerLevel": 8,
   "enemyLevelXp": 2,
   "hitXp": 1,
   "damagedXp": 1,

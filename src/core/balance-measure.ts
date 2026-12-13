@@ -113,7 +113,9 @@ export function summarizeStage(stage: StageDef, trials: StageTrial[]): StageStat
   };
 }
 
-const outside = (v: number, band: [number, number]): boolean => v < band[0] || v > band[1];
+/** 平均・割合の割り算の誤差（10.999999999999998 など）で、ちょうど端の値を外と見ないための幅 */
+const EPS = 1e-9;
+const outside = (v: number, band: [number, number]): boolean => v < band[0] - EPS || v > band[1] + EPS;
 
 /** 帯の外になった項目の名前（空なら帯の中）。想定 −2 を測っていない（belowRate が null）ステージはそこを見ない */
 export function stageVerdict(s: StageStat): string[] {
@@ -262,15 +264,44 @@ export function summarizeThrough(reg: Registry, runs: ThroughRun[][]): ThroughSt
   });
 }
 
-/** 通しの表。この工程では判定を付けない（目安は工程 4 で決める） */
+/**
+ * 通しで着いたときの平均レベル − 想定レベルの帯。ボットは人より下手なので下に 1 まで許し（「届く、または近い」）、
+ * 上に 1 まで許す（それより上はレベルが簡単に上がりすぎ）
+ */
+export const ARRIVAL_BAND: [number, number] = [-1, 1];
+/** 遊び直しの回数の中央値の上限（無理のない回数） */
+export const REPLAY_MAX = 3;
+
+/**
+ * 通しの帯の外になった項目の名前（空なら帯の中）。着いた通しが 0 なら「到達」だけを返す。
+ * 遊び直しを測らないステージ（medianReplays が null）はそこを見ない
+ */
+export function throughVerdict(s: ThroughStat): string[] {
+  if (s.reached === 0) return ['到達'];
+  const out: string[] = [];
+  if (outside(s.avgLevelOnArrival - s.expectedLevel, ARRIVAL_BAND)) out.push('平均Lv');
+  if (s.medianReplays !== null && s.medianReplays > REPLAY_MAX) out.push('遊び直し');
+  return out;
+}
+
+/** ステージの表か通しの表に、帯の外が 1 つでもあるか（--check の終了コードに使う） */
+export function anyOutOfBand(stageStats: StageStat[], throughStats: ThroughStat[]): boolean {
+  return stageStats.some((s) => stageVerdict(s).length > 0) || throughStats.some((s) => throughVerdict(s).length > 0);
+}
+
+/** 通しの表 */
 export function formatThroughTable(stats: ThroughStat[]): string {
   const lines = [
-    '| ステージ | 想定Lv | 到達 | 着いたときの平均Lv | 遊び直し(中央値) | 10超(回) |',
-    '|---|---|---|---|---|---|',
+    '| ステージ | 想定Lv | 到達 | 着いたときの平均Lv | 遊び直し(中央値) | 10超(回) | 判定 |',
+    '|---|---|---|---|---|---|---|',
   ];
   for (const s of stats) {
     const med = s.medianReplays === null ? '-' : s.medianReplays > REPLAY_CAP ? '10超' : String(s.medianReplays);
-    lines.push(`| ${s.stageId} | ${s.expectedLevel} | ${s.reached} | ${s.avgLevelOnArrival.toFixed(1)} | ${med} | ${s.over10} |`);
+    const verdict = throughVerdict(s);
+    lines.push(
+      `| ${s.stageId} | ${s.expectedLevel} | ${s.reached} | ${s.avgLevelOnArrival.toFixed(1)} | ${med} | ${s.over10}`
+      + ` | ${verdict.length === 0 ? '' : `帯の外(${verdict.join('・')})`} |`,
+    );
   }
   return lines.join('\n');
 }

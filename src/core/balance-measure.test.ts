@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BELOW_BAND, REPLAY_CAP, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
-  MAX_SEED, countReplays, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, trialStage,
+  ARRIVAL_BAND, BELOW_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
+  MAX_SEED, countReplays, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, throughVerdict, trialStage, anyOutOfBand,
 } from './balance-measure';
-import type { StageStat, StageTrial, ThroughRun } from './balance-measure';
+import type { StageStat, StageTrial, ThroughRun, ThroughStat } from './balance-measure';
 import { expectedSave } from './balance-party';
 import { testRegistry } from './testing';
 
@@ -192,11 +192,71 @@ describe('summarizeThrough', () => {
     expect(formatThroughTable([st])).toContain('10超');
   });
 
-  it('formatThroughTable: 表に列が出て、判定の列は無い', () => {
+  it('formatThroughTable: 表に列と判定が出る', () => {
     const text = formatThroughTable(summarizeThrough(reg, [[run('stage1', null, 1), run('stage2', REPLAY_CAP + 1, 1)]]));
-    for (const h of ['想定Lv', '到達', '着いたときの平均Lv', '遊び直し(中央値)', '10超(回)']) expect(text.split('\n')[0]).toContain(h);
-    expect(text).not.toContain('判定');
-    expect(text.split('\n').find((l) => l.includes('stage2'))).toContain('10超');
+    for (const h of ['想定Lv', '到達', '着いたときの平均Lv', '遊び直し(中央値)', '10超(回)', '判定']) expect(text.split('\n')[0]).toContain(h);
+    const row2 = text.split('\n').find((l) => l.includes('stage2'))!;
+    expect(row2).toContain('10超');
+    expect(row2).toContain('帯の外(');
+  });
+});
+
+describe('throughVerdict', () => {
+  const OK_THROUGH: ThroughStat = {
+    stageId: 'stage5', reached: 10, expectedLevel: 8, avgLevelOnArrival: 8, medianReplays: 0, over10: 0,
+  };
+
+  it('帯の中なら空', () => {
+    expect(throughVerdict(OK_THROUGH)).toEqual([]);
+  });
+
+  it('着いたときの平均 Lv は 想定Lv + ARRIVAL_BAND の端を含む', () => {
+    const [lo, hi] = ARRIVAL_BAND;
+    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + lo })).toEqual([]);
+    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + hi })).toEqual([]);
+    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + lo - 0.1 })).toEqual(['平均Lv']);
+    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + hi + 0.1 })).toEqual(['平均Lv']);
+  });
+
+  it('遊び直しの中央値は REPLAY_MAX まで（10 超も外）', () => {
+    expect(throughVerdict({ ...OK_THROUGH, medianReplays: REPLAY_MAX })).toEqual([]);
+    expect(throughVerdict({ ...OK_THROUGH, medianReplays: REPLAY_MAX + 1 })).toEqual(['遊び直し']);
+    expect(throughVerdict({ ...OK_THROUGH, medianReplays: REPLAY_CAP + 1 })).toEqual(['遊び直し']);
+  });
+
+  it('割り算の誤差で端からわずかにずれても帯の中（ステージの帯も同じ）', () => {
+    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + ARRIVAL_BAND[0] - 1e-12 })).toEqual([]);
+    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + ARRIVAL_BAND[1] + 1e-12 })).toEqual([]);
+    expect(stageVerdict({ ...OK, winRate: WIN_BAND[0] - 1e-12 })).toEqual([]);
+  });
+
+  it('遊び直しの中央値が偶数個の平均で REPLAY_MAX を超える（3.5 など）と外', () => {
+    expect(throughVerdict({ ...OK_THROUGH, medianReplays: REPLAY_MAX + 0.5 })).toEqual(['遊び直し']);
+  });
+
+  it('formatThroughTable: 帯の中の行は判定のマスが空、到達 0 の行は「到達」', () => {
+    const lines = formatThroughTable([OK_THROUGH, { ...OK_THROUGH, stageId: 'stage6', reached: 0, avgLevelOnArrival: 0, medianReplays: null }]).split('\n');
+    expect(lines[2]).toMatch(/\| {2}\|$/);
+    expect(lines[3]).toContain('帯の外(到達)');
+  });
+
+  it('anyOutOfBand: 到達 0 だけでも true', () => {
+    expect(anyOutOfBand([OK], [{ ...OK_THROUGH, reached: 0, avgLevelOnArrival: 0, medianReplays: null }])).toBe(true);
+  });
+
+  it('遊び直しを測らないステージ（null）はそこを見ない', () => {
+    expect(throughVerdict({ ...OK_THROUGH, medianReplays: null })).toEqual([]);
+  });
+
+  it('anyOutOfBand: ステージの表か通しの表のどちらかに判定があれば true', () => {
+    expect(anyOutOfBand([OK], [OK_THROUGH])).toBe(false);
+    expect(anyOutOfBand([], [])).toBe(false);
+    expect(anyOutOfBand([{ ...OK, winRate: 0 }], [OK_THROUGH])).toBe(true);
+    expect(anyOutOfBand([OK], [{ ...OK_THROUGH, avgLevelOnArrival: 20 }])).toBe(true);
+  });
+
+  it('着いた通しが 0 なら「到達」だけ', () => {
+    expect(throughVerdict({ ...OK_THROUGH, reached: 0, avgLevelOnArrival: 0, medianReplays: null })).toEqual(['到達']);
   });
 });
 

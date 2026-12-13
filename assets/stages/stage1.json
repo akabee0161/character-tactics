@@ -47,7 +47,7 @@
   },
   "enemyLevel": 1,
   "expectedLevel": 1,
-  "parTimes": { "gold": 8, "silver": 10, "bronze": 16 },
+  "parTimes": { "gold": 45, "silver": 60, "bronze": 90 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "narazumono", "pos": { "x": 144, "y": 464 }, "ai": { "kind": "aggressive" } },

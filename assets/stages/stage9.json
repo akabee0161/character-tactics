@@ -50,7 +50,7 @@
   },
   "enemyLevel": 20,
   "expectedLevel": 16,
-  "parTimes": { "gold": 26, "silver": 35, "bronze": 53 },
+  "parTimes": { "gold": 133, "silver": 177, "bronze": 265 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "majinaishi", "pos": { "x": 176, "y": 160 }, "ai": { "kind": "aggressive" } },
