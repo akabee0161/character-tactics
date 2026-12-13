@@ -11,3 +11,13 @@ Task 4: Ruling: stage10 の想定−2 の目安を 45 → 62 — 勝率 80%+ を
 Task 3: Ruling: 敵のレベルを stage4=4, 5=4, 6=4, 7=7, 8=7, 9=9, 10=9 にした（計画の「hits で 2〜4 回」に合わせた上、遊ぶ順に下がらない条件と測定で調整）。stage5・6 を Lv5〜6 にすると stage6（魔導士 7 体）の勝率が 65%/25% に落ちる — Lv が階段でなく密度で強さを出す方針に沿う
 Task 3: Ruling: balance.test.ts の「ゴールの円」のテストが stage5 を reach として使っていたので stage6 に替えた。stat-card.test.ts の敵の数も新しい配置に合わせた — stage5 が survive になったため
 Task 3: Ruling: tools/hits.ts に第 2 引数（enemyLevel を試す）を足した — 決める前に値を試せないと Task 3・4 が進まないため（計画の範囲の小さな拡張）
+Final review: 最上位モデル（fable）は月の上限で失敗したため opus で実施
+Final: fixed 調整がシード 1〜40 に合わせ込まれていた（41〜80 で 6 ステージが帯の外）— stage4〜8・10 を直し、40 シードと 80 シードの両方で --check が通る（exit 0）。ただし 40 シードの勝率・想定−2 は ±6〜7 ポイントぶれる
+Final: fixed README の parTimes の比・動かしてよい範囲の記述が食い違っていた → 直した
+Final: fixed HANDOVER の進捗を今の状態に直した
+Final: fixed balance.test.ts の石のマスのテストを stage5 の地図に戻し（ゴールの円は固定値）、ボットを動かすテストだけ stage6 にした
+Final: fixed hits.ts が余分な引数・0x5 を受けていた → 厳しくし、hitsToKill に弓の上限のテストを足した
+Final: Ruling: stage3 を簡単にしなかった — 帯の中（勝率 97.5・想定−2 67.5・倒れた 2.2）で、倒れたの目安を廃止したため下げる根拠が無い — 設計の 0.95 までは下がらない。依頼者に聞く点
+Final: Ruling: parTimes の比を reach も 0.95/1.08/1.3 にした — ボットは敵を全部倒してからゴールへ向かい、クリアの秒が最後の波で固まるため — 人は走り込めるので取りやすくなりうる。依頼者に聞く点
+Final: Ruling: 始めと終わりの会話（stage5・7・8）は動かさない — 決まり — 子供が読む指示が勝ちの条件と合わない。依頼者に聞く点
+Final: minor (deferred→直した分以外): 同時に生きている敵が 16 体を超える回がある（stage6・8、最大 18。目安）／stage6 のゴールを小さくしていない
