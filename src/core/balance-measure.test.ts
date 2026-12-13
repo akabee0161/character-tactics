@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARRIVAL_BAND, BELOW_BAND, EMPTY_SHARE_BAND, FALLEN_BAND, LONGEST_EMPTY_BAND, PINCH_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
+  ARRIVAL_BAND, EMPTY_SHARE_BAND, LONGEST_EMPTY_BAND, STAGE_TARGETS, belowBandOf, fallenBandOf, FALLEN_BAND, BELOW_BAND, PINCH_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
   MAX_SEED, countReplays, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, throughVerdict, trialStage, anyOutOfBand,
 } from './balance-measure';
 import type { StageStat, StageTrial, ThroughRun, ThroughStat } from './balance-measure';
@@ -15,7 +15,7 @@ const trial = (over: Partial<StageTrial>): StageTrial => ({
 });
 
 const OK: StageStat = {
-  stageId: 'stage2', name: 'テスト', expectedLevel: 3, trials: 10, winRate: 90, belowRate: 50,
+  stageId: 'stage2', name: 'テスト', expectedLevel: 3, trials: 10, winRate: 90, belowRate: 70,
   medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgFallen: 1, avgPinched: 2, avgEmpty: 12, avgEmptyShare: 5, avgLongestEmpty: 8, avgDeployed: 8,
 };
 
@@ -85,7 +85,7 @@ describe('stageVerdict', () => {
     expect(stageVerdict({ ...OK, winRate: wl })).toEqual([]);
     expect(stageVerdict({ ...OK, winRate: wh })).toEqual([]);
     expect(stageVerdict({ ...OK, winRate: wl - 0.1 })).toEqual(['勝率']);
-    const [bl, bh] = BELOW_BAND;
+    const [bl, bh] = belowBandOf('stage2');
     expect(stageVerdict({ ...OK, belowRate: bl })).toEqual([]);
     expect(stageVerdict({ ...OK, belowRate: bh })).toEqual([]);
     expect(stageVerdict({ ...OK, belowRate: bl - 0.1 })).toEqual(['想定−2']);
@@ -99,6 +99,41 @@ describe('stageVerdict', () => {
     expect(stageVerdict({ ...OK, timeoutRate: tl })).toEqual([]);
     expect(stageVerdict({ ...OK, timeoutRate: th })).toEqual([]);
     expect(stageVerdict({ ...OK, timeoutRate: th + 0.1 })).toEqual(['時間切れ']);
+  });
+
+  it('ステージごとの目安は、倒れたが増え、想定−2 が減る（stage2 → stage10）', () => {
+    const ids = ['stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10'];
+    for (let i = 1; i < ids.length; i++) {
+      expect(STAGE_TARGETS[ids[i]!]!.fallen).toBeGreaterThan(STAGE_TARGETS[ids[i - 1]!]!.fallen);
+      expect(STAGE_TARGETS[ids[i]!]!.below).toBeLessThan(STAGE_TARGETS[ids[i - 1]!]!.below);
+    }
+    expect(STAGE_TARGETS.stage2).toEqual({ fallen: 0.8, below: 70 });
+    expect(STAGE_TARGETS.stage10).toEqual({ fallen: 2.0, below: 45 });
+  });
+
+  it('帯は目安の ±0.5 人・±10 ポイント。表に無いステージは既定', () => {
+    const f2 = fallenBandOf('stage2');
+    expect(f2[0]).toBeCloseTo(0.3, 9);
+    expect(f2[1]).toBeCloseTo(1.3, 9);
+    const f10 = fallenBandOf('stage10');
+    expect(f10[0]).toBeCloseTo(1.5, 9);
+    expect(f10[1]).toBeCloseTo(2.5, 9);
+    expect(belowBandOf('stage2')).toEqual([60, 80]);
+    expect(belowBandOf('stage10')).toEqual([35, 55]);
+    expect(fallenBandOf('x')).toEqual(FALLEN_BAND);
+    expect(belowBandOf('x')).toEqual(BELOW_BAND);
+  });
+
+  it('stageVerdict はそのステージの帯で判定する', () => {
+    expect(stageVerdict({ ...OK, stageId: 'stage10', avgFallen: 2.4, belowRate: 45 })).toEqual([]);
+    expect(stageVerdict({ ...OK, stageId: 'stage2', avgFallen: 1.4 })).toEqual(['倒れた']);
+  });
+
+  it('チュートリアル（stage1）は勝率と時間切れだけ見る', () => {
+    const t1: StageStat = { ...OK, stageId: 'stage1', avgFallen: 0, avgPinched: 0, avgEmptyShare: 40, avgLongestEmpty: 9, medianSeconds: 24, belowRate: null };
+    expect(stageVerdict(t1)).toEqual([]);
+    expect(stageVerdict({ ...t1, winRate: 50 })).toEqual(['勝率']);
+    expect(stageVerdict({ ...t1, timeoutRate: 10 })).toEqual(['時間切れ']);
   });
 
   it('belowRate が null なら想定−2 を見ない', () => {
@@ -398,7 +433,7 @@ describe('敵なし・倒れた・ピンチの帯', () => {
   });
 
   it('倒れた・ピンチ・敵なしの割合・最長の敵なし: 帯の端は中、外は項目名が出る', () => {
-    const [fl, fh] = FALLEN_BAND;
+    const [fl, fh] = fallenBandOf('stage2');
     expect(stageVerdict({ ...OK, avgFallen: fl })).toEqual([]);
     expect(stageVerdict({ ...OK, avgFallen: fh })).toEqual([]);
     expect(stageVerdict({ ...OK, avgFallen: fh + 0.1 })).toEqual(['倒れた']);

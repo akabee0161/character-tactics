@@ -19,8 +19,35 @@ import type { SaveData } from '../save/save';
 export const WIN_BAND: [number, number] = [80, 100];
 /** 想定レベル −2 の 1 回目の勝率（％） */
 export const BELOW_BAND: [number, number] = [35, 65];
-/** 想定レベルでクリアした回の秒の中央値 */
-export const SECONDS_BAND: [number, number] = [180, 300];
+/** 想定レベルでクリアした回の秒の中央値。ステージ 3（殲滅・約 108 秒。依頼者が「いい感じ」）が入るよう下端を 90 にした */
+export const SECONDS_BAND: [number, number] = [90, 300];
+
+/**
+ * ステージごとの難しさの目安（2026-12-13 工程 3）。fallen = 倒れた（勝った回の平均、人）、below = 想定−2 の勝率（％）。
+ * 後半ほど倒れやすく、レベル不足に厳しい。帯は fallen ±0.5 人・below ±10 ポイント。ステージ 1 は対象外（TUTORIAL_STAGE_IDS）
+ */
+export const STAGE_TARGETS: Readonly<Record<string, { fallen: number; below: number }>> = {
+  stage2: { fallen: 0.8, below: 70 },
+  stage3: { fallen: 0.95, below: 67 },
+  stage4: { fallen: 1.1, below: 64 },
+  stage5: { fallen: 1.25, below: 61 },
+  stage6: { fallen: 1.4, below: 58 },
+  stage7: { fallen: 1.55, below: 54 },
+  stage8: { fallen: 1.7, below: 51 },
+  stage9: { fallen: 1.85, below: 48 },
+  stage10: { fallen: 2.0, below: 45 },
+};
+/** 勝率と時間切れだけ見るステージ（倒れた・ピンチ・敵なしなどの帯は見ない） */
+export const TUTORIAL_STAGE_IDS: readonly string[] = ['stage1'];
+
+export function fallenBandOf(stageId: string): [number, number] {
+  const t = STAGE_TARGETS[stageId];
+  return t === undefined ? FALLEN_BAND : [Math.max(0, t.fallen - 0.5), t.fallen + 0.5];
+}
+export function belowBandOf(stageId: string): [number, number] {
+  const t = STAGE_TARGETS[stageId];
+  return t === undefined ? BELOW_BAND : [t.below - 10, t.below + 10];
+}
 /** 時間切れの割合（％） */
 export const TIMEOUT_BAND: [number, number] = [0, 5];
 /** 倒れた仲間（勝った回の平均、人）。子供向けは人が遊んで 1 人前後が目標（2026-12-13 依頼者）。ボットは退かず人より倒れるので、ボットの帯は 2 人以下に緩める（依頼者了承）。下限は置かない（ステージ 1 は倒れなくてよい） */
@@ -147,12 +174,16 @@ const outside = (v: number, band: [number, number]): boolean => v < band[0] - EP
 export function stageVerdict(s: StageStat): string[] {
   const out: string[] = [];
   if (outside(s.winRate, WIN_BAND)) out.push('勝率');
-  if (s.belowRate !== null && outside(s.belowRate, BELOW_BAND)) out.push('想定−2');
+  if (TUTORIAL_STAGE_IDS.includes(s.stageId)) {
+    if (outside(s.timeoutRate, TIMEOUT_BAND)) out.push('時間切れ');
+    return out;
+  }
+  if (s.belowRate !== null && outside(s.belowRate, belowBandOf(s.stageId))) out.push('想定−2');
   if (outside(s.medianSeconds, SECONDS_BAND)) out.push('クリアの秒');
   if (outside(s.timeoutRate, TIMEOUT_BAND)) out.push('時間切れ');
   // 倒れた・ピンチ・敵なしは勝った回の平均なので、勝った回が無いステージは見ない
   if (s.winRate > 0) {
-    if (outside(s.avgFallen, FALLEN_BAND)) out.push('倒れた');
+    if (outside(s.avgFallen, fallenBandOf(s.stageId))) out.push('倒れた');
     if (outside(s.avgPinched, PINCH_BAND)) out.push('ピンチ');
     if (outside(s.avgEmptyShare, EMPTY_SHARE_BAND)) out.push('敵なし');
     if (outside(s.avgLongestEmpty, LONGEST_EMPTY_BAND)) out.push('最長の敵なし');
