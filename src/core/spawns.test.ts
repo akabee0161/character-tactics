@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueWaves, spawnPos } from './spawns';
+import { dueWaves, spawnPos, upcomingWarnings } from './spawns';
 import { SPAWN_CLEAR_DIST } from './constants';
 import { distance, isWalkableAt } from './field';
 import { beginBattle, createBattleState } from './state';
@@ -113,5 +113,35 @@ describe('spawnPos（波の出る場所に味方がいるとき）', () => {
     state.units[0]!.pos = { ...POS };
     state.units[0]!.retired = true;
     expect(spawnPos(state, POS)).toEqual(POS);
+  });
+});
+
+describe('upcomingWarnings', () => {
+  const stage = {
+    waves: [
+      { at: 20, enemies: [{ defId: 'narazumono', pos: { x: 48, y: 304 } }, { defId: 'yumihei', pos: { x: 464, y: 304 } }] },
+    ],
+  } as unknown as StageDef;
+
+  it('波の WAVE_WARN_SECONDS 秒前より前は出さない', () => {
+    expect(upcomingWarnings(stage, 0, 16.9)).toEqual([]);
+  });
+
+  it('警告の始まり（at − 3）で、波の全部の敵の場所を残り秒つきで返す', () => {
+    const w = upcomingWarnings(stage, 0, 17);
+    expect(w).toEqual([
+      { pos: { x: 48, y: 304 }, secondsLeft: 3 },
+      { pos: { x: 464, y: 304 }, secondsLeft: 3 },
+    ]);
+    expect(upcomingWarnings(stage, 0, 19.5).map((x) => x.secondsLeft)).toEqual([0.5, 0.5]);
+  });
+
+  it('出た後（spawned 1）と、at に達した後は出さない', () => {
+    expect(upcomingWarnings(stage, 1, 19)).toEqual([]);
+    expect(upcomingWarnings(stage, 0, 20)).toEqual([]);
+  });
+
+  it('警告の秒数を引数で変えられる', () => {
+    expect(upcomingWarnings(stage, 0, 14, 8)).toHaveLength(2);
   });
 });

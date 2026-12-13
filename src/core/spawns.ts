@@ -1,5 +1,5 @@
-import type { WaveDef } from '../engine/schema';
-import { SPAWN_CLEAR_DIST } from './constants';
+import type { StageDef, WaveDef } from '../engine/schema';
+import { SPAWN_CLEAR_DIST, WAVE_WARN_SECONDS } from './constants';
 import { cellCenter, cellIndexAt, distance } from './field';
 import type { BattleState, Vec2 } from './types';
 
@@ -56,4 +56,24 @@ export function spawnPos(state: BattleState, pos: Vec2): Vec2 {
     }
   }
   return best ?? pos;
+}
+
+/** 波の警告の印 1 つ（出る場所と、出るまでの残り秒） */
+export type WaveWarning = { pos: Vec2; secondsLeft: number };
+
+/**
+ * いま警告を出す波の、全部の敵の出る場所。まだ出ていない波（spawned 以降）で、
+ * at − warn <= time < at のもの。波が出た後・at に達した後は返さない
+ */
+export function upcomingWarnings(
+  stage: StageDef, spawned: number, time: number, warn: number = WAVE_WARN_SECONDS,
+): WaveWarning[] {
+  const out: WaveWarning[] = [];
+  for (let i = spawned; i < stage.waves.length; i++) {
+    const wave = stage.waves[i]!;
+    if (time >= wave.at) continue;
+    if (time < wave.at - warn) break; // 波は at の昇順。これ以降はまだ先
+    for (const e of wave.enemies) out.push({ pos: { ...e.pos }, secondsLeft: wave.at - time });
+  }
+  return out;
 }

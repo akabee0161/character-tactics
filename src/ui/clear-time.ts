@@ -1,4 +1,4 @@
-import type { ParTimes } from '../engine/schema';
+import type { ParTimes, VictoryCond } from '../engine/schema';
 
 export type Rank = 'gold' | 'silver' | 'bronze';
 
@@ -23,4 +23,12 @@ export function rankFor(seconds: number, par: ParTimes): Rank | null {
   if (s <= par.silver) return 'silver';
   if (s <= par.bronze) return 'bronze';
   return null;
+}
+
+/**
+ * 時間で金・銀・銅の評価を出すか。survive はクリアの秒が制限時間そのものになり、誰でも同じなので出さない
+ * （何で評価するかは工程 4 で決める。設計 2 節）
+ */
+export function hasTimeRank(cond: VictoryCond): boolean {
+  return cond.type !== 'survive';
 }

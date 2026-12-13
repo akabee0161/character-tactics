@@ -35,3 +35,6 @@ export const VISIT_MARGIN = 18;
 
 /** 波の敵を出す場所から、この距離以内にユニットがいたら、近くの空いたマスへずらして出す（MELEE_RANGE と同じ値） */
 export const SPAWN_CLEAR_DIST = MELEE_RANGE;
+
+/** 波が出る何秒前から、出る場所に警告の印を出すか（仮の値。ステージ 1〜3 の調整で見直してよい） */
+export const WAVE_WARN_SECONDS = 3;
