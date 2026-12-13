@@ -32,3 +32,6 @@ export const PERSUADE_RANGE = 64;
  * 村のマスをタップすると、ユニットは隣の歩けるマスの中心（縁から 16px）へ向かうので、それに 2px の余裕を足した
  */
 export const VISIT_MARGIN = 18;
+
+/** 波の敵を出す場所から、この距離以内にユニットがいたら、近くの空いたマスへずらして出す（MELEE_RANGE と同じ値） */
+export const SPAWN_CLEAR_DIST = MELEE_RANGE;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyDef } from '../engine/schema';
 import { hasThreatWithinMelee } from './combat';
-import { MIN_SEPARATION } from './constants';
+import { MELEE_RANGE, MIN_SEPARATION } from './constants';
 import { distance, fitsAt, isWalkableAt, speedAt } from './field';
 import { hostilesOf, step } from './sim';
 import { beginBattle, createBattleState } from './state';
@@ -1150,5 +1150,25 @@ describe('波', () => {
     }
     expect(enemyCount(state)).toBe(3);
     expect(state.wavesSpawned).toBe(2);
+  });
+});
+
+describe('波の出る場所に味方がいる', () => {
+  it('味方が立っている場所に出る波は、近くの空いたマスへずれて出る（味方・同じ波の敵と重ならない）', () => {
+    const spot = { x: 400, y: 304 };
+    const stage: StageDef = {
+      ...AI_STAGE,
+      waves: [{ at: 1, enemies: [{ defId: 'narazumono', pos: spot }, { defId: 'narazumono', pos: spot }] }],
+    };
+    const { state } = fresh(stage);
+    state.units.find((u) => u.side === 'player')!.pos = { ...spot };
+    state.time = 1;
+    step(state, [], 1 / 60);
+    const ev = state.events.filter((e) => e.type === 'enemySpawned');
+    expect(ev).toHaveLength(2);
+    const [a, b] = ev.map((e) => (e.type === 'enemySpawned' ? e.pos : spot));
+    expect(distance(a!, spot)).toBeGreaterThan(MELEE_RANGE);
+    expect(distance(b!, spot)).toBeGreaterThan(MELEE_RANGE);
+    expect(distance(a!, b!)).toBeGreaterThan(MELEE_RANGE);
   });
 });

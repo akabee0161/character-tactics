@@ -17,7 +17,7 @@ import { spawnProjectile, updateProjectiles } from './projectiles';
 import { separatedStep } from './separation';
 import { skillParam } from '../engine/registry';
 import { HIKITSUKERU_RANGE, useSkill } from './skills';
-import { dueWaves } from './spawns';
+import { dueWaves, spawnPos } from './spawns';
 import { makeEnemyUnit } from './state';
 import type { BattleState, FlowField, HitSource, Unit, Vec2 } from './types';
 
@@ -86,7 +86,7 @@ function runSpawns(state: BattleState): void {
     state.wavesSpawned = index + 1;
     for (const e of state.stage.waves[index]!.enemies) {
       const unit = makeEnemyUnit(
-        state.reg, `e${state.nextEnemyUid++}`, e.defId, e.pos,
+        state.reg, `e${state.nextEnemyUid++}`, e.defId, spawnPos(state, e.pos),
         { kind: 'aggressive' }, state.stage.enemyLevel,
       );
       state.units.push(unit);
