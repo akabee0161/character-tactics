@@ -23,8 +23,8 @@ export const BELOW_BAND: [number, number] = [35, 65];
 export const SECONDS_BAND: [number, number] = [180, 300];
 /** 時間切れの割合（％） */
 export const TIMEOUT_BAND: [number, number] = [0, 5];
-/** 倒れた仲間（勝った回の平均、人）。子供が遊べるように 1 人前後（2026-12-13 依頼者）。下限は置かない（ステージ 1 は倒れなくてよい） */
-export const FALLEN_BAND: [number, number] = [0, 1.5];
+/** 倒れた仲間（勝った回の平均、人）。子供向けは人が遊んで 1 人前後が目標（2026-12-13 依頼者）。ボットは退かず人より倒れるので、ボットの帯は 2 人以下に緩める（依頼者了承）。下限は置かない（ステージ 1 は倒れなくてよい） */
+export const FALLEN_BAND: [number, number] = [0, 2];
 /** ピンチになった仲間（勝った回の平均、人）。力押しで危うくならずに勝てていないかを見る下限と、厳しすぎの上限（2026-12-13 私の判断。遊んだ手応えで直す） */
 export const PINCH_BAND: [number, number] = [1.5, 4];
 /** 敵が 1 体もいない時間が戦闘に占める割合（％。勝った回の平均）。ダレの目安（2026-12-13 依頼者の感想から。全体の約 5% 以下） */
