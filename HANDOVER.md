@@ -7,9 +7,9 @@
 2. ステージ 1〜3 の調整
 3. 全ステージへ広げる
 4. 経験値と想定レベル
-段階: 設計の相談
+段階: 実装計画
 次にやること:
-- 依頼者が設計 `docs/superpowers/specs/2026-12-13-combat-tempo-design.md` を承認したら、工程 1 の実装計画を書く
+- 工程 1 を計画 `docs/superpowers/plans/2026-12-13-combat-tempo-step1.md` どおりに実装する（Task 7 は見本を依頼者に見せて止まる）
 - ニナ（ally16）の顔とドット絵を本番の絵にする（別の作業。先に作ってもよい）
 - ステージ 2 をクリア済みの古いセーブでニナが加わらない件の扱いを依頼者に聞く
 - Actions の `balance`（Run workflow）を 1 度動かし、表と job summary が出ることを確かめる（保留した直し: job summary の npm 見出し 2 行、`stages` 入力の空白と重複）
