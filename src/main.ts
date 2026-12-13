@@ -727,7 +727,7 @@ function render(): void {
       }
       break;
     case 'result':
-      if (result) drawResult(ctx, registry, result.gains, result.clear, registry.stages.find((s) => s.id === stageId)!.parTimes, images);
+      if (result) drawResult(ctx, registry, result.gains, result.clear, registry.stages.find((s) => s.id === stageId)!, images);
       drawOverlay();
       break;
     case 'defeat':

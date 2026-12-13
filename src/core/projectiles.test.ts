@@ -13,7 +13,7 @@ const STAGE: StageDef = {
   expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 216, y: 16 }, ai: { kind: 'aggressive' } }],
-  spawners: [],
+  waves: [],
   joins: [],
   persuasions: [],
   villages: [],

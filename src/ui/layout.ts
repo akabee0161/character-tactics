@@ -157,3 +157,27 @@ export function sortieStrengthHit(slot: Rect): Rect {
 /** 断りの文を出す行（15 枠の下と「決める」の間）の中心の y */
 export const SORTIE_MESSAGE_Y = 642;
 export const SORTIE_DECIDE_BTN: Rect = { x: SORTIE_SHEET.x + (SORTIE_SHEET.w - 200) / 2, y: 690, w: 200, h: 56 };
+
+/** 配置の画面の勝ちの条件の札（守り切る・殲滅）。既定の y と高さ、幅（x は左右中央） */
+export const CONDITION_CARD_Y = 340;
+export const CONDITION_CARD_H = 92;
+export const CONDITION_CARD_X = 50;
+export const CONDITION_CARD_W = 440;
+
+/**
+ * 札の上端の y。敵の足元（画面の座標）の絵（足元から上へ 36、下へ 4）と重ならない位置のうち、既定の y に一番近いものを返す。
+ * 札は配置の線（maxBottom）より上に収める。どこも空いていなければ既定の y（敵の上に重なる）
+ */
+export function conditionCardY(foes: ReadonlyArray<{ x: number; y: number }>, maxBottom: number): number {
+  const top = 56;
+  let best: number | null = null;
+  for (let y = top; y + CONDITION_CARD_H <= maxBottom; y += 4) {
+    const hit = foes.some((f) => (
+      f.x + 20 > CONDITION_CARD_X && f.x - 20 < CONDITION_CARD_X + CONDITION_CARD_W
+      && f.y + 4 > y && f.y - 36 < y + CONDITION_CARD_H
+    ));
+    if (hit) continue;
+    if (best === null || Math.abs(y - CONDITION_CARD_Y) < Math.abs(best - CONDITION_CARD_Y)) best = y;
+  }
+  return best ?? CONDITION_CARD_Y;
+}

@@ -17,7 +17,7 @@ import { spawnProjectile, updateProjectiles } from './projectiles';
 import { separatedStep } from './separation';
 import { skillParam } from '../engine/registry';
 import { HIKITSUKERU_RANGE, useSkill } from './skills';
-import { dueSpawns } from './spawns';
+import { dueWaves, spawnPos } from './spawns';
 import { makeEnemyUnit } from './state';
 import type { BattleState, FlowField, HitSource, Unit, Vec2 } from './types';
 
@@ -80,18 +80,20 @@ function applyTaunts(state: BattleState): void {
   }
 }
 
-/** 時間湧き。湧いた敵は aggressive 固定でプレイヤーを追う */
+/** 波。出た敵は aggressive 固定でプレイヤーを追う */
 function runSpawns(state: BattleState): void {
-  for (const due of dueSpawns(state.stage.spawners, state.spawnCounts, state.time)) {
-    state.spawnCounts[due.index] = (state.spawnCounts[due.index] ?? 0) + 1;
-    const unit = makeEnemyUnit(
-      state.reg, `e${state.nextEnemyUid++}`, due.spawner.defId, due.spawner.pos,
-      { kind: 'aggressive' }, state.stage.enemyLevel,
-    );
-    state.units.push(unit);
-    state.events.push({
-      type: 'enemySpawned', uid: unit.uid, defId: unit.defId, pos: { ...unit.pos },
-    });
+  for (const index of dueWaves(state.stage.waves, state.wavesSpawned, state.time)) {
+    state.wavesSpawned = index + 1;
+    for (const e of state.stage.waves[index]!.enemies) {
+      const unit = makeEnemyUnit(
+        state.reg, `e${state.nextEnemyUid++}`, e.defId, spawnPos(state, e.pos),
+        { kind: 'aggressive' }, state.stage.enemyLevel,
+      );
+      state.units.push(unit);
+      state.events.push({
+        type: 'enemySpawned', uid: unit.uid, defId: unit.defId, pos: { ...unit.pos },
+      });
+    }
   }
 }
 

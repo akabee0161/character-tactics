@@ -8,22 +8,23 @@ import { BUFF_COLOR, activeBuffs, drawUpTriangle } from '../render/buff-marks';
 import { readyGlowAlpha } from '../render/effects';
 import { LOGICAL_H, LOGICAL_W, mapToLogical } from '../render/viewport';
 import {
-  BOTTOM_PANEL_Y, BTN, FACE_PX, MESSAGE_BAR, SORTIE_BTN, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
+  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_W, CONDITION_CARD_X, FACE_PX, MESSAGE_BAR, SORTIE_BTN, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
   SPEECH_MAX_LINES, STAGE_LIST_VIEW, START_BTN, TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW,
-  enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
+  conditionCardY, enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
 } from './layout';
 import { currentSpeaker, pageCount, visibleLines } from './talk';
 import { isStageUnlocked } from './flow';
-import { formatClearTime, rankFor, RANK_COLOR, RANK_LABEL } from './clear-time';
+import { formatClearTime, hasTimeRank, rankFor, RANK_COLOR, RANK_LABEL } from './clear-time';
 import { maxScroll } from './scroll';
 import { resultLine } from './result-text';
+import { victoryHeading, victoryLabel } from './objective-text';
 import { KIND_COLOR, KIND_LABEL } from './stat-card';
 import type { Speech } from './speech';
 import type { TalkState } from './talk';
 import type { FallenBanner } from './fallen';
 import type { ClearRecord, XpGain } from './flow';
 import type { Registry } from '../engine/registry';
-import type { ParTimes, ValidationError } from '../engine/schema';
+import type { ParTimes, StageDef, ValidationError } from '../engine/schema';
 import type { SaveData } from '../save/save';
 import type { BattleState } from '../core/types';
 import type { Rect } from './hit';
@@ -117,7 +118,7 @@ export function drawStageSelect(
         ctx.fillText('クリア済み', r.x + r.w - 10, r.y + 20);
         ctx.textAlign = 'center';
         const best = save.bestTimes[stage.id];
-        if (best !== undefined) {
+        if (best !== undefined && hasTimeRank(stage.victory)) {
           // 左上に「金 1分58秒」。評価が無い（銅より遅い）ときは時間だけ
           const rank = rankFor(best, stage.parTimes);
           ctx.textAlign = 'left';
@@ -215,6 +216,27 @@ export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState,
   ctx.lineTo(LOGICAL_W, edgeY);
   ctx.stroke();
   ctx.setLineDash([]);
+
+  // 勝ちの条件の札（見本で依頼者と合わせた形）。着くは、マップにゴールの旗が見えるので出さない
+  if (state.stage.victory.type !== 'reach') {
+    const foes = state.units.filter((u) => u.side === 'enemy' && !u.retired && u.hp > 0).map((u) => mapToLogical(u.pos));
+    const cy = conditionCardY(foes, edgeY);
+    ctx.fillStyle = 'rgba(16, 24, 32, 0.92)';
+    ctx.beginPath();
+    ctx.roundRect(CONDITION_CARD_X, cy, CONDITION_CARD_W, CONDITION_CARD_H, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd479';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9fb3c4';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, cy + 28);
+    ctx.fillStyle = INK;
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, cy + 70);
+    ctx.textAlign = 'left';
+  }
 
   ctx.fillStyle = INK;
   ctx.font = '20px sans-serif';
@@ -420,15 +442,16 @@ export function drawResult(
   reg: Registry,
   gains: XpGain[],
   clearRec: ClearRecord,
-  par: ParTimes,
+  stage: StageDef,
   images: ImageCache,
 ): void {
   clear(ctx);
   ctx.fillStyle = INK;
   ctx.font = '28px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('敵の 本拠地に 到達！', LOGICAL_W / 2, 52);
-  drawClearTime(ctx, clearRec, par);
+  ctx.fillText(victoryHeading(stage.victory), LOGICAL_W / 2, 52);
+  // survive は時間が制限時間そのものになるので、時間と評価を出さない（設計 2 節）
+  if (hasTimeRank(stage.victory)) drawClearTime(ctx, clearRec, stage.parTimes);
   ctx.textAlign = 'left';
 
   ctx.font = '19px sans-serif';

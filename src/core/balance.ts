@@ -1,7 +1,8 @@
 ;/**
  * ステージの難易度を測るボットと、通しの実行・集計（純ロジック。window などには触れない）。
  *
- * ボットの動かし方（のちに表の数字を読む人のため）。「敵を全部倒してからゴールへ」:
+ * ボットの動かし方（のちに表の数字を読む人のため）。勝ちの条件で動きが変わる。reach は「敵を全部倒してからゴールへ」、
+ * survive・annihilate は「敵を倒し続け、敵が 0 体ならその場に留まる」（ゴールが無いので、ゴールの円を避ける処理も reach のときだけ）:
  * - 配置は placement.starts のまま（createBattleState が決める）。
  * - 生きている敵がいる間、生きている味方全員が、その味方から見て最寄りの敵の位置へ move する
  *   （歩きながら攻撃する移動なので、詰めながら戦う）。ゴールへは向かわない。
@@ -12,8 +13,8 @@
  *   全員が相手へ向かう。persuader が死んでいる（いない）ときは普通の敵として扱う。
  * - 敵（説得の相手を含む）への move の目的地は、goalSafeDest でゴールの半径 + 20 の外へ押し出す
  *   （敵が残ったままゴールに入って勝つ、を防ぐ。ゲームの決まりは変えない）。
- * - 敵が 0 体で、spawners に湧き残り（spawnCounts[i] < total）があれば、その場に留まる（move を出さない）。
- *   湧き残りも無く敵が全滅したら、全員がゴール（victory.pos）へ move する。
+ * - 敵が 0 体で、まだ出ていない波（wavesSpawned < waves.length）があれば、その場に留まる（move を出さない）。
+ *   湧き残りも無く敵が全滅したら、reach は全員がゴール（victory.pos）へ move する（survive・annihilate は留まる）。
  * - 加入の村（recruit）があり、その unitId がまだ仲間にいなければ、最も speed が高い生きている味方 1 人
  *   （同じ speed なら先に並んだ方）を、敵より先に村のマスの中心へ向かわせる（歩けないマスなので
  *   resolveMoveDest が最寄りの歩けるマスに置き換える）。村を訪れた（state.visited）後は上の動きに戻る。
@@ -31,13 +32,14 @@
  */
 import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';
-import type { StageDef, VictoryCond } from '../engine/schema';
+import type { ReachCond, StageDef } from '../engine/schema';
 import { completeRecruit } from './events';
 import { cellCenter, cellIndexAt, computeFlowField, distance, distanceToSegment, flowDirection, hasClearPath, isWalkableAt } from './field';
 import { makeRng, nextFloat } from './rng';
 import { step } from './sim';
 import type { SimCommand } from './sim';
 import { canUseSkill } from './skills';
+import { wavesLeft } from './spawns';
 import { beginBattle, createBattleState, placeUnit } from './state';
 import type { BattleState, FlowField, Grid, PartyProgress, Unit, Vec2 } from './types';
 
@@ -55,6 +57,7 @@ export type BattleOutcome = {
   deployed: number; // 出撃した人数（会話で加わった人も含む。最終）
   survivors: number; // 終了時に生きている味方の数
   enemiesLeft: number; // 終了時に生きている敵の数 + 湧き残りの数
+  pinched: number; // 終了時に pinchShown が立っている味方の数（生きたまま PINCH_RATIO 以上から下回った仲間。一撃で倒れた仲間は数えない）
   state: BattleState;
 };
 
@@ -64,7 +67,7 @@ const alive = (u: Unit): boolean => !u.retired && u.hp > 0;
  * ゴールの中心から radius + margin より内側の点を、中心からの向きを保ってその円周へ押し出す。
  * 外側の点はそのまま。中心と同じ点は真下（y を増やす向き）へ押し出す
  */
-export function goalSafeDest(dest: Vec2, victory: VictoryCond, margin: number = GOAL_KEEP_OUT_MARGIN): Vec2 {
+export function goalSafeDest(dest: Vec2, victory: ReachCond, margin: number = GOAL_KEEP_OUT_MARGIN): Vec2 {
   const keep = victory.radius + margin;
   const dx = dest.x - victory.pos.x;
   const dy = dest.y - victory.pos.y;
@@ -81,7 +84,7 @@ export function goalSafeDest(dest: Vec2, victory: VictoryCond, margin: number = 
  * 押し出した点が歩けるマスでも、そのマスの中心が円の中なら同じく寄せる（円の中のマスは経路の探索から外すので、
  * 目的地がそのマスだと道が見つからず、円を横切る目的地に戻ってしまう）
  */
-export function walkableSafeDest(grid: Grid, dest: Vec2, victory: VictoryCond): Vec2 {
+export function walkableSafeDest(grid: Grid, dest: Vec2, victory: ReachCond): Vec2 {
   const keep = victory.radius + GOAL_KEEP_OUT_MARGIN;
   const safe = goalSafeDest(dest, victory);
   if (isWalkableAt(grid, safe) && distance(cellCenter(grid, cellIndexAt(grid, safe)), victory.pos) >= keep) return safe;
@@ -108,7 +111,7 @@ const avoidanceCaches = new Map<string, AvoidanceCache>();
  * ゴールの円の中を歩けないことにした地図と、dest のマスへの最短の道。
  * 道の計算は重いので、地図ごと・ゴールごと・dest のマスごとに覚える（敵が動いても同じマスなら使い回す）
  */
-function avoidanceField(grid: Grid, dest: Vec2, victory: VictoryCond): { blocked: Grid; field: FlowField } {
+function avoidanceField(grid: Grid, dest: Vec2, victory: ReachCond): { blocked: Grid; field: FlowField } {
   const keep = victory.radius + GOAL_KEEP_OUT_MARGIN;
   const key = [
     grid.cols, grid.rows, grid.cell, victory.pos.x, victory.pos.y, keep,
@@ -136,7 +139,7 @@ function avoidanceField(grid: Grid, dest: Vec2, victory: VictoryCond): { blocked
  * 道そのものが無いときは from）。
  * ステージによっては、敵のいる所への最短の道がゴールを横切る（s6 の上の通路など）ため。
  */
-export function routeAvoidingGoal(grid: Grid, from: Vec2, dest: Vec2, victory: VictoryCond): Vec2 {
+export function routeAvoidingGoal(grid: Grid, from: Vec2, dest: Vec2, victory: ReachCond): Vec2 {
   const keep = victory.radius + GOAL_KEEP_OUT_MARGIN;
   const clearOf = (a: Vec2, b: Vec2): boolean => hasClearPath(grid, a, b) && distanceToSegment(victory.pos, a, b) >= keep;
   // すでに円の中にいる（壁沿いにすべるなどで入りかけた）なら、まず円の外へ出る
@@ -227,12 +230,14 @@ export function botCommands(
   const normal = enemies.filter((e) => !persuadable.has(e.uid));
   const village = pendingVillageCenter(state);
   const visitor = village ? fastestPlayer(state) : null;
-  const spawnsLeft = state.stage.spawners.some((sp, i) => (state.spawnCounts[i] ?? 0) < sp.total);
+  const spawnsLeft = state.wavesSpawned < state.stage.waves.length;
+  // ゴールの円を避ける処理は reach のときだけ（survive・annihilate にはゴールが無い）
+  const goal = state.stage.victory.type === 'reach' ? state.stage.victory : null;
 
   const targetFor = (u: Unit): Target => {
-    const toward = (dest: Vec2) => (): Vec2 => routeAvoidingGoal(
-      state.grid, u.pos, walkableSafeDest(state.grid, dest, state.stage.victory), state.stage.victory,
-    );
+    const toward = (dest: Vec2) => (): Vec2 => (goal
+      ? routeAvoidingGoal(state.grid, u.pos, walkableSafeDest(state.grid, dest, goal), goal)
+      : dest);
     if (visitor && u.uid === visitor.uid) return { key: 'village', dest: toward(village!) };
     const mine = pairs.find((p) => p.persuader.uid === u.uid);
     if (mine) return { key: mine.foe.uid, dest: toward({ ...mine.foe.pos }) };
@@ -247,8 +252,9 @@ export function botCommands(
     }
     const foe = nearestOf(u.pos, normal) ?? nearestOf(u.pos, enemies);
     if (foe) return { key: foe.uid, dest: toward({ ...foe.pos }) };
-    if (spawnsLeft) return null;
-    return { key: 'goal', dest: () => ({ ...state.stage.victory.pos }) };
+    // 敵が 0 体: reach は湧き残りが無ければゴールへ。survive・annihilate はその場に留まる（出てくる敵を待つ）
+    if (spawnsLeft || !goal) return null;
+    return { key: 'goal', dest: () => ({ ...goal.pos }) };
   };
 
   for (const u of state.units) {
@@ -256,10 +262,13 @@ export function botCommands(
     const t = state.time < (delays.get(u.uid) ?? 0) ? null : targetFor(u);
     // 交戦中に move を出すと交戦が解け、再び成立するたびに攻撃のクールダウンが振り出しに戻って攻撃できなくなる。
     // 交戦中は出さない（相手が倒れて交戦が解けたら、次の tick で新しい目標へ出す）
+    // 目標が無い（survive・annihilate で敵が 0 体）のに移動中なら、今の位置で止める。goalPos が旧い敵の位置に残ったままだと歩き続ける
+    if (!t && u.goalPos !== null && u.engagedWith === null && state.time >= (delays.get(u.uid) ?? 0)) {
+      cmds.push({ type: 'move', uid: u.uid, dest: { ...u.pos } });
+    }
     if (t && u.engagedWith === null) {
       const mem = memory.get(u.uid);
-      const v = state.stage.victory;
-      const nearGoal = t.key !== 'goal' && distance(u.pos, v.pos) < v.radius + GOAL_ALERT_MARGIN;
+      const nearGoal = goal !== null && t.key !== 'goal' && distance(u.pos, goal.pos) < goal.radius + GOAL_ALERT_MARGIN;
       if (!mem || mem.key !== t.key || nearGoal || tick - mem.tick >= MOVE_REISSUE_TICKS) {
         cmds.push({ type: 'move', uid: u.uid, dest: t.dest() });
         memory.set(u.uid, { key: t.key, tick });
@@ -271,10 +280,13 @@ export function botCommands(
         if (target) {
           // 駆け抜ける・急降下などは目的地へ動くので、move と同じくゴールの円の外へ押し出す。
           // 途中で円を通る向きのときは出さない（敵が残ったままゴールに入って勝つのを防ぐ）
-          const v = state.stage.victory;
-          const dest = walkableSafeDest(state.grid, { ...target.pos }, v);
-          if (distanceToSegment(v.pos, u.pos, dest) >= v.radius + GOAL_KEEP_OUT_MARGIN) {
-            cmds.push({ type: 'skill', uid: u.uid, dest });
+          if (goal) {
+            const dest = walkableSafeDest(state.grid, { ...target.pos }, goal);
+            if (distanceToSegment(goal.pos, u.pos, dest) >= goal.radius + GOAL_KEEP_OUT_MARGIN) {
+              cmds.push({ type: 'skill', uid: u.uid, dest });
+            }
+          } else {
+            cmds.push({ type: 'skill', uid: u.uid, dest: { ...target.pos } });
           }
         }
       } else {
@@ -287,13 +299,14 @@ export function botCommands(
 
 function outcomeOf(state: BattleState, result: BattleOutcome['result']): BattleOutcome {
   const finalPlayers = state.units.filter((u) => u.side === 'player');
-  const spawnLeft = state.stage.spawners.reduce((a, sp, i) => a + Math.max(0, sp.total - (state.spawnCounts[i] ?? 0)), 0);
+  const spawnLeft = wavesLeft(state);
   return {
     result,
     seconds: state.time,
     deployed: finalPlayers.length,
     survivors: finalPlayers.filter(alive).length,
     enemiesLeft: state.units.filter((u) => u.side === 'enemy' && alive(u)).length + spawnLeft,
+    pinched: pinchedCount(state),
     state,
   };
 }
@@ -336,4 +349,9 @@ export function runBattle(
   beginBattle(state);
   const memory: MoveMemory = new Map();
   return runLoop(state, (tick) => botCommands(state, tick, memory, delays));
+}
+
+/** ピンチの印（pinchShown）が立った味方の数。一撃で倒れた味方は数えない。力押しで危うくならずに勝っていないかを見る目安 */
+export function pinchedCount(state: BattleState): number {
+  return state.units.filter((u) => u.side === 'player' && u.pinchShown).length;
 }

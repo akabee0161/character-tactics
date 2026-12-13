@@ -68,8 +68,9 @@
     { "defId": "tatemochi-2", "pos": { "x": 198, "y": 76 }, "ai": { "kind": "guard", "post": { "x": 198, "y": 76 }, "leash": 2, "sightRange": 150 } },
     { "defId": "tatemochi", "pos": { "x": 164, "y": 48 }, "ai": { "kind": "guard", "post": { "x": 164, "y": 48 }, "leash": 2, "sightRange": 150 } }
   ],
-  "spawners": [
-    { "defId": "yumihei",    "pos": { "x": 368, "y": 48 }, "firstAfter": 5, "every": 6, "total": 2 }
+  "waves": [
+    { "at": 5,  "enemies": [{ "defId": "yumihei", "pos": { "x": 368, "y": 48 } }] },
+    { "at": 11, "enemies": [{ "defId": "yumihei", "pos": { "x": 368, "y": 48 } }] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],

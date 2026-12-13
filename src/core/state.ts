@@ -182,7 +182,7 @@ export function createBattleState(
     events: [],
     rng: makeRng(seed),
     nextEnemyUid,
-    spawnCounts: stage.spawners.map(() => 0),
+    wavesSpawned: 0,
     projectiles: [],
     nextProjectileId: 1,
     joined,

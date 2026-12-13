@@ -11,12 +11,12 @@ const reg = testRegistry();
 const stage = (id: string) => reg.stages.find((s) => s.id === id)!;
 
 const trial = (over: Partial<StageTrial>): StageTrial => ({
-  stageId: 'stage2', seed: 1, result: 'victory', seconds: 200, deployed: 8, survivors: 5, below: 'victory', ...over,
+  stageId: 'stage2', seed: 1, result: 'victory', seconds: 200, deployed: 8, survivors: 5, pinched: 1, below: 'victory', ...over,
 });
 
 const OK: StageStat = {
   stageId: 'stage2', name: 'テスト', expectedLevel: 3, trials: 10, winRate: 90, belowRate: 50,
-  medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgFallen: 3, avgDeployed: 8,
+  medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgFallen: 3, avgPinched: 1.5, avgDeployed: 8,
 };
 
 describe('summarizeStage', () => {
@@ -31,6 +31,15 @@ describe('summarizeStage', () => {
       stageId: 'stage2', expectedLevel: stage('stage2').expectedLevel, trials: 4, winRate: 50, belowRate: 25,
       medianSeconds: 225, timeoutRate: 25, avgSurvivors: 5, avgFallen: 3, avgDeployed: 8,
     });
+  });
+
+  it('ピンチになった仲間の平均は、勝った回だけで数える', () => {
+    const s = summarizeStage(stage('stage2'), [
+      trial({ result: 'victory', pinched: 2 }),
+      trial({ result: 'victory', pinched: 0 }),
+      trial({ result: 'defeat', pinched: 5 }),
+    ]);
+    expect(s.avgPinched).toBe(1);
   });
 
   it('想定−2 を測っていない（below が全部 null）なら belowRate は null', () => {
@@ -51,6 +60,12 @@ describe('formatStageTable', () => {
     const text = formatStageTable([OK]);
     expect(text.split('\n')[0]).toContain('倒れた(平均)');
     expect(text.split('\n')[2]).toContain('| 3.0 |');
+  });
+
+  it('倒れた(平均)の後にピンチ(平均)の列があり、値は小数 1 桁', () => {
+    const lines = formatStageTable([OK]).split('\n');
+    expect(lines[0]).toContain('倒れた(平均) | ピンチ(平均) | 判定');
+    expect(lines[2]).toContain('| 3.0 | 1.5 |');
   });
 
   it('ステージ名の | と改行で表が崩れない', () => {
@@ -263,7 +278,7 @@ describe('throughVerdict', () => {
 describe('mergeResults', () => {
   const t = (seed: number): StageTrial => trial({ seed });
   const file = (name: string, stageTrials: StageTrial[], throughRuns: ThroughRun[][] = []) =>
-    ({ name, text: JSON.stringify({ version: 2, stageTrials, throughRuns }) });
+    ({ name, text: JSON.stringify({ version: 3, stageTrials, throughRuns }) });
   const tr: ThroughRun[] = [{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, levelsOnArrival: { roran: 1 }, replays: null }];
 
   it('2 ファイルの試行と通しをつなぐ', () => {
@@ -279,9 +294,10 @@ describe('mergeResults', () => {
     const bad = [
       { name: 'broken.json', text: '{not json' },
       { name: 'old.json', text: JSON.stringify({ version: 1, stageTrials: [], throughRuns: [] }) },
-      { name: 'nofield.json', text: JSON.stringify({ version: 2, stageTrials: [] }) },
-      { name: 'wrongtype.json', text: JSON.stringify({ version: 2, stageTrials: {}, throughRuns: [] }) },
-      { name: 'badrun.json', text: JSON.stringify({ version: 2, stageTrials: [{ stageId: 1 }], throughRuns: [] }) },
+      { name: 'v2.json', text: JSON.stringify({ version: 2, stageTrials: [], throughRuns: [] }) },
+      { name: 'nofield.json', text: JSON.stringify({ version: 3, stageTrials: [] }) },
+      { name: 'wrongtype.json', text: JSON.stringify({ version: 3, stageTrials: {}, throughRuns: [] }) },
+      { name: 'badrun.json', text: JSON.stringify({ version: 3, stageTrials: [{ stageId: 1 }], throughRuns: [] }) },
     ];
     for (const b of bad) {
       const r = mergeResults([file('good.json', [t(1)]), b]);
@@ -341,7 +357,7 @@ describe('summarizeMemberLevels / formatMemberLevelTable', () => {
   });
 
   it('レベルの欄が無い（版 1 の）通しは mergeResults が弾く', () => {
-    const bad = JSON.stringify({ version: 2, stageTrials: [], throughRuns: [[{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, replays: null }]] });
+    const bad = JSON.stringify({ version: 3, stageTrials: [], throughRuns: [[{ stageId: 'stage1', cleared: true, attempts: 1, avgLevelOnArrival: 1, replays: null }]] });
     const r = mergeResults([{ name: 'nolevels.json', text: bad }]);
     expect(r.ok).toBe(false);
   });

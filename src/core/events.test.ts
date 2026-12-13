@@ -7,7 +7,7 @@ import {
 } from './events';
 import { step } from './sim';
 import { beginBattle, createBattleState, statsForLevel } from './state';
-import { testRegistry } from './testing';
+import { reachOf, testRegistry } from './testing';
 import type { BattleState, Unit } from './types';
 
 const V_COL = 5;
@@ -417,7 +417,7 @@ describe('completeRecruit', () => {
   it('勝利の条件を満たしても、加入の会話が先に出る', () => {
     const { s } = withPersuasion();
     roranOf(s).pos = { x: 310, y: 300 };
-    s.stage = { ...s.stage, victory: { ...s.stage.victory, pos: { x: 310, y: 300 }, radius: 40, by: 'roran' } };
+    s.stage = { ...s.stage, victory: { ...reachOf(s.stage), pos: { x: 310, y: 300 }, radius: 40, by: 'roran' } };
     step(s, [], 1 / 60);
     expect(s.pendingRecruit).not.toBeNull();
     expect(s.phase).toBe('battle');

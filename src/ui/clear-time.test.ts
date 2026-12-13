@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClearTime, rankFor, RANK_COLOR, RANK_LABEL } from './clear-time';
+import { formatClearTime, hasTimeRank, rankFor, RANK_COLOR, RANK_LABEL } from './clear-time';
 
 const par = { gold: 60, silver: 90, bronze: 120 };
 
@@ -32,5 +32,13 @@ describe('RANK_LABEL / RANK_COLOR', () => {
   it('金・銀・銅の文字と色がある', () => {
     expect(RANK_LABEL).toEqual({ gold: '金', silver: '銀', bronze: '銅' });
     for (const k of ['gold', 'silver', 'bronze'] as const) expect(RANK_COLOR[k]).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe('hasTimeRank（時間で評価を出すか）', () => {
+  it('survive は時間が制限時間そのものになるので出さない。reach・annihilate は出す', () => {
+    expect(hasTimeRank({ type: 'survive', seconds: 240 })).toBe(false);
+    expect(hasTimeRank({ type: 'reach', pos: { x: 0, y: 0 }, radius: 10, by: 'any' })).toBe(true);
+    expect(hasTimeRank({ type: 'annihilate' })).toBe(true);
   });
 });

@@ -456,7 +456,8 @@ export const AI_KINDS: readonly AiDef['kind'][] = ['sentry', 'aggressive', 'guar
 /** ステージの1マスの大きさ。これ以外の cell は受け付けない（README「アセットの大きさの規約」） */
 export const CELL_PX = 32;
 
-export type VictoryCond = {
+/** 着く。目標地点を小さくし、その前に強い敵を置けば、実質的に「ボスを倒したら勝ち」になる */
+export type ReachCond = {
   type: 'reach';
   pos: Vec2;
   radius: number;
@@ -464,22 +465,31 @@ export type VictoryCond = {
   by: 'any' | string;
 };
 
+/**
+ * 勝ちの条件。
+ * - reach: 目標地点に着けば勝ち
+ * - survive: 戦闘の時間が seconds に達した時点で、負けの条件に当たっていなければ勝ち
+ * - annihilate: 生きている敵が 0 体で、出ていない波も無ければ勝ち
+ */
+export type VictoryCond =
+  | ReachCond
+  | { type: 'survive'; seconds: number }
+  | { type: 'annihilate' };
+
 export type DefeatCond =
   | { type: 'unitLost'; defIds: string[] }
   | { type: 'allPlayerUnitsLost' };
 
 export type EnemyPlacement = { defId: string; pos: Vec2; ai: AiDef };
 
-/** 時間で敵を湧かせる口。湧いた敵は aggressive 固定でプレイヤーを追う */
-export type SpawnerDef = {
-  defId: string;
-  pos: Vec2;
-  /** 戦闘開始から1体目までの秒数 */
-  firstAfter: number;
-  /** 2体目以降の間隔（秒） */
-  every: number;
-  /** この湧き口から出る総数。上限を必須にしないと持久戦で詰む */
-  total: number;
+/** 波で出る敵 1 体。出る場所は決まった座標（ランダムにしない） */
+export type WaveEnemy = { defId: string; pos: Vec2 };
+
+/** 波。at の秒に enemies が同時に出る。出た敵は aggressive 固定でプレイヤーを追う */
+export type WaveDef = {
+  /** 戦闘開始からの秒 */
+  at: number;
+  enemies: WaveEnemy[];
 };
 
 export type IntroLine = {
@@ -579,7 +589,8 @@ export type StageDef = {
   /** クリアの時間（秒）の金・銀・銅の目安。整数で 金 < 銀 < 銅。必須。直すと前の記録の評価も変わる */
   parTimes: ParTimes;
   enemies: EnemyPlacement[];
-  spawners: SpawnerDef[];
+  /** 時間で出る敵の波。at の昇順（読み込みで保証する）。省略時は [] */
+  waves: WaveDef[];
   victory: VictoryCond;
   defeat: DefeatCond[];
   intro?: IntroLine[];
@@ -677,10 +688,15 @@ function readAiDef(ctx: Ctx, path: string, v: unknown): AiDef {
 }
 
 function readVictory(ctx: Ctx, v: unknown): VictoryCond {
-  const fallback: VictoryCond = { type: 'reach', pos: { x: 0, y: 0 }, radius: 1, by: 'any' };
+  const fallback: ReachCond = { type: 'reach', pos: { x: 0, y: 0 }, radius: 1, by: 'any' };
   const o = requireObject(ctx, 'victory', v);
   if (!o) return fallback;
-  if (requireEnum(ctx, 'victory.type', o.type, ['reach'] as const) === null) return fallback;
+  const type = requireEnum(ctx, 'victory.type', o.type, ['reach', 'survive', 'annihilate'] as const);
+  if (type === null) return fallback;
+  if (type === 'annihilate') return { type: 'annihilate' };
+  if (type === 'survive') {
+    return { type: 'survive', seconds: requireNumber(ctx, 'victory.seconds', o.seconds, { min: 1 }) ?? 1 };
+  }
   return {
     type: 'reach',
     pos: requireVec2(ctx, 'victory.pos', o.pos) ?? { x: 0, y: 0 },
@@ -763,29 +779,37 @@ function readPlacement(
   return { minY, starts, minYValid };
 }
 
-function readSpawners(
+/**
+ * 波。出る場所は、配置の線（placement.minY）より下でもよい（左右・下からも来る）。
+ * at は昇順で、同じ秒は 1 つの波にまとめる（警告を波ごとに 1 回出すため）
+ */
+function readWaves(
   ctx: Ctx,
   v: unknown,
   checkWalkable: (path: string, pos: Vec2) => void,
-  checkAboveLine: (path: string, pos: Vec2) => void,
-): SpawnerDef[] {
+): WaveDef[] {
   if (v === undefined) return [];
-  const arr = requireArray(ctx, 'spawners', v) ?? [];
-  const out: SpawnerDef[] = [];
+  const arr = requireArray(ctx, 'waves', v) ?? [];
+  const out: WaveDef[] = [];
   arr.forEach((item, i) => {
-    const path = `spawners[${i}]`;
+    const path = `waves[${i}]`;
     const o = requireObject(ctx, path, item);
     if (!o) return;
-    const pos = requireVec2(ctx, `${path}.pos`, o.pos) ?? { x: 0, y: 0 };
-    checkWalkable(`${path}.pos`, pos);
-    checkAboveLine(`${path}.pos`, pos);
-    out.push({
-      defId: requireString(ctx, `${path}.defId`, o.defId) ?? '',
-      pos,
-      firstAfter: requireNumber(ctx, `${path}.firstAfter`, o.firstAfter, { min: 0 }) ?? 0,
-      every: requireNumber(ctx, `${path}.every`, o.every, { min: 1 }) ?? 1,
-      total: requireNumber(ctx, `${path}.total`, o.total, { min: 1, int: true }) ?? 1,
+    const at = requireNumber(ctx, `${path}.at`, o.at, { min: 0 }) ?? 0;
+    const prev = out[out.length - 1];
+    if (prev !== undefined && at <= prev.at) {
+      fail(ctx, `${path}.at`, `前の波（${prev.at}）より おおきい 秒が ひつよう`);
+    }
+    const enemiesRaw = requireArray(ctx, `${path}.enemies`, o.enemies, { min: 1 }) ?? [];
+    const enemies = enemiesRaw.flatMap((raw, j): WaveEnemy[] => {
+      const ePath = `${path}.enemies[${j}]`;
+      const e = requireObject(ctx, ePath, raw);
+      if (!e) return [];
+      const pos = requireVec2(ctx, `${ePath}.pos`, e.pos) ?? { x: 0, y: 0 };
+      checkWalkable(`${ePath}.pos`, pos);
+      return [{ defId: requireString(ctx, `${ePath}.defId`, e.defId) ?? '', pos }];
     });
+    out.push({ at, enemies });
   });
   return out;
 }
@@ -1009,6 +1033,8 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     };
   });
 
+  if (o.spawners !== undefined) fail(ctx, 'spawners', 'waves に 書きかえる');
+
   const stage: StageDef = {
     id: requireString(ctx, 'id', o.id) ?? '',
     order: requireNumber(ctx, 'order', o.order, { min: 1, int: true }) ?? 1,
@@ -1021,13 +1047,17 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     expectedLevel: requireNumber(ctx, 'expectedLevel', o.expectedLevel, { min: 1, int: true }) ?? 1,
     parTimes: readParTimes(ctx, o.parTimes),
     enemies,
-    spawners: readSpawners(ctx, o.spawners, checkWalkable, checkAboveLine),
+    waves: readWaves(ctx, o.waves, checkWalkable),
     victory: readVictory(ctx, o.victory),
     defeat: readDefeat(ctx, o.defeat),
     joins: readJoins(ctx, o.joins),
     persuasions: readPersuasions(ctx, o.persuasions, checkWalkable, checkAboveLine),
     villages: readVillages(ctx, o.villages, isBlockedCell),
   };
+
+  if (stage.victory.type === 'annihilate' && stage.enemies.length === 0 && stage.waves.length === 0) {
+    fail(ctx, 'victory', 'annihilate には 最初の 敵か 波が ひつよう（さいしょから 勝ってしまう）');
+  }
 
   if (legend !== undefined) stage.legend = legend;
 

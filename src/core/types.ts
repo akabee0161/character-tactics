@@ -1,5 +1,5 @@
 export type { AttackKind, StatKey, Vec2 } from '../engine/schema';
-export type { AiDef, DefeatCond, EnemyPlacement, Legend, StageDef, VictoryCond } from '../engine/schema';
+export type { AiDef, DefeatCond, EnemyPlacement, Legend, ReachCond, StageDef, VictoryCond } from '../engine/schema';
 
 import type { Registry } from '../engine/registry';
 import type { AiDef, AttackKind, RecruitDef, StageDef, StatKey, Vec2 } from '../engine/schema';
@@ -193,8 +193,8 @@ export type BattleState = {
   events: SimEvent[];
   rng: Rng;
   nextEnemyUid: number;
-  /** 湧き口ごとに、これまで湧かせた数。stage.spawners と同じ長さ */
-  spawnCounts: number[];
+  /** 出し終えた波の数（stage.waves の先頭から数える） */
+  wavesSpawned: number;
   projectiles: Projectile[];
   nextProjectileId: number;
   /** このステージで加わった仲間の ID（クリアしたときだけセーブに残る） */
