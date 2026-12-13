@@ -13,9 +13,9 @@ if (!r.ok) {
 const reg = r.value;
 const argv = process.argv.slice(2).filter((a) => a !== '--');
 const stageId = argv[0];
-const levelArg = argv[1] === undefined ? null : Number(argv[1]);
-if (levelArg !== null && !(Number.isInteger(levelArg) && levelArg >= 1)) {
-  console.error('使い方: npm run hits -- <stageId> [enemyLevel]（レベルは 1 以上の整数。決める前に試す）');
+const levelArg = argv[1] === undefined ? null : /^[1-9][0-9]*$/.test(argv[1]) ? Number(argv[1]) : NaN;
+if (argv.length > 2 || (levelArg !== null && Number.isNaN(levelArg))) {
+  console.error('使い方: npm run hits -- <stageId> [enemyLevel]（レベルは 1 以上の整数。引数は 2 つまで。決める前に試す）');
   process.exit(2);
 }
 const stage = reg.stages.find((s) => s.id === stageId);

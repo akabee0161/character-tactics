@@ -25,6 +25,15 @@ describe('hitsToKill', () => {
     expect(hitsToKill(attacker, victim)).toBe(1);
   });
 
+  it('弓は、防御側の bowDamageCap を超えない（盾持ちは矢が 1 まで）', () => {
+    const { attacker, victim } = pair();
+    attacker.power = 30; attacker.attack = 'bow'; attacker.ignoresGuard = false;
+    victim.guard = 0; victim.hp = 10; victim.bowDamageCap = 1;
+    expect(hitsToKill(attacker, victim)).toBe(10);
+    victim.bowDamageCap = null;
+    expect(hitsToKill(attacker, victim)).toBe(1);
+  });
+
   it('守備が攻撃力以上でもダメージは 1', () => {
     const { attacker, victim } = pair();
     attacker.power = 10; attacker.attack = 'melee'; attacker.ignoresGuard = false;
