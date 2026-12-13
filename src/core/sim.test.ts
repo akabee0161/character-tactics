@@ -229,6 +229,18 @@ describe('step: 交戦の成立と解除', () => {
     });
   });
 
+  it('射程のわずか外（浮動小数の誤差ぶん）で止まった味方と敵も、交戦が成立する（最小距離の押し戻しが BLOCKED_EPS 未満の動きを捨てて膠着しない）', () => {
+    const { state: s } = fresh();
+    for (const u of s.units) if (u.side === 'player' && u.defId !== 'roran') u.pos = { x: 900, y: 900 };
+    const roran = unitOf(s, 'roran');
+    roran.pos = { x: 100, y: 80 };
+    const e = spawnEnemy(s, 'narazumono', { x: 100 + MIN_SEPARATION + 2e-5, y: 80 });
+    expect(MELEE_RANGE).toBe(MIN_SEPARATION);
+    step(s, [{ type: 'move', uid: roran.uid, dest: { ...e.pos } }], 1 / 60);
+    for (let i = 0; i < 10; i++) step(s, [], 1 / 60);
+    expect(roran.engagedWith).toBe(e.uid);
+  });
+
   it('同じ敵種の 2 回目は firstMeeting が false', () => {
     const { state: s } = fresh();
     const roran = unitOf(s, 'roran');
