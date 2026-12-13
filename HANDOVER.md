@@ -7,10 +7,10 @@
 2. ステージ 1〜3 の調整（完了。依頼者が「いい感じ」、子供の感想は後で）
 3. 全ステージへ広げる ← 今ここ
 4. 経験値と想定レベル
-段階: 設計の相談
+段階: 実装（6 タスク中 0）
 次にやること:
-- 工程 3 の設計書 `docs/superpowers/specs/2026-12-13-combat-tempo-step3-design.md` を依頼者が読んで承認する（難しさの傾きは「ステージ 2 で倒れた約 0.8 → ステージ 10 で約 2」が私の提案）
-- 承認後、実装計画を書く（測定の帯をステージごとの傾きにする → ステージ 4〜10 → ステージ 2・3 を簡単に）
+- 実装計画 `docs/superpowers/plans/2026-12-13-combat-tempo-step3.md` を Native（1 セッションで私が実装）で進める。設計書は `docs/superpowers/specs/2026-12-13-combat-tempo-step3-design.md`（依頼者が承認済み）。ブランチ `feat/combat-step3`（未 push。工程 2 の膠着の直し 5b351f52 を含む）、worktree `ct-combat-tuning`
+- Task 1 から順に（帯をステージごとの傾きに → 敵を倒す回数の道具 → ステージ 4〜6 → 7〜10 → ステージ 2・3 を簡単に → 全体を測り `--check` を通す）
 - ニナ（ally16）の顔とドット絵を本番の絵にする（別の作業。先に作ってもよい）
 - ステージ 2 をクリア済みの古いセーブでニナが加わらない件の扱いを依頼者に聞く
 - Actions の `balance`（Run workflow）を 1 度動かし、表と job summary が出ることを確かめる（保留した直し: job summary の npm 見出し 2 行、`stages` 入力の空白と重複）
