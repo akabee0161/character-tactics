@@ -63,8 +63,8 @@ describe('runBattle', () => {
     expect(checked).toBeGreaterThan(0);
   });
 
-  it('ステージ2は seed が違えば seconds が全部同じにはならない', () => {
-    const secs = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => runBattle(fast, stage('stage2'), { ...newSave(reg), members: [] }, seed).seconds);
+  it('ステージ3は seed が違えば seconds が全部同じにはならない（ステージ2は守り切るで、秒が制限時間に固定される）', () => {
+    const secs = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => runBattle(fast, stage('stage3'), newSave(reg), seed).seconds);
     expect(new Set(secs).size).toBeGreaterThan(1);
   }, 60_000);
 

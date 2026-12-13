@@ -63,7 +63,21 @@
     { "defId": "yumihei",    "pos": { "x": 144, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 130 } },
     { "defId": "narazumono-12", "pos": { "x": 336, "y": 320 }, "ai": { "kind": "sentry", "sightRange": 110 } }
   ],
-  "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
+  "waves": [
+    { "at": 30, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 560 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 560 } }
+    ] },
+    { "at": 60, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 560 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 560 } }
+    ] },
+    { "at": 90, "enemies": [
+      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }, { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 120, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 688 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 688 } }
+    ] }
+  ],
+  "victory": { "type": "annihilate" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
     { "text": "川の音が近づいてきた。" },

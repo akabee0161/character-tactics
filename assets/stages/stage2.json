@@ -60,9 +60,32 @@
     { "defId": "narazumono-9", "pos": { "x": 464, "y": 208 }, "ai": { "kind": "guard", "post": { "x": 464, "y": 208 }, "leash": 2, "sightRange": 120 } }
   ],
   "waves": [
-    { "at": 20, "enemies": [{ "defId": "narazumono", "pos": { "x": 400, "y": 80 } }] }
+    { "at": 20, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 50, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 80, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 110, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 688 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 688 } }
+    ] },
+    { "at": 140, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 80 } },
+      { "defId": "yumihei", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 170, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 432, "y": 688 } }, { "defId": "narazumono", "pos": { "x": 432, "y": 688 } },
+      { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 200, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } },
+      { "defId": "narazumono", "pos": { "x": 240, "y": 688 } }, { "defId": "narazumono", "pos": { "x": 240, "y": 688 } }
+    ] }
   ],
-  "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
+  "victory": { "type": "survive", "seconds": 240 },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "outro": [
     { "speaker": "gau", "text": "砦を抜けたぞ！" },
