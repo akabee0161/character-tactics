@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newSave } from '../save/save';
 import {
   BATTLE_DT, BATTLE_TIME_LIMIT, botCommands, runBattle,
-  goalSafeDest, routeAvoidingGoal, walkableSafeDest,
+  goalSafeDest, pinchedCount, routeAvoidingGoal, walkableSafeDest,
 } from './balance';
 import { cellCenter, cellIndexAt, distanceToSegment, isWalkableAt, makeGrid } from './field';
 import { step } from './sim';
@@ -202,6 +202,20 @@ it('ボットは敵が残っている間、ゴールの半径 + 20 の内側へ 
     if (c.type !== 'move') continue;
     expect(Math.hypot(c.dest.x - pos.x, c.dest.y - pos.y)).toBeGreaterThanOrEqual(radius + 20 - 1e-6);
   }
+});
+
+it('runBattle の pinched は、pinchShown が立った味方の数と同じ', () => {
+  const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
+  const flagged = out.state.units.filter((u) => u.side === 'player' && u.pinchShown).length;
+  expect(out.pinched).toBe(flagged);
+  // 立った味方がいる戦闘でも確かめる（立っていない戦闘だけだと 0 = 0 で通ってしまう）
+  const state = createBattleState(reg, stage('stage1'), newSave(reg), 1);
+  beginBattle(state);
+  const [a, b] = state.units.filter((u) => u.side === 'player');
+  a!.pinchShown = true;
+  b!.pinchShown = true;
+  state.units.find((u) => u.side === 'enemy')!.pinchShown = true; // 敵は数えない
+  expect(pinchedCount(state)).toBe(2);
 });
 
 it('runBattle は終了時の敵の残り（生きている敵 + 湧き残り）を返す', () => {
