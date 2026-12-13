@@ -16,7 +16,7 @@ export function victoryProgress(state: BattleState): string | null {
   const cond = state.stage.victory;
   switch (cond.type) {
     case 'reach': return null;
-    case 'survive': return `残り ${formatClearTime(Math.max(0, cond.seconds - state.time))}`;
+    case 'survive': return `残り ${formatClearTime(Math.ceil(Math.max(0, cond.seconds - state.time)))}`;
     case 'annihilate': {
       const alive = state.units.filter((u) => u.side === 'enemy' && !u.retired && u.hp > 0).length;
       return `残りの 敵 ${alive + wavesLeft(state)}`;

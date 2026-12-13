@@ -796,7 +796,7 @@ function readWaves(
     const o = requireObject(ctx, path, item);
     if (!o) return;
     const at = requireNumber(ctx, `${path}.at`, o.at, { min: 0 }) ?? 0;
-    const prev = out[i - 1];
+    const prev = out[out.length - 1];
     if (prev !== undefined && at <= prev.at) {
       fail(ctx, `${path}.at`, `前の波（${prev.at}）より おおきい 秒が ひつよう`);
     }
@@ -1054,6 +1054,10 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     persuasions: readPersuasions(ctx, o.persuasions, checkWalkable, checkAboveLine),
     villages: readVillages(ctx, o.villages, isBlockedCell),
   };
+
+  if (stage.victory.type === 'annihilate' && stage.enemies.length === 0 && stage.waves.length === 0) {
+    fail(ctx, 'victory', 'annihilate には 最初の 敵か 波が ひつよう（さいしょから 勝ってしまう）');
+  }
 
   if (legend !== undefined) stage.legend = legend;
 

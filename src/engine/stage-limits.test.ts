@@ -4,6 +4,7 @@ import { sortieSlot } from '../ui/layout';
 import { SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y } from '../ui/layout';
 import { MAX_MEMBERS } from './limits';
 import { BATTLE_TIME_LIMIT } from '../core/balance';
+import { WAVE_WARN_SECONDS } from '../core/constants';
 
 describe('仲間の数（出撃の一覧の枠）', () => {
   it('仲間の定義は出撃の一覧の枠（15）以下', () => {
@@ -64,6 +65,17 @@ describe('勝ちの条件 survive', () => {
     for (const s of reg.stages) {
       if (s.victory.type !== 'survive') continue;
       expect(s.victory.seconds, `${s.id} の survive`).toBeLessThan(BATTLE_TIME_LIMIT);
+    }
+  });
+});
+
+describe('波の警告', () => {
+  it('どの波も、警告（WAVE_WARN_SECONDS）より前には出ない', () => {
+    const reg = testRegistry();
+    for (const s of reg.stages) {
+      s.waves.forEach((w, i) => {
+        expect(w.at, `${s.id} waves[${i}].at`).toBeGreaterThanOrEqual(WAVE_WARN_SECONDS);
+      });
     }
   });
 });

@@ -57,7 +57,7 @@ export type BattleOutcome = {
   deployed: number; // 出撃した人数（会話で加わった人も含む。最終）
   survivors: number; // 終了時に生きている味方の数
   enemiesLeft: number; // 終了時に生きている敵の数 + 湧き残りの数
-  pinched: number; // 終了時に pinchShown が立っている味方の数（一度でも HP が PINCH_RATIO を下回った仲間）
+  pinched: number; // 終了時に pinchShown が立っている味方の数（生きたまま PINCH_RATIO 以上から下回った仲間。一撃で倒れた仲間は数えない）
   state: BattleState;
 };
 
@@ -347,7 +347,7 @@ export function runBattle(
   return runLoop(state, (tick) => botCommands(state, tick, memory, delays));
 }
 
-/** 一度でも HP が PINCH_RATIO を下回った味方の数（pinchShown が立った味方）。力押しで危うくならずに勝っていないかを見る目安 */
+/** ピンチの印（pinchShown）が立った味方の数。一撃で倒れた味方は数えない。力押しで危うくならずに勝っていないかを見る目安 */
 export function pinchedCount(state: BattleState): number {
   return state.units.filter((u) => u.side === 'player' && u.pinchShown).length;
 }

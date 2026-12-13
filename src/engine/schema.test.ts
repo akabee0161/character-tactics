@@ -847,6 +847,20 @@ describe('validateStageDef: waves', () => {
     expect(validateStageDef('assets/stages/t.json', raw).ok).toBe(false);
   });
 
+  it('前の要素が読めなくても、昇順の検査は添字がずれない（waves[2].at を報告する）', () => {
+    const raw = stageRaw({ waves: ['bad', { at: 20, enemies: [enemy(48, 48)] }, { at: 10, enemies: [enemy(48, 48)] }] });
+    const r = validateStageDef('assets/stages/t.json', raw);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'waves[2].at')).toBe(true);
+  });
+
+  it('victory: annihilate で最初の敵も波も無いステージは弾く', () => {
+    const raw = stageRaw({ enemies: [], waves: [], victory: { type: 'annihilate' } });
+    const r = validateStageDef('assets/stages/t.json', raw);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'victory')).toBe(true);
+  });
+
   it('enemies が空だとエラー', () => {
     const raw = stageRaw({ waves: [{ at: 20, enemies: [] }] });
     expect(validateStageDef('assets/stages/t.json', raw).ok).toBe(false);

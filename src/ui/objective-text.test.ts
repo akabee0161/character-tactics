@@ -26,10 +26,12 @@ describe('victoryLabel', () => {
 });
 
 describe('victoryProgress', () => {
-  it('survive は残り時間（端数は切り上げ前の切り捨て秒。0 を下回らない）', () => {
+  it('survive は残り時間（端数は切り上げ。0 を下回らない）', () => {
     const s = stateWith({ type: 'survive', seconds: 240 });
     s.time = 100.4;
-    expect(victoryProgress(s)).toBe('残り 2分19秒');
+    expect(victoryProgress(s)).toBe('残り 2分20秒');
+    s.time = 239.5;
+    expect(victoryProgress(s)).toBe('残り 1秒');
     s.time = 250;
     expect(victoryProgress(s)).toBe('残り 0秒');
   });
