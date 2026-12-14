@@ -1521,17 +1521,17 @@
   },
   "band_lily": {
     "swatch": "lily_hi",
-    "kind": "headgear",
+    "kind": "ornament",
     "note": "ally16 のカチューシャの白"
   },
   "band_azure_base": {
     "swatch": "azure_base",
-    "kind": "headgear",
+    "kind": "ornament",
     "note": "ally16 のカチューシャの青い筋（中）"
   },
   "band_azure_shadow": {
     "swatch": "azure_shadow",
-    "kind": "headgear",
+    "kind": "ornament",
     "note": "ally16 のカチューシャの青い筋（暗）"
   },
   "staff_rowan_hi": {
@@ -1548,5 +1548,10 @@
     "swatch": "rowan_shadow",
     "kind": "weapon",
     "note": "ally16 の杖の木（暗）"
+  },
+  "band_lily_shadow": {
+    "swatch": "lily_shadow",
+    "kind": "ornament",
+    "note": "ally16 のカチューシャの白の影（帯の下の行）"
   }
 }
