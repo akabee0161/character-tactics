@@ -48,6 +48,25 @@ describe('想定レベル（expectedLevel）', () => {
   });
 });
 
+describe('加わったときのレベル', () => {
+  it('開始時・村・説得で加わる仲間は、そのステージの expectedLevel で加わる', () => {
+    const reg = testRegistry();
+    let count = 0;
+    for (const stage of reg.stages) {
+      const recruits = [
+        ...stage.joins,
+        ...stage.persuasions,
+        ...stage.villages.flatMap((v) => (v.effect.type === 'recruit' ? [v.effect.recruit] : [])),
+      ];
+      for (const r of recruits) {
+        expect(r.level, `${stage.id} の ${r.unitId}`).toBe(stage.expectedLevel);
+        count++;
+      }
+    }
+    expect(count).toBe(11);
+  });
+});
+
 describe('敵のレベル（enemyLevel）', () => {
   it('遊ぶ順に下がらない（進むほど敵は強くなる。カードで見えるレベルが逆戻りしない）', () => {
     const reg = testRegistry();
