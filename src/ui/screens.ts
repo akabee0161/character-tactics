@@ -14,7 +14,7 @@ import {
 } from './layout';
 import { currentSpeaker, pageCount, visibleLines } from './talk';
 import { isStageUnlocked } from './flow';
-import { formatClearTime, hasTimeRank, rankFor, RANK_COLOR, RANK_LABEL } from './clear-time';
+import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from './clear-time';
 import { maxScroll } from './scroll';
 import { resultLine } from './result-text';
 import { victoryHeading, victoryLabel } from './objective-text';
@@ -131,6 +131,22 @@ export function drawStageSelect(
           }
           ctx.fillStyle = INK;
           ctx.fillText(formatClearTime(best), x, r.y + 20);
+          ctx.textAlign = 'center';
+        }
+        const bestFallen = save.bestFallen[stage.id];
+        if (bestFallen !== undefined && stage.victory.type === 'survive') {
+          // 守り切る: 左上に「金 倒れた 0人」。評価が無い（3 人以上）ときは人数だけ。記録が無い古いセーブは何も出さない
+          const rank = rankForFallen(bestFallen);
+          ctx.textAlign = 'left';
+          ctx.font = '14px sans-serif';
+          let x = r.x + 10;
+          if (rank) {
+            ctx.fillStyle = RANK_COLOR[rank];
+            ctx.fillText(RANK_LABEL[rank], x, r.y + 20);
+            x += 22;
+          }
+          ctx.fillStyle = INK;
+          ctx.fillText(`倒れた ${bestFallen}人`, x, r.y + 20);
           ctx.textAlign = 'center';
         }
       }
@@ -450,8 +466,9 @@ export function drawResult(
   ctx.font = '28px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(victoryHeading(stage.victory), LOGICAL_W / 2, 52);
-  // survive は時間が制限時間そのものになるので、時間と評価を出さない（設計 2 節）
+  // survive は時間が制限時間そのものになるので時間と評価を出さず、倒れた仲間の数で評価する
   if (hasTimeRank(stage.victory)) drawClearTime(ctx, clearRec, stage.parTimes);
+  else if (stage.victory.type === 'survive') drawFallenRank(ctx, clearRec);
   ctx.textAlign = 'left';
 
   ctx.font = '19px sans-serif';
@@ -506,6 +523,37 @@ function drawClearTime(ctx: CanvasRenderingContext2D, rec: ClearRecord, par: Par
   } else {
     ctx.fillStyle = '#9fb3c4';
     ctx.fillText(`最高 ${formatClearTime(rec.best)}`, cx, 118);
+  }
+}
+
+/** 守り切るステージの結果の画面の見出しの下: 今回の倒れた仲間の数と評価、最少の記録 */
+function drawFallenRank(ctx: CanvasRenderingContext2D, rec: ClearRecord): void {
+  const cx = LOGICAL_W / 2;
+  const rank = rankForFallen(rec.fallen);
+  ctx.font = '22px sans-serif';
+  const label = `倒れた 仲間 ${rec.fallen}人`;
+  const rankText = rank ? RANK_LABEL[rank] : '';
+  const gap = rank ? 14 : 0;
+  const w = ctx.measureText(label).width + gap + (rank ? ctx.measureText(rankText).width : 0);
+  let x = cx - w / 2;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = INK;
+  ctx.fillText(label, x, 88);
+  if (rank) {
+    x += ctx.measureText(label).width + gap;
+    ctx.fillStyle = RANK_COLOR[rank];
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(rankText, x, 88);
+  }
+  ctx.textAlign = 'center';
+  ctx.font = '17px sans-serif';
+  const best = rec.bestFallen ?? rec.fallen;
+  if (rec.isFallenRecord) {
+    ctx.fillStyle = RANK_COLOR.gold;
+    ctx.fillText(`最少 ${best}人　記録更新！`, cx, 118);
+  } else {
+    ctx.fillStyle = '#9fb3c4';
+    ctx.fillText(`最少 ${best}人`, cx, 118);
   }
 }
 
