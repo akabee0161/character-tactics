@@ -68,6 +68,55 @@ describe('isStageUnlocked', () => {
   });
 });
 
+describe('applyStageClear の倒れた仲間の記録（守り切る）', () => {
+  const reg = testRegistry();
+  const survive = reg.stages.find((st) => st.victory.type === 'survive')!;
+  const reach = reg.stages.find((st) => st.victory.type === 'reach')!;
+  /** 仲間 n 人が倒れた（retired）戦闘。うち 1 人は戦闘中に加わった仲間（joined に入れる） */
+  const fallenBattle = (n: number): BattleState => {
+    const ids = ['roran', 'ally05', 'ally16', 'ally07', 'ally09'];
+    const units: Record<string, UnitOver> = {};
+    ids.forEach((id, i) => { units[id] = { level: 5, xp: 0, retired: i < n }; });
+    const b = battleWith({ units });
+    (b as unknown as { joined: string[] }).joined = n > 0 ? ['ally05'] : [];
+    return b;
+  };
+
+  it('倒れた人数を数え（加わった仲間も含む）、初めてなら記録する', () => {
+    const r = applyStageClear(reg, newSave(reg), survive.id, fallenBattle(2));
+    expect(r.clear.fallen).toBe(2);
+    expect(r.save.bestFallen[survive.id]).toBe(2);
+    expect(r.clear.isFallenRecord).toBe(true);
+    expect(r.clear.prevBestFallen).toBeNull();
+  });
+  it('前より悪い回は記録を書き換えない', () => {
+    const save = { ...newSave(reg), bestFallen: { [survive.id]: 1 } };
+    const r = applyStageClear(reg, save, survive.id, fallenBattle(2));
+    expect(r.clear.fallen).toBe(2);
+    expect(r.clear.bestFallen).toBe(1);
+    expect(r.save.bestFallen[survive.id]).toBe(1);
+    expect(r.clear.isFallenRecord).toBe(false);
+  });
+  it('前よりよい回は 0 人でも更新する', () => {
+    const save = { ...newSave(reg), bestFallen: { [survive.id]: 2 } };
+    const r = applyStageClear(reg, save, survive.id, fallenBattle(0));
+    expect(r.save.bestFallen[survive.id]).toBe(0);
+    expect(r.clear.isFallenRecord).toBe(true);
+    expect(r.clear.prevBestFallen).toBe(2);
+  });
+  it('3 人以上でも記録は残る（評価は画面側で なし）', () => {
+    const r = applyStageClear(reg, newSave(reg), survive.id, fallenBattle(4));
+    expect(r.save.bestFallen[survive.id]).toBe(4);
+  });
+  it('守り切る以外のステージでは bestFallen を書かず、時間の記録は今までどおり', () => {
+    const r = applyStageClear(reg, newSave(reg), reach.id, fallenBattle(2));
+    expect(r.save.bestFallen).toEqual({});
+    expect(r.clear.bestFallen).toBeNull();
+    expect(r.clear.isFallenRecord).toBe(false);
+    expect(r.save.bestTimes[reach.id]).toBe(30);
+  });
+});
+
 describe('applyStageClear', () => {
   const reg = testRegistry();
 
@@ -273,17 +322,17 @@ describe('applyStageClear: 一番速いクリアの記録', () => {
 
   it('初めてのクリアは記録更新で、best が今回の秒', () => {
     const r = clear({}, 75.3);
-    expect(r.clear).toEqual({ seconds: 75.3, best: 75.3, prevBest: null, isRecord: true });
+    expect(r.clear).toMatchObject({ seconds: 75.3, best: 75.3, prevBest: null, isRecord: true });
     expect(r.save.bestTimes.stage1).toBe(75.3);
   });
   it('前より速ければ書き換えて記録更新', () => {
     const r = clear({ stage1: 80 }, 70);
-    expect(r.clear).toEqual({ seconds: 70, best: 70, prevBest: 80, isRecord: true });
+    expect(r.clear).toMatchObject({ seconds: 70, best: 70, prevBest: 80, isRecord: true });
     expect(r.save.bestTimes.stage1).toBe(70);
   });
   it('前より遅ければ変えず、記録更新でない', () => {
     const r = clear({ stage1: 60 }, 70);
-    expect(r.clear).toEqual({ seconds: 70, best: 60, prevBest: 60, isRecord: false });
+    expect(r.clear).toMatchObject({ seconds: 70, best: 60, prevBest: 60, isRecord: false });
     expect(r.save.bestTimes.stage1).toBe(60);
   });
   it('同じ秒は記録更新でない', () => {

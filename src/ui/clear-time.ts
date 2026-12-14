@@ -25,9 +25,17 @@ export function rankFor(seconds: number, par: ParTimes): Rank | null {
   return null;
 }
 
+/** 守り切るステージの評価。倒れた仲間 0 人で金、1 人で銀、2 人で銅、3 人以上は評価なし（2026-12-14 依頼者） */
+export function rankForFallen(fallen: number): Rank | null {
+  if (fallen <= 0) return 'gold';
+  if (fallen === 1) return 'silver';
+  if (fallen === 2) return 'bronze';
+  return null;
+}
+
 /**
  * 時間で金・銀・銅の評価を出すか。survive はクリアの秒が制限時間そのものになり、誰でも同じなので出さない
- * （何で評価するかは工程 4 で決める。設計 2 節）
+ * （survive は rankForFallen で、倒れた仲間の数で評価する）
  */
 export function hasTimeRank(cond: VictoryCond): boolean {
   return cond.type !== 'survive';
