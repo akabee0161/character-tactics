@@ -329,10 +329,10 @@ export function summarizeThrough(reg: Registry, runs: ThroughRun[][]): ThroughSt
 }
 
 /**
- * 通しで着いたときの平均レベル − 想定レベルの帯。ボットは人より下手なので下に 1 まで許し（「届く、または近い」）、
- * 上に 1 まで許す（それより上はレベルが簡単に上がりすぎ）
+ * 通しで着いたときの平均レベル − 想定レベルの帯。レベル不足は依頼者が許容（2026-12-14）するので ±3。
+ * 上に 3 を超えるとレベルが簡単に上がりすぎ
  */
-export const ARRIVAL_BAND: [number, number] = [-1, 1];
+export const ARRIVAL_BAND: [number, number] = [-3, 3];
 /** 遊び直しの回数の中央値の上限（無理のない回数） */
 export const REPLAY_MAX = 3;
 

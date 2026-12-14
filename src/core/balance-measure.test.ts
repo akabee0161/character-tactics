@@ -269,6 +269,10 @@ describe('throughVerdict', () => {
     expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + hi + 0.1 })).toEqual(['平均Lv']);
   });
 
+  it('ARRIVAL_BAND は −3〜+3（依頼者 2026-12-14）', () => {
+    expect(ARRIVAL_BAND).toEqual([-3, 3]);
+  });
+
   it('遊び直しの中央値は REPLAY_MAX まで（10 超も外）', () => {
     expect(throughVerdict({ ...OK_THROUGH, medianReplays: REPLAY_MAX })).toEqual([]);
     expect(throughVerdict({ ...OK_THROUGH, medianReplays: REPLAY_MAX + 1 })).toEqual(['遊び直し']);
