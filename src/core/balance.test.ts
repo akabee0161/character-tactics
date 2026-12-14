@@ -237,18 +237,21 @@ it('runBattle は終了時の敵の残り（生きている敵 + 湧き残り）
   expect(out.enemiesLeft).toBe(alive + spawnLeft);
 });
 
+// 石のマスがある石切り場（stage5）の地図で見る。今は守り切るステージだが、ゴールの円は reach と同じ形で渡す
+const GOAL = { type: 'reach' as const, pos: { x: 240, y: 48 }, radius: 40, by: 'any' as const };
+
 describe('ゴールの円を避ける目的地', () => {
   const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
   it('walkableSafeDest: 押し出した先が石のマスなら、円の外の歩けるマスへ寄せる（s6 の湧き位置）', () => {
     const state = s6();
-    const v = reachOf(state.stage);
+    const v = GOAL;
     const out = walkableSafeDest(state.grid, { x: 240, y: 80 }, v);
     expect(isWalkableAt(state.grid, out)).toBe(true);
     expect(Math.hypot(out.x - v.pos.x, out.y - v.pos.y)).toBeGreaterThanOrEqual(v.radius + 20 - 1e-6);
   });
   it('routeAvoidingGoal: 最短の道がゴールを横切るとき、円を通らない道の途中の点を返す（s6 の上の通路）', () => {
     const state = s6();
-    const v = reachOf(state.stage);
+    const v = GOAL;
     const from = { x: 270, y: 230 };
     const dest = { x: 112, y: 100 };
     const w = routeAvoidingGoal(state.grid, from, dest, v);
@@ -258,12 +261,12 @@ describe('ゴールの円を避ける目的地', () => {
   it('routeAvoidingGoal: まっすぐ行けて円を通らないなら dest のまま', () => {
     const state = s6();
     const dest = { x: 240, y: 560 };
-    expect(routeAvoidingGoal(state.grid, { x: 240, y: 620 }, dest, reachOf(state.stage))).toEqual(dest);
+    expect(routeAvoidingGoal(state.grid, { x: 240, y: 620 }, dest, GOAL)).toEqual(dest);
   });
 });
 
 describe('ゴールの円に入りかけた味方', () => {
-  const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
+  const s6 = () => createBattleState(reg, stage('stage6'), newSave(reg), 1);
   it('routeAvoidingGoal: 円の中にいる点からは、まず円の外（半径 + 20 以上、すぐ近く）へ出る点を返す', () => {
     const state = s6();
     const v = reachOf(state.stage);

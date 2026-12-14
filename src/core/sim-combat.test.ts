@@ -289,6 +289,7 @@ describe('撃破と撤退', () => {
     const roran = unitOf(s, 'roran');
     roran.pos = { x: 16, y: 16 };
     const e = spawnEnemy(s, 'garum', { x: 30, y: 16 }, 12);
+    e.hp = Math.floor(e.maxHp * 0.3) + 1; // ガルムは HP が高い（なかなか倒れない）ので、30% のすぐ上から始める
     engageAndAttack(s, 1.7);
     expect(e.retired).toBe(true);
     expect(s.events).toContainEqual({

@@ -221,7 +221,12 @@ function stepTo(state: BattleState, u: Unit, next: Vec2): StepResult {
     u.pos = p;
     return 'moved';
   }
-  if (distance(u.pos, p) < BLOCKED_EPS) return 'blocked';
+  if (distance(u.pos, p) < BLOCKED_EPS) {
+    // ほぼ動けないときも、押し戻した位置へは寄せる。寄せないと、相手との最小距離（= 近接の射程）のわずか外（浮動小数の誤差ぶん）で止まったまま、
+    // 交戦が成立せず双方が動かない膠着になる（stage3 のボットで 900 秒の時間切れが出た）
+    u.pos = p;
+    return 'blocked';
+  }
   u.pos = p;
   return 'adjusted';
 }
