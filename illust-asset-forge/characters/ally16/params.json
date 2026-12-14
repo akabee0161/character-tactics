@@ -1,0 +1,135 @@
+{
+  "face.png": {
+    "adopted_from_sha256": "e6d4904e719974e85416a9e08b27afad323f85c78dc01f5c8528861a856c88c9",
+    "character": "ally16",
+    "commit": "08de6fe2+dirty",
+    "diffusers": "0.42.1",
+    "expression": "normal",
+    "flipped": false,
+    "gpu": "Tesla T4",
+    "guidance_scale": 5,
+    "height": 1024,
+    "model": "cagliostrolab/animagine-xl-4.0",
+    "negative_prompt": "monochrome, greyscale, sketch, lowres, bad anatomy, bad hands, text, error, missing finger, extra digits, fewer digits, cropped, worst quality, low quality, low score, bad score, average score, signature, watermark, username, blurry, 3d, realistic, messy hair, shiny hair, multicolored hair, streaked hair, detailed hair, colorful, vivid colors, saturated, full body, cowboy shot, from behind, profile, head out of frame, cropped head, ornate headband, jeweled headband, tiara, circlet, crown",
+    "num_inference_steps": 28,
+    "overrides": {
+      "extra_negative": [
+        "ornate headband",
+        "jeweled headband",
+        "tiara",
+        "circlet",
+        "crown"
+      ]
+    },
+    "prompt": "1girl, solo, young woman, long hair, (blonde hair:1.2), blue eyes, gentle smile, kind face, blunt bangs, (simple headband:1.3), plain thin hairband, (plain white headband:1.2), (white robe:1.3), long white robe, gold trim, holy maiden, saint, upper body, looking to the side, simple background, white background, closed mouth, thick outlines, flat color, limited palette, bold lineart, simple shading, masterpiece, high score, great score, absurdres",
+    "run_id": "20261214_112116",
+    "sampler": "Euler a",
+    "seed": 2040202900,
+    "style": "thick-line-flat",
+    "template": "face",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.2",
+    "width": 1024
+  },
+  "face_crop": {
+    "clear_colors": [],
+    "erase": [
+      [
+        [
+          711,
+          200
+        ],
+        [
+          1030,
+          200
+        ],
+        [
+          1030,
+          606
+        ],
+        [
+          966,
+          597
+        ],
+        [
+          902,
+          540
+        ],
+        [
+          868,
+          510
+        ],
+        [
+          842,
+          468
+        ],
+        [
+          797,
+          446
+        ],
+        [
+          767,
+          402
+        ],
+        [
+          740,
+          355
+        ],
+        [
+          714,
+          300
+        ]
+      ]
+    ],
+    "large": [
+      0,
+      0,
+      820,
+      820
+    ],
+    "matte": true,
+    "matte_sha256": {
+      "face.png": "066f17dafa223d183aaaf8fcf4e8d1c1ebd657c5bc8ddf9bc6fcabd160d86897"
+    },
+    "small": [
+      20,
+      130,
+      620,
+      730
+    ],
+    "source_sha256": {
+      "face.png": "deff22473ef296580f6c96a7d1e07583c70261c5267b8adcc16b7f3d0234df0d"
+    }
+  },
+  "fullbody.png": {
+    "character": "ally16",
+    "commit": "08de6fe2+dirty",
+    "diffusers": "0.42.1",
+    "expression": "normal",
+    "flipped": false,
+    "gpu": "Tesla T4",
+    "guidance_scale": 5,
+    "height": 1216,
+    "model": "cagliostrolab/animagine-xl-4.0",
+    "negative_prompt": "monochrome, greyscale, sketch, lowres, bad anatomy, bad hands, text, error, missing finger, extra digits, fewer digits, cropped, worst quality, low quality, low score, bad score, average score, signature, watermark, username, blurry, 3d, realistic, messy hair, shiny hair, multicolored hair, streaked hair, detailed hair, colorful, vivid colors, saturated, close-up, portrait, cropped legs, out of frame, ornate headband, jeweled headband, tiara, circlet, crown",
+    "num_inference_steps": 28,
+    "overrides": {
+      "extra_negative": [
+        "ornate headband",
+        "jeweled headband",
+        "tiara",
+        "circlet",
+        "crown"
+      ]
+    },
+    "prompt": "1girl, solo, young woman, long hair, (blonde hair:1.2), blue eyes, gentle smile, kind face, blunt bangs, (simple headband:1.3), plain thin hairband, (plain white headband:1.2), (white robe:1.3), long white robe, gold trim, holy maiden, saint, holding staff, wooden staff, full body, standing, front view, looking at viewer, simple background, white background, closed mouth, thick outlines, flat color, limited palette, bold lineart, simple shading, masterpiece, high score, great score, absurdres",
+    "run_id": "20261214_112947",
+    "sampler": "Euler a",
+    "seed": 614091641,
+    "style": "thick-line-flat",
+    "template": "fullbody",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.2",
+    "width": 832
+  }
+}

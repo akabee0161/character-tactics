@@ -9,3 +9,9 @@ expressions:
   normal: [gentle smile, closed mouth]
   hurt: [pain, clenched teeth, one eye closed, sweat]
   shout: [shouting, open mouth, v-shaped eyebrows]
+face_crop:
+  large: [0, 0, 820, 820]
+  small: [20, 130, 620, 730]
+  matte: true
+  erase:
+    - [[711, 200], [1030, 200], [1030, 606], [966, 597], [902, 540], [868, 510], [842, 468], [797, 446], [767, 402], [740, 355], [714, 300]]
