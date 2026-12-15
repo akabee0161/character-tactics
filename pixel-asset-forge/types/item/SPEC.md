@@ -1,7 +1,7 @@
 # item 型
 
 持ち物・小物の単体アセット。[character-tactics](https://github.com/akabee0161/character-tactics) では
-役割アイコン（16px で描き 32px＝2倍で表示）と、ユニットの持ち物を描くときの元絵を兼ねる。
+ゲームの役割アイコン（32px で描き 32px で表示。2026-12-15 に 16px から変えた）と、ユニットの持ち物を描くときの元絵を兼ねる。
 以下は `chest`・`sword`・`bow` の3点で実測した規約（issue #23 の3番目、2026-10-02）。
 
 `reference/` はまだ無い。手本は `assets/item/` の3点。
@@ -10,7 +10,7 @@
 
 | 項目 | 値 |
 |---|---|
-| 解像度 | 16x16 |
+| 解像度 | 16x16（chest・sword・bow）、32x32（役割アイコン） |
 | 背景 | `bg: transparent` |
 | 光源 | `# light: upper-left`（タイル・ユニットと同じ） |
 | 輪郭 | `contour` を全周1px。輪郭以外の画素の上下左右に透明を置かない（3点とも穴なし） |
