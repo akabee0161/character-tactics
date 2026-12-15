@@ -113,5 +113,25 @@
     "swatch": "roof_shadow",
     "kind": "weapon",
     "note": "item の剣の柄頭（暗）"
+  },
+  "item_staff_hi": {
+    "swatch": "rowan_hi",
+    "kind": "weapon",
+    "note": "item の杖の木（明）。ally16 の杖 staff_rowan_hi と同じ色見本"
+  },
+  "item_staff_base": {
+    "swatch": "rowan_base",
+    "kind": "weapon",
+    "note": "item の杖の木（中）"
+  },
+  "item_staff_shadow": {
+    "swatch": "rowan_shadow",
+    "kind": "weapon",
+    "note": "item の杖の木（暗）"
+  },
+  "item_staff_gold": {
+    "swatch": "scepter_gold_base",
+    "kind": "weapon",
+    "note": "item の杖の金の帯・石突き（中）。ally16 の杖 staff_gold_base と同じ色見本"
   }
 }
