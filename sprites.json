@@ -74,11 +74,11 @@
   "sheets/staff-a-f.png": "majinaishi-map.png",
   "sheets/staff-b-f.png": "majinaishi-2-map.png",
   "sheets/staff-c-f.png": "majinaishi-3-map.png",
-  "item/cross_staff.png": "role-kaifuku.png",
-  "item/spear.png": "role-yari.png",
-  "item/axe.png": "role-ono.png",
-  "item/shield.png": "role-shugo.png",
-  "item/flag.png": "role-ouen.png",
-  "item/wing.png": "role-hikou.png",
-  "item/shield_plate.png": "role-tate-shield.png"
+  "item/cross_staff.png": "role-heal.png",
+  "item/spear.png": "role-spear.png",
+  "item/axe.png": "role-axe.png",
+  "item/shield.png": "role-guard.png",
+  "item/flag.png": "role-support.png",
+  "item/wing.png": "role-flight.png",
+  "item/shield_plate.png": "role-shield.png"
 }

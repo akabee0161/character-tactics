@@ -10,7 +10,7 @@
   "xpRate": 0.5,
   "color": "#8ad0a0",
   "sprites": {
-    "role": "role-kaifuku.png",
+    "role": "role-heal.png",
     "face": "ally16-face.png",
     "faceSmall": "ally16-face-small.png",
     "map": {

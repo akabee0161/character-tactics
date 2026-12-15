@@ -15,7 +15,7 @@
   "skillId": "hikitsukeru",
   "color": "#7a8a9a",
   "sprites": {
-    "role": "role-tate-shield.png",
+    "role": "role-shield.png",
     "face": "ally05-face.png",
     "faceSmall": "ally05-face-small.png",
     "map": {

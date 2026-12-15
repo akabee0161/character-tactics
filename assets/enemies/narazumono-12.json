@@ -9,7 +9,7 @@
   "skillId": null,
   "color": "#8a5a4a",
   "sprites": {
-    "role": "role-tate.png",
+    "role": "role-sword.png",
     "face": "enemy-f-horn-face.png",
     "faceSmall": "enemy-f-horn-face-small.png",
     "map": {

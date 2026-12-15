@@ -97,7 +97,7 @@
 
 設計は character-tactics の `docs/superpowers/specs/2026-10-02-item-icons-sword-bow-design.md`（作成時点のログ）。
 
-- 手本はゲームの役割アイコン `assets/images/role-tate.png`（剣）・`role-yumi.png`（弓）の**構図だけ**を取った。
+- 手本はゲームの役割アイコン `assets/images/role-sword.png`（剣。2026-12-15 までの名前は role-tate）・`role-bow.png`（弓。同 role-yumi）の**構図だけ**を取った。
   どちらも 32px で、色が今のパレットの外なので、色と画素は写していない
 - 剣は計画の3案（刃3列・刃2列で長い・溝あり）から、依頼者が「刃2列で長い案の長さ」と「刃3列の案の鍔」を組み合わせ、
   左右の非対称を指摘して刃を3列にした

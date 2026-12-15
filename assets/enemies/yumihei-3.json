@@ -9,7 +9,7 @@
   "skillId": null,
   "color": "#7a6a3a",
   "sprites": {
-    "role": "role-yumi.png",
+    "role": "role-bow.png",
     "face": "enemy-f-horn-face.png",
     "faceSmall": "enemy-f-horn-face-small.png",
     "map": {
