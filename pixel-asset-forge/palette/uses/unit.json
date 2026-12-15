@@ -1473,5 +1473,85 @@
     "swatch": "gold_hi",
     "kind": "ornament",
     "note": "ミストのローブのベルトのバックル"
+  },
+  "hair_flaxen_hi": {
+    "swatch": "flaxen_hi",
+    "kind": "hair",
+    "note": "ally16 の髪（明）"
+  },
+  "hair_flaxen_base": {
+    "swatch": "flaxen_base",
+    "kind": "hair",
+    "note": "ally16 の髪（中）"
+  },
+  "hair_flaxen_shadow": {
+    "swatch": "flaxen_shadow",
+    "kind": "hair",
+    "note": "ally16 の髪（暗）"
+  },
+  "robe_lily_hi": {
+    "swatch": "lily_hi",
+    "kind": "cloth",
+    "note": "ally16 のローブの白（明）"
+  },
+  "robe_lily_base": {
+    "swatch": "lily_base",
+    "kind": "cloth",
+    "note": "ally16 のローブの白（中）"
+  },
+  "robe_lily_shadow": {
+    "swatch": "lily_shadow",
+    "kind": "cloth",
+    "note": "ally16 のローブの白（暗）"
+  },
+  "trim_gilt_hi": {
+    "swatch": "gilt_hi",
+    "kind": "cloth",
+    "note": "ally16 のローブの金の縁（明）"
+  },
+  "trim_gilt_base": {
+    "swatch": "gilt_base",
+    "kind": "cloth",
+    "note": "ally16 のローブの金の縁（中）"
+  },
+  "trim_gilt_shadow": {
+    "swatch": "gilt_shadow",
+    "kind": "cloth",
+    "note": "ally16 のローブの金の縁（暗）"
+  },
+  "band_lily": {
+    "swatch": "lily_hi",
+    "kind": "ornament",
+    "note": "ally16 のカチューシャの白"
+  },
+  "band_azure_base": {
+    "swatch": "azure_base",
+    "kind": "ornament",
+    "note": "ally16 のカチューシャの青い筋（中）"
+  },
+  "band_azure_shadow": {
+    "swatch": "azure_shadow",
+    "kind": "ornament",
+    "note": "ally16 のカチューシャの青い筋（暗）"
+  },
+  "staff_rowan_hi": {
+    "swatch": "rowan_hi",
+    "kind": "weapon",
+    "note": "ally16 の杖の木（明）"
+  },
+  "staff_rowan_base": {
+    "swatch": "rowan_base",
+    "kind": "weapon",
+    "note": "ally16 の杖の木（中）"
+  },
+  "staff_rowan_shadow": {
+    "swatch": "rowan_shadow",
+    "kind": "weapon",
+    "note": "ally16 の杖の木（暗）"
+  },
+  "band_lily_shadow": {
+    "swatch": "lily_shadow",
+    "kind": "ornament",
+    "note": "ally16 のカチューシャの白の影（帯の下の行）"
   }
 }
