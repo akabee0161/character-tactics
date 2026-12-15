@@ -15,7 +15,7 @@
   "skillId": null,
   "color": "#5ab0b8",
   "sprites": {
-    "role": "role-support.png",
+    "role": "role-cheer.png",
     "face": "ally08-face.png",
     "faceSmall": "ally08-face-small.png",
     "map": {

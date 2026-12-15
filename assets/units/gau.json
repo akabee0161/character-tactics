@@ -9,7 +9,7 @@
   "skillId": "kakenukeru",
   "color": "#e0a03c",
   "sprites": {
-    "role": "role-scout.png",
+    "role": "role-rogue.png",
     "face": "gau-face.png",
     "faceSmall": "gau-face-small.png",
     "map": {

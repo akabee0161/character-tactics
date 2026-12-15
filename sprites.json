@@ -78,7 +78,7 @@
   "item/spear.png": "role-spear.png",
   "item/axe.png": "role-axe.png",
   "item/shield.png": "role-guard.png",
-  "item/flag.png": "role-support.png",
+  "item/flag.png": "role-cheer.png",
   "item/wing.png": "role-flight.png",
   "item/shield_plate.png": "role-shield.png"
 }
