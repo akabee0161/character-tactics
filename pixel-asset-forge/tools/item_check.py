@@ -22,8 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gridfile import BACKGROUND, REPO_ROOT, GridError, find_grids, parse  # noqa: E402
 
 ITEM_DIR = REPO_ROOT / "assets" / "item"
-# 正面向きの物と、もともと形が対称でない物（斧の刃・旗・盾・羽）
-NOT_SYMMETRIC = {"chest", "axe", "flag", "shield", "wing"}
+# 正面向きの物と、もともと形が対称でない物（斧の刃・旗・盾・羽）。盾と羽は正面向き・曲がった形のため
+NOT_SYMMETRIC = {"chest", "axe", "flag", "shield", "shield_plate", "wing"}
 
 
 class ItemCheckError(Exception):
