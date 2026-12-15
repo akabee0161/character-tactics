@@ -9,23 +9,26 @@ function pngSize(path: string): { w: number; h: number } {
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
 }
 
-/** ユニット・敵の JSON から、役割アイコン（sprites.role）を集める */
+/**
+ * ユニット・敵の JSON から、役割アイコン（sprites.role）を集める。
+ * role が null や省略の定義は、画像なし（役割名の文字を出す。schema が受け付ける）なので、サイズの検査から外す
+ */
 function roles(dir: string): { file: string; role: string }[] {
-  return readdirSync(dir)
-    .filter((n) => n.endsWith('.json'))
-    .map((n) => {
-      const file = join(dir, n);
-      const json = JSON.parse(readFileSync(file, 'utf8')) as { sprites?: { role?: string } };
-      const role = json.sprites?.role;
-      if (typeof role !== 'string') throw new Error(`${file}: sprites.role が ない`);
-      return { file, role };
-    });
+  const out: { file: string; role: string }[] = [];
+  for (const n of readdirSync(dir)) {
+    if (!n.endsWith('.json')) continue;
+    const file = join(dir, n);
+    const json = JSON.parse(readFileSync(file, 'utf8')) as { sprites?: { role?: string | null } };
+    const role = json.sprites?.role;
+    if (typeof role === 'string') out.push({ file, role });
+  }
+  return out;
 }
 
 const ALL = [...roles('assets/units'), ...roles('assets/enemies')];
 
 describe('役割アイコン', () => {
-  it('ユニットと敵が 1 つ以上ある', () => {
+  it('画像を持つユニットと敵が 1 つ以上ある', () => {
     expect(ALL.length).toBeGreaterThan(0);
   });
 
