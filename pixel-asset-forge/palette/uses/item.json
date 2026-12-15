@@ -113,5 +113,165 @@
     "swatch": "roof_shadow",
     "kind": "weapon",
     "note": "item の剣の柄頭（暗）"
+  },
+  "item_staff_hi": {
+    "swatch": "rowan_hi",
+    "kind": "weapon",
+    "note": "item の杖の木（明）。ally16 の杖 staff_rowan_hi と同じ色見本"
+  },
+  "item_staff_base": {
+    "swatch": "rowan_base",
+    "kind": "weapon",
+    "note": "item の杖の木（中）"
+  },
+  "item_staff_shadow": {
+    "swatch": "rowan_shadow",
+    "kind": "weapon",
+    "note": "item の杖の木（暗）"
+  },
+  "item_staff_gold": {
+    "swatch": "scepter_gold_base",
+    "kind": "weapon",
+    "note": "item の杖の金の帯・石突き（中）。ally16 の杖 staff_gold_base と同じ色見本"
+  },
+  "item_axehead_hi": {
+    "swatch": "forge_hi",
+    "kind": "blade",
+    "note": "item の斧の刃（明）。ally09 の斧 axe_forge_hi と同じ色見本"
+  },
+  "item_axehead_base": {
+    "swatch": "forge_base",
+    "kind": "blade",
+    "note": "item の斧の刃（中）"
+  },
+  "item_axe_haft_base": {
+    "swatch": "walnut_base",
+    "kind": "weapon",
+    "note": "item の斧の柄（中）。axe_walnut_base と同じ色見本"
+  },
+  "item_axe_haft_shadow": {
+    "swatch": "walnut_shadow",
+    "kind": "weapon",
+    "note": "item の斧の柄（暗）"
+  },
+  "item_shield_rim_hi": {
+    "swatch": "sand_hi",
+    "kind": "shield",
+    "note": "item の盾の縁（明）。ally10 の盾 shield_sand_hi と同じ色見本"
+  },
+  "item_shield_rim_base": {
+    "swatch": "sand_base",
+    "kind": "shield",
+    "note": "item の盾の縁（中）"
+  },
+  "item_shield_rim_shadow": {
+    "swatch": "sand_shadow",
+    "kind": "shield",
+    "note": "item の盾の縁（暗）"
+  },
+  "item_shield_face_hi": {
+    "swatch": "goldface_hi",
+    "kind": "shield",
+    "note": "item の盾の面の金（明）。shield_gold_hi と同じ色見本"
+  },
+  "item_shield_face_base": {
+    "swatch": "goldface_base",
+    "kind": "shield",
+    "note": "item の盾の面の金（中）"
+  },
+  "item_shield_face_shadow": {
+    "swatch": "goldface_shadow",
+    "kind": "shield",
+    "note": "item の盾の面の金（暗）"
+  },
+  "item_shield_cross": {
+    "swatch": "chalk_hi",
+    "kind": "shield",
+    "note": "item の盾の白い十字。shield_cross と同じ色見本"
+  },
+  "item_flagpole_base": {
+    "swatch": "birch_base",
+    "kind": "weapon",
+    "note": "item の旗の竿（中）。flagpole_birch_base と同じ色見本"
+  },
+  "item_flagpole_shadow": {
+    "swatch": "birch_shadow",
+    "kind": "weapon",
+    "note": "item の旗の竿（暗）"
+  },
+  "item_flagpole_gold": {
+    "swatch": "gold_base",
+    "kind": "weapon",
+    "note": "item の旗の竿の先の金。flagpole_gold_base と同じ色見本"
+  },
+  "item_flag_hi": {
+    "swatch": "aqua_hi",
+    "kind": "cloth",
+    "note": "item の旗の布（明）。flag_aqua_hi と同じ色見本"
+  },
+  "item_flag_base": {
+    "swatch": "aqua_base",
+    "kind": "cloth",
+    "note": "item の旗の布（中）"
+  },
+  "item_flag_shadow": {
+    "swatch": "aqua_shadow",
+    "kind": "cloth",
+    "note": "item の旗の布（暗）"
+  },
+  "item_feather_white": {
+    "swatch": "plume_white",
+    "kind": "cloth",
+    "note": "item の羽の軸・白。wing_plume_white と同じ色見本"
+  },
+  "item_feather_hi": {
+    "swatch": "plume_hi",
+    "kind": "cloth",
+    "note": "item の羽（明）"
+  },
+  "item_feather_base": {
+    "swatch": "plume_base",
+    "kind": "cloth",
+    "note": "item の羽（中）"
+  },
+  "item_feather_shadow": {
+    "swatch": "plume_shadow",
+    "kind": "cloth",
+    "note": "item の羽（暗）"
+  },
+  "item_shield_steel_hi": {
+    "swatch": "steel_hi",
+    "kind": "shield",
+    "note": "item の盾（ボルグ・ガンツ用）の面の鋼（明）。ally05 の盾の鋼と同系の色見本"
+  },
+  "item_shield_steel_base": {
+    "swatch": "steel_base",
+    "kind": "shield",
+    "note": "item の盾の面の鋼（中）"
+  },
+  "item_shield_steel_shadow": {
+    "swatch": "steel_shadow",
+    "kind": "shield",
+    "note": "item の盾の面の鋼（暗）"
+  },
+  "item_shield_edge_hi": {
+    "swatch": "steel_shadow",
+    "kind": "shield",
+    "note": "item の盾の縁の濃い鋼（明）"
+  },
+  "item_shield_edge_base": {
+    "swatch": "steel_dark",
+    "kind": "shield",
+    "note": "item の盾の縁の濃い鋼（中・暗）"
+  },
+  "item_shield_blue_hi": {
+    "swatch": "steelblue_hi",
+    "kind": "shield",
+    "note": "item の盾の中央の飾りの青（明）。ally14 の盾 shield_blue_hi と同じ色見本"
+  },
+  "item_shield_blue_shadow": {
+    "swatch": "steelblue_shadow",
+    "kind": "shield",
+    "note": "item の盾の中央の飾りの青（暗）"
   }
 }

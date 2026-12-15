@@ -15,7 +15,7 @@
   "skillId": null,
   "color": "#8a5ac8",
   "sprites": {
-    "role": "role-teki-mahou.png",
+    "role": "role-magic.png",
     "face": "ally06-face.png",
     "faceSmall": "ally06-face-small.png",
     "map": {

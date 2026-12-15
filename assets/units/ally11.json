@@ -16,7 +16,7 @@
   "skillId": "kyuukouka",
   "color": "#78c8e8",
   "sprites": {
-    "role": "role-hikou.png",
+    "role": "role-flight.png",
     "face": "ally11-face.png",
     "faceSmall": "ally11-face-small.png",
     "map": {

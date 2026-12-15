@@ -9,7 +9,7 @@
   "skillId": null,
   "color": "#7a6a3a",
   "sprites": {
-    "role": "role-teki-yumi.png",
+    "role": "role-bow.png",
     "face": "enemy-m-thug-face.png",
     "faceSmall": "enemy-m-thug-face-small.png",
     "map": {

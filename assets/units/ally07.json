@@ -15,7 +15,7 @@
   "skillId": "tsuki",
   "color": "#c85a5a",
   "sprites": {
-    "role": "role-yari.png",
+    "role": "role-spear.png",
     "face": "ally07-face.png",
     "faceSmall": "ally07-face-small.png",
     "map": {
