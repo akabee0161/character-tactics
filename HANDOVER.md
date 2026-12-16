@@ -12,7 +12,6 @@
 次にやること:
 - 倍率付きの技を持つ仲間（ダメージ 6 人・回復 2 人）しか敵を削れず、敵も仲間を削れない件の直し方を決める（`docs/superpowers/specs/2026-12-12-xp-curve-results.md` §1）
 - 決まったら、クリア秒（stage1・4・8）・想定レベル・`parTimes`・`xpPerLevel`・ニナの `xpRate` を測り直す
-- ニナ（ally16）の顔とドット絵を本番の絵にする
 - ステージ 2 をクリア済みの古いセーブで、遊び直すまでニナが加わらない件の扱いを決める
 - Actions の `balance`（Run workflow）を 1 度動かし、表と job summary が出ることを確かめる
 
