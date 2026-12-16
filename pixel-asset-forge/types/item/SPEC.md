@@ -2,7 +2,7 @@
 
 持ち物・小物の単体アセット。[character-tactics](https://github.com/akabee0161/character-tactics) では
 ゲームの役割アイコン（32px で描き 32px で表示。2026-12-15 に 16px から変えた）と、ユニットの持ち物を描くときの元絵を兼ねる。
-以下は `chest`・`sword`・`bow` の3点で実測した規約（issue #23 の3番目、2026-10-02）。
+以下は `chest`・`sword`・`bow` の3点で実測した規約（issue #23 の3番目、2026-10-02）。32px の役割アイコンは「32px の役割アイコン」の節と、素材ごとの色の表に加えた。
 
 `reference/` はまだ無い。手本は `assets/item/` の3点。
 
@@ -31,13 +31,25 @@
 | 箱の木 | `chest_wood_hi` / `chest_wood_base` / `chest_wood_shadow`（`wood_*`、`object`） | `chest` |
 | 箱の木の最も暗い面 | `chest_wood_dark`（`wood_dark`、`object`） | `chest` |
 | 箱の金具（金色の金属） | `chest_metal_hi` / `chest_metal_base` / `chest_metal_shadow`（`gold_*`、`object`） | `chest` |
-| 輪郭 | `contour`（`outline`、`outline`） | 3点 |
+| 杖（ななかまど。十字の杖） | `item_staff_hi` / `item_staff_base` / `item_staff_shadow`（`rowan_*`、`weapon`） | `cross_staff` |
+| 杖の金具（金） | `item_staff_gold`（`scepter_gold_base`、`weapon`） | `cross_staff` |
+| 斧の刃（鍛えた鉄） | `item_axehead_hi` / `item_axehead_base`（`forge_*`、`blade`） | `axe` |
+| 斧の柄（くるみ。2色） | `item_axe_haft_base` / `item_axe_haft_shadow`（`walnut_*`、`weapon`） | `axe` |
+| 盾の縁・面・十字（砂色の縁、金の面、白い十字） | `item_shield_rim_*`（`sand_*`）・`item_shield_face_*`（`goldface_*`）・`item_shield_cross`（`chalk_hi`）（`shield`） | `shield` |
+| 旗の柄（白樺。2色）・石突きの金 | `item_flagpole_base` / `item_flagpole_shadow`（`birch_*`、`weapon`）・`item_flagpole_gold`（`gold_base`、`weapon`） | `flag` |
+| 旗の布（水色） | `item_flag_hi` / `item_flag_base` / `item_flag_shadow`（`aqua_*`、`cloth`） | `flag` |
+| 羽根（白・明・暗） | `item_feather_white` / `item_feather_hi` / `item_feather_shadow`（`plume_*`、`cloth`） | `wing` |
+| 鋼の盾（暗い鋼の縁、鋼の面、青い飾り） | `item_shield_edge_hi` / `item_shield_edge_base`（`steel_shadow` / `steel_dark`）・`item_shield_steel_*`（`steel_*`）・`item_shield_blue_*`（`steelblue_*`）（`shield`） | `shield_plate` |
+| 黒い鋼の大剣（刃・鍔・握り・赤い筋と柄頭） | `item_warlord_blade_*`（`gunmetal_*`、`blade`）・`item_warlord_fuller`（`vermilion_base`、`blade`）・`item_warlord_grip_*`（`gunmetal_*`、`weapon`）・`item_warlord_pommel`（`vermilion_base`、`weapon`） | `warlord` |
+| ガルムの盾（暗い鋼の面と赤い紋） | `item_warlord_shield_*`（`steel_base` / `steel_shadow` / `steel_dark`、`shield`）・`item_warlord_emblem`（`vermilion_base`、`shield`）。ユニットの盾 `shield_steel_*`・`shield_emblem` と同じ色見本 | `warlord` |
+| 輪郭 | `contour`（`outline`、`outline`） | すべて |
 
 この割り当ては設計時に依頼者が決めた。色見本の値は変えず、用途ごとに名前を分けた（2026-10-30。ロランのユニットの剣の刃 `blade_*` も同じ色見本 `steel_*` を指す）。
 武器の用途の色（`blade`・`weapon`）は item の武器のアイコンだけが使う。箱は `object` で、武器として読まれない。
 色見本の名前は 2026-12-06 に見た目に合わせて付け替えた（刃・鏃・弦・兜・盾の白銀は `steel_*`、金色は `gold_*`。色の値は同じ。タイルの石は `stone_*` のまま）。
 
-実測した色数: `chest` 8、`sword` 10、`bow` 10（`outline` を含む）。
+実測した色数: `chest` 8、`sword` 10、`bow` 10（`outline` を含む）。32px の役割アイコンは `cross_staff` 5、`spear` 7、`axe` 5、`shield` 8、`flag` 7、`wing` 4、`shield_plate` 7、`warlord` 8（書き出した PNG の不透明な色の数。グリッドの文字の数ではない。同じ色見本を指す用途の色は 1 色と数える）。
+`item_shield_edge_hi`（盾の縁の明）と `item_shield_steel_shadow`（盾の面の暗）は、どちらも色見本 `steel_shadow` を指す（用途の名前だけが違う。絵は変えない）。
 
 ## 長い持ち物（剣・弓）の規約
 
@@ -80,8 +92,8 @@
 
 - **サイズ:** 32x32（`# size: 32x32`）。ゲームも 32px のまま表示する（描き直さずに拡大も縮小もしない）
 - **余白:** 外接矩形は x・y とも 2〜29（輪郭込み。左下 `(2,29)` が石突き・柄頭、右上 `(29,2)` が先端）
-- **軸:** 線 `(x, 31-x)`。軸について左右対称にする（`tools/item_check.py` が N×N の対角線 `x+y=N-1` で確かめる）。斧の刃・旗・盾（`shield`・`shield_plate`）・羽のように対称でない物は `item_check.py` の `NOT_SYMMETRIC` に入れる
-- **太さ:** 柄は軸に沿った 3 列（明・中・暗。本番の剣・弓と並べて違和感のない太さ）。1 列の細い柄は本番の 4 枚と並ぶと貧弱に見える
+- **軸:** 線 `(x, 31-x)`。軸について左右対称にする（`tools/item_check.py` が N×N の対角線 `x+y=N-1` で確かめる）。斧の刃・旗・盾（`shield`・`shield_plate`）・大剣と盾（`warlord`）・羽のように対称でない物は `item_check.py` の `NOT_SYMMETRIC` に入れる
+- **太さ:** 柄は軸に沿った 3 列（明・中・暗。斧と旗の柄は中・中・暗の 2 色。本番の剣・弓と並べて違和感のない太さ）。1 列の細い柄は本番の 4 枚と並ぶと貧弱に見える
 - **十字・横木のような横の部品:** 柄に直角に置く（斜めの軸に対して 45° 回った十字になる。まっすぐな＋を斜めの柄に載せない）
 - **色:** 16px と同じく `palette/uses/item.json` の用途の色。杖の木は `item_staff_*`（`rowan_*`）、金の帯・石突きは `item_staff_gold`（`scepter_gold_base`）。ニナの杖と同じ色見本
 - 実測: `cross_staff`（回復）は 5 色（輪郭含む）・不透明 166 画素

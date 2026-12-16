@@ -3,6 +3,7 @@
     "assets/item/sword.txt": {"blade": "ijk"},
     "assets/item/bow.txt": {"blade": "Kac"},
     "assets/item/spear.txt": {"blade": "ijk"},
-    "assets/item/axe.txt": {"blade": "ij"}
+    "assets/item/axe.txt": {"blade": "ij"},
+    "assets/item/warlord.txt": {"blade": "ijkF"}
   }
 }

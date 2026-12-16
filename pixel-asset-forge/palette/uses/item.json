@@ -229,11 +229,6 @@
     "kind": "cloth",
     "note": "item の羽（明）"
   },
-  "item_feather_base": {
-    "swatch": "plume_base",
-    "kind": "cloth",
-    "note": "item の羽（中）"
-  },
   "item_feather_shadow": {
     "swatch": "plume_shadow",
     "kind": "cloth",
@@ -273,5 +268,60 @@
     "swatch": "steelblue_shadow",
     "kind": "shield",
     "note": "item の盾の中央の飾りの青（暗）"
+  },
+  "item_warlord_blade_hi": {
+    "swatch": "gunmetal_hi",
+    "kind": "blade",
+    "note": "item の大剣の刃（明）。ガルムの大剣（unit の garum_blade_hi）と同じ色見本"
+  },
+  "item_warlord_blade_base": {
+    "swatch": "gunmetal_base",
+    "kind": "blade",
+    "note": "item の大剣の刃（中）"
+  },
+  "item_warlord_blade_shadow": {
+    "swatch": "gunmetal_shadow",
+    "kind": "blade",
+    "note": "item の大剣の刃（暗）"
+  },
+  "item_warlord_fuller": {
+    "swatch": "vermilion_base",
+    "kind": "blade",
+    "note": "item の大剣の刃の赤い筋"
+  },
+  "item_warlord_grip_hi": {
+    "swatch": "gunmetal_base",
+    "kind": "weapon",
+    "note": "item の大剣の握り・鍔（明）"
+  },
+  "item_warlord_grip_base": {
+    "swatch": "gunmetal_shadow",
+    "kind": "weapon",
+    "note": "item の大剣の握り・鍔（中・暗）"
+  },
+  "item_warlord_pommel": {
+    "swatch": "vermilion_base",
+    "kind": "weapon",
+    "note": "item の大剣の柄頭の赤"
+  },
+  "item_warlord_shield_hi": {
+    "swatch": "steel_base",
+    "kind": "shield",
+    "note": "item のガルムの盾（明）。unit の shield_steel_hi と同じ色見本"
+  },
+  "item_warlord_shield_base": {
+    "swatch": "steel_shadow",
+    "kind": "shield",
+    "note": "item のガルムの盾（中）。unit の shield_steel_base と同じ色見本"
+  },
+  "item_warlord_shield_shadow": {
+    "swatch": "steel_dark",
+    "kind": "shield",
+    "note": "item のガルムの盾（暗）。unit の shield_steel_shadow と同じ色見本"
+  },
+  "item_warlord_emblem": {
+    "swatch": "vermilion_base",
+    "kind": "shield",
+    "note": "item のガルムの盾の紋。unit の shield_emblem と同じ色見本"
   }
 }

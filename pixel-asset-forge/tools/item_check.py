@@ -23,7 +23,7 @@ from gridfile import BACKGROUND, REPO_ROOT, GridError, find_grids, parse  # noqa
 
 ITEM_DIR = REPO_ROOT / "assets" / "item"
 # 正面向きの物と、もともと形が対称でない物（斧の刃・旗・盾・羽）。盾と羽は正面向き・曲がった形のため
-NOT_SYMMETRIC = {"chest", "axe", "flag", "shield", "shield_plate", "wing"}
+NOT_SYMMETRIC = {"chest", "axe", "flag", "shield", "shield_plate", "warlord", "wing"}
 
 
 class ItemCheckError(Exception):

@@ -84,7 +84,7 @@ class ItemCheckTest(unittest.TestCase):
         self.assertEqual(asymmetric(parse(self.write("a.txt", item_text(pixels, size="32x32")))), [(5, 5)])
 
     def test_default_run_skips_not_symmetric(self):
-        self.assertEqual(NOT_SYMMETRIC, {"chest", "axe", "flag", "shield", "shield_plate", "wing"})
+        self.assertEqual(NOT_SYMMETRIC, {"chest", "axe", "flag", "shield", "shield_plate", "warlord", "wing"})
 
     def test_undecodable_file_is_an_input_error_and_the_rest_is_still_checked(self):
         undecodable = self.dir / "undecodable.txt"
