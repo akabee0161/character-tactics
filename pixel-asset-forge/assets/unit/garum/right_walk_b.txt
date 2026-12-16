@@ -8,7 +8,7 @@
 # map: Z=skin_fair_shadow
 # map: L=helm_steel_hi M=helm_steel_base N=helm_steel_shadow
 # map: E=helm_steel_hi F=helm_steel_base G=helm_steel_shadow H=helm_red_hi I=helm_red_base K=helm_red_shadow
-# map: i=blade_hi j=blade_base v=weapon_shaft_hi w=weapon_shaft_base x=weapon_shaft_shadow y=weapon_pommel
+# map: i=garum_blade_hi j=garum_blade_base v=garum_grip_hi w=garum_grip_base x=garum_grip_shadow y=weapon_pommel
 # map: X=skin_fair_hi Y=skin_fair_base
 ................................................
 ......................oooo......................
