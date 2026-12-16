@@ -48,7 +48,7 @@
 武器の用途の色（`blade`・`weapon`）は item の武器のアイコンだけが使う。箱は `object` で、武器として読まれない。
 色見本の名前は 2026-12-06 に見た目に合わせて付け替えた（刃・鏃・弦・兜・盾の白銀は `steel_*`、金色は `gold_*`。色の値は同じ。タイルの石は `stone_*` のまま）。
 
-実測した色数: `chest` 8、`sword` 10、`bow` 10（`outline` を含む）。32px の役割アイコンは `cross_staff` 5、`spear` 7、`axe` 5、`shield` 8、`flag` 7、`wing` 4、`shield_plate` 8、`warlord` 12。
+実測した色数: `chest` 8、`sword` 10、`bow` 10（`outline` を含む）。32px の役割アイコンは `cross_staff` 5、`spear` 7、`axe` 5、`shield` 8、`flag` 7、`wing` 4、`shield_plate` 7、`warlord` 8（書き出した PNG の不透明な色の数。グリッドの文字の数ではない。同じ色見本を指す用途の色は 1 色と数える）。
 `item_shield_edge_hi`（盾の縁の明）と `item_shield_steel_shadow`（盾の面の暗）は、どちらも色見本 `steel_shadow` を指す（用途の名前だけが違う。絵は変えない）。
 
 ## 長い持ち物（剣・弓）の規約
