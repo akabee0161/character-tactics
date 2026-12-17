@@ -16,7 +16,7 @@ npm run dev     # 開発サーバ
 npm test        # ユニットテスト (Vitest)。ステージを最後まで遊ばせる遅いテスト（*.slow.test.ts）は流さない（約 35 秒）
 npm run test:full # 遅いテストも含めて全部（約 37 秒。本番反映の CI が流す）
 npm run build   # 型チェック + 本番ビルド (out/play/character-tactics/)
-npm run balance # ステージの難易度を測る（想定レベルのセーブ・ランダムな編成で 1 回目の結果を表にする。既定は 40 シード・全ステージで約 2 分。`-- --stages stage3 --seeds 5` のように絞る。`--through` で通し、`--json <path>` で生の結果を書く。README「難易度を測る」）
+npm run balance # ステージの難易度を測る（想定レベルのセーブ・ランダムな編成で 1 回目の結果を表にする。既定は 40 シード・全ステージで約 2 分。`-- --stages stage3 --seeds 5` のように絞る。`--through` で通し（通しの負けの表も出る）、`--check` で帯の外があれば終了コード 1、`--json <path>` で生の結果を書く。README「難易度を測る」）
 npm run hits -- <stageId> # そのステージの敵を、想定レベルの仲間の通常の攻撃で倒す回数を出す（enemyLevel を決める目安は 2〜4 回）
 npm run balance:report -- <json>... # balance の --json の結果を集計して表を出す
 # GitHub Actions の balance は手で始めたときだけ流れる（Actions の画面の Run workflow。ステージごと・通しの束ごとに並べて動かし、表を job summary に出す）
