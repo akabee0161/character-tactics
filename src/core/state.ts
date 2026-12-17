@@ -1,6 +1,5 @@
 import { cellCenter, fitsAt, makeGrid } from './field';
-import { MAX_PARTY } from './constants';
-import { initialSortie, sortieCandidates, sortieProgress } from './sortie';
+import { initialSortie, sortieCandidates, sortieLimit, sortieProgress } from './sortie';
 import { makeFieldCache } from './fields';
 import { makeRng } from './rng';
 import { skillParam } from '../engine/registry';
@@ -132,7 +131,7 @@ export function createBattleState(
   const grid = makeGrid(stage.cell, stage.mapRows, stage.legend);
 
   // 場に出る味方。出撃の一覧（sortie）を渡さないときは自動の決め方（initialSortie）。
-  // 一覧の先頭から MAX_PARTY 人までのうち、候補にいる仲間だけを、候補の並び（roster → 加わった順 → 開始時の加入）で出す
+  // 一覧の先頭から sortieLimit 人までのうち、候補にいる仲間だけを、候補の並び（roster → 加わった順 → 開始時の加入）で出す
   for (const defId of stage.roster) {
     if (!reg.units.has(defId)) throw new Error(`roster に しらない ユニット: ${defId}`);
   }
@@ -149,7 +148,7 @@ export function createBattleState(
   const requested = sortie ?? initialSortie(reg, stage, party.members, []);
   const picked = requested
     .filter((id, i, all) => candidates.includes(id) && all.indexOf(id) === i)
-    .slice(0, MAX_PARTY);
+    .slice(0, sortieLimit(stage));
   const entries = candidates
     .filter((id) => picked.includes(id))
     .map((defId) => ({ defId, ...sortieProgress(stage, party, defId) }));

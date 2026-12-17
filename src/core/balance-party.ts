@@ -4,27 +4,27 @@
  */
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema';
-import { MAX_PARTY } from './constants';
 import { makeRng, nextFloat } from './rng';
 import { partyIds } from './party';
-import { lockedIds, sortieCandidates } from './sortie';
+import { lockedIds, sortieCandidates, sortieLimit } from './sortie';
 import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
 
 /**
  * そのステージの出撃をシードで選ぶ。外せない仲間（lockedIds）・そのステージの説得役・victory.by で指定された仲間を
- * （候補にいるときだけ。いなければ強制しない）必ず入れ（その数が MAX_PARTY を超えるならエラー）、残りの候補を Fisher–Yates で並べ替えて
- * MAX_PARTY 人まで足す。候補が MAX_PARTY 人以下なら全員。返す並びは sortieCandidates の並び
+ * （候補にいるときだけ。いなければ強制しない）必ず入れ（その数が 出撃の上限（sortieLimit）を超えるならエラー）、残りの候補を Fisher–Yates で並べ替えて
+ * 上限まで足す。候補が上限以下なら全員。返す並びは sortieCandidates の並び
  */
 export function randomSortie(reg: Registry, stage: StageDef, members: readonly string[], seed: number): string[] {
   const candidates = sortieCandidates(reg, stage, members);
-  if (candidates.length <= MAX_PARTY) return candidates;
+  const limit = sortieLimit(stage);
+  if (candidates.length <= limit) return candidates;
 
   const must = [...lockedIds(stage), ...stage.persuasions.map((p) => p.persuader)];
   if (stage.victory.type === 'reach' && stage.victory.by !== 'any') must.push(stage.victory.by);
   const picked = [...new Set(must)].filter((id) => candidates.includes(id));
-  if (picked.length > MAX_PARTY) {
-    throw new Error(`必ず出す仲間が ${picked.length} 人で、出撃の上限 ${MAX_PARTY} 人を超えています: ${stage.id}（${picked.join(', ')}）`);
+  if (picked.length > limit) {
+    throw new Error(`必ず出す仲間が ${picked.length} 人で、出撃の上限 ${limit} 人を超えています: ${stage.id}（${picked.join(', ')}）`);
   }
 
   const rest = candidates.filter((id) => !picked.includes(id));
@@ -33,7 +33,7 @@ export function randomSortie(reg: Registry, stage: StageDef, members: readonly s
     const j = Math.floor(nextFloat(rng) * (i + 1));
     [rest[i], rest[j]] = [rest[j]!, rest[i]!];
   }
-  picked.push(...rest.slice(0, MAX_PARTY - picked.length));
+  picked.push(...rest.slice(0, limit - picked.length));
   return candidates.filter((id) => picked.includes(id));
 }
 

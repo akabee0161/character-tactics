@@ -1,4 +1,4 @@
-import { toggleSortie } from '../core/sortie';
+import { sortieLimit, toggleSortie } from '../core/sortie';
 import type { Vec2 } from '../core/types';
 import type { StageDef } from '../engine/schema';
 import { hitRect } from './hit';
@@ -46,7 +46,7 @@ export function applySortieToggle(o: SortieOverlay, id: string, nameOf: (id: str
   const r = toggleSortie(o.stage, o.chosen, id, o.candidates);
   const message =
     r.refusal === 'locked' ? `${nameOf(id)}は 倒れたら 負けなので 外せない`
-    : r.refusal === 'full' ? '8 人まで。先に 誰かを 外す'
+    : r.refusal === 'full' ? `${sortieLimit(o.stage)} 人まで。先に 誰かを 外す`
     : null;
   return { ...o, chosen: r.chosen, message };
 }

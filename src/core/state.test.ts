@@ -367,6 +367,13 @@ describe('出撃メンバーと開始位置', () => {
     expect(players(s)).toHaveLength(MAX_PARTY);
   });
 
+  it('説得のあるステージは出撃が 7 人まで（8 人 members でも）', () => {
+    const { reg, stage } = reg8();
+    const persuasion = base.stages.find((s) => s.persuasions.length > 0)!.persuasions[0]!;
+    const s = createBattleState(reg, { ...stage, joins: [], persuasions: [persuasion] }, party(ALL_IDS), 1);
+    expect(players(s)).toHaveLength(MAX_PARTY - 1);
+  });
+
   it('場が 8 人で埋まっていても、開始時の加入は場に出て joined に入る。はみ出るのは members の最後', () => {
     const { reg, stage } = reg8();
     const room = ALL_IDS.slice(0, MAX_PARTY - stage.roster.length);
@@ -462,15 +469,15 @@ describe('出撃の一覧を渡した戦いの状態', () => {
 
   it('出撃の一覧を渡すと、その仲間だけが候補の並びで場に出る', () => {
     const s = createBattleState(reg, stage8, party(), 1,
-      ['ally16', 'roran', 'ally12', 'ines', 'ally06', 'ally11', 'ally10', 'mist']);
-    expect(playerDefIds(s)).toEqual(['roran', 'ines', 'mist', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16']);
+      ['ally16', 'roran', 'ally12', 'ines', 'ally06', 'ally11', 'ally10']);
+    expect(playerDefIds(s)).toEqual(['roran', 'ines', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16']);
   });
-  it('一覧の 9 人目以降・候補にいない ID は場に出ない', () => {
+  it('一覧の 8 人目以降（説得のあるステージの上限 7 人を超えた分）・候補にいない ID は場に出ない', () => {
     const s = createBattleState(reg, stage8, party(), 1,
       ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ghost']);
-    expect(playerDefIds(s)).toEqual(['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally12']);
+    expect(playerDefIds(s)).toEqual(['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09']);
   });
-  it('一覧を渡さないときは今の自動の 8 人', () => {
+  it('一覧を渡さないときは今の自動の 7 人', () => {
     expect(playerDefIds(createBattleState(reg, stage8, party(), 1)))
       .toEqual(initialSortie(reg, stage8, M9, []));
   });
