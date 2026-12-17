@@ -56,7 +56,7 @@ describe('randomSortie', () => {
     const base = stage('stage10');
     const candidates = sortieCandidates(reg, base, allMembers);
     const s = { ...base, defeat: [{ type: 'unitLost' as const, defIds: candidates.slice(0, MAX_PARTY + 1) }] };
-    expect(() => randomSortie(reg, s, allMembers, 1)).toThrow(new RegExp(`${base.id}.*${MAX_PARTY + 1}`));
+    expect(() => randomSortie(reg, s, allMembers, 1)).toThrow(new RegExp(`必ず出す仲間が ${MAX_PARTY + 1} 人で.*${base.id}`));
   });
 
   it('必ず出す仲間が上限を超えたらエラー（説得のあるステージの上限は MAX_PARTY − 1）', () => {
@@ -64,7 +64,7 @@ describe('randomSortie', () => {
     const candidates = sortieCandidates(reg, base, allMembers);
     const limit = MAX_PARTY - 1;
     const s = { ...base, defeat: [{ type: 'unitLost' as const, defIds: candidates.slice(0, MAX_PARTY) }] };
-    expect(() => randomSortie(reg, s, allMembers, 1)).toThrow(new RegExp(`${base.id}.*${limit}`));
+    expect(() => randomSortie(reg, s, allMembers, 1)).toThrow(new RegExp(`上限 ${limit} 人を超え.*${base.id}`));
   });
 
   it('説得のあるステージは上限の 7 人まで埋める', () => {

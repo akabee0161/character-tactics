@@ -232,7 +232,14 @@ export type BotLag = { moveGap: number; skillGap: number };
 export const HUMAN_LAG: BotLag = { moveGap: 0.5, skillGap: 1 };
 export const NO_LAG: BotLag = { moveGap: 0, skillGap: 0 };
 /** 遅れの時計。次に move・必殺技を出してよい戦闘時間（秒）。1 戦に 1 つ */
-export type LagClock = { nextMoveAt: number; nextSkillAt: number };
+export type LagClock = {
+  nextMoveAt: number;
+  nextSkillAt: number;
+  /** 直前に技を出した人と、そのときの技のクールダウン・時計。発動しなかった（クールダウンが進まなかった）ら、時計を戻して次の人に回す */
+  lastSkill?: { uid: string; cooldownBefore: number; clockBefore: number };
+  /** 発動しなかった人を、この戦闘時間（秒）まで技の候補から外す */
+  skillSkipUntil?: Map<string, number>;
+};
 
 type WantedMove = { prio: number; age: number; cmd: SimCommand; remember: (() => void) | null };
 
@@ -242,6 +249,16 @@ export function botCommands(
 ): SimCommand[] {
   const moveLag = lag.moveGap > 0;
   const skillLag = lag.skillGap > 0;
+  if (skillLag && clock.lastSkill) {
+    const { uid, cooldownBefore, clockBefore } = clock.lastSkill;
+    clock.lastSkill = undefined;
+    const who = state.units.find((x) => x.uid === uid);
+    if (who && who.skillCooldownUntil === cooldownBefore) {
+      // 技の効果が出なかった（例: 回復の技で HP の減った味方がいない）。人は発動したか見て次の人へ移るので、時計を戻す
+      clock.nextSkillAt = clockBefore;
+      (clock.skillSkipUntil ??= new Map()).set(uid, state.time + lag.skillGap);
+    }
+  }
   // move に遅れがあるときは、出したい move を集め、1 つだけ出す（目標が変わった人を先、次に最後の指示から長い人）
   const wanted: WantedMove[] = [];
   const cmds: SimCommand[] = [];
@@ -303,6 +320,7 @@ export function botCommands(
       }
     }
     if (skillLag && state.time < clock.nextSkillAt) continue;
+    if (skillLag && state.time < (clock.skillSkipUntil?.get(u.uid) ?? 0)) continue;
     if (u.skillId !== null && canUseSkill(state, u.uid)) {
       const before = cmds.length;
       if (skillParam(state.reg, u.skillId, 'needsDest', 0) === 1) {
@@ -322,7 +340,10 @@ export function botCommands(
       } else {
         cmds.push({ type: 'skill', uid: u.uid });
       }
-      if (skillLag && cmds.length > before) clock.nextSkillAt = state.time + lag.skillGap;
+      if (skillLag && cmds.length > before) {
+        clock.lastSkill = { uid: u.uid, cooldownBefore: u.skillCooldownUntil, clockBefore: clock.nextSkillAt };
+        clock.nextSkillAt = state.time + lag.skillGap;
+      }
     }
   }
   if (moveLag && wanted.length > 0 && state.time >= clock.nextMoveAt) {

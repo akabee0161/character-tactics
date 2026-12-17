@@ -249,8 +249,8 @@ export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState,
     ctx.font = '16px sans-serif';
     ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, cy + 20);
     ctx.fillStyle = INK;
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, cy + 70);
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, cy + 52);
     ctx.textAlign = 'left';
   }
 

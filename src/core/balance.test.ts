@@ -510,11 +510,27 @@ describe('操作の遅れ', () => {
     expect(players(state).filter((u) => u.skillId !== null && canUseSkill(state, u.uid)).length).toBeGreaterThanOrEqual(2);
     const clock = { nextMoveAt: 0, nextSkillAt: 0 };
     const mem = new Map();
-    expect(skills(call(state, 0, mem, clock)).length).toBe(1);
+    const first = skills(call(state, 0, mem, clock));
+    expect(first.length).toBe(1);
+    // 技が実際に発動した（クールダウンが進んだ）ことを真似る
+    state.units.find((u) => u.uid === first[0]!.uid)!.skillCooldownUntil = 99;
     state.time = 0.99;
     expect(skills(call(state, 1, mem, clock)).length).toBe(0);
     state.time = 1.0;
     expect(skills(call(state, 2, mem, clock)).length).toBe(1);
+  });
+
+  it('発動しなかった技は skillGap を使わず、次の tick にほかの人の技を出す', () => {
+    const state = battle();
+    const clock = { nextMoveAt: 0, nextSkillAt: 0 };
+    const mem = new Map();
+    const first = skills(call(state, 0, mem, clock));
+    expect(first.length).toBe(1);
+    // クールダウンが進まない = 発動しなかった（例: 回復の技で HP の減った味方がいない）
+    state.time = 0.05;
+    const second = skills(call(state, 1, mem, clock));
+    expect(second.length).toBe(1);
+    expect(second[0]!.uid).not.toBe(first[0]!.uid);
   });
 
   it('NO_LAG では今までどおり全員に move を出す', () => {
