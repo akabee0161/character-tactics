@@ -523,7 +523,7 @@ describe('freeStartSpot', () => {
 describe('回復専門の仲間 ally16 とオルトの入れ替え', () => {
   const reg = testRegistry();
 
-  it('ステージ 2 を始めると ally05 と ally16 が加わり、ally16 は heal・手当て・xpRate < 1', () => {
+  it('ステージ 2 を始めると ally05 と ally16 が加わり、ally16 は heal・手当て・xpRate 1（工程 5 で 0.5 から上げた）', () => {
     const stage = reg.stages.find((s) => s.id === 'stage2')!;
     const s = createBattleState(reg, stage, { units: {}, members: [], claimed: [] }, 1);
     expect(s.joined).toEqual(['ally05', 'ally16']);
@@ -532,7 +532,7 @@ describe('回復専門の仲間 ally16 とオルトの入れ替え', () => {
     expect(healer.skillId).toBe('teate');
     const rate = reg.units.get('ally16')!.xpRate!;
     expect(rate).toBeGreaterThan(0);
-    expect(rate).toBeLessThan(1);
+    expect(rate).toBe(1);
     const levelOf = (id: string) => stage.joins.find((j) => j.unitId === id)!.level;
     expect(healer.level).toBe(levelOf('ally16'));
     expect(levelOf('ally16')).toBe(levelOf('ally05'));

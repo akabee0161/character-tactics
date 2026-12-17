@@ -4,7 +4,7 @@
   "enemyLevelXp": 2,
   "hitXp": 1,
   "damagedXp": 1,
-  "healXp": 1,
+  "healXp": 2,
   "assistRatio": 0.5,
   "clearXp": 12,
   "hpScale": 1
