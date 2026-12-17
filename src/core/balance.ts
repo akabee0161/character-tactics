@@ -292,12 +292,13 @@ export function botCommands(
     if (t && u.engagedWith === null) {
       const mem = memory.get(u.uid);
       const nearGoal = goal !== null && t.key !== 'goal' && distance(u.pos, goal.pos) < goal.radius + GOAL_ALERT_MARGIN;
-      const changed = !mem || mem.key !== t.key || nearGoal;
+      const keyChanged = !mem || mem.key !== t.key;
+      const changed = keyChanged || nearGoal;
       if (changed || tick - mem.tick >= MOVE_REISSUE_TICKS) {
         const key = t.key;
         const cmd: SimCommand = { type: 'move', uid: u.uid, dest: t.dest() };
         const remember = (): void => { memory.set(u.uid, { key, tick }); };
-        if (moveLag) wanted.push({ prio: changed ? 0 : 1, age: mem ? tick - mem.tick : Infinity, cmd, remember });
+        if (moveLag) wanted.push({ prio: keyChanged ? 0 : 1, age: mem ? tick - mem.tick : Infinity, cmd, remember });
         else { cmds.push(cmd); remember(); }
       }
     }

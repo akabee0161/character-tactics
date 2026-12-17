@@ -490,6 +490,21 @@ describe('操作の遅れ', () => {
     expect(mem.get(ps[1]!.uid)!.tick).toBe(20);
   });
 
+  it('ゴールの近くにいる人が毎 tick 出し直しの枠を取らず、ほかの人にも回る', () => {
+    const state = battle();
+    const v = state.stage.victory;
+    if (v.type !== 'reach') throw new Error('stage1 は reach のはず');
+    const key = foeUid(state);
+    const [near, ...rest] = players(state);
+    near!.pos = { x: v.pos.x, y: v.pos.y + v.radius };
+    const mem = new Map<string, { key: string; tick: number }>();
+    mem.set(near!.uid, { key, tick: 99 });
+    rest.forEach((u, i) => mem.set(u.uid, { key, tick: i }));
+    const ms = moves(call(state, 100, mem, { nextMoveAt: 0, nextSkillAt: 0 }));
+    expect(ms.map((c) => c.uid)).not.toEqual([near!.uid]);
+    expect(ms.length).toBe(1);
+  });
+
   it('必殺技は skillGap が過ぎるまで次の人のを出さない', () => {
     const state = battle();
     expect(players(state).filter((u) => u.skillId !== null && canUseSkill(state, u.uid)).length).toBeGreaterThanOrEqual(2);
