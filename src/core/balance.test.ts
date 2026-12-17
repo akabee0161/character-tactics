@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { newSave } from '../save/save';
 import {
-  BATTLE_DT, BATTLE_TIME_LIMIT, botCommands, runBattle,
+  BATTLE_DT, BATTLE_TIME_LIMIT, HUMAN_LAG, NO_LAG, botCommands, runBattle,
   goalSafeDest, pinchedCount, routeAvoidingGoal, walkableSafeDest,
 } from './balance';
 import { cellCenter, cellIndexAt, distanceToSegment, isWalkableAt, makeGrid } from './field';
 import { step } from './sim';
+import { canUseSkill } from './skills';
 import { beginBattle, createBattleState } from './state';
 import type { BattleState } from './types';
 import { reachOf, testRegistry } from './testing';
@@ -426,5 +427,84 @@ describe('longestEmptySeconds（敵が 1 体もいない状態が続いた最長
     const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
     expect(out.longestEmptySeconds).toBeGreaterThanOrEqual(0);
     expect(out.longestEmptySeconds).toBeLessThanOrEqual(out.emptySeconds + 1e-9);
+  });
+});
+
+describe('操作の遅れ', () => {
+  const oneFoe = () => ({ ...stage('stage1'), enemies: stage('stage1').enemies.slice(0, 1), waves: [] });
+  const battle = (): BattleState => {
+    const state = createBattleState(reg, oneFoe(), newSave(reg), 1);
+    beginBattle(state);
+    return state;
+  };
+  const players = (state: BattleState) => state.units.filter((u) => u.side === 'player');
+  const foeUid = (state: BattleState) => state.units.find((u) => u.side === 'enemy')!.uid;
+  const moves = (cmds: ReturnType<typeof botCommands>) => cmds.flatMap((c) => (c.type === 'move' ? [c] : []));
+  const skills = (cmds: ReturnType<typeof botCommands>) => cmds.filter((c) => c.type === 'skill');
+  const call = (state: BattleState, tick: number, mem: Map<string, { key: string; tick: number }>, clock: { nextMoveAt: number; nextSkillAt: number }) =>
+    botCommands(state, tick, mem, new Map(), HUMAN_LAG, clock);
+
+  it('遅れありでは、1 tick に出す move は 1 つまで', () => {
+    const state = battle();
+    expect(players(state).length).toBeGreaterThanOrEqual(3);
+    const ms = moves(call(state, 0, new Map(), { nextMoveAt: 0, nextSkillAt: 0 }));
+    expect(ms.length).toBe(1);
+  });
+
+  it('move を出したら moveGap が過ぎるまで次の move を出さない', () => {
+    const state = battle();
+    const mem = new Map();
+    const clock = { nextMoveAt: 0, nextSkillAt: 0 };
+    expect(moves(call(state, 0, mem, clock)).length).toBe(1);
+    state.time = 0.49;
+    expect(moves(call(state, 1, mem, clock)).length).toBe(0);
+    state.time = 0.5;
+    expect(moves(call(state, 2, mem, clock)).length).toBe(1);
+  });
+
+  it('目標が変わった人を、出し直しの人より先に出す', () => {
+    const state = battle();
+    const key = foeUid(state);
+    const [changed, ...rest] = players(state);
+    const mem = new Map<string, { key: string; tick: number }>();
+    mem.set(changed!.uid, { key: 'old', tick: 100 });
+    rest.forEach((u, i) => mem.set(u.uid, { key, tick: i }));
+    const ms = moves(call(state, 100, mem, { nextMoveAt: 0, nextSkillAt: 0 }));
+    expect(ms.map((c) => c.uid)).toEqual([changed!.uid]);
+  });
+
+  it('最後の指示から長い人を先に出す', () => {
+    const state = battle();
+    const key = foeUid(state);
+    const ps = players(state);
+    const mem = new Map<string, { key: string; tick: number }>();
+    // 3 人目が一番古い。残りは出し直しの時が来ていない
+    mem.set(ps[0]!.uid, { key, tick: 30 });
+    mem.set(ps[1]!.uid, { key, tick: 20 });
+    mem.set(ps[2]!.uid, { key, tick: 10 });
+    for (const u of ps.slice(3)) mem.set(u.uid, { key, tick: 100 });
+    const ms = moves(call(state, 100, mem, { nextMoveAt: 0, nextSkillAt: 0 }));
+    expect(ms.map((c) => c.uid)).toEqual([ps[2]!.uid]);
+    // 出した人だけ記憶が更新される
+    expect(mem.get(ps[2]!.uid)!.tick).toBe(100);
+    expect(mem.get(ps[1]!.uid)!.tick).toBe(20);
+  });
+
+  it('必殺技は skillGap が過ぎるまで次の人のを出さない', () => {
+    const state = battle();
+    expect(players(state).filter((u) => u.skillId !== null && canUseSkill(state, u.uid)).length).toBeGreaterThanOrEqual(2);
+    const clock = { nextMoveAt: 0, nextSkillAt: 0 };
+    const mem = new Map();
+    expect(skills(call(state, 0, mem, clock)).length).toBe(1);
+    state.time = 0.99;
+    expect(skills(call(state, 1, mem, clock)).length).toBe(0);
+    state.time = 1.0;
+    expect(skills(call(state, 2, mem, clock)).length).toBe(1);
+  });
+
+  it('NO_LAG では今までどおり全員に move を出す', () => {
+    const state = battle();
+    const ms = moves(botCommands(state, 0, new Map(), new Map(), NO_LAG));
+    expect(ms.length).toBe(players(state).length);
   });
 });
