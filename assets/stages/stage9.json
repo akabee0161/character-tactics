@@ -48,8 +48,8 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 10,
-  "expectedLevel": 16,
+  "enemyLevel": 6,
+  "expectedLevel": 14,
   "parTimes": { "gold": 99, "silver": 113, "bronze": 136 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
@@ -76,7 +76,7 @@
       { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }
     ] },
     { "at": 34.8, "enemies": [
-      { "defId": "narazumono", "pos": { "x": 432, "y": 80 } }, { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }
+      { "defId": "narazumono", "pos": { "x": 432, "y": 80 } }
     ] },
     { "at": 40.0, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
@@ -90,8 +90,8 @@
     { "at": 55.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }
     ] },
-    { "at": 60.800000000000004, "enemies": [
-      { "defId": "narazumono", "pos": { "x": 432, "y": 80 } }, { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }
+    { "at": 60.8, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 432, "y": 80 } }
     ] },
     { "at": 66.0, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
@@ -102,11 +102,11 @@
     { "at": 76.4, "enemies": [
       { "defId": "yumihei", "pos": { "x": 240, "y": 688 } }, { "defId": "tatemochi", "pos": { "x": 240, "y": 688 } }
     ] },
-    { "at": 81.60000000000001, "enemies": [
+    { "at": 81.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
     ] },
     { "at": 86.8, "enemies": [
-      { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 432, "y": 80 } }, { "defId": "yumihei", "pos": { "x": 432, "y": 80 } }
+      { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }, { "defId": "narazumono", "pos": { "x": 432, "y": 80 } }
     ] },
     { "at": 92.0, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
@@ -127,6 +127,6 @@
     {"id": "v1", "col": 3, "row": 12, "text": "{visitor}の 守りが 1 上がった！", "npc": "npc06", "talk": [{"speaker": "npc06", "text": "門の 向こうは 大変だろう。 丈夫な 服を あげよう。"}, {"speaker": "$visitor", "text": "ありがとうございます。"}], "effect": {"type": "stat", "stat": "guard", "amount": 1}}
   ],
   "joins": [
-    {"unitId": "ally15", "level": 16, "talk": [{"speaker": "ally15", "text": "ガルムの 門前まで 来たのか。\n私の 槍も 連れて 行って。"}, {"speaker": "roran", "text": "一緒に 行こう。よろしく、{ally15}！"}, {"text": "{ally15}が 仲間に 加わった！"}]}
+    {"unitId": "ally15", "level": 14, "talk": [{"speaker": "ally15", "text": "ガルムの 門前まで 来たのか。\n私の 槍も 連れて 行って。"}, {"speaker": "roran", "text": "一緒に 行こう。よろしく、{ally15}！"}, {"text": "{ally15}が 仲間に 加わった！"}]}
   ]
 }
