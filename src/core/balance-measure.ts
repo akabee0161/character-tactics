@@ -15,26 +15,33 @@ import { applyStageClear } from '../ui/flow';
 import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
 
-/** 想定レベルの 1 回目の勝率（％） */
-export const WIN_BAND: [number, number] = [80, 100];
-/** 想定レベル −2 の 1 回目の勝率（％） */
-export const BELOW_BAND: [number, number] = [35, 65];
+/**
+ * 帯は片側（2026-12-17 依頼者の合意）: 易しすぎ（上端）は判定しない。厳しすぎ・壊れ（下端）だけを判定する。
+ * 値は仮で、工程 5 の測定で依頼者に示して直す。
+ */
+/** 想定レベルの 1 回目の勝率（％）の下限。ステージ 2〜5 は 90（レベル上げなしで進める）、6〜10 は 60（工夫すれば勝て、勝てなければレベル上げ）。それ以外（ステージ 1 ほか）は 80 */
+export const WIN_FLOOR = 80;
+export const WIN_FLOOR_EARLY = 90;
+export const WIN_FLOOR_LATE = 60;
+/** 想定レベル −2 の 1 回目の勝率（％）。表に無いステージの下限 */
+export const BELOW_BAND: [number, number] = [35, Infinity];
 /** 想定レベルでクリアした回の秒の中央値。ステージ 3（殲滅・約 108 秒。依頼者が「いい感じ」）が入るよう下端を 90 にした */
 export const SECONDS_BAND: [number, number] = [90, 300];
 
 /**
- * ステージごとの難しさの目安（2026-12-13 工程 3）。fallen = 倒れた（勝った回の平均、人）、below = 想定−2 の勝率（％）。
- * 後半ほど倒れやすく、レベル不足に厳しい。帯は fallen ±0.5 人・below ±10 ポイント。ステージ 1 は対象外（TUTORIAL_STAGE_IDS）
+ * ステージごとの難しさの目安（2026-12-13 工程 3、2026-12-17 工程 5 で片側に）。fallen = 倒れた（勝った回の平均、人）の上限、
+ * below = 想定−2 の勝率（％）。後半ほど倒れやすく、レベル不足に厳しい。帯は倒れた [0, fallen]・想定−2 [below − 10, ∞)。
+ * ステージ 1 は対象外（TUTORIAL_STAGE_IDS）
  */
 export const STAGE_TARGETS: Readonly<Record<string, { fallen: number; below: number }>> = {
-  stage2: { fallen: 0.8, below: 70 },
-  stage3: { fallen: 0.95, below: 67 },
-  stage4: { fallen: 1.1, below: 64 },
-  stage5: { fallen: 1.25, below: 61 },
-  stage6: { fallen: 1.4, below: 58 },
-  stage7: { fallen: 1.55, below: 54 },
-  stage8: { fallen: 1.7, below: 51 },
-  stage9: { fallen: 2.7, below: 48 },
+  stage2: { fallen: 0.5, below: 70 },
+  stage3: { fallen: 0.5, below: 67 },
+  stage4: { fallen: 0.7, below: 64 },
+  stage5: { fallen: 0.9, below: 61 },
+  stage6: { fallen: 1.2, below: 58 },
+  stage7: { fallen: 1.4, below: 54 },
+  stage8: { fallen: 1.6, below: 51 },
+  stage9: { fallen: 1.8, below: 48 },
   stage10: { fallen: 2.0, below: 45 },
 };
 /** 勝率と時間切れだけ見るステージ（倒れた・ピンチ・敵なしなどの帯は見ない） */
@@ -42,18 +49,26 @@ export const TUTORIAL_STAGE_IDS: readonly string[] = ['stage1'];
 
 export function fallenBandOf(stageId: string): [number, number] {
   const t = STAGE_TARGETS[stageId];
-  return t === undefined ? FALLEN_BAND : [Math.max(0, t.fallen - 0.5), t.fallen + 0.5];
+  return t === undefined ? FALLEN_BAND : [0, t.fallen];
 }
 export function belowBandOf(stageId: string): [number, number] {
   const t = STAGE_TARGETS[stageId];
-  return t === undefined ? BELOW_BAND : [t.below - 10, t.below + 10];
+  return t === undefined ? BELOW_BAND : [t.below - 10, Infinity];
+}
+const EARLY_STAGES_FOR_WIN: readonly string[] = ['stage2', 'stage3', 'stage4', 'stage5'];
+const LATE_STAGES_FOR_WIN: readonly string[] = ['stage6', 'stage7', 'stage8', 'stage9', 'stage10'];
+/** 想定レベルの 1 回目の勝率の下限（％） */
+export function winFloorOf(stageId: string): number {
+  if (EARLY_STAGES_FOR_WIN.includes(stageId)) return WIN_FLOOR_EARLY;
+  if (LATE_STAGES_FOR_WIN.includes(stageId)) return WIN_FLOOR_LATE;
+  return WIN_FLOOR;
 }
 /** 時間切れの割合（％） */
 export const TIMEOUT_BAND: [number, number] = [0, 5];
 /** 倒れた仲間（勝った回の平均、人）。子供向けは人が遊んで 1 人前後が目標（2026-12-13 依頼者）。ボットは退かず人より倒れるので、ボットの帯は 2 人以下に緩める（依頼者了承）。下限は置かない（ステージ 1 は倒れなくてよい）。ステージごとの目安がある所は fallenBandOf */
 export const FALLEN_BAND: [number, number] = [0, 2];
-/** ピンチになった仲間（勝った回の平均、人）。力押しで危うくならずに勝てていないかを見る下限と、厳しすぎの上限（2026-12-13 私の判断。遊んだ手応えで直す） */
-export const PINCH_BAND: [number, number] = [1.5, 4];
+/** ピンチになった仲間（勝った回の平均、人）の上限。厳しすぎを見る（2026-12-13 私の判断）。下限（力押しの楽勝）は、帯を片側にした 2026-12-17 に外した */
+export const PINCH_BAND: [number, number] = [0, 4];
 /** 敵が 1 体もいない時間が戦闘に占める割合（％。勝った回の平均）。ダレの目安（2026-12-13 依頼者の感想から。全体の約 5% 以下） */
 export const EMPTY_SHARE_BAND: [number, number] = [0, 5];
 /** 敵が 1 体もいない状態が続いた最長の秒数（勝った回の平均）。平均が小さくても 1 回の空白が長いとダレる（私の判断。意図した切れ目の長さの上限） */
@@ -173,7 +188,7 @@ const outside = (v: number, band: [number, number]): boolean => v < band[0] - EP
 /** 帯の外になった項目の名前（空なら帯の中）。想定 −2 を測っていない（belowRate が null）ステージはそこを見ない */
 export function stageVerdict(s: StageStat): string[] {
   const out: string[] = [];
-  if (outside(s.winRate, WIN_BAND)) out.push('勝率');
+  if (s.winRate < winFloorOf(s.stageId) - EPS) out.push('勝率');
   if (TUTORIAL_STAGE_IDS.includes(s.stageId)) {
     if (outside(s.timeoutRate, TIMEOUT_BAND)) out.push('時間切れ');
     return out;
@@ -329,10 +344,10 @@ export function summarizeThrough(reg: Registry, runs: ThroughRun[][]): ThroughSt
 }
 
 /**
- * 通しで着いたときの平均レベル − 想定レベルの帯。レベル不足は依頼者が許容（2026-12-14）するので ±3。
- * 上に 3 を超えるとレベルが簡単に上がりすぎ
+ * 通しで着いたときの平均レベル − 想定レベルの帯。片側（2026-12-17）: 想定レベルを着くレベルに合わせ直すので、
+ * 1 を超えて下回ったらずれ。上（易しすぎ）は見ない
  */
-export const ARRIVAL_BAND: [number, number] = [-3, 3];
+export const ARRIVAL_BAND: [number, number] = [-1, Infinity];
 /** 遊び直しの回数の中央値の上限（無理のない回数） */
 export const REPLAY_MAX = 3;
 
@@ -348,9 +363,55 @@ export function throughVerdict(s: ThroughStat): string[] {
   return out;
 }
 
-/** ステージの表か通しの表に、帯の外が 1 つでもあるか（--check の終了コードに使う） */
-export function anyOutOfBand(stageStats: StageStat[], throughStats: ThroughStat[]): boolean {
-  return stageStats.some((s) => stageVerdict(s).length > 0) || throughStats.some((s) => throughVerdict(s).length > 0);
+/** 通しの負けの合計の中央値の上限（2026-12-17。「3 回くらい」から置いた値。中央値 2〜4 が目安で、4 を超えたら帯の外） */
+export const LOSS_MAX = 4;
+/** 負けを 0 にしたい序盤のステージ（レベル上げなしで進める） */
+export const EARLY_STAGE_IDS: readonly string[] = ['stage2', 'stage3', 'stage4', 'stage5'];
+
+/** 1 ステージの負け。クリアしたら attempts − 1、打ち切られた（cleared:false）なら試行の全部 */
+export function lossesOf(run: ThroughRun): number {
+  return run.cleared ? run.attempts - 1 : run.attempts;
+}
+
+export type LossStat = {
+  /** 通しの数 */
+  runs: number;
+  /** 通しごとの負けの合計（ステージ 2 以降。ステージ 1 のチュートリアルは数えない）の中央値 */
+  medianTotal: number;
+  /** 通しごとのステージ 2〜5 の負けの合計の中央値 */
+  medianEarly: number;
+};
+
+/** runs は通し（シード）ごとの結果 */
+export function summarizeLosses(runs: ThroughRun[][]): LossStat {
+  const total = runs.map((r) => r.filter((x) => !TUTORIAL_STAGE_IDS.includes(x.stageId)).reduce((a, x) => a + lossesOf(x), 0));
+  const early = runs.map((r) => r.filter((x) => EARLY_STAGE_IDS.includes(x.stageId)).reduce((a, x) => a + lossesOf(x), 0));
+  return { runs: runs.length, medianTotal: median(total), medianEarly: median(early) };
+}
+
+/** 帯の外になった項目の名前（空なら帯の中） */
+export function lossVerdict(s: LossStat): string[] {
+  const out: string[] = [];
+  if (s.medianTotal > LOSS_MAX + EPS) out.push('負けの合計');
+  if (s.medianEarly > EPS) out.push('序盤の負け');
+  return out;
+}
+
+/** 負けの表 */
+export function formatLossTable(s: LossStat): string {
+  const verdict = lossVerdict(s);
+  return [
+    '| 通し | 負けの合計(中央値) | 序盤（ステージ 2〜5）の負け(中央値) | 判定 |',
+    '|---|---|---|---|',
+    `| ${s.runs} | ${s.medianTotal.toFixed(1)} | ${s.medianEarly.toFixed(1)} | ${verdict.length === 0 ? '' : `帯の外(${verdict.join('・')})`} |`,
+  ].join('\n');
+}
+
+/** ステージの表か通しの表（か負けの表）に、帯の外が 1 つでもあるか（--check の終了コードに使う） */
+export function anyOutOfBand(stageStats: StageStat[], throughStats: ThroughStat[], loss?: LossStat): boolean {
+  return stageStats.some((s) => stageVerdict(s).length > 0)
+    || throughStats.some((s) => throughVerdict(s).length > 0)
+    || (loss !== undefined && lossVerdict(loss).length > 0);
 }
 
 /** 通しの表 */
