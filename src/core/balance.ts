@@ -26,6 +26,10 @@
  * - 揺らぎ（seed は runBattle だけが使う。sim 本体は乱数を使わないため、ボット側で入れる）:
  *   beginBattle の前に、開始位置への味方の割り当て順を seed でシャッフルして置き直す（開始位置はすべて置ける位置なので必ず置ける。置けなければ例外）。
  *   味方 1 人ごとに 0〜1.5 秒（seed から決める）が過ぎるまで、その人に move を出さない（必殺技は出す）。
+ * - 人の操作の遅れ（標準 HUMAN_LAG。2026-12-17 依頼者の指定。人は全員を毎 tick 同時には動かせないため）:
+ *   move は全員を合わせて 0.5 秒に 1 回まで、必殺技は全員を合わせて 1 秒に 1 回まで。出したい move が複数あるときは、
+ *   目標が変わった人を先、次に最後の指示から tick の長い人を先にして 1 つだけ出す（その人だけ記憶を更新する。
+ *   同じ人ばかり選ばれて飢える人が出ない）。遅れを外す（NO_LAG）のはテストと、遅れなしの比べのときだけ。
  * - pendingRecruit が立ったら、次の tick の前に completeRecruit を呼ぶ（本物は会話のあとに呼ぶ）。
  * - 乱数は使わない。1 戦は戦闘時間 BATTLE_TIME_LIMIT 秒まで。超えたら timeout（負け扱い）。
  * 通し・ステージごとの測定・集計・帯・表は balance-measure.ts。
@@ -222,9 +226,41 @@ function persuadePairs(state: BattleState, enemies: Unit[]): { foe: Unit; persua
 /** dest は move を出すときだけ呼ぶ（ゴールを避ける道の計算が重いため） */
 type Target = { key: string; dest: () => Vec2 } | null;
 
+/** 人の操作の遅れ（秒）。move は全員を合わせて moveGap 秒に 1 回、必殺技は全員を合わせて skillGap 秒に 1 回まで。0 なら制限なし */
+export type BotLag = { moveGap: number; skillGap: number };
+/** 測定の標準（依頼者の指定。2026-12-17）。人は 8 人を毎 tick 同時には動かせない */
+export const HUMAN_LAG: BotLag = { moveGap: 0.5, skillGap: 1 };
+export const NO_LAG: BotLag = { moveGap: 0, skillGap: 0 };
+/** 遅れの時計。次に move・必殺技を出してよい戦闘時間（秒）。1 戦に 1 つ */
+export type LagClock = {
+  nextMoveAt: number;
+  nextSkillAt: number;
+  /** 直前に技を出した人と、そのときの技のクールダウン・時計。発動しなかった（クールダウンが進まなかった）ら、時計を戻して次の人に回す */
+  lastSkill?: { uid: string; cooldownBefore: number; clockBefore: number };
+  /** 発動しなかった人を、この戦闘時間（秒）まで技の候補から外す */
+  skillSkipUntil?: Map<string, number>;
+};
+
+type WantedMove = { prio: number; age: number; cmd: SimCommand; remember: (() => void) | null };
+
 export function botCommands(
   state: BattleState, tick: number, memory: MoveMemory = new Map(), delays: Map<string, number> = new Map(),
+  lag: BotLag = NO_LAG, clock: LagClock = { nextMoveAt: 0, nextSkillAt: 0 },
 ): SimCommand[] {
+  const moveLag = lag.moveGap > 0;
+  const skillLag = lag.skillGap > 0;
+  if (skillLag && clock.lastSkill) {
+    const { uid, cooldownBefore, clockBefore } = clock.lastSkill;
+    clock.lastSkill = undefined;
+    const who = state.units.find((x) => x.uid === uid);
+    if (who && who.skillCooldownUntil === cooldownBefore) {
+      // 技の効果が出なかった（例: 回復の技で HP の減った味方がいない）。人は発動したか見て次の人へ移るので、時計を戻す
+      clock.nextSkillAt = clockBefore;
+      (clock.skillSkipUntil ??= new Map()).set(uid, state.time + lag.skillGap);
+    }
+  }
+  // move に遅れがあるときは、出したい move を集め、1 つだけ出す（目標が変わった人を先、次に最後の指示から長い人）
+  const wanted: WantedMove[] = [];
   const cmds: SimCommand[] = [];
   const enemies = state.units.filter((u) => u.side === 'enemy' && alive(u));
   const pairs = persuadePairs(state, enemies);
@@ -266,17 +302,27 @@ export function botCommands(
     // 交戦中は出さない（相手が倒れて交戦が解けたら、次の tick で新しい目標へ出す）
     // 目標が無い（survive・annihilate で敵が 0 体）のに移動中なら、今の位置で止める。goalPos が旧い敵の位置に残ったままだと歩き続ける
     if (!t && u.goalPos !== null && u.engagedWith === null && state.time >= (delays.get(u.uid) ?? 0)) {
-      cmds.push({ type: 'move', uid: u.uid, dest: { ...u.pos } });
+      const stop: SimCommand = { type: 'move', uid: u.uid, dest: { ...u.pos } };
+      if (moveLag) wanted.push({ prio: 0, age: Infinity, cmd: stop, remember: null });
+      else cmds.push(stop);
     }
     if (t && u.engagedWith === null) {
       const mem = memory.get(u.uid);
       const nearGoal = goal !== null && t.key !== 'goal' && distance(u.pos, goal.pos) < goal.radius + GOAL_ALERT_MARGIN;
-      if (!mem || mem.key !== t.key || nearGoal || tick - mem.tick >= MOVE_REISSUE_TICKS) {
-        cmds.push({ type: 'move', uid: u.uid, dest: t.dest() });
-        memory.set(u.uid, { key: t.key, tick });
+      const keyChanged = !mem || mem.key !== t.key;
+      const changed = keyChanged || nearGoal;
+      if (changed || tick - mem.tick >= MOVE_REISSUE_TICKS) {
+        const key = t.key;
+        const cmd: SimCommand = { type: 'move', uid: u.uid, dest: t.dest() };
+        const remember = (): void => { memory.set(u.uid, { key, tick }); };
+        if (moveLag) wanted.push({ prio: keyChanged ? 0 : 1, age: mem ? tick - mem.tick : Infinity, cmd, remember });
+        else { cmds.push(cmd); remember(); }
       }
     }
+    if (skillLag && state.time < clock.nextSkillAt) continue;
+    if (skillLag && state.time < (clock.skillSkipUntil?.get(u.uid) ?? 0)) continue;
     if (u.skillId !== null && canUseSkill(state, u.uid)) {
+      const before = cmds.length;
       if (skillParam(state.reg, u.skillId, 'needsDest', 0) === 1) {
         const target = nearestOf(u.pos, enemies);
         if (target) {
@@ -294,7 +340,18 @@ export function botCommands(
       } else {
         cmds.push({ type: 'skill', uid: u.uid });
       }
+      if (skillLag && cmds.length > before) {
+        clock.lastSkill = { uid: u.uid, cooldownBefore: u.skillCooldownUntil, clockBefore: clock.nextSkillAt };
+        clock.nextSkillAt = state.time + lag.skillGap;
+      }
     }
+  }
+  if (moveLag && wanted.length > 0 && state.time >= clock.nextMoveAt) {
+    wanted.sort((a, b) => a.prio - b.prio || b.age - a.age);
+    const pick = wanted[0]!;
+    cmds.push(pick.cmd);
+    pick.remember?.();
+    clock.nextMoveAt = state.time + lag.moveGap;
   }
   return cmds;
 }
@@ -343,7 +400,7 @@ function runLoop(state: BattleState, commands: (tick: number) => SimCommand[]): 
 
 /** sortie を渡すと、その編成で出撃する（省略時はゲームの自動の決め方） */
 export function runBattle(
-  reg: Registry, stage: StageDef, party: PartyProgress, seed: number, sortie?: readonly string[],
+  reg: Registry, stage: StageDef, party: PartyProgress, seed: number, sortie?: readonly string[], lag: BotLag = HUMAN_LAG,
 ): BattleOutcome {
   const state = createBattleState(reg, stage, party, seed, sortie);
   const rng = makeRng(seed);
@@ -362,7 +419,8 @@ export function runBattle(
   });
   beginBattle(state);
   const memory: MoveMemory = new Map();
-  return runLoop(state, (tick) => botCommands(state, tick, memory, delays));
+  const clock: LagClock = { nextMoveAt: 0, nextSkillAt: 0 };
+  return runLoop(state, (tick) => botCommands(state, tick, memory, delays, lag, clock));
 }
 
 /** ピンチの印（pinchShown）が立った味方の数。一撃で倒れた味方は数えない。力押しで危うくならずに勝っていないかを見る目安 */

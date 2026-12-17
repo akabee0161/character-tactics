@@ -56,7 +56,20 @@ describe('randomSortie', () => {
     const base = stage('stage10');
     const candidates = sortieCandidates(reg, base, allMembers);
     const s = { ...base, defeat: [{ type: 'unitLost' as const, defIds: candidates.slice(0, MAX_PARTY + 1) }] };
-    expect(() => randomSortie(reg, s, allMembers, 1)).toThrow(new RegExp(`${base.id}.*${MAX_PARTY + 1}`));
+    expect(() => randomSortie(reg, s, allMembers, 1)).toThrow(new RegExp(`必ず出す仲間が ${MAX_PARTY + 1} 人で.*${base.id}`));
+  });
+
+  it('必ず出す仲間が上限を超えたらエラー（説得のあるステージの上限は MAX_PARTY − 1）', () => {
+    const base = stage('stage8');
+    const candidates = sortieCandidates(reg, base, allMembers);
+    const limit = MAX_PARTY - 1;
+    const s = { ...base, defeat: [{ type: 'unitLost' as const, defIds: candidates.slice(0, MAX_PARTY) }] };
+    expect(() => randomSortie(reg, s, allMembers, 1)).toThrow(new RegExp(`上限 ${limit} 人を超え.*${base.id}`));
+  });
+
+  it('説得のあるステージは上限の 7 人まで埋める', () => {
+    const s = stage('stage8');
+    for (let seed = 1; seed <= 10; seed++) expect(randomSortie(reg, s, allMembers, seed)).toHaveLength(MAX_PARTY - 1);
   });
 
   it('説得役が候補にいれば必ず入る（ステージ 8 の gau）', () => {
@@ -67,12 +80,12 @@ describe('randomSortie', () => {
     }
   });
 
-  it('説得役が候補にいなければ強制しない（例外を投げず 8 人まで選ぶ）', () => {
+  it('説得役が候補にいなければ強制しない（例外を投げず上限の 7 人まで選ぶ）', () => {
     const s = { ...stage('stage6'), roster: stage('stage6').roster.filter((id) => id !== 'mist') };
     expect(sortieCandidates(reg, s, allMembers)).not.toContain('mist');
     for (let seed = 1; seed <= 5; seed++) {
       const party = randomSortie(reg, s, allMembers, seed);
-      expect(party.length).toBe(MAX_PARTY);
+      expect(party.length).toBe(MAX_PARTY - 1);
       expect(party).not.toContain('mist');
     }
   });

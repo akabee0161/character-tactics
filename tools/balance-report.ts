@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { loadRegistry } from '../src/engine/loader';
 import { SKILL_EFFECT_IDS } from '../src/core/skills';
 import {
-  formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, anyOutOfBand, statsFromTrials, summarizeThrough,
+  formatLossTable, summarizeLosses, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, anyOutOfBand, statsFromTrials, summarizeThrough,
 } from '../src/core/balance-measure';
 
 const USAGE = '使い方: npm run balance:report -- <json>... [--check]';
@@ -45,11 +45,13 @@ if (unknown.length > 0) {
 }
 
 const stats = statsFromTrials(r.value, merged.value.stageTrials);
+const loss = merged.value.throughRuns.length > 0 ? summarizeLosses(merged.value.throughRuns) : undefined;
 const throughStats = merged.value.throughRuns.length > 0 ? summarizeThrough(r.value, merged.value.throughRuns) : [];
 if (stats.length > 0) console.log(formatStageTable(stats));
 if (merged.value.throughRuns.length > 0) {
   console.log(`${stats.length > 0 ? '\n' : ''}${formatThroughTable(throughStats)}`);
+  console.log(`\n通しの負け（ステージ 2 以降。クリアまでの負け・打ち切りは試行の全部）\n${formatLossTable(loss!)}`);
   const ml = summarizeMemberLevels(r.value, merged.value.throughRuns);
   console.log(`\n仲間ごとのレベル（${ml.stageId} に着いたとき）\n${formatMemberLevelTable(r.value, ml)}`);
 }
-if (check && anyOutOfBand(stats, throughStats)) process.exit(1);
+if (check && anyOutOfBand(stats, throughStats, loss)) process.exit(1);

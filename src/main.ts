@@ -394,7 +394,7 @@ function onPointerDown(ev: PointerEvent): void {
         return;
       }
       const candidates = sortieCandidates(registry, battle.stage, save.members);
-      const canChoose = canChooseSortie(candidates);
+      const canChoose = canChooseSortie(battle.stage, candidates);
       if (canChoose && hitRect(SORTIE_BTN, p)) {
         const chosen = battle.units.filter((u) => u.side === 'player').map((u) => u.defId);
         openOverlay({ kind: 'sortie', stage: battle.stage, candidates, chosen, message: null });
@@ -705,7 +705,7 @@ function render(): void {
       if (battle) {
         drawBattle(ctx, registry, battle, selected, effects, escorts, images, anim);
         drawBottomBar(ctx, registry, battle, selected, escorts, images);
-        drawPlacement(ctx, battle, canChooseSortie(sortieCandidates(registry, battle.stage, save.members)));
+        drawPlacement(ctx, battle, canChooseSortie(battle.stage, sortieCandidates(registry, battle.stage, save.members)));
         drawOverlay();
       }
       break;

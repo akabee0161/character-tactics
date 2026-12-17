@@ -393,6 +393,19 @@ describe('completeRecruit', () => {
     expect(s.benchedRecruits).toEqual([{ defId: 'ally05', level: 3 }]);
   });
 
+  it('7 人出撃・1 人倒れたあと加入しても場に出る（出撃を 7 人に絞った分の空き）', () => {
+    const { s } = withPersuasion();
+    roranOf(s).pos = { x: 310, y: 300 };
+    updatePersuasions(s);
+    const base = players(s)[0]!;
+    while (players(s).length < MAX_PARTY - 1) s.units.push({ ...base, uid: `x${s.units.length}` });
+    players(s)[3]!.retired = true;
+    const joined = completeRecruit(s);
+    expect(joined).not.toBeNull();
+    expect(players(s)).toHaveLength(MAX_PARTY);
+    expect(s.benchedRecruits).toEqual([]);
+  });
+
   it('倒れた味方も場の人数に数える（下の段の枠は倒れた人も含めた 8 人）', () => {
     const { s } = withPersuasion();
     roranOf(s).pos = { x: 310, y: 300 };

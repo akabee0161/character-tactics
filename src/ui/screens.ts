@@ -247,17 +247,13 @@ export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState,
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9fb3c4';
     ctx.font = '16px sans-serif';
-    ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, cy + 28);
+    ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, cy + 20);
     ctx.fillStyle = INK;
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, cy + 70);
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, cy + 52);
     ctx.textAlign = 'left';
   }
 
-  ctx.fillStyle = INK;
-  ctx.font = '20px sans-serif';
-  ctx.fillText('黄色い 線より 下に 仲間を 置こう', 24, 734);
-  ctx.fillText('下の 顔や 敵を 押すと 強さが 見られる', 24, 762);
   if (canChoose) {
     button(ctx, SORTIE_BTN, '出撃を 選ぶ', true, false);
     button(ctx, START_BTN, '始める', true, true);

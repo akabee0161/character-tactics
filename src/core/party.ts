@@ -14,7 +14,7 @@ export function recruitUnitIds(reg: Registry): Set<string> {
 }
 
 /**
- * 出撃の候補になる仲間の並び。units の並びのうち加入しうる仲間でないもの、
+ * 出撃の候補になる仲間の並び。加入しうる仲間でないもの（ステージ 1 の roster の並びが先、続けて units の並びの残り）、
  * 続けて members（加わった順）のうち units にあるもの。重複を除く。
  * 場に出られるのは MAX_PARTY 人までだが、ここでは切らない（切るのは場を決めるところと表示）
  */
@@ -24,6 +24,7 @@ export function partyIds(reg: Registry, members: readonly string[]): string[] {
   const add = (id: string): void => {
     if (!out.includes(id)) out.push(id);
   };
+  for (const id of reg.stages[0]?.roster ?? []) if (reg.units.has(id) && !recruits.has(id)) add(id);
   for (const id of reg.units.keys()) if (!recruits.has(id)) add(id);
   for (const id of members) if (reg.units.has(id)) add(id);
   return out;

@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_Y, FACE_PX, MESSAGE_BAR, conditionCardY, SPEECH_BODY_X, SPEECH_MAX_LINES, TALK_WINDOW,
+  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_TOP, FACE_PX, MESSAGE_BAR, SPEECH_BODY_X, SPEECH_MAX_LINES, TALK_WINDOW, conditionCardY,
   hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageSlot,
   STAGE_LIST_VIEW, stageListContentH,
   CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, STAT_CARD, enemyBtnIn, enemyListRow,
@@ -254,20 +254,17 @@ describe('出撃の一覧のレイアウト', () => {
 
 describe('conditionCardY（配置の画面の勝ちの条件の札）', () => {
   const foot = (x: number, y: number) => ({ x, y });
-  it('敵がいなければ既定の y（340）', () => {
-    expect(conditionCardY([], 578)).toBe(CONDITION_CARD_Y);
+  it('敵がいなければマップの一番上（CONDITION_CARD_TOP）', () => {
+    expect(conditionCardY([], 578)).toBe(CONDITION_CARD_TOP);
   });
-  it('既定の位置の敵の絵と重なるなら、重ならない位置にずらす', () => {
-    const foes = [foot(350, 370)]; // 足元 y 370 の敵は札（340〜432）と重なる
+  it('上の敵の絵と重なるなら、その下の重ならない位置まで下げる', () => {
+    const foes = [foot(250, 100)]; // 足元 y 100 の敵の絵は y 64〜104
     const y = conditionCardY(foes, 578);
-    expect(y).not.toBe(CONDITION_CARD_Y);
-    const cardTop = y;
-    const cardBottom = y + CONDITION_CARD_H;
-    expect(cardBottom <= 370 - 36 || cardTop >= 370 + 4).toBe(true);
-    expect(cardBottom).toBeLessThanOrEqual(578);
+    expect(y).toBeGreaterThanOrEqual(104);
+    expect(y + CONDITION_CARD_H).toBeLessThanOrEqual(578);
   });
-  it('どこにも置けなければ既定の y に戻す', () => {
+  it('札は仲間の開始位置（配置の線 maxBottom より下）に掛けない', () => {
     const foes = Array.from({ length: 60 }, (_, i) => foot(270, 70 + i * 9));
-    expect(conditionCardY(foes, 578)).toBe(CONDITION_CARD_Y);
+    expect(conditionCardY(foes, 578) + CONDITION_CARD_H).toBeLessThanOrEqual(578);
   });
 });

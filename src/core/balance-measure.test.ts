@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARRIVAL_BAND, EMPTY_SHARE_BAND, LONGEST_EMPTY_BAND, STAGE_TARGETS, belowBandOf, fallenBandOf, FALLEN_BAND, BELOW_BAND, PINCH_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, WIN_BAND,
+  ARRIVAL_BAND, EMPTY_SHARE_BAND, LONGEST_EMPTY_BAND, STAGE_TARGETS, belowBandOf, fallenBandOf, FALLEN_BAND, BELOW_BAND, PINCH_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, winFloorOf,
+  LOSS_MAX, EARLY_STAGE_IDS, lossesOf, summarizeLosses, lossVerdict, formatLossTable,
   MAX_SEED, countReplays, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, throughVerdict, trialStage, anyOutOfBand,
 } from './balance-measure';
 import type { StageStat, StageTrial, ThroughRun, ThroughStat } from './balance-measure';
@@ -16,7 +17,7 @@ const trial = (over: Partial<StageTrial>): StageTrial => ({
 
 const OK: StageStat = {
   stageId: 'stage2', name: 'テスト', expectedLevel: 3, trials: 10, winRate: 90, belowRate: 70,
-  medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgFallen: 1, avgPinched: 2, avgEmpty: 12, avgEmptyShare: 5, avgLongestEmpty: 8, avgDeployed: 8,
+  medianSeconds: 240, timeoutRate: 0, avgSurvivors: 5, avgFallen: 0.4, avgPinched: 2, avgEmpty: 12, avgEmptyShare: 5, avgLongestEmpty: 8, avgDeployed: 8,
 };
 
 describe('summarizeStage', () => {
@@ -59,13 +60,13 @@ describe('formatStageTable', () => {
   it('倒れた仲間（勝った回の出撃−生き残り）の平均の列が出る', () => {
     const text = formatStageTable([OK]);
     expect(text.split('\n')[0]).toContain('倒れた(平均)');
-    expect(text.split('\n')[2]).toContain('| 1.0 |');
+    expect(text.split('\n')[2]).toContain('| 0.4 |');
   });
 
   it('倒れた(平均)の後にピンチ(平均)の列があり、値は小数 1 桁', () => {
     const lines = formatStageTable([OK]).split('\n');
     expect(lines[0]).toContain('倒れた(平均) | ピンチ(平均) | 敵なし(秒) | 最長の敵なし(秒) | 判定');
-    expect(lines[2]).toContain('| 1.0 | 2.0 | 12.0 | 8.0 |');
+    expect(lines[2]).toContain('| 0.4 | 2.0 | 12.0 | 8.0 |');
   });
 
   it('ステージ名の | と改行で表が崩れない', () => {
@@ -80,16 +81,15 @@ describe('stageVerdict', () => {
     expect(stageVerdict(OK)).toEqual([]);
   });
 
-  it('帯の端は中、外は項目名が出る（4 つの帯それぞれ）', () => {
-    const [wl, wh] = WIN_BAND;
+  it('帯の端は中、外は項目名が出る（4 つの帯それぞれ。勝率と想定−2 は下端だけ）', () => {
+    const wl = winFloorOf('stage2');
     expect(stageVerdict({ ...OK, winRate: wl })).toEqual([]);
-    expect(stageVerdict({ ...OK, winRate: wh })).toEqual([]);
+    expect(stageVerdict({ ...OK, winRate: 100 })).toEqual([]);
     expect(stageVerdict({ ...OK, winRate: wl - 0.1 })).toEqual(['勝率']);
-    const [bl, bh] = belowBandOf('stage2');
+    const [bl] = belowBandOf('stage2');
     expect(stageVerdict({ ...OK, belowRate: bl })).toEqual([]);
-    expect(stageVerdict({ ...OK, belowRate: bh })).toEqual([]);
+    expect(stageVerdict({ ...OK, belowRate: 100 })).toEqual([]);
     expect(stageVerdict({ ...OK, belowRate: bl - 0.1 })).toEqual(['想定−2']);
-    expect(stageVerdict({ ...OK, belowRate: bh + 0.1 })).toEqual(['想定−2']);
     const [sl, sh] = SECONDS_BAND;
     expect(stageVerdict({ ...OK, medianSeconds: sl })).toEqual([]);
     expect(stageVerdict({ ...OK, medianSeconds: sh })).toEqual([]);
@@ -101,33 +101,37 @@ describe('stageVerdict', () => {
     expect(stageVerdict({ ...OK, timeoutRate: th + 0.1 })).toEqual(['時間切れ']);
   });
 
-  it('ステージごとの目安は、想定−2 が減り（stage2 → stage10）、倒れたが増える（stage2 → stage9。stage9 は測れた値 2.7 を受け入れた）', () => {
+  it('ステージごとの目安は、想定−2 が減り（stage2 → stage10）、倒れた（上限）が増える（stage2 → stage10）', () => {
     const ids = ['stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10'];
     for (let i = 1; i < ids.length; i++) {
-      if (ids[i] !== 'stage10') expect(STAGE_TARGETS[ids[i]!]!.fallen).toBeGreaterThan(STAGE_TARGETS[ids[i - 1]!]!.fallen);
+      expect(STAGE_TARGETS[ids[i]!]!.fallen).toBeGreaterThanOrEqual(STAGE_TARGETS[ids[i - 1]!]!.fallen);
       expect(STAGE_TARGETS[ids[i]!]!.below).toBeLessThan(STAGE_TARGETS[ids[i - 1]!]!.below);
     }
-    expect(STAGE_TARGETS.stage2).toEqual({ fallen: 0.8, below: 70 });
-    expect(STAGE_TARGETS.stage9).toEqual({ fallen: 2.7, below: 48 });
+    expect(STAGE_TARGETS.stage2).toEqual({ fallen: 0.5, below: 70 });
+    expect(STAGE_TARGETS.stage5).toEqual({ fallen: 0.9, below: 61 });
+    expect(STAGE_TARGETS.stage9).toEqual({ fallen: 1.8, below: 48 });
     expect(STAGE_TARGETS.stage10).toEqual({ fallen: 2.0, below: 45 });
   });
 
-  it('帯は目安の ±0.5 人・±10 ポイント。表に無いステージは既定', () => {
-    const f2 = fallenBandOf('stage2');
-    expect(f2[0]).toBeCloseTo(0.3, 9);
-    expect(f2[1]).toBeCloseTo(1.3, 9);
-    const f10 = fallenBandOf('stage10');
-    expect(f10[0]).toBeCloseTo(1.5, 9);
-    expect(f10[1]).toBeCloseTo(2.5, 9);
-    expect(belowBandOf('stage2')).toEqual([60, 80]);
-    expect(belowBandOf('stage10')).toEqual([35, 55]);
+  it('帯は片側: 倒れたは [0, 目安]、想定−2 は [目安−10, ∞)、勝率の下限はステージ 2〜5 が 90・6〜10 が 60。表に無いステージは既定', () => {
+    expect(fallenBandOf('stage2')).toEqual([0, 0.5]);
+    expect(fallenBandOf('stage10')).toEqual([0, 2.0]);
+    expect(belowBandOf('stage2')).toEqual([60, Infinity]);
+    expect(belowBandOf('stage10')).toEqual([35, Infinity]);
     expect(fallenBandOf('x')).toEqual(FALLEN_BAND);
     expect(belowBandOf('x')).toEqual(BELOW_BAND);
+    for (const id of ['stage2', 'stage3', 'stage4', 'stage5']) expect(winFloorOf(id)).toBe(90);
+    for (const id of ['stage6', 'stage7', 'stage8', 'stage9', 'stage10']) expect(winFloorOf(id)).toBe(60);
+    expect(winFloorOf('stage1')).toBe(80);
   });
 
-  it('stageVerdict はそのステージの帯で判定する', () => {
-    expect(stageVerdict({ ...OK, stageId: 'stage10', avgFallen: 2.4, belowRate: 45 })).toEqual([]);
-    expect(stageVerdict({ ...OK, stageId: 'stage2', avgFallen: 1.4 })).toEqual(['倒れた']);
+  it('stageVerdict はそのステージの帯で判定する（易しすぎ＝倒れた 0・ピンチ 0 は外にしない）', () => {
+    expect(stageVerdict({ ...OK, stageId: 'stage10', avgFallen: 2.0, belowRate: 45, winRate: 60 })).toEqual([]);
+    expect(stageVerdict({ ...OK, stageId: 'stage10', avgFallen: 2.1, belowRate: 45, winRate: 60 })).toEqual(['倒れた']);
+    expect(stageVerdict({ ...OK, stageId: 'stage2', avgFallen: 0.6 })).toEqual(['倒れた']);
+    expect(stageVerdict({ ...OK, stageId: 'stage2', avgFallen: 0, avgPinched: 0, avgEmptyShare: 0, avgLongestEmpty: 0 })).toEqual([]);
+    expect(stageVerdict({ ...OK, stageId: 'stage8', winRate: 60 })).toEqual([]);
+    expect(stageVerdict({ ...OK, stageId: 'stage8', winRate: 59.9 })).toEqual(['勝率']);
   });
 
   it('チュートリアル（stage1）は勝率と時間切れだけ見る', () => {
@@ -153,12 +157,12 @@ describe('trialStage', () => {
   });
 
   it('想定レベルが 3 以上なら想定−2 も測る', () => {
-    const t = trialStage(reg, stage('stage2'), 1);
+    const t = trialStage(reg, stage('stage3'), 1);
     expect(t.below).not.toBeNull();
   });
 
   it('同じ引数なら同じ結果', () => {
-    expect(trialStage(reg, stage('stage2'), 2)).toEqual(trialStage(reg, stage('stage2'), 2));
+    expect(trialStage(reg, stage('stage3'), 2)).toEqual(trialStage(reg, stage('stage3'), 2));
   });
 });
 
@@ -261,16 +265,15 @@ describe('throughVerdict', () => {
     expect(throughVerdict(OK_THROUGH)).toEqual([]);
   });
 
-  it('着いたときの平均 Lv は 想定Lv + ARRIVAL_BAND の端を含む', () => {
-    const [lo, hi] = ARRIVAL_BAND;
+  it('着いたときの平均 Lv は 想定Lv より 1 を超えて低いときだけ外（高いのは中）', () => {
+    const [lo] = ARRIVAL_BAND;
     expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + lo })).toEqual([]);
-    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + hi })).toEqual([]);
+    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + 10 })).toEqual([]);
     expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + lo - 0.1 })).toEqual(['平均Lv']);
-    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + hi + 0.1 })).toEqual(['平均Lv']);
   });
 
-  it('ARRIVAL_BAND は −3〜+3（依頼者 2026-12-14）', () => {
-    expect(ARRIVAL_BAND).toEqual([-3, 3]);
+  it('ARRIVAL_BAND は [−1, ∞)（想定レベルを着くレベルに合わせ直すので、1 を超えて下回ったらずれ。2026-12-17）', () => {
+    expect(ARRIVAL_BAND).toEqual([-1, Infinity]);
   });
 
   it('遊び直しの中央値は REPLAY_MAX まで（10 超も外）', () => {
@@ -281,8 +284,7 @@ describe('throughVerdict', () => {
 
   it('割り算の誤差で端からわずかにずれても帯の中（ステージの帯も同じ）', () => {
     expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + ARRIVAL_BAND[0] - 1e-12 })).toEqual([]);
-    expect(throughVerdict({ ...OK_THROUGH, avgLevelOnArrival: 8 + ARRIVAL_BAND[1] + 1e-12 })).toEqual([]);
-    expect(stageVerdict({ ...OK, winRate: WIN_BAND[0] - 1e-12 })).toEqual([]);
+    expect(stageVerdict({ ...OK, winRate: winFloorOf('stage2') - 1e-12 })).toEqual([]);
   });
 
   it('遊び直しの中央値が偶数個の平均で REPLAY_MAX を超える（3.5 など）と外', () => {
@@ -307,7 +309,7 @@ describe('throughVerdict', () => {
     expect(anyOutOfBand([OK], [OK_THROUGH])).toBe(false);
     expect(anyOutOfBand([], [])).toBe(false);
     expect(anyOutOfBand([{ ...OK, winRate: 0 }], [OK_THROUGH])).toBe(true);
-    expect(anyOutOfBand([OK], [{ ...OK_THROUGH, avgLevelOnArrival: 20 }])).toBe(true);
+    expect(anyOutOfBand([OK], [{ ...OK_THROUGH, avgLevelOnArrival: 5 }])).toBe(true);
   });
 
   it('着いた通しが 0 なら「到達」だけ', () => {
@@ -443,9 +445,9 @@ describe('敵なし・倒れた・ピンチの帯', () => {
     expect(stageVerdict({ ...OK, avgFallen: fh })).toEqual([]);
     expect(stageVerdict({ ...OK, avgFallen: fh + 0.1 })).toEqual(['倒れた']);
     const [pl, ph] = PINCH_BAND;
+    expect(pl).toBe(0);
     expect(stageVerdict({ ...OK, avgPinched: pl })).toEqual([]);
     expect(stageVerdict({ ...OK, avgPinched: ph })).toEqual([]);
-    expect(stageVerdict({ ...OK, avgPinched: pl - 0.1 })).toEqual(['ピンチ']);
     expect(stageVerdict({ ...OK, avgPinched: ph + 0.1 })).toEqual(['ピンチ']);
     const [el, eh] = EMPTY_SHARE_BAND;
     expect(stageVerdict({ ...OK, avgEmptyShare: el })).toEqual([]);
@@ -460,5 +462,54 @@ describe('敵なし・倒れた・ピンチの帯', () => {
   it('勝った回が無いステージは、倒れた・ピンチ・敵なしの帯を見ない（負けの回の数字で判定しない）', () => {
     const s = summarizeStage(stage('stage2'), [trial({ result: 'defeat', below: 'defeat' })]);
     expect(stageVerdict(s)).toEqual(['勝率', '想定−2', 'クリアの秒']);
+  });
+});
+
+const OK_THROUGH_FOR_LOSS: ThroughStat = { stageId: 'stage5', reached: 10, expectedLevel: 8, avgLevelOnArrival: 8, medianReplays: 0, over10: 0 };
+
+describe('通しの負けの合計', () => {
+  const run = (stageId: string, attempts: number, cleared = true): ThroughRun => ({
+    stageId, cleared, attempts, avgLevelOnArrival: 5, levelsOnArrival: { roran: 5 }, replays: null,
+  });
+
+  it('lossesOf: クリアしたステージは attempts − 1、打ち切られた通しは試行の全部を負けに数える', () => {
+    expect(lossesOf(run('stage3', 1))).toBe(0);
+    expect(lossesOf(run('stage3', 3))).toBe(2);
+    expect(lossesOf(run('stage3', 5, false))).toBe(5);
+  });
+
+  it('summarizeLosses: 通しごとにステージ 2 以降の負けを合計し（ステージ 1 は数えない）、中央値を出す。early はステージ 2〜5 だけ', () => {
+    expect(EARLY_STAGE_IDS).toEqual(['stage2', 'stage3', 'stage4', 'stage5']);
+    const runs: ThroughRun[][] = [
+      [run('stage1', 2), run('stage2', 1), run('stage6', 4)], // ステージ 1 は数えない。合計 0 + 3 = 3、early 0
+      [run('stage1', 1), run('stage3', 2), run('stage7', 2)], // 合計 0 + 1 + 1 = 2、early 1
+      [run('stage1', 1), run('stage2', 1), run('stage8', 5, false)], // 合計 0 + 0 + 5 = 5、early 0
+    ];
+    expect(summarizeLosses(runs)).toEqual({ runs: 3, medianTotal: 3, medianEarly: 0 });
+  });
+
+  it('summarizeLosses: 通しが 0 本なら全部 0', () => {
+    expect(summarizeLosses([])).toEqual({ runs: 0, medianTotal: 0, medianEarly: 0 });
+  });
+
+  it('lossVerdict: 合計の中央値 4 は帯の中、5 は帯の外。序盤 0 は中、1 は外', () => {
+    expect(LOSS_MAX).toBe(4);
+    expect(lossVerdict({ runs: 10, medianTotal: 4, medianEarly: 0 })).toEqual([]);
+    expect(lossVerdict({ runs: 10, medianTotal: 0, medianEarly: 0 })).toEqual([]);
+    expect(lossVerdict({ runs: 10, medianTotal: 5, medianEarly: 0 })).toEqual(['負けの合計']);
+    expect(lossVerdict({ runs: 10, medianTotal: 2, medianEarly: 1 })).toEqual(['序盤の負け']);
+    expect(lossVerdict({ runs: 10, medianTotal: 6, medianEarly: 1 })).toEqual(['負けの合計', '序盤の負け']);
+  });
+
+  it('formatLossTable: 中央値と判定が出る', () => {
+    const lines = formatLossTable({ runs: 10, medianTotal: 5, medianEarly: 0 }).split('\n');
+    expect(lines[0]).toContain('負けの合計');
+    expect(lines[2]).toContain('| 10 | 5.0 | 0.0 |');
+    expect(lines[2]).toContain('帯の外(負けの合計)');
+  });
+
+  it('anyOutOfBand: 負けの表だけが外でも true', () => {
+    expect(anyOutOfBand([OK], [OK_THROUGH_FOR_LOSS], { runs: 10, medianTotal: 9, medianEarly: 0 })).toBe(true);
+    expect(anyOutOfBand([OK], [OK_THROUGH_FOR_LOSS], { runs: 10, medianTotal: 3, medianEarly: 0 })).toBe(false);
   });
 });
