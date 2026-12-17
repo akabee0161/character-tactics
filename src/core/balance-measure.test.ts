@@ -157,12 +157,12 @@ describe('trialStage', () => {
   });
 
   it('想定レベルが 3 以上なら想定−2 も測る', () => {
-    const t = trialStage(reg, stage('stage2'), 1);
+    const t = trialStage(reg, stage('stage3'), 1);
     expect(t.below).not.toBeNull();
   });
 
   it('同じ引数なら同じ結果', () => {
-    expect(trialStage(reg, stage('stage2'), 2)).toEqual(trialStage(reg, stage('stage2'), 2));
+    expect(trialStage(reg, stage('stage3'), 2)).toEqual(trialStage(reg, stage('stage3'), 2));
   });
 });
 

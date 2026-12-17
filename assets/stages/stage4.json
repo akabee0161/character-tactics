@@ -43,8 +43,8 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 5,
-  "expectedLevel": 9,
+  "enemyLevel": 2,
+  "expectedLevel": 7,
   "parTimes": { "gold": 93, "silver": 105, "bronze": 127 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
@@ -75,12 +75,12 @@
       { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }
     ] },
     { "at": 30.0, "enemies": [
-      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "yumihei", "pos": { "x": 464, "y": 304 } }
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] },
     { "at": 33.2, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 36.400000000000006, "enemies": [
+    { "at": 36.4, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }
     ] },
     { "at": 39.6, "enemies": [
@@ -95,13 +95,10 @@
     { "at": 49.2, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] },
-    { "at": 52.400000000000006, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }
-    ] },
     { "at": 55.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 58.800000000000004, "enemies": [
+    { "at": 58.8, "enemies": [
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
     ] },
     { "at": 62.0, "enemies": [
@@ -116,8 +113,8 @@
     { "at": 71.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
     ] },
-    { "at": 74.80000000000001, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    { "at": 74.8, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
     { "at": 78.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
@@ -128,7 +125,7 @@
     { "at": 84.4, "enemies": [
       { "defId": "yumihei", "pos": { "x": 48, "y": 304 } }
     ] },
-    { "at": 87.60000000000001, "enemies": [
+    { "at": 87.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
     ] }
   ],
@@ -146,6 +143,6 @@
     {"id": "v1", "col": 11, "row": 10, "text": "村の 人に 手当てを してもらい、 みんなの HPが 全部 回復した！", "npc": "npc03", "talk": [{"speaker": "npc03", "text": "ひどい けがだね。 手当てを して あげよう。"}, {"speaker": "$visitor", "text": "助かります。"}], "effect": {"type": "heal"}}
   ],
   "joins": [
-    {"unitId": "ally09", "level": 9, "talk": [{"speaker": "ally09", "text": "森の 木こりを していたが、\nそろそろ 腕試しに 出たいと 思っていたんだ。"}, {"speaker": "roran", "text": "頼もしいね。よろしく、{ally09}！"}, {"text": "{ally09}が 仲間に 加わった！"}]}
+    {"unitId": "ally09", "level": 7, "talk": [{"speaker": "ally09", "text": "森の 木こりを していたが、\nそろそろ 腕試しに 出たいと 思っていたんだ。"}, {"speaker": "roran", "text": "頼もしいね。よろしく、{ally09}！"}, {"text": "{ally09}が 仲間に 加わった！"}]}
   ]
 }
