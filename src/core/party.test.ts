@@ -43,3 +43,11 @@ describe('partyIds', () => {
     expect(partyIds(r, [])).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']);
   });
 });
+
+describe('partyIds の並び（ロランが先頭）', () => {
+  it('加入しない仲間は、ステージ 1 の roster の並びが先で、続けて残り、続けて members', () => {
+    const r = reg(['b', 'x', 'a', 'c', 'e', 'f']);
+    r.stages[0]!.roster = ['a', 'b'];
+    expect(partyIds(r, ['f', 'e'])).toEqual(['a', 'b', 'x', 'c', 'f', 'e']);
+  });
+});
