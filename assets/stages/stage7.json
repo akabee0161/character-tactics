@@ -79,7 +79,7 @@
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
     ] },
     { "at": 27.200000000000003, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
     ] },
     { "at": 31.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
@@ -91,7 +91,7 @@
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
     ] },
     { "at": 44.800000000000004, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
     ] },
     { "at": 49.2, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
@@ -103,7 +103,7 @@
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
     ] },
     { "at": 62.400000000000006, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
     ] },
     { "at": 66.80000000000001, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
@@ -115,7 +115,7 @@
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
     ] },
     { "at": 80.0, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
     ] },
     { "at": 84.4, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
@@ -127,7 +127,7 @@
       { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
     ] },
     { "at": 97.60000000000001, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
     ] },
     { "at": 102.0, "enemies": [
       { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }

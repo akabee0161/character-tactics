@@ -56,9 +56,9 @@
     { "defId": "narazumono-12", "pos": { "x": 368, "y": 432 }, "ai": { "kind": "sentry", "sightRange": 100 } },
     { "defId": "tatemochi",  "pos": { "x": 240, "y": 432 }, "ai": { "kind": "sentry", "sightRange": 110 } },
     { "defId": "majinaishi", "pos": { "x": 240, "y": 304 }, "ai": { "kind": "sentry", "sightRange": 150 } },
-    { "defId": "yumihei",    "pos": { "x": 176, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 130 } },
-    { "defId": "yumihei-2",    "pos": { "x": 336, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 130 } },
-    { "defId": "majinaishi-2", "pos": { "x": 240, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 150 } },
+    { "defId": "majinaishi-2",    "pos": { "x": 176, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "majinaishi-3",    "pos": { "x": 336, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "majinaishi", "pos": { "x": 240, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 150 } },
     { "defId": "narazumono-13", "pos": { "x": 176, "y": 480 }, "ai": { "kind": "aggressive" } },
     { "defId": "narazumono-14", "pos": { "x": 304, "y": 480 }, "ai": { "kind": "aggressive" } },
     { "defId": "majinaishi-3", "pos": { "x": 176, "y": 304 }, "ai": { "kind": "sentry", "sightRange": 100 } },
@@ -77,7 +77,7 @@
       { "defId": "majinaishi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
     { "at": 27.6, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
     ] },
     { "at": 34.4, "enemies": [
       { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
@@ -89,7 +89,7 @@
       { "defId": "majinaishi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
     { "at": 54.8, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
     ] },
     { "at": 61.6, "enemies": [
       { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
@@ -101,7 +101,7 @@
       { "defId": "majinaishi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
     { "at": 82.0, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
     ] },
     { "at": 88.8, "enemies": [
       { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
@@ -113,7 +113,7 @@
       { "defId": "majinaishi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
     ] },
     { "at": 109.2, "enemies": [
-      { "defId": "yumihei", "pos": { "x": 240, "y": 80 } }
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
     ] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },

@@ -26,7 +26,9 @@ describe('stageEnemies', () => {
     const got = new Map(stageEnemies(reg, stage).map((e) => [e.name, e.count]));
     expect(got).toEqual(expected);
     expect(got.get(foe)).toBe(1);
-    expect([...got.keys()]).toEqual(expect.arrayContaining(['ならず者', '盾持ち', 'まじない師', '弓兵', foe]));
+    // 弓兵とまじない師は同じステージに混ぜない（stage-limits.test.ts）。魔導士の塔はまじない師の側
+    expect([...got.keys()]).toEqual(expect.arrayContaining(['ならず者', '盾持ち', 'まじない師', foe]));
+    expect(got.has('弓兵')).toBe(false);
   });
 
   it('波の敵も数える（石切り場のならず者は配置 + 波の分）', () => {

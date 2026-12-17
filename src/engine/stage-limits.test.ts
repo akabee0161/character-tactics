@@ -98,3 +98,32 @@ describe('波の警告', () => {
     }
   });
 });
+
+describe('遠距離の敵（弓兵 yumihei・まじない師 majinaishi）', () => {
+  /** defId の末尾の -数字（見た目の変種）を除いた種類 */
+  const kindOf = (defId: string): string => defId.replace(/-\d+$/, '');
+  const kindsIn = (s: ReturnType<typeof testRegistry>['stages'][number]): Set<string> => new Set([
+    ...s.enemies.map((e) => kindOf(e.defId)),
+    ...s.waves.flatMap((w) => w.enemies.map((e) => kindOf(e.defId))),
+  ]);
+
+  it('1 つのステージ（最初の敵＋全部の波）に、弓兵とまじない師の両方は出ない（物理と魔法の混在はよい）', () => {
+    const reg = testRegistry();
+    for (const s of reg.stages) {
+      const kinds = kindsIn(s);
+      expect(kinds.has('yumihei') && kinds.has('majinaishi'), `${s.id} に弓兵とまじない師の両方がいる`).toBe(false);
+    }
+  });
+
+  it('弓兵・まじない師の変種は、種類ごとに power・growth.power がそろっている', () => {
+    const reg = testRegistry();
+    for (const kind of ['yumihei', 'majinaishi']) {
+      const defs = [...reg.enemies.values()].filter((d) => kindOf(d.id) === kind);
+      expect(defs.length, `${kind} の定義`).toBeGreaterThan(0);
+      for (const d of defs) {
+        expect(d.power, `${d.id}.power`).toBe(defs[0]!.power);
+        expect(d.growth.power, `${d.id}.growth.power`).toBe(defs[0]!.growth.power);
+      }
+    }
+  });
+});
