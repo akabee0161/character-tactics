@@ -2,12 +2,20 @@
 
 ## 進捗
 作業: コードの整理（リファクタリング）
-段階: 設計の相談
+工程:
+1. PR 1: 確かめる仕組みと、層の向きの直し ← 今ここ
+2. PR 2: 画面ごとに分ける
+3. PR 3: 戦闘の描画とデータの決まりの確認を分ける
+4. PR 4: 仲間の人数の上限をなくす・正典を直す
+段階: 実装（18 タスク中 5）
 次にやること:
-- 今後どんな改変を予定しているかを依頼者に聞き、整理する範囲を決める
-- 設計書を書いて依頼者の承認を得る
+- PR 1（feat/refactor → develop）を依頼者がマージする合図を待つ
+- マージ後、PR 2（Task 6〜13）を Opus のセッションで始める
+- 設計書: docs/superpowers/specs/2026-12-18-code-refactor-design.md、計画: docs/superpowers/plans/2026-12-18-code-refactor.md
 
 ## 経緯メモ（旧「次にやること」以下。作業ページは「## 進捗」しか読まない）
+
+- 【コードの整理】比べる元のコミットは `0a6ff03c`（撮影の仕組みだけを足し、整理はまだのもの）。`out/refactor-baseline/`（git 管理外。`shots/` の 15 枚と `balance.json`）はこのコミットで作った。無ければ `git worktree add` でこのコミットを取り出し、`npm run shots -- --out out/refactor-baseline/shots` と `npm run balance -- --seeds 3 --through --json out/refactor-baseline/balance.json` で作り直す（`CHROME=~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome` が要る）。比べる手順は計画の「比べる手順」。PR 1 では 15 枚の差 0・測定の結果の一致を確かめた
 
 - 前の作業「戦闘のテンポの作り直し」は工程 1〜5 すべて完了（PR #92〜#96・#100）。develop は PR #102 で main にマージされ、本番に出た（2026-12-18）。Actions の balance を main から 1 度動かし、表と job summary が出るかの確認はまだ
 
