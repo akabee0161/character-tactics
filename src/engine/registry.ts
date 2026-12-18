@@ -28,7 +28,7 @@ export type Registry = {
 
 /**
  * growth.json が無い・壊れているときの仮値。errors が積まれた時点でゲームは
- * 起動しないので実際には使われない（schema.ts のヘルパと同じ流儀）
+ * 起動しないので実際には使われない（schema/validate.ts のヘルパと同じ流儀）
  */
 const FALLBACK_GROWTH: GrowthDef = {
   maxLevel: 1, xpPerLevel: 1, enemyLevelXp: 0,

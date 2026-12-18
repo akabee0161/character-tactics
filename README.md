@@ -229,8 +229,8 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 | `src/render/images.ts` | 画像の読み込みとキャッシュ |
 | `src/render/sprites.ts` | 画像とプレースホルダを1本にまとめた描画 |
 | `src/render/anim.ts` | 向き・状態・コマ番号の計算（DOM に触らない） |
-| `src/render/battle/` | 戦闘の描画。入口は `draw-battle.ts`（描く順番）。地形・明かりは `terrain.ts`、ユニット・HP バー・絆は `units.ts`、目印は `marks.ts`、飛翔体・演出は `fx-draw.ts`、上の帯・増援の警告は `top-bar.ts`、ドラッグの予告は `drag-preview.ts`、`?debug` の表示は `debug-overlay.ts` |
-| `src/engine/schema/` | JSON の決まりの確認（検証）を種類ごとに分けたもの。共通の部品は `validate.ts`、ユニット・敵・村人は `units.ts`、技・絆・セリフ・成長は `data-files.ts`、ステージはマップ（`stage-map.ts`）・勝敗・AI・配置・波（`stage-rules.ts`）・会話・加入・説得・村（`stage-events.ts`）・全体（`stage.ts`） |
+| `src/render/battle/` | 戦闘の描画。入口は `draw-battle.ts`（描く順番）。色の表は `palette.ts`。地形・明かりは `terrain.ts`、ユニット・HP バー・絆は `units.ts`、目印は `marks.ts`、飛翔体・演出は `fx-draw.ts`、上の帯・増援の警告は `top-bar.ts`、ドラッグの予告は `drag-preview.ts`、`?debug` の表示は `debug-overlay.ts` |
+| `src/engine/schema/` | JSON の決まりの確認（検証）を種類ごとに分けたもの。共通の部品は `validate.ts`、型と定数（`StatKey`・`Vec2`・`CELL_PX` など）は `base.ts`、絵の指定は `sprites.ts`、ユニット・敵・村人は `units.ts`、技・絆・セリフ・成長は `data-files.ts`、ステージはマップ（`stage-map.ts`）・勝敗・AI・配置・波（`stage-rules.ts`）・会話・加入・説得・村（`stage-events.ts`）・全体（`stage.ts`） |
 | `src/main.ts` | 入口。画面の大きさ・読み込み・入力のイベントを、今の画面（`SCENES[app.scene]`）へ渡すだけ |
 | `src/screens/` | 画面ごとのフォルダ（`title`・`select`・`placement`・`battle`・`levelup`・`talk`・`result`・`defeat`）。どの画面も `scene.ts`（入力と画面の切り替え。Canvas を使わずテストできる）と `view.ts`（描画）に分け、ボタンの位置などは `layout.ts` に置く |
 | `src/screens/shared/` | 画面どうしで使う物。`app.ts`（ゲーム全体の状態 `App` と、ブラウザに触れる物をまとめた `Services`）・`session.ts`（1 回の戦闘の状態 `BattleSession`）・`scene.ts`（画面の型）・`scenes.ts`（画面の表 `SCENES`）・`layout.ts`（画面どうしで使う位置）・`widgets.ts`（枠・ボタン）・`test-app.ts`（テスト用の `App`） |
