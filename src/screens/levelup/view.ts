@@ -1,4 +1,4 @@
-import { drawBattle } from '../../render/draw';
+import { drawBattle } from '../../render/battle/draw-battle';
 import type { ImageCache } from '../../render/images';
 import { drawStatCard } from '../shared/card-view';
 import { levelUpCard } from '../shared/levelup';

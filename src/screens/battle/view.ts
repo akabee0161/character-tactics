@@ -1,6 +1,7 @@
 import { defOrFallback } from '../../render/def-fallback';
 import type { Registry } from '../../engine/registry';
-import { drawBattle, drawDebugOverlay } from '../../render/draw';
+import { drawBattle } from '../../render/battle/draw-battle';
+import { drawDebugOverlay } from '../../render/battle/debug-overlay';
 import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace } from '../../render/sprites';
 import { LOGICAL_W } from '../../render/viewport';

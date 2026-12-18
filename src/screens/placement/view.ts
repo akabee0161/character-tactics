@@ -1,7 +1,7 @@
 import { canChooseSortie, sortieCandidates } from '../../core/sortie';
 import type { BattleState } from '../../core/types';
 import type { ImageCache } from '../../render/images';
-import { drawBattle } from '../../render/draw';
+import { drawBattle } from '../../render/battle/draw-battle';
 import { victoryLabel } from '../../render/objective-text';
 import { LOGICAL_W, mapToLogical } from '../../render/viewport';
 import { BOTTOM_PANEL_Y, MESSAGE_BAR } from '../shared/layout';

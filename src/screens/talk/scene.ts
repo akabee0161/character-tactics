@@ -1,7 +1,7 @@
 import { pickStageOutro } from '../../core/dialogue';
 import type { TalkLine } from '../../core/dialogue';
 import { completeRecruit } from '../../core/events';
-import { drawBattle } from '../../render/draw';
+import { drawBattle } from '../../render/battle/draw-battle';
 import { resetAnim } from '../../render/anim';
 import { tickEffects } from '../../render/effects';
 import { applyStageClear, canSkipIntro, markIntroRead } from '../../save/progression';
