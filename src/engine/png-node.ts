@@ -44,6 +44,8 @@ export function readPng(bytes: Uint8Array): Rgba {
       }
       srcBpp = SRC_BPP[colorType!]!;
       sawHeader = true;
+    } else if (type === 'tRNS' && srcBpp === 3) {
+      throw new Error('PNG に透明色（tRNS）がある RGB には対応していない');
     } else if (type === 'IDAT') {
       idat.push(body);
     } else if (type === 'IEND') {

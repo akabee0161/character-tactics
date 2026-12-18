@@ -61,13 +61,15 @@ async function main(): Promise<number> {
 
   let dev: Awaited<ReturnType<typeof startDevServer>> | null = null;
   let browser: Awaited<ReturnType<typeof launchChrome>> | null = null;
+  let stopLaunching: (() => Promise<void>) | null = null; // 起動待ちの間の Chromium
   stopAll = async () => {
     await browser?.close().catch(() => undefined);
+    await stopLaunching?.().catch(() => undefined);
     await dev?.close().catch(() => undefined);
   };
   try {
     dev = await startDevServer();
-    browser = await launchChrome({ chrome, port });
+    browser = await launchChrome({ chrome, port, onSpawn: (stop) => { stopLaunching = stop; } });
     const { cdp } = browser;
     const url = `${dev.url}?shot`;
     const size = { width: LOGICAL_W, height: LOGICAL_H };

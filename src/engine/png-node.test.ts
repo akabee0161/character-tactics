@@ -109,6 +109,13 @@ describe('readPng', () => {
     expect(Array.from(r.data)).toEqual(expected);
   });
 
+  it('色の型 2 に透明色（tRNS）があれば、不透明として返さずエラーで止まる', () => {
+    const rgb = Array.from({ length: 3 * 3 * 3 }, (_, i) => i);
+    const png = makePng(3, 3, rgb, [0], { colorType: 2 });
+    const withTrns = Buffer.concat([png.subarray(0, 33), chunk('tRNS', Buffer.from([0, 1, 0, 2, 0, 3])), png.subarray(33)]);
+    expect(() => readPng(withTrns)).toThrow(/tRNS/);
+  });
+
   it('色の型 0（グレー）は形式のエラーで止まる', () => {
     expect(() => readPng(makePng(3, 3, PIX3, [0], { colorType: 0 }))).toThrow(/対応していない/);
   });

@@ -15,7 +15,7 @@
 
 ## 経緯メモ（旧「次にやること」以下。作業ページは「## 進捗」しか読まない）
 
-- 【コードの整理】比べる元のコミットは `0a6ff03c`（撮影の仕組みだけを足し、整理はまだのもの）。`out/refactor-baseline/`（git 管理外。`shots/` の 15 枚と `balance.json`）はこのコミットで作った。無ければ `git worktree add` でこのコミットを取り出し、`npm run shots -- --out out/refactor-baseline/shots` と `npm run balance -- --seeds 3 --through --json out/refactor-baseline/balance.json` で作り直す（`CHROME=~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome` が要る）。比べる手順は計画の「比べる手順」。PR 1 では 15 枚の差 0・測定の結果の一致を確かめた
+- 【コードの整理】比べる元のコミットは `0a6ff03c`（撮影の仕組みだけを足し、整理はまだのもの）。`out/refactor-baseline/`（git 管理外。`shots/` の 15 枚と `balance.json`）はこのコミットで作った。無ければ `git worktree add` でこのコミットを取り出し、`npm run shots -- --out <今の作業ツリー>/out/refactor-baseline/shots` と `npm run balance -- --seeds 3 --through --json <今の作業ツリー>/out/refactor-baseline/balance.json`（取り出した作業ツリーの中ではなく、比べる手順を流す作業ツリーの絶対パスを指定する。相対パスだと取り出した側に置かれ、比べる手順が見つけられない） で作り直す（`CHROME=~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome` が要る）。比べる手順は計画の「比べる手順」。PR 1 では 15 枚の差 0・測定の結果の一致を確かめた
 
 - 前の作業「戦闘のテンポの作り直し」は工程 1〜5 すべて完了（PR #92〜#96・#100）。develop は PR #102 で main にマージされ、本番に出た（2026-12-18）。Actions の balance を main から 1 度動かし、表と job summary が出るかの確認はまだ
 
