@@ -5,18 +5,26 @@ import ts from 'typescript';
 
 /**
  * 層の向きを守る。下の層（ゲームの規則）が、上の層（画面・測定・開発用）を import してはいけない。
- * 「ゲーム本体（core・engine）は測定（balance）を知らない」「規則の層は画面（ui・render・screens）を知らない」を、import の文字から見る。
+ * 「ゲーム本体（core・engine）は測定（balance）を知らない」「規則と描画の層は画面（screens）を知らない」を、import の文字から見る。
+ * 画面（screens）はどの層を import してもよい。ブラウザ（window・document・localStorage）に触れてよいのは main.ts と dev だけ
  */
 const SRC = resolve(__dirname);
 
 /** 層 → その層が import してはいけない層 */
 const FORBIDDEN: Record<string, string[]> = {
-  engine: ['core', 'save', 'balance', 'ui', 'render', 'screens', 'dev'],
-  core: ['save', 'balance', 'ui', 'render', 'screens', 'dev'],
-  save: ['balance', 'ui', 'render', 'screens', 'dev'],
-  balance: ['ui', 'render', 'screens', 'dev'],
-  render: ['ui', 'screens', 'dev'],
+  engine: ['core', 'save', 'balance', 'render', 'screens', 'dev'],
+  core: ['save', 'balance', 'render', 'screens', 'dev'],
+  save: ['balance', 'render', 'screens', 'dev'],
+  balance: ['render', 'screens', 'dev'],
+  render: ['screens', 'dev'],
 };
+
+/** ブラウザの物を名前で参照してはいけない層。globalThis から辿るのも、時計・画面の更新の関数を直に呼ぶのも同じに扱う */
+const NO_DOM = ['engine', 'core', 'save', 'balance', 'screens'];
+const DOM_NAMES = new Set([
+  'window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'globalThis',
+  'performance', 'requestAnimationFrame',
+]);
 
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];
@@ -52,9 +60,44 @@ function violations(): string[] {
   return found;
 }
 
+/** コメント・文字列を除いた、名前としての DOM_NAMES の出現 */
+function domUses(): string[] {
+  const found: string[] = [];
+  for (const file of sourceFiles(SRC)) {
+    const layer = layerOf(file);
+    if (layer === null || !NO_DOM.includes(layer)) continue;
+    const sf = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+    const visit = (node: ts.Node): void => {
+      if (ts.isIdentifier(node) && DOM_NAMES.has(node.text)) {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart());
+        found.push(`${relative(SRC, file)}:${line + 1} が ${node.text} を参照している`);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sf);
+  }
+  return found;
+}
+
 describe('層の向き', () => {
   it('下の層が上の層を import しない', () => {
     expect(sourceFiles(SRC).length).toBeGreaterThan(50); // 走査が空振りしていない
     expect(violations()).toEqual([]);
+  });
+
+  it('src/ui は無い（画面の物は src/screens に置く）', () => {
+    expect(sourceFiles(SRC).some((f) => layerOf(f) === 'ui')).toBe(false);
+  });
+
+  it('テスト用の App（screens/shared/test-app.ts）は、テストのファイルからだけ import する', () => {
+    const found = sourceFiles(SRC).filter((f) =>
+      ts.preProcessFile(readFileSync(f, 'utf8')).importedFiles.some((imp) => /(^|\/)test-app$/.test(imp.fileName)),
+    ).map((f) => relative(SRC, f));
+    expect(found).toEqual([]);
+  });
+
+  it('規則の層と画面の層は、ブラウザ（window・document・localStorage など）に触れない', () => {
+    expect(sourceFiles(SRC).filter((f) => layerOf(f) === 'screens').length).toBeGreaterThan(20); // 走査が空振りしていない
+    expect(domUses()).toEqual([]);
   });
 });

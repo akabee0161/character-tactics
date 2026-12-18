@@ -3,7 +3,7 @@ import { loadSave, newSave, SAVE_KEY, SAVE_VERSION, writeSave } from './save';
 import { testRegistry } from '../core/testing';
 import { applyXp } from '../core/progress';
 import { statsForLevel } from '../core/state';
-import { allyCardFromSave } from '../ui/stat-card';
+import { allyCardFromSave } from '../screens/shared/stat-card';
 import type { StorageLike } from './save';
 
 function memoryStorage(initial?: string): StorageLike & { raw: string | null } {

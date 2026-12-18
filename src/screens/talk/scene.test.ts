@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import { pickStageIntro, pickStageOutro } from '../../core/dialogue';
+import { newSave } from '../../save/save';
+import { canSkipIntro } from '../../save/progression';
+import { SKIP_BTN } from './layout';
+import type { App } from '../shared/app';
+import { beginStage } from '../shared/session';
+import { inside, makeTestApp, tap, testRegistry } from '../shared/test-app';
+import { startEventTalk, startOutro } from './scene';
+
+/** 会話の窓の中（「飛ばす」の外）を、画面が替わるまで押し続ける */
+function readThrough(app: App): void {
+  const scene = app.scene;
+  for (let i = 0; i < 500 && app.scene === scene; i++) tap(app, { x: 100, y: 800 });
+  expect(app.scene).not.toBe(scene);
+}
+
+const reg = testRegistry();
+const introIndex = reg.stages.findIndex((st) => pickStageIntro(reg, st, []).length > 0);
+const outroIndex = reg.stages.findIndex((st) => pickStageOutro(reg, st).length > 0);
+
+describe('開始の会話', () => {
+  it('最後まで読むと既読を記録して配置へ', () => {
+    const app = makeTestApp();
+    beginStage(app, 0, false);
+    expect(app.scene).toBe('talk');
+    readThrough(app);
+    expect(app.scene).toBe('placement');
+    expect(app.save.readIntroStageIds).toContain('stage1');
+    expect(JSON.parse(app.services.storage.written()!).readIntroStageIds).toContain('stage1');
+  });
+
+  it('未読では「飛ばす」の場所を押しても 1 歩進むだけ', () => {
+    const app = makeTestApp();
+    beginStage(app, introIndex, false);
+    const before = { ...app.session!.talk! };
+    tap(app, inside(SKIP_BTN));
+    expect(app.scene).toBe('talk');
+    expect(app.session!.talk!.done).toBe(false);
+    expect(app.session!.talk!.shown).not.toBe(before.shown);
+  });
+
+  it('飛ばせるとき（既読で加入も済み）は「飛ばす」で配置へ', () => {
+    const stage = reg.stages[introIndex]!;
+    const save = {
+      ...newSave(reg),
+      readIntroStageIds: [stage.id],
+      members: stage.joins.map((j) => j.unitId),
+    };
+    expect(canSkipIntro(save, stage)).toBe(true);
+    const app = makeTestApp({ save });
+    beginStage(app, introIndex, false);
+    tap(app, inside(SKIP_BTN));
+    expect(app.scene).toBe('placement');
+  });
+
+  it('開始の会話が空のステージは、始めてすぐ配置', () => {
+    // 今のステージはどれも開始の会話を持つので、ステージ 1 の会話と加入を空にした写しで確かめる
+    const app = makeTestApp();
+    const [first, ...rest] = reg.stages;
+    app.reg = { ...reg, stages: [{ ...first!, intro: [], joins: [] }, ...rest] };
+    beginStage(app, 0, false);
+    expect(app.scene).toBe('placement');
+  });
+});
+
+describe('終わりの会話', () => {
+  it('最後まで読むと、クリアを記録して結果へ', () => {
+    const app = makeTestApp();
+    beginStage(app, outroIndex, false);
+    startOutro(app);
+    expect(app.scene).toBe('outro');
+    readThrough(app);
+    expect(app.scene).toBe('result');
+    expect(app.result).not.toBeNull();
+    expect(app.save.clearedStageIds).toContain(reg.stages[outroIndex]!.id);
+  });
+
+  it('初めてのクリアでは「飛ばす」が出ない（押しても 1 歩進むだけ）', () => {
+    const app = makeTestApp();
+    beginStage(app, outroIndex, false);
+    startOutro(app);
+    tap(app, inside(SKIP_BTN));
+    expect(app.scene).toBe('outro');
+  });
+});
+
+describe('村・加入の会話', () => {
+  const LINES = [{ speaker: null, text: 'あ' }];
+
+  it('村の会話を読み終えると、レベルアップの札が待っていれば札へ、なければ戦闘へ', () => {
+    const app = makeTestApp();
+    beginStage(app, 0, false);
+    startEventTalk(app, LINES, false);
+    expect(app.scene).toBe('event');
+    readThrough(app);
+    expect(app.scene).toBe('battle');
+
+    const app2 = makeTestApp();
+    beginStage(app2, 0, false);
+    app2.session!.levelUps = [{ type: 'levelUp' } as never];
+    startEventTalk(app2, LINES, false);
+    readThrough(app2);
+    expect(app2.scene).toBe('levelup');
+  });
+
+  it('会話が空なら、すぐ読み終えた扱いで戦闘へ', () => {
+    const app = makeTestApp();
+    beginStage(app, 0, false);
+    startEventTalk(app, [], false);
+    expect(app.scene).toBe('battle');
+    expect(app.session!.talk).toBeNull();
+  });
+});
