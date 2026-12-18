@@ -1,6 +1,6 @@
 // unit-view ページの並べ方（純関数）。シートのファイルごとに 1 区画、区画の中は 12 行（状態 × 方向）× 最大のコマ数の升
 import type { Registry } from '../engine/registry';
-import type { MapSheet } from '../engine/schema';
+import type { MapSheet } from '../engine/schema/sprites';
 import { DIRS, STATES } from '../render/anim';
 import type { AnimState, Dir } from '../render/anim';
 import { FOOT_INSET } from '../render/sprites';

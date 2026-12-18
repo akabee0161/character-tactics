@@ -1,5 +1,5 @@
 import type { Registry } from '../../engine/registry';
-import type { StageDef } from '../../engine/schema';
+import type { StageDef } from '../../engine/schema/stage';
 import type { BattleState } from '../../core/types';
 import { defOrFallback } from '../def-fallback';
 import { alertMarks } from '../objectives-view';

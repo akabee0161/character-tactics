@@ -1,4 +1,4 @@
-import type { MapSheet } from '../engine/schema';
+import type { MapSheet } from '../engine/schema/sprites';
 import type { SimEvent, Vec2 } from '../core/types';
 
 export type Dir = 'down' | 'up' | 'left' | 'right';

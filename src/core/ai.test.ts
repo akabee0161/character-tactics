@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AI_BEHAVIORS } from './ai';
 import { makeGrid } from './field';
-import type { AiDef } from '../engine/schema';
+import type { AiDef } from '../engine/schema/stage-rules';
 import type { Unit } from './types';
 
 // 横に長い部屋。真ん中に壁が1列ある

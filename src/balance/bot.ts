@@ -36,7 +36,8 @@
  */
 import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';
-import type { ReachCond, StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
+import type { ReachCond } from '../engine/schema/stage-rules';
 import { completeRecruit } from '../core/events';
 import { cellCenter, cellIndexAt, computeFlowField, distance, distanceToSegment, flowDirection, hasClearPath, isWalkableAt } from '../core/field';
 import { makeRng, nextFloat } from '../core/rng';

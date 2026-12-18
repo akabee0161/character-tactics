@@ -1,7 +1,7 @@
 import { xpRateOf } from '../core/growth';
 import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
 import type { SaveData } from './save';
 

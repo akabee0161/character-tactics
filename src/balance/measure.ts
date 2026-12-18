@@ -6,7 +6,7 @@
  * 帯の数字は仮（工程 2〜4 で依頼者と決め直す）。
  */
 import type { Registry } from '../engine/registry';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 import { runBattle } from './bot';
 import type { BattleOutcome } from './bot';
 import { expectedSave, randomSortie } from './party';

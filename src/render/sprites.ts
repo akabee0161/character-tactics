@@ -1,7 +1,7 @@
 import { imageFor } from './images';
 import type { ImageCache } from './images';
 import type { AnimFrame } from './anim';
-import type { Sprites } from '../engine/schema';
+import type { Sprites } from '../engine/schema/sprites';
 import type { Vec2 } from '../core/types';
 import type { Rect } from '../core/types';
 

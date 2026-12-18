@@ -1,13 +1,15 @@
 import { MAX_MEMBERS } from './limits';
 import { fillNames } from './names';
-import {
-  validateBondsFile, validateEnemyDef, validateGrowthFile, validateLinesFile, validateNpcDef,
-  validateSkillsFile, validateStageDef, validateUnitDef, VISITOR_SPEAKER,
-} from './schema';
-import type {
-  BondDef, EnemyDef, GrowthDef, IntroLine, NpcDef, RecruitDef, SkillDef, Sprites, StageDef, UnitDef, Validated,
-  ValidationError,
-} from './schema';
+import { validateBondsFile, validateGrowthFile, validateLinesFile, validateSkillsFile } from './schema/data-files';
+import type { BondDef, GrowthDef, SkillDef } from './schema/data-files';
+import type { Sprites } from './schema/sprites';
+import { validateStageDef } from './schema/stage';
+import type { StageDef } from './schema/stage';
+import { VISITOR_SPEAKER } from './schema/stage-events';
+import type { IntroLine, RecruitDef } from './schema/stage-events';
+import { validateEnemyDef, validateNpcDef, validateUnitDef } from './schema/units';
+import type { EnemyDef, NpcDef, UnitDef } from './schema/units';
+import type { Validated, ValidationError } from './schema/validate';
 
 export type Registry = {
   units: Map<string, UnitDef>;

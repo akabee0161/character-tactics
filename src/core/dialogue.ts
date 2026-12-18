@@ -1,7 +1,7 @@
 import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
-import { VISITOR_SPEAKER } from '../engine/schema';
-import type { IntroLine, RecruitDef } from '../engine/schema';
+import { VISITOR_SPEAKER } from '../engine/schema/stage-events';
+import type { IntroLine, RecruitDef } from '../engine/schema/stage-events';
 import type { Speaker, SimEvent, StageDef } from './types';
 
 export type DialogueRequest = { uid: string; speaker: Speaker; lineId: string; text: string };

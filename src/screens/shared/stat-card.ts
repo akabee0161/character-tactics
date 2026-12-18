@@ -3,7 +3,8 @@ import { statsForLevel } from '../../core/state';
 import type { AttackKind, CharProgress, StatKey, Unit, UnitStats } from '../../core/types';
 import { lookupDef } from '../../engine/registry';
 import type { Registry } from '../../engine/registry';
-import type { EnemyDef, StageDef, UnitDef } from '../../engine/schema';
+import type { StageDef } from '../../engine/schema/stage';
+import type { EnemyDef, UnitDef } from '../../engine/schema/units';
 import type { SaveData } from '../../save/save';
 import type { XpGain } from '../../save/progression';
 

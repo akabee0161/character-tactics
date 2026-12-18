@@ -1,4 +1,4 @@
-import type { VillageDef } from '../engine/schema';
+import type { VillageDef } from '../engine/schema/stage-events';
 import { MAX_PARTY, PERSUADE_RANGE, VISIT_MARGIN } from './constants';
 import { distance, resolveMoveDest } from './field';
 import { retireUnit } from './retire';

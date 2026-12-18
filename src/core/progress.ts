@@ -1,4 +1,4 @@
-import type { GrowthDef } from '../engine/schema';
+import type { GrowthDef } from '../engine/schema/data-files';
 import type { CharProgress } from './types';
 
 export function xpToNext(level: number, xpPerLevel: number): number {

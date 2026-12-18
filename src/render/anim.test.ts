@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIRS, STATES, STILL, WALK_HOLD, dirOf, frameFor, frameOf, makeAnimStore, noteAttacks, resetAnim, stateOf, updateMotion } from './anim';
-import type { MapSheet } from '../engine/schema';
+import type { MapSheet } from '../engine/schema/sprites';
 import type { AnimUnit } from './anim';
 import type { SimEvent, Vec2 } from '../core/types';
 

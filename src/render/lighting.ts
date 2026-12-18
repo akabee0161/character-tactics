@@ -1,4 +1,4 @@
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 
 /** 明かり1つ。マップ座標（マスの中心）と、輪の半径 px */
 export type LightSource = { x: number; y: number; radius: number };

@@ -1,6 +1,6 @@
 import { sortieLimit, toggleSortie } from '../../core/sortie';
 import type { Vec2 } from '../../core/types';
-import type { StageDef } from '../../engine/schema';
+import type { StageDef } from '../../engine/schema/stage';
 import { hitRect } from './hit';
 import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthHit } from './layout';
 import type { StageEnemy, StatCard } from './stat-card';

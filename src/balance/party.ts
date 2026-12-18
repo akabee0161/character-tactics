@@ -3,7 +3,7 @@
  * 実際の遊び手は色々な仲間を使うので、編成はシードでランダムに選ぶ。
  */
 import type { Registry } from '../engine/registry';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 import { makeRng, nextFloat } from '../core/rng';
 import { partyIds } from '../core/party';
 import { lockedIds, sortieCandidates, sortieLimit } from '../core/sortie';

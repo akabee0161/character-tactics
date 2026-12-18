@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { flicker, lightSources } from './lighting';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 
 function stage(mapRows: string[], legend: StageDef['legend'], darkness?: number): StageDef {
   return { cell: 32, mapRows, legend, ...(darkness !== undefined ? { darkness } : {}) } as StageDef;

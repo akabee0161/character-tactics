@@ -1,4 +1,5 @@
-import type { StageDef, WaveDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
+import type { WaveDef } from '../engine/schema/stage-rules';
 import { SPAWN_CLEAR_DIST, WAVE_WARN_SECONDS } from './constants';
 import { cellCenter, cellIndexAt, distance } from './field';
 import type { BattleState, Vec2 } from './types';

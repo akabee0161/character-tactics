@@ -1,4 +1,4 @@
-import type { StageDef } from '../../engine/schema';
+import type { StageDef } from '../../engine/schema/stage';
 import type { ImageCache } from '../images';
 import type { BattleState } from '../../core/types';
 import { imageFor } from '../images';

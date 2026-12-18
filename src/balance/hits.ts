@@ -1,6 +1,6 @@
 /** 敵 1 体を通常の攻撃で倒すのに要る回数（ステージの enemyLevel を決める目安。npm run hits） */
 import { computeDamage } from '../core/combat';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 import type { Unit } from '../core/types';
 
 export function hitsToKill(attacker: Unit, victim: Unit): number {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assetFiles, loadRegistry } from './loader';
 import { makeGrid, computeFlowField, cellIndexAt, isWalkableAt } from '../core/field';
-import { DEFAULT_LEGEND } from './schema';
+import { DEFAULT_LEGEND } from './schema/stage-map';
 
 const KNOWN_SKILLS = ['funbaru', 'neraiuchi', 'omajinai', 'teate', 'kakenukeru', 'hikitsukeru', 'hinoame', 'tsuki', 'hagemasu', 'tatakiwari', 'kekkai', 'kyuukouka'];
 

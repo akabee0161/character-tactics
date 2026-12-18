@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateEnemyDef, validateUnitDef } from './schema';
-import type { MapSheet } from './schema';
+import type { MapSheet } from './schema/sprites';
+import { validateEnemyDef, validateUnitDef } from './schema/units';
 import { readPng } from './png-node';
 import type { Rgba } from './png-node';
 
