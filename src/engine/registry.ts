@@ -30,7 +30,7 @@ export type Registry = {
  */
 const FALLBACK_GROWTH: GrowthDef = {
   maxLevel: 1, xpPerLevel: 1, enemyLevelXp: 0,
-  hitXp: 0, damagedXp: 0, healXp: 0, assistRatio: 0, clearXp: 0,
+  hitXp: 0, damagedXp: 0, healXp: 0, assistRatio: 0, clearXp: 0, hpScale: 1,
 };
 
 /** 'assets/units/<id>.json' → '<id>' */
@@ -209,6 +209,12 @@ export function buildRegistry(
         errors.push({ file, path: `legend.${key}.tile`, reason: `assets/images/ に ない ファイル: ${entry.tile}` });
       }
     }
+    if (sawGrowth && stage.expectedLevel > reg.growth.maxLevel) {
+      errors.push({
+        file, path: 'expectedLevel',
+        reason: `expectedLevel が growth.json の maxLevel（${reg.growth.maxLevel}）を こえている: ${stage.expectedLevel}`,
+      });
+    }
     stage.roster.forEach((defId, i) => {
       if (!reg.units.has(defId)) {
         errors.push({ file, path: `roster[${i}]`, reason: `units に ない id: ${defId}` });
@@ -219,12 +225,14 @@ export function buildRegistry(
         errors.push({ file, path: `enemies[${i}].defId`, reason: `enemies に ない id: ${e.defId}` });
       }
     });
-    stage.spawners.forEach((s, i) => {
-      if (!reg.enemies.has(s.defId)) {
-        errors.push({ file, path: `spawners[${i}].defId`, reason: `enemies に ない id: ${s.defId}` });
-      }
+    stage.waves.forEach((w, i) => {
+      w.enemies.forEach((e, j) => {
+        if (!reg.enemies.has(e.defId)) {
+          errors.push({ file, path: `waves[${i}].enemies[${j}].defId`, reason: `enemies に ない id: ${e.defId}` });
+        }
+      });
     });
-    if (stage.victory.by !== 'any' && !roster.has(stage.victory.by)) {
+    if (stage.victory.type === 'reach' && stage.victory.by !== 'any' && !roster.has(stage.victory.by)) {
       errors.push({ file, path: 'victory.by', reason: `roster に ない id: ${stage.victory.by}` });
     }
     stage.defeat.forEach((cond, i) => {

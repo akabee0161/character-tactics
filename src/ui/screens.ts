@@ -8,22 +8,23 @@ import { BUFF_COLOR, activeBuffs, drawUpTriangle } from '../render/buff-marks';
 import { readyGlowAlpha } from '../render/effects';
 import { LOGICAL_H, LOGICAL_W, mapToLogical } from '../render/viewport';
 import {
-  BOTTOM_PANEL_Y, BTN, FACE_PX, MESSAGE_BAR, SORTIE_BTN, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
+  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_W, CONDITION_CARD_X, FACE_PX, MESSAGE_BAR, SORTIE_BTN, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
   SPEECH_MAX_LINES, STAGE_LIST_VIEW, START_BTN, TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW,
-  enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
+  conditionCardY, enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
 } from './layout';
 import { currentSpeaker, pageCount, visibleLines } from './talk';
 import { isStageUnlocked } from './flow';
-import { formatClearTime, rankFor, RANK_COLOR, RANK_LABEL } from './clear-time';
+import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from './clear-time';
 import { maxScroll } from './scroll';
 import { resultLine } from './result-text';
+import { victoryHeading, victoryLabel } from './objective-text';
 import { KIND_COLOR, KIND_LABEL } from './stat-card';
 import type { Speech } from './speech';
 import type { TalkState } from './talk';
 import type { FallenBanner } from './fallen';
 import type { ClearRecord, XpGain } from './flow';
 import type { Registry } from '../engine/registry';
-import type { ParTimes, ValidationError } from '../engine/schema';
+import type { ParTimes, StageDef, ValidationError } from '../engine/schema';
 import type { SaveData } from '../save/save';
 import type { BattleState } from '../core/types';
 import type { Rect } from './hit';
@@ -117,7 +118,7 @@ export function drawStageSelect(
         ctx.fillText('クリア済み', r.x + r.w - 10, r.y + 20);
         ctx.textAlign = 'center';
         const best = save.bestTimes[stage.id];
-        if (best !== undefined) {
+        if (best !== undefined && hasTimeRank(stage.victory)) {
           // 左上に「金 1分58秒」。評価が無い（銅より遅い）ときは時間だけ
           const rank = rankFor(best, stage.parTimes);
           ctx.textAlign = 'left';
@@ -130,6 +131,22 @@ export function drawStageSelect(
           }
           ctx.fillStyle = INK;
           ctx.fillText(formatClearTime(best), x, r.y + 20);
+          ctx.textAlign = 'center';
+        }
+        const bestFallen = save.bestFallen[stage.id];
+        if (bestFallen !== undefined && stage.victory.type === 'survive') {
+          // 守り切る: 左上に「金 倒れた 0人」。評価が無い（3 人以上）ときは人数だけ。記録が無い古いセーブは何も出さない
+          const rank = rankForFallen(bestFallen);
+          ctx.textAlign = 'left';
+          ctx.font = '14px sans-serif';
+          let x = r.x + 10;
+          if (rank) {
+            ctx.fillStyle = RANK_COLOR[rank];
+            ctx.fillText(RANK_LABEL[rank], x, r.y + 20);
+            x += 22;
+          }
+          ctx.fillStyle = INK;
+          ctx.fillText(`倒れた ${bestFallen}人`, x, r.y + 20);
           ctx.textAlign = 'center';
         }
       }
@@ -216,10 +233,27 @@ export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState,
   ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.fillStyle = INK;
-  ctx.font = '20px sans-serif';
-  ctx.fillText('黄色い 線より 下に 仲間を 置こう', 24, 734);
-  ctx.fillText('下の 顔や 敵を 押すと 強さが 見られる', 24, 762);
+  // 勝ちの条件の札（見本で依頼者と合わせた形）。着くは、マップにゴールの旗が見えるので出さない
+  if (state.stage.victory.type !== 'reach') {
+    const foes = state.units.filter((u) => u.side === 'enemy' && !u.retired && u.hp > 0).map((u) => mapToLogical(u.pos));
+    const cy = conditionCardY(foes, edgeY);
+    ctx.fillStyle = 'rgba(16, 24, 32, 0.92)';
+    ctx.beginPath();
+    ctx.roundRect(CONDITION_CARD_X, cy, CONDITION_CARD_W, CONDITION_CARD_H, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd479';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9fb3c4';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, cy + 20);
+    ctx.fillStyle = INK;
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, cy + 52);
+    ctx.textAlign = 'left';
+  }
+
   if (canChoose) {
     button(ctx, SORTIE_BTN, '出撃を 選ぶ', true, false);
     button(ctx, START_BTN, '始める', true, true);
@@ -420,15 +454,17 @@ export function drawResult(
   reg: Registry,
   gains: XpGain[],
   clearRec: ClearRecord,
-  par: ParTimes,
+  stage: StageDef,
   images: ImageCache,
 ): void {
   clear(ctx);
   ctx.fillStyle = INK;
   ctx.font = '28px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('敵の 本拠地に 到達！', LOGICAL_W / 2, 52);
-  drawClearTime(ctx, clearRec, par);
+  ctx.fillText(victoryHeading(stage.victory), LOGICAL_W / 2, 52);
+  // survive は時間が制限時間そのものになるので時間と評価を出さず、倒れた仲間の数で評価する
+  if (hasTimeRank(stage.victory)) drawClearTime(ctx, clearRec, stage.parTimes);
+  else if (stage.victory.type === 'survive') drawFallenRank(ctx, clearRec);
   ctx.textAlign = 'left';
 
   ctx.font = '19px sans-serif';
@@ -483,6 +519,37 @@ function drawClearTime(ctx: CanvasRenderingContext2D, rec: ClearRecord, par: Par
   } else {
     ctx.fillStyle = '#9fb3c4';
     ctx.fillText(`最高 ${formatClearTime(rec.best)}`, cx, 118);
+  }
+}
+
+/** 守り切るステージの結果の画面の見出しの下: 今回の倒れた仲間の数と評価、最少の記録 */
+function drawFallenRank(ctx: CanvasRenderingContext2D, rec: ClearRecord): void {
+  const cx = LOGICAL_W / 2;
+  const rank = rankForFallen(rec.fallen);
+  ctx.font = '22px sans-serif';
+  const label = `倒れた 仲間 ${rec.fallen}人`;
+  const rankText = rank ? RANK_LABEL[rank] : '';
+  const gap = rank ? 14 : 0;
+  const w = ctx.measureText(label).width + gap + (rank ? ctx.measureText(rankText).width : 0);
+  let x = cx - w / 2;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = INK;
+  ctx.fillText(label, x, 88);
+  if (rank) {
+    x += ctx.measureText(label).width + gap;
+    ctx.fillStyle = RANK_COLOR[rank];
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(rankText, x, 88);
+  }
+  ctx.textAlign = 'center';
+  ctx.font = '17px sans-serif';
+  const best = rec.bestFallen ?? rec.fallen;
+  if (rec.isFallenRecord) {
+    ctx.fillStyle = RANK_COLOR.gold;
+    ctx.fillText(`最少 ${best}人　記録更新！`, cx, 118);
+  } else {
+    ctx.fillStyle = '#9fb3c4';
+    ctx.fillText(`最少 ${best}人`, cx, 118);
   }
 }
 

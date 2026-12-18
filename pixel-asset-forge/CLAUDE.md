@@ -51,7 +51,7 @@
 .venv/bin/python tools/render.py              # txt -> png（等倍と x8）
 .venv/bin/python tools/tilemap.py             # tile を 3x3 で並べる（継ぎ目の確認）
 .venv/bin/python tools/tilemap.py --unplaced  # どのレイアウトにも置かれていないタイル（あれば終了コード 1）
-.venv/bin/python tools/item_check.py          # item の長い持ち物の形が軸 x+y=15 で左右対称か
+.venv/bin/python tools/item_check.py          # item の長い持ち物の形が軸 x+y=N-1（16px なら 15、32px なら 31）で左右対称か
 .venv/bin/python tools/sheet.py sheets/roran.txt  # unit のシートとプレビューを出す
 .venv/bin/python tools/sheet_gif.py sheets/roran.txt  # unit の動きを状態ごとの GIF にする（README 2.7）
 .venv/bin/python tools/enemy_build.py enemy/dagger-bandit.json  # 敵のレシピから、元のコマ（frames）を色替えして敵のシートを作る（build/sheets/<id>.png）
@@ -84,6 +84,7 @@
 .venv/bin/python tools/compose.py compose/ally11.json --check    # ピコ（翼・男の子・素手）も全24コマが部品から再現できる
 .venv/bin/python tools/compose.py compose/ally14.json --check    # ガンツ（大きな盾・男・髭）も全24コマが部品から再現できる
 .venv/bin/python tools/compose.py compose/ally10.json --check    # シオン（大きな盾・男・法衣）も全24コマが部品から再現できる
+.venv/bin/python tools/compose.py compose/ally16.json --check    # ニナ（杖・女・白いローブ・カチューシャ）も全24コマが部品から再現できる
 (set -e; for u in bandit knight horn thug; do .venv/bin/python tools/compose.py compose/dagger-$u.json --check; done)  # 短剣の敵4体も全24コマが部品から再現できる
 (set -e; for u in bandit horn bandit-a-f bandit-b-f bandit-c-f horn-b-f horn-c-f; do .venv/bin/python tools/compose.py compose/axe-$u.json --check; done)  # 斧の敵7体も全24コマが部品から再現できる
 (set -e; for u in knight thug thug-a-f thug-b-f thug-c-f; do .venv/bin/python tools/compose.py compose/spear-$u.json --check; done)  # 槍の敵5体も全24コマが部品から再現できる
@@ -206,7 +207,7 @@ README は「リポジトリの使い方」を書く場所なので、課題を�
 
 `docs/HANDOFF.md` の「3. 未確定のこと」を参照。
 
-**確定済み:** 解像度は `face` = 32x32、`item` = 16x16、`tile` = 16x16、`unit` = 32x32（`garum` だけ 48x48。2026-11-06）。
+**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（ゲームの役割アイコンだけ 32x32。`types/item/SPEC.md`）、`tile` = 16x16、`unit` = 32x32（`garum` だけ 48x48。2026-11-06）。
 `tile` はシームレス（全周に輪郭を回さない）。
 `unit` は足元 y=30・左右中央・背丈24〜26px（48px は足元 y=46・背丈36〜39px。`types/unit/SPEC.md`「48px のコマの比率」）で、シート定義は `sheets/` に置く
 （`assets/` の下に置くと `validate.py` / `render.py` がグリッドとして読んで落ちる）。

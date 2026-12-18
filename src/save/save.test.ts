@@ -242,7 +242,7 @@ describe('上限 12 のころの古いセーブ（上限 30 の今）', () => {
     expect(save.units.roran).toEqual({ level: 12, xp: 400 });
     const card = allyCardFromSave(reg, save, 'roran');
     expect(card.level).toBe(12);
-    expect(card.stats).toEqual(statsForLevel(reg.units.get('roran')!, 12));
+    expect(card.stats).toEqual(statsForLevel(reg.units.get('roran')!, 12, reg.growth.hpScale));
   });
 
   it('ためた経験値が新しい式の必要量を超えていても読め、次に経験値が入ったときに上がる', () => {
@@ -285,5 +285,58 @@ describe('bestTimes（ステージごとの一番速いクリアの秒）', () =
     const data = { ...newSave(reg), bestTimes: { stage1: 61.25 } };
     writeSave(st, data);
     expect(loadSave(st, reg)?.bestTimes).toEqual({ stage1: 61.25 });
+  });
+});
+
+describe('bestFallen（守り切るステージの倒れた仲間の最少）', () => {
+  const reg = testRegistry();
+  const base = { version: 3, clearedStageIds: [], units: { roran: { level: 1, xp: 0 } } };
+  const load = (extra: Record<string, unknown>) => loadSave(memoryStorage(JSON.stringify({ ...base, ...extra })), reg);
+
+  it('newSave は空', () => {
+    expect(newSave(reg).bestFallen).toEqual({});
+  });
+  it('今までのセーブ（bestFallen が無い）は記録なしで読め、ほかの欄はそのまま', () => {
+    const s = load({ clearedStageIds: ['stage1'] });
+    expect(s?.bestFallen).toEqual({});
+    expect(s?.clearedStageIds).toEqual(['stage1']);
+  });
+  it('正しい項目を読む。0 も残す', () => {
+    expect(load({ bestFallen: { stage2: 0, stage5: 3 } })?.bestFallen).toEqual({ stage2: 0, stage5: 3 });
+  });
+  it('壊れた項目だけ捨てる（知らないステージ・負・小数・文字・null・無限大）', () => {
+    const raw = JSON.stringify({ ...base, bestFallen: 'X' }).replace('"X"', '{"stage2":1,"nope":0,"stage3":-1,"stage4":1.5,"stage5":"x","stage6":null,"stage7":1e999}');
+    expect(loadSave(memoryStorage(raw), reg)?.bestFallen).toEqual({ stage2: 1 });
+  });
+  it('配列や数なら空にする。セーブ全体は捨てない', () => {
+    for (const bad of [[1, 2], 5, 'x', null]) {
+      const s = load({ bestFallen: bad, clearedStageIds: ['stage1'] });
+      expect(s?.bestFallen).toEqual({});
+      expect(s?.clearedStageIds).toEqual(['stage1']);
+    }
+  });
+  it('書いて読み直しても同じ', () => {
+    const st = memoryStorage();
+    writeSave(st, { ...newSave(reg), bestFallen: { stage2: 2 } });
+    expect(loadSave(st, reg)?.bestFallen).toEqual({ stage2: 2 });
+  });
+});
+
+describe('オルト（ally13）を外したあとの古いセーブ', () => {
+  it('オルトの入った古いセーブを読むと、オルトだけが消え、ほかの進行は残る', () => {
+    const reg = testRegistry();
+    const raw = {
+      version: SAVE_VERSION,
+      clearedStageIds: ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7'],
+      units: { roran: { level: 7, xp: 2 }, ally13: { level: 9, xp: 3 } },
+      members: ['ally13', 'roran'],
+      sortie: ['ally13', 'roran'],
+    };
+    const s = loadSave(memoryStorage(JSON.stringify(raw)), reg)!;
+    expect(s.units.ally13).toBeUndefined();
+    expect(s.members).toEqual(['roran']);
+    expect(s.sortie).toEqual(['roran']);
+    expect(s.units.roran).toEqual({ level: 7, xp: 2 });
+    expect(s.clearedStageIds).toEqual(raw.clearedStageIds);
   });
 });

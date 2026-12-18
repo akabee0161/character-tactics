@@ -1,5 +1,5 @@
 export type { AttackKind, StatKey, Vec2 } from '../engine/schema';
-export type { AiDef, DefeatCond, EnemyPlacement, Legend, StageDef, VictoryCond } from '../engine/schema';
+export type { AiDef, DefeatCond, EnemyPlacement, Legend, ReachCond, StageDef, VictoryCond } from '../engine/schema';
 
 import type { Registry } from '../engine/registry';
 import type { AiDef, AttackKind, RecruitDef, StageDef, StatKey, Vec2 } from '../engine/schema';
@@ -108,6 +108,8 @@ export type Unit = {
   closingOn: string | null;
   attackCooldown: number;
   retired: boolean;
+  /** 経験値の倍率（xpRate）で出た端数。戦闘の間だけ持ち、セーブしない */
+  xpCarry: number;
 
   /** 攻撃を出してからダメージが入るまでの秒数。攻撃モーションの最後のコマが出る時刻。シートが無ければ 0 */
   windup: number;
@@ -172,7 +174,7 @@ export type PendingHit = {
 
 export type Projectile = {
   id: string;
-  kind: Exclude<AttackKind, 'melee'>;
+  kind: Exclude<AttackKind, 'melee' | 'heal'>;
   /** 発射時に固定した攻撃側の値。防御側は着弾時に見る */
   source: HitSource;
   targetUid: string;
@@ -191,8 +193,8 @@ export type BattleState = {
   events: SimEvent[];
   rng: Rng;
   nextEnemyUid: number;
-  /** 湧き口ごとに、これまで湧かせた数。stage.spawners と同じ長さ */
-  spawnCounts: number[];
+  /** 出し終えた波の数（stage.waves の先頭から数える） */
+  wavesSpawned: number;
   projectiles: Projectile[];
   nextProjectileId: number;
   /** このステージで加わった仲間の ID（クリアしたときだけセーブに残る） */

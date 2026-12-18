@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BAR_MAX, allyCardFromSave, barRatio, cardFromGain, cardFromUnit, enemyCard, stageEnemies, statGains, statLabel,
+  BAR_MAX, KIND_COLOR, KIND_LABEL, KIND_NOTE, allyCardFromSave, barRatio, cardFromGain, cardFromUnit, enemyCard, stageEnemies, statGains, statLabel,
 } from './stat-card';
 import { statsForLevel } from '../core/state';
 import { beginBattle, createBattleState } from '../core/state';
@@ -14,15 +14,31 @@ describe('stageEnemies', () => {
     const reg = testRegistry();
     const stage = reg.stages.find((s) => s.name === '魔導士の塔')!;
     const foe = reg.enemies.get('ally06-foe')!.name; // 説得できる敵（セラ）
-    expect(stageEnemies(reg, stage).map((e) => [e.name, e.count])).toEqual(
-      [['ならず者', 6], ['盾持ち', 1], ['まじない師', 7], ['弓兵', 2], [foe, 1]],
-    );
+    // 配置・波の数は調整で変わるので、ステージの定義から名前ごとの数を数えて比べる
+    const expected = new Map<string, number>();
+    const add = (defId: string) => {
+      const name = reg.enemies.get(defId)!.name;
+      expected.set(name, (expected.get(name) ?? 0) + 1);
+    };
+    for (const e of stage.enemies) add(e.defId);
+    for (const w of stage.waves) for (const e of w.enemies) add(e.defId);
+    for (const p of stage.persuasions) add(p.foeId);
+    const got = new Map(stageEnemies(reg, stage).map((e) => [e.name, e.count]));
+    expect(got).toEqual(expected);
+    expect(got.get(foe)).toBe(1);
+    // 弓兵とまじない師は同じステージに混ぜない（stage-limits.test.ts）。魔導士の塔はまじない師の側
+    expect([...got.keys()]).toEqual(expect.arrayContaining(['ならず者', '盾持ち', 'まじない師', foe]));
+    expect(got.has('弓兵')).toBe(false);
   });
 
-  it('湧き口の敵は total 体で数える（石切り場のならず者は配置 6 + 湧き口 3）', () => {
+  it('波の敵も数える（石切り場のならず者は配置 + 波の分）', () => {
     const reg = testRegistry();
     const stage = reg.stages.find((s) => s.name === '石切り場')!;
-    expect(stageEnemies(reg, stage).find((e) => e.name === 'ならず者')!.count).toBe(9);
+    const isThug = (defId: string) => reg.enemies.get(defId)!.name === 'ならず者';
+    const placed = stage.enemies.filter((e) => isThug(e.defId)).length;
+    const waved = stage.waves.flatMap((w) => w.enemies).filter((e) => isThug(e.defId)).length;
+    expect(waved).toBeGreaterThan(0);
+    expect(stageEnemies(reg, stage).find((e) => e.name === 'ならず者')!.count).toBe(placed + waved);
   });
 });
 
@@ -33,7 +49,7 @@ describe('敵のカード', () => {
     expect(c.traits).toEqual(['盾: 矢の ダメージは 1 まで']);
     expect(c.level).toBe(1);
     expect(c.count).toBe(1);
-    expect(c.stats).toEqual(statsForLevel(reg.enemies.get('tatemochi')!, 1));
+    expect(c.stats).toEqual(statsForLevel(reg.enemies.get('tatemochi')!, 1, reg.growth.hpScale));
   });
 
   it('敵のカードはレベルを持ち、そのレベルの能力', () => {
@@ -41,7 +57,7 @@ describe('敵のカード', () => {
     const card = enemyCard(reg, 'majinaishi', 7, 5);
     expect(card.level).toBe(5);
     expect(card.count).toBe(7);
-    expect(card.stats).toEqual(statsForLevel(reg.enemies.get('majinaishi')!, 5));
+    expect(card.stats).toEqual(statsForLevel(reg.enemies.get('majinaishi')!, 5, reg.growth.hpScale));
   });
 });
 
@@ -67,7 +83,7 @@ describe('仲間のカード: 技の一言', () => {
     const save = newSave(reg);
     save.units.mist = { level: 10, xp: 0 };
     const c = allyCardFromSave(reg, save, 'mist');
-    const heal = reg.skills.get('omajinai')!.params.heal! + c.stats.power;
+    const heal = reg.skills.get('omajinai')!.params.heal! + Math.round(c.stats.power * reg.growth.hpScale);
     expect(c.skill!.summary).toContain(`HPを ${heal} 回復`);
   });
 });
@@ -81,7 +97,7 @@ describe('仲間のカード', () => {
     expect(c.level).toBe(7);
     expect(c.count).toBeNull();
     expect(c.stats).toEqual(
-      statsForLevel(reg.units.get('roran')!, 7, { maxHp: 0, power: 0, guard: 1, speed: 0, resist: 0 }),
+      statsForLevel(reg.units.get('roran')!, 7, reg.growth.hpScale, { maxHp: 0, power: 0, guard: 1, speed: 0, resist: 0 }),
     );
     expect(c.skill).toEqual({ label: '踏ん張る', summary: '5秒の あいだ、受ける ダメージが 半分' });
     expect(c.before).toBeNull();
@@ -121,8 +137,8 @@ describe('レベルアップのカード', () => {
     });
     expect(c.level).toBe(4);
     const def = reg.units.get('roran')!;
-    expect(c.before).toEqual({ level: 3, stats: statsForLevel(def, 3) });
-    expect(c.stats).toEqual(statsForLevel(def, 4));
+    expect(c.before).toEqual({ level: 3, stats: statsForLevel(def, 3, reg.growth.hpScale) });
+    expect(c.stats).toEqual(statsForLevel(def, 4, reg.growth.hpScale));
   });
 
   it('上がった能力だけを順に返す', () => {
@@ -179,10 +195,20 @@ describe('BAR_MAX（棒の長さの上限）', () => {
     const check = (who: string, stats: Record<(typeof keys)[number], number>) => {
       for (const k of keys) expect(stats[k], `${who} の ${k}`).toBeLessThanOrEqual(BAR_MAX[k]);
     };
-    for (const d of reg.units.values()) check(`${d.id} Lv30`, statsForLevel(d, 30));
+    for (const d of reg.units.values()) check(`${d.id} Lv30`, statsForLevel(d, 30, reg.growth.hpScale));
     for (const st of reg.stages) {
-      const ids = new Set([...st.enemies.map((e) => e.defId), ...st.spawners.map((e) => e.defId), ...st.persuasions.map((p) => p.foeId)]);
-      for (const id of ids) check(`${id} @${st.id}`, statsForLevel(reg.enemies.get(id)!, st.enemyLevel));
+      const ids = new Set([...st.enemies.map((e) => e.defId), ...st.waves.flatMap((w) => w.enemies.map((e) => e.defId)), ...st.persuasions.map((p) => p.foeId)]);
+      // ガルムは「なかなか倒れない」ボスで、HP が棒の上限を超える（barRatio が 1 に収めるので、棒は満タンに見える）。HP 以外は見る
+      for (const id of ids) check(`${id} @${st.id}`, id === 'garum' ? { ...statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale), maxHp: 0 } : statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale));
     }
+  });
+});
+
+describe('攻撃の種別 heal の札', () => {
+  it('回復力・回復の名前・色・説明がある', () => {
+    expect(statLabel('power', 'heal')).toBe('回復力');
+    expect(KIND_LABEL.heal).toBe('回復');
+    expect(KIND_COLOR.heal).toMatch(/^#/);
+    expect(KIND_NOTE.heal).toContain('回復');
   });
 });

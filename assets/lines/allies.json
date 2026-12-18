@@ -31,10 +31,6 @@
   "levelup:ally12": "腕を 上げたわ",
   "pinch:ally12": "きゃっ……\n近づかないで！",
   "retire:ally12": "矢が……\n尽きた……",
-  "skill:ally13": "まとめて\nたたき割るぞ！",
-  "levelup:ally13": "斧が 手に なじんできた",
-  "pinch:ally13": "くそっ、\nまだやれる！",
-  "retire:ally13": "すまん……\n後は 頼む",
   "skill:ally14": "ここは 通さない！",
   "levelup:ally14": "さらに 頑丈に なったぞ",
   "pinch:ally14": "ぐっ……\n盾が 割れる！",
@@ -42,5 +38,9 @@
   "skill:ally15": "はあっ！\n突き抜ける！",
   "levelup:ally15": "槍さばきが 冴えてきた！",
   "pinch:ally15": "しまった、\n囲まれた！",
-  "retire:ally15": "無念……\n進めなかった"
+  "retire:ally15": "無念……\n進めなかった",
+  "skill:ally16": "みんな、\nもう少し がんばって！",
+  "levelup:ally16": "手当てが 上手に なってきた！",
+  "pinch:ally16": "わたしも 危ない……\nだれか 来て！",
+  "retire:ally16": "ごめんね……\nもう 手当てが できない"
 }

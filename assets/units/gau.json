@@ -1,5 +1,5 @@
 {
-  "id": "gau", "name": "ガウ", "role": "物見",
+  "id": "gau", "name": "ガウ", "role": "盗賊",
   "combat": true,
   "maxHp": 24, "power": 7, "guard": 3,
   "resist": 3,
@@ -9,7 +9,7 @@
   "skillId": "kakenukeru",
   "color": "#e0a03c",
   "sprites": {
-    "role": "role-monomi.png",
+    "role": "role-rogue.png",
     "face": "gau-face.png",
     "faceSmall": "gau-face-small.png",
     "map": {

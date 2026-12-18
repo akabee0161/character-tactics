@@ -6,7 +6,7 @@
 # map: o=contour l=helm_steel_hi m=helm_steel_base n=helm_steel_shadow s=helm_steel_hi t=helm_steel_base u=helm_steel_shadow
 # map: X=skin_fair_hi Y=skin_fair_base
 # map: e=shield_steel_base f=shield_steel_shadow
-# map: i=blade_hi j=blade_base v=weapon_shaft_hi w=weapon_shaft_base y=weapon_pommel
+# map: i=garum_blade_hi j=garum_blade_base v=garum_grip_hi w=garum_grip_base y=weapon_pommel
 # map: L=helm_steel_hi M=helm_steel_base N=helm_steel_shadow P=helm_steel_hi Q=helm_steel_base S=helm_steel_shadow
 # map: E=helm_steel_hi F=helm_steel_base G=helm_steel_shadow H=helm_red_hi I=helm_red_base K=helm_red_shadow
 ................................................

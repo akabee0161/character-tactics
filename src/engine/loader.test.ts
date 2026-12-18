@@ -3,7 +3,7 @@ import { assetFiles, loadRegistry } from './loader';
 import { makeGrid, computeFlowField, cellIndexAt, isWalkableAt } from '../core/field';
 import { DEFAULT_LEGEND } from './schema';
 
-const KNOWN_SKILLS = ['funbaru', 'neraiuchi', 'omajinai', 'kakenukeru', 'hikitsukeru', 'hinoame', 'tsuki', 'hagemasu', 'tatakiwari', 'kekkai', 'kyuukouka'];
+const KNOWN_SKILLS = ['funbaru', 'neraiuchi', 'omajinai', 'teate', 'kakenukeru', 'hikitsukeru', 'hinoame', 'tsuki', 'hagemasu', 'tatakiwari', 'kekkai', 'kyuukouka'];
 
 describe('assetFiles', () => {
   it('assets/ の JSON を すべて 拾う', () => {
@@ -24,7 +24,7 @@ describe('loadRegistry', () => {
     expect(r.value.units.size).toBe(15);
     expect(r.value.enemies.size).toBe(25);
     expect(r.value.stages.length).toBe(10);
-    expect(r.value.skills.size).toBe(11);
+    expect(r.value.skills.size).toBe(12);
     expect(r.value.bonds.length).toBe(3);
   });
 
@@ -50,8 +50,10 @@ describe('loadRegistry', () => {
         expect(`${stage.id} ${e.defId} ${e.pos.x},${e.pos.y} walkable=${walkable(e.pos)}`)
           .toContain('walkable=true');
       }
-      expect(`${stage.id} victory walkable=${walkable(stage.victory.pos)}`)
-        .toContain('walkable=true');
+      if (stage.victory.type === 'reach') {
+        expect(`${stage.id} victory walkable=${walkable(stage.victory.pos)}`)
+          .toContain('walkable=true');
+      }
     }
   });
 
@@ -85,6 +87,7 @@ describe('ステージの せっけい', () => {
 
   it('しょうり ちてんは はいち ちてんから じゅうぶん はなれている', () => {
     for (const s of reg.stages) {
+      if (s.victory.type !== 'reach') continue;
       for (const start of s.placement.starts) {
         const d = Math.hypot(start.x - s.victory.pos.x, start.y - s.victory.pos.y);
         expect(`${s.id} きょり ${Math.round(d)} > 300 => ${d > 300}`).toContain('true');
@@ -94,6 +97,7 @@ describe('ステージの せっけい', () => {
 
   it('しょうり ちてんは はいち ちてんから あるいて たどりつける', () => {
     for (const s of reg.stages) {
+      if (s.victory.type !== 'reach') continue;
       const grid = makeGrid(s.cell, s.mapRows, s.legend);
       const field = computeFlowField(grid, s.victory.pos);
       for (const start of s.placement.starts) {
@@ -105,6 +109,7 @@ describe('ステージの せっけい', () => {
 
   it('敵の はいちは しょうり ちてんから あるいて たどりつける ばしょに ある', () => {
     for (const s of reg.stages) {
+      if (s.victory.type !== 'reach') continue;
       const grid = makeGrid(s.cell, s.mapRows, s.legend);
       const field = computeFlowField(grid, s.victory.pos);
       for (const e of s.enemies) {

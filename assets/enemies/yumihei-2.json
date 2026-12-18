@@ -1,7 +1,7 @@
 {
   "id": "yumihei-2", "kind": "yumihei", "name": "弓兵", "role": "敵",
   "combat": true,
-  "maxHp": 10, "power": 11, "guard": 0,
+  "maxHp": 10, "power": 5, "guard": 0,
   "resist": 1,
   "attack": "bow", "range": 120,
   "attackInterval": 1.8, "speed": 30,
@@ -9,7 +9,7 @@
   "skillId": null,
   "color": "#7a6a3a",
   "sprites": {
-    "role": "role-teki-yumi.png",
+    "role": "role-bow.png",
     "face": "enemy-f-bandit-face.png",
     "faceSmall": "enemy-f-bandit-face-small.png",
     "map": {

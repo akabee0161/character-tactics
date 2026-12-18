@@ -1,6 +1,5 @@
 import { cellCenter, fitsAt, makeGrid } from './field';
-import { MAX_PARTY } from './constants';
-import { initialSortie, sortieCandidates, sortieProgress } from './sortie';
+import { initialSortie, sortieCandidates, sortieLimit, sortieProgress } from './sortie';
 import { makeFieldCache } from './fields';
 import { makeRng } from './rng';
 import { skillParam } from '../engine/registry';
@@ -11,17 +10,18 @@ import type { BattleState, Grid, PartyProgress, StatBonus, Unit, Vec2 } from './
 
 /**
  * レベルからステータスを出す。能力 = 初めの値 + floor(伸び × (レベル − 1)) + 村のごほうび。
+ * ただし最大 HP は floor(hpScale × (初めの値 + 伸び × (レベル − 1))) + ごほうび（ごほうびには掛けない）。
  * 伸びは仲間・敵ごとの def.growth（小数可）。毎回同じ値が上がる。
  * 整数にそろえるのは computeDamage が整数前提で組まれているため。1e-9 は
  * 1.16 × 25 = 28.999999999999996 のような浮動小数点の誤差で 1 つ下がるのを防ぐ
  */
 export function statsForLevel(
-  def: UnitDef | EnemyDef, level: number, bonus: StatBonus = NO_BONUS,
+  def: UnitDef | EnemyDef, level: number, hpScale: number, bonus: StatBonus = NO_BONUS,
 ): { maxHp: number; power: number; guard: number; speed: number; resist: number } {
   const steps = Math.max(0, level - 1);
   const grown = (key: keyof StatGrowth): number => Math.floor(def.growth[key] * steps + 1e-9);
   return {
-    maxHp: def.maxHp + grown('maxHp') + bonus.maxHp,
+    maxHp: Math.floor(hpScale * (def.maxHp + def.growth.maxHp * steps) + 1e-9) + bonus.maxHp,
     power: def.power + grown('power') + bonus.power,
     guard: def.guard + grown('guard') + bonus.guard,
     speed: def.speed + grown('speed') + bonus.speed,
@@ -45,11 +45,13 @@ type MakeUnitArgs = {
   xp: number;
   bonus?: StatBonus;
   ai: AiDef | null;
+  /** 最大 HP の倍率（reg.growth.hpScale） */
+  hpScale: number;
 };
 
 export function makeUnit(a: MakeUnitArgs): Unit {
   const statBonus = { ...(a.bonus ?? NO_BONUS) };
-  const { maxHp, power, guard, speed, resist } = statsForLevel(a.def, a.level, statBonus);
+  const { maxHp, power, guard, speed, resist } = statsForLevel(a.def, a.level, a.hpScale, statBonus);
   const enemyDef = 'bowDamageCap' in a.def ? a.def : null;
   return {
     uid: a.uid,
@@ -71,7 +73,7 @@ export function makeUnit(a: MakeUnitArgs): Unit {
     skillId: a.def.skillId,
     level: a.level, xp: a.xp,
     statBonus, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: a.def.flying ?? false, tauntUntil: -1, persuasion: null,
-    goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
+    goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false, xpCarry: 0,
     windup: windupOf(a.def), pendingHit: null,
     ai: a.ai === null
       ? null
@@ -88,7 +90,7 @@ export function makeEnemyUnit(
   const def = reg.enemies.get(defId);
   if (!def) throw new Error(`はいちに しらない てき: ${defId}`);
   return makeUnit({
-    uid, def, side: 'enemy', controller: 'ai', pos, level, xp: 0, ai,
+    uid, def, side: 'enemy', controller: 'ai', pos, level, xp: 0, ai, hpScale: reg.growth.hpScale,
   });
 }
 
@@ -129,7 +131,7 @@ export function createBattleState(
   const grid = makeGrid(stage.cell, stage.mapRows, stage.legend);
 
   // 場に出る味方。出撃の一覧（sortie）を渡さないときは自動の決め方（initialSortie）。
-  // 一覧の先頭から MAX_PARTY 人までのうち、候補にいる仲間だけを、候補の並び（roster → 加わった順 → 開始時の加入）で出す
+  // 一覧の先頭から sortieLimit 人までのうち、候補にいる仲間だけを、候補の並び（roster → 加わった順 → 開始時の加入）で出す
   for (const defId of stage.roster) {
     if (!reg.units.has(defId)) throw new Error(`roster に しらない ユニット: ${defId}`);
   }
@@ -146,7 +148,7 @@ export function createBattleState(
   const requested = sortie ?? initialSortie(reg, stage, party.members, []);
   const picked = requested
     .filter((id, i, all) => candidates.includes(id) && all.indexOf(id) === i)
-    .slice(0, MAX_PARTY);
+    .slice(0, sortieLimit(stage));
   const entries = candidates
     .filter((id) => picked.includes(id))
     .map((defId) => ({ defId, ...sortieProgress(stage, party, defId) }));
@@ -154,7 +156,7 @@ export function createBattleState(
   const starts = startPositions(stage, grid, entries.length);
   const roster = entries.map((e, i) => makeUnit({
     uid: `p${i + 1}`, def: reg.units.get(e.defId)!, side: 'player', controller: 'player', pos: starts[i]!,
-    level: e.level, xp: e.xp, bonus: e.bonus, ai: null,
+    level: e.level, xp: e.xp, bonus: e.bonus, ai: null, hpScale: reg.growth.hpScale,
   }));
 
   let nextEnemyUid = 1;
@@ -179,7 +181,7 @@ export function createBattleState(
     events: [],
     rng: makeRng(seed),
     nextEnemyUid,
-    spawnCounts: stage.spawners.map(() => 0),
+    wavesSpawned: 0,
     projectiles: [],
     nextProjectileId: 1,
     joined,

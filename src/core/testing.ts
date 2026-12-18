@@ -1,7 +1,7 @@
 import { loadRegistry } from '../engine/loader';
 import { SKILL_EFFECT_IDS } from './skills';
 import type { Registry } from '../engine/registry';
-import type { BattleState } from './types';
+import type { BattleState, ReachCond, VictoryCond } from './types';
 
 let cached: Registry | null = null;
 
@@ -25,4 +25,10 @@ export function testRegistry(): Registry {
  */
 export function instantAttacks(state: BattleState): void {
   for (const u of state.units) u.windup = 0;
+}
+
+/** テスト専用。勝ちの条件が reach であることを確かめて、目標地点を読めるようにする */
+export function reachOf(stage: { id: string; victory: VictoryCond }): ReachCond {
+  if (stage.victory.type !== 'reach') throw new Error(`${stage.id} の勝ちの条件は reach ではない: ${stage.victory.type}`);
+  return stage.victory;
 }

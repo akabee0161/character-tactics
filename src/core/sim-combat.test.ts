@@ -16,9 +16,10 @@ const STAGE: StageDef = {
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
   enemyLevel: 1,
+  expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 304, y: 16 }, ai: { kind: 'aggressive' } }],
-  spawners: [],
+  waves: [],
   joins: [],
   persuasions: [],
   villages: [],
@@ -56,7 +57,7 @@ function spawnEnemy(s: BattleState, defId: string, pos: Vec2, hp?: number): Unit
     bowDamageCap: def.bowDamageCap, skillId: def.skillId,
     level: 1, xp: 0,
     statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
-    goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
+    goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false, xpCarry: 0,
     windup: 0, pendingHit: null,
     ai: { def: { kind: 'aggressive' }, mode: 'idle', alerted: false, targetUid: null, home: { ...pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
@@ -208,6 +209,8 @@ describe('攻撃の解決', () => {
   it('敵の攻撃で味方の HP が減る', () => {
     const s = fresh();
     unitOf(s, 'roran').pos = { x: 16, y: 16 };
+    unitOf(s, 'roran').maxHp = 30; // hpScale に左右されないよう、最大 HP は数字で決める
+    unitOf(s, 'roran').hp = 30;
     spawnEnemy(s, 'garum', { x: 30, y: 16 });
     engageAndAttack(s, 1.5);
     expect(unitOf(s, 'roran').hp).toBe(30 - 4); // 9 - 5
@@ -217,6 +220,8 @@ describe('攻撃の解決', () => {
     const s = fresh();
     const roran = unitOf(s, 'roran');
     roran.pos = { x: 16, y: 16 };
+    roran.maxHp = 30; // hpScale に左右されないよう、最大 HP は数字で決める
+    roran.hp = 30;
     spawnEnemy(s, 'garum', { x: 30, y: 16 });
     step(s, [{ type: 'skill', uid: roran.uid }], 0.01);
     step(s, [], 1.5);
@@ -229,6 +234,7 @@ describe('ピンチ', () => {
     const s = fresh();
     const roran = unitOf(s, 'roran');
     roran.pos = { x: 16, y: 16 };
+    roran.maxHp = 30; // hpScale に左右されないよう、最大 HP は数字で決める
     roran.hp = 11;
     spawnEnemy(s, 'garum', { x: 30, y: 16 });
     engageAndAttack(s, 1.5);
@@ -283,6 +289,7 @@ describe('撃破と撤退', () => {
     const roran = unitOf(s, 'roran');
     roran.pos = { x: 16, y: 16 };
     const e = spawnEnemy(s, 'garum', { x: 30, y: 16 }, 12);
+    e.hp = Math.floor(e.maxHp * 0.3) + 1; // ガルムは HP が高い（なかなか倒れない）ので、30% のすぐ上から始める
     engageAndAttack(s, 1.7);
     expect(e.retired).toBe(true);
     expect(s.events).toContainEqual({
@@ -504,5 +511,81 @@ describe('振りかぶり', () => {
     expect(s.projectiles).toHaveLength(1);
     expect(s.projectiles[0]!.pos).toEqual(enemy.pos);
     expect(s.projectiles[0]!.pos).not.toEqual({ x: 200, y: 16 });
+  });
+});
+
+describe('攻撃の種別 heal（通常の攻撃の代わりに味方を回復する）', () => {
+  /** ミストを heal の回復役にし、射程 60・間隔 1 秒・攻撃力 2 にする。味方は射程内に roran・ines、射程外に gau */
+  function healField(): { s: BattleState; healer: Unit; a: Unit; b: Unit; c: Unit } {
+    const s = fresh();
+    const healer = unitOf(s, 'mist');
+    healer.attack = 'heal';
+    healer.range = 60;
+    healer.attackInterval = 1;
+    healer.power = 2;
+    healer.pos = { x: 100, y: 16 };
+    const a = unitOf(s, 'roran');
+    const b = unitOf(s, 'ines');
+    const c = unitOf(s, 'gau');
+    a.pos = { x: 110, y: 16 };
+    b.pos = { x: 120, y: 16 };
+    c.pos = { x: 200, y: 16 };
+    a.hp = Math.floor(a.maxHp * 0.5);
+    b.hp = Math.floor(b.maxHp * 0.3);
+    c.hp = Math.floor(c.maxHp * 0.1);
+    return { s, healer, a, b, c };
+  }
+  const healEvents = (s: BattleState) => s.events.filter((e) => e.type === 'heal');
+
+  it('攻撃の間隔ごとに、射程内で HP の割合が一番低い味方を攻撃力だけ回復する', () => {
+    const { s, healer, a, b, c } = healField();
+    const [aHp, bHp, cHp] = [a.hp, b.hp, c.hp];
+    step(s, [], 0.01);
+    expect(b.hp).toBe(bHp + 2);
+    expect(a.hp).toBe(aHp);
+    expect(c.hp).toBe(cHp);
+    const evs = healEvents(s);
+    expect(evs).toHaveLength(1);
+    expect(evs[0]).toMatchObject({ type: 'heal', amount: 2, sourceUid: healer.uid });
+    // 間隔の途中では回復しない。間隔が過ぎるとまた回復する
+    step(s, [], 0.5);
+    expect(healEvents(s)).toHaveLength(0);
+    step(s, [], 0.6);
+    expect(healEvents(s)).toHaveLength(1);
+    expect(b.hp).toBe(bHp + 4);
+  });
+
+  it('射程内の味方が全員満タンなら回復せず、heal のイベントも出さない。待ちも使わない', () => {
+    const { s, healer, a, b } = healField();
+    a.hp = a.maxHp;
+    b.hp = b.maxHp;
+    for (let i = 0; i < 5; i++) {
+      step(s, [], 0.01);
+      expect(healEvents(s)).toHaveLength(0);
+    }
+    expect(healer.attackCooldown).toBeLessThanOrEqual(0);
+    a.hp = Math.floor(a.maxHp * 0.5);
+    step(s, [], 0.01);
+    expect(healEvents(s)).toHaveLength(1);
+  });
+
+  it('倒れた味方は回復しない', () => {
+    const { s, a, b } = healField();
+    a.hp = 0; a.retired = true;
+    b.hp = 0; b.retired = true;
+    step(s, [], 0.01);
+    expect(healEvents(s)).toHaveLength(0);
+    expect(a.hp).toBe(0);
+    expect(b.hp).toBe(0);
+  });
+
+  it('heal のユニットは目の前の敵と交戦しない（engage を出さず engagedWith は null）。敵は回復役を狙える', () => {
+    const { s, healer, a, b } = healField();
+    a.hp = a.maxHp; b.hp = b.maxHp;
+    const foe = spawnEnemy(s, 'narazumono', { x: 96, y: 36 });
+    for (let i = 0; i < 5; i++) step(s, [], 0.01);
+    expect(healer.engagedWith).toBeNull();
+    expect(s.events.some((e) => e.type === 'engage' && e.uid === healer.uid)).toBe(false);
+    expect(foe.engagedWith).toBe(healer.uid);
   });
 });

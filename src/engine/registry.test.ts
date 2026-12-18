@@ -26,7 +26,7 @@ const INES = {
 };
 const GROWTH = {
   maxLevel: 30, xpPerLevel: 12, enemyLevelXp: 2,
-  hitXp: 1, damagedXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10,
+  hitXp: 1, damagedXp: 1, healXp: 1, assistRatio: 0.5, clearXp: 10, hpScale: 1,
 };
 const STAGE = {
   id: 'stage1', order: 10, name: 'はじまりの しま', cell: 32,
@@ -34,6 +34,7 @@ const STAGE = {
   placement: { minY: 64, starts: [{ x: 48, y: 80 }] },
   roster: ['roran'],
   enemyLevel: 1,
+  expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' } }],
   victory: { type: 'reach', pos: { x: 80, y: 80 }, radius: 24, by: 'any' },
@@ -117,6 +118,17 @@ describe('buildRegistry', () => {
     }), KNOWN_SKILLS);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe('roster[1]');
+  });
+
+  it('expectedLevel が growth の maxLevel を超えたら弾く', () => {
+    const r = buildRegistry(files({
+      'assets/stages/stage1.json': { ...STAGE, expectedLevel: GROWTH.maxLevel + 1 },
+    }), KNOWN_SKILLS);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.some((e) => e.path === 'expectedLevel')).toBe(true);
+    expect(buildRegistry(files({
+      'assets/stages/stage1.json': { ...STAGE, expectedLevel: GROWTH.maxLevel },
+    }), KNOWN_SKILLS).ok).toBe(true);
   });
 
   it('存在しない defId を敵の配置に書いたら弾く', () => {
@@ -242,7 +254,7 @@ describe('growth', () => {
   it('assets/growth.json を読んで registry に入れる', () => {
     const reg = testRegistry();
     expect(reg.growth.maxLevel).toBe(30);
-    expect(reg.growth.xpPerLevel).toBe(4);
+    expect(reg.growth.xpPerLevel).toBe(8);
     expect(reg.growth.assistRatio).toBe(0.5);
   });
 });
@@ -473,7 +485,7 @@ describe('実アセットの仲間', () => {
   // 加わったときのレベルの数字は、成長の調整のたびに変わる（勝率の帯に合わせる）ので、ここでは固定しない
   it.each([
     ['stage4', 'ally09'], ['stage5', 'ally12'], ['stage6', 'ally10'], ['stage7', 'ally11'],
-    ['stage7', 'ally13'], ['stage8', 'ally14'], ['stage9', 'ally15'],
+    ['stage2', 'ally16'], ['stage8', 'ally14'], ['stage9', 'ally15'],
   ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行）', (stageId, unitId) => {
     const stage = reg.stages.find((x) => x.id === stageId)!;
     const j = stage.joins.find((x) => x.unitId === unitId);
@@ -481,9 +493,8 @@ describe('実アセットの仲間', () => {
     expect(j!.talk.length).toBe(3);
   });
 
-  it('ally09・ally13 は守備を無視し、ally11 は飛ぶ', () => {
+  it('ally09 は守備を無視し、ally11 は飛ぶ', () => {
     expect(reg.units.get('ally09')!.ignoresGuard).toBe(true);
-    expect(reg.units.get('ally13')!.ignoresGuard).toBe(true);
     expect(reg.units.get('ally11')!.flying).toBe(true);
     expect(reg.units.get('ally10')!.resist).toBe(10);
     expect(reg.units.get('ally10')!.skillId).toBe('kekkai');

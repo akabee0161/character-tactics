@@ -14,19 +14,22 @@ export const STAT_LABEL: Record<StatKey, string> = {
 };
 
 /**
- * 能力の名前。魔法で攻撃するユニット（仲間も敵も）は、攻撃力（power）を「魔力」と呼ぶ。
+ * 能力の名前。魔法で攻撃するユニット（仲間も敵も）は、攻撃力（power）を「魔力」、回復専門のユニットは「回復力」と呼ぶ。
  * 中身は同じ power で、別のパラメータではない
  */
 export function statLabel(key: StatKey, attack: AttackKind): string {
-  return key === 'power' && attack === 'magic' ? '魔力' : STAT_LABEL[key];
+  if (key === 'power' && attack === 'magic') return '魔力';
+  if (key === 'power' && attack === 'heal') return '回復力';
+  return STAT_LABEL[key];
 }
 /** 棒の長さの上限。仲間と敵で共通（同じ物差しで比べられるように）。レベル 30 の仲間と、各ステージの敵が収まる値 */
 export const BAR_MAX: Record<StatKey, number> = { maxHp: 120, power: 40, guard: 36, resist: 36, speed: 100 };
-export const KIND_LABEL: Record<AttackKind, string> = { melee: '近接', bow: '弓', magic: '魔法' };
+export const KIND_LABEL: Record<AttackKind, string> = { melee: '近接', bow: '弓', magic: '魔法', heal: '回復' };
 /** 攻撃の種類の色（札と、ステージ選択の仲間一覧の印で共通） */
-export const KIND_COLOR: Record<AttackKind, string> = { melee: '#e8c48a', bow: '#9fd38a', magic: '#c8a2ff' };
+export const KIND_COLOR: Record<AttackKind, string> = { melee: '#e8c48a', bow: '#9fd38a', magic: '#c8a2ff', heal: '#6fd6c0' };
 export const KIND_NOTE: Record<AttackKind, string> = {
   melee: '相手の 守備で 減る', bow: '相手の 守備で 減る', magic: '相手の 魔法防御で 減る',
+  heal: '敵を 攻撃しない。近くで 一番 弱っている 仲間を 回復する',
 };
 
 export type StatCard = {
@@ -62,7 +65,7 @@ function defOf(reg: Registry, defId: string): UnitDef | EnemyDef {
 function skillOf(reg: Registry, skillId: string | null, power: number): StatCard['skill'] {
   if (skillId === null) return null;
   const skill = reg.skills.get(skillId);
-  return skill ? { label: skill.label, summary: skillSummary(skill, power) } : null;
+  return skill ? { label: skill.label, summary: skillSummary(skill, power, reg.growth.hpScale) } : null;
 }
 
 function traitsOf(flying: boolean, ignoresGuard: boolean, bowDamageCap: number | null): string[] {
@@ -86,7 +89,7 @@ function baseCard(def: UnitDef | EnemyDef, stats: UnitStats, skill: StatCard['sk
 }
 
 function progressStats(reg: Registry, def: UnitDef | EnemyDef, p: CharProgress): UnitStats {
-  return statsForLevel(def, p.level, p.bonus);
+  return statsForLevel(def, p.level, reg.growth.hpScale, p.bonus);
 }
 
 /** ステージ選択の仲間の札。セーブのレベルと、セーブに残った能力の加算から出す */
@@ -115,7 +118,7 @@ export function cardFromUnit(reg: Registry, unit: Unit, count: number | null): S
 /** 敵の札。level はそのステージの enemyLevel（敵は戦闘の中では育たない） */
 export function enemyCard(reg: Registry, defId: string, count: number, level: number): StatCard {
   const def = defOf(reg, defId);
-  const stats = statsForLevel(def, level);
+  const stats = statsForLevel(def, level, reg.growth.hpScale);
   return { ...baseCard(def, stats, skillOf(reg, def.skillId, stats.power)), level, count };
 }
 
@@ -129,7 +132,7 @@ export function stageEnemies(reg: Registry, stage: StageDef): StageEnemy[] {
     else rows.set(name, { defId, name, count: n });
   };
   for (const e of stage.enemies) add(e.defId, 1);
-  for (const s of stage.spawners) add(s.defId, s.total);
+  for (const w of stage.waves) for (const e of w.enemies) add(e.defId, 1);
   for (const p of stage.persuasions) add(p.foeId, 1);
   return [...rows.values()];
 }
@@ -168,5 +171,5 @@ export function cardFromDef(reg: Registry, defId: string, stats: UnitStats): Sta
 
 /** 攻撃がどちらの守りで減るか。斧は通常の近接・弓で守備を無視するので、守備で減るとは書かない */
 function noteOf(attack: AttackKind, ignoresGuard: boolean): string {
-  return ignoresGuard && attack !== 'magic' ? '相手の 守備に 関係なく 減る' : KIND_NOTE[attack];
+  return ignoresGuard && attack !== 'magic' && attack !== 'heal' ? '相手の 守備に 関係なく 減る' : KIND_NOTE[attack];
 }

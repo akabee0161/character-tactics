@@ -1066,5 +1066,61 @@
   "violet_hat_shadow": {
     "hex": "#4c3a80",
     "note": "ミストの帽子の紫の暗（ローブの紫の中より暗い。顔グラの帽子から。2026-12-06。probe_colors で輪郭・ローブ・金・宝石と測り HARD 0）"
+  },
+  "flaxen_hi": {
+    "hex": "#fdf0d4",
+    "note": "亜麻色の髪（明）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "flaxen_base": {
+    "hex": "#f1d79a",
+    "note": "亜麻色の髪（中）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "flaxen_shadow": {
+    "hex": "#c9a468",
+    "note": "亜麻色の髪（暗）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "lily_hi": {
+    "hex": "#fbfcff",
+    "note": "青みの白（明）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "lily_base": {
+    "hex": "#d6dcf0",
+    "note": "青みの白（中）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "lily_shadow": {
+    "hex": "#a3aed0",
+    "note": "青みの白（暗）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "gilt_hi": {
+    "hex": "#f2d27a",
+    "note": "金の縁取り（明）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "gilt_base": {
+    "hex": "#d8a63c",
+    "note": "金の縁取り（中）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "gilt_shadow": {
+    "hex": "#a8741f",
+    "note": "金の縁取り（暗）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "azure_base": {
+    "hex": "#1a8cd4",
+    "note": "カチューシャの青い筋（中）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "azure_shadow": {
+    "hex": "#1668a0",
+    "note": "カチューシャの青い筋（暗）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "rowan_hi": {
+    "hex": "#b07a4c",
+    "note": "杖の木（明）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "rowan_base": {
+    "hex": "#8a5a34",
+    "note": "杖の木（中）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "rowan_shadow": {
+    "hex": "#5e3a20",
+    "note": "杖の木（暗）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
   }
 }

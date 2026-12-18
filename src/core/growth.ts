@@ -17,8 +17,14 @@ export function xpForDefeat(reg: Registry, victim: Unit): number {
 export function awardXp(state: BattleState, unit: Unit, amount: number): void {
   if (unit.retired || amount <= 0) return;
 
+  // 倍率を掛けた量の端数は xpCarry に持ち越す（経験値は整数で持つ）。1e-9 は 0.1 + 0.2 のような誤差で 1 つ落とさないため
+  const scaled = amount * xpRateOf(state.reg, unit.defId) + unit.xpCarry;
+  const gained = Math.floor(scaled + 1e-9);
+  unit.xpCarry = Math.max(0, scaled - gained);
+  if (gained <= 0) return;
+
   const before = unit.level;
-  const after = applyXp({ level: unit.level, xp: unit.xp }, amount, state.reg.growth);
+  const after = applyXp({ level: unit.level, xp: unit.xp }, gained, state.reg.growth);
   unit.level = after.level;
   unit.xp = after.xp;
   if (after.level === before) return;
@@ -28,7 +34,7 @@ export function awardXp(state: BattleState, unit: Unit, amount: number): void {
   const beforeStats: UnitStats = {
     maxHp: unit.maxHp, power: unit.power, guard: unit.guard, resist: unit.resist, speed: unit.speed,
   };
-  const stats = statsForLevel(def, after.level, unit.statBonus);
+  const stats = statsForLevel(def, after.level, state.reg.growth.hpScale, unit.statBonus);
   const gainedMaxHp = stats.maxHp - unit.maxHp;
   unit.maxHp = stats.maxHp;
   unit.power = stats.power;
@@ -41,6 +47,11 @@ export function awardXp(state: BattleState, unit: Unit, amount: number): void {
     type: 'levelUp', uid: unit.uid, defId: unit.defId, level: after.level,
     fromLevel: before, before: beforeStats, after: stats,
   });
+}
+
+/** 仲間の経験値の倍率（xpRate）。書かない仲間と敵は 1 */
+export function xpRateOf(reg: Registry, defId: string): number {
+  return reg.units.get(defId)?.xpRate ?? 1;
 }
 
 /** 味方にだけ経験値を入れる。敵は育たない */

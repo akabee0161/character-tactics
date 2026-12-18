@@ -32,14 +32,15 @@ describe('fieldToUnit', () => {
     expect(fieldToUnit(cache, GRID, u)).not.toBe(first);
   });
 
-  it('セルを もどっても さいけいさんする（もつのは 1まいだけ）', () => {
+  it('セルを もどっても おなじ けいろを えられる（もつのは 1まいだけ）', () => {
     const cache = makeFieldCache();
     const u = fakeUnit('e1', 48, 48);
     const first = fieldToUnit(cache, GRID, u);
     u.pos = { x: 80, y: 48 };
     fieldToUnit(cache, GRID, u);
     u.pos = { x: 48, y: 48 };
-    expect(fieldToUnit(cache, GRID, u)).not.toBe(first);
+    // computeFlowField が grid ごとに覚えるので、再計算しても同じ物が返る（中身が同じであることを確かめる）
+    expect(fieldToUnit(cache, GRID, u).dist).toEqual(first.dist);
     expect(cache.byUnit.size).toBe(1);
   });
 

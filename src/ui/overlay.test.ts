@@ -48,7 +48,7 @@ describe('closeOverlay', () => {
 describe('出撃の一覧', () => {
   const reg = testRegistry();
   const stage = reg.stages.find((s) => s.id === 'stage8')!;
-  const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13'];
+  const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16'];
   const candidates = sortieCandidates(reg, stage, M9);
   const make = (chosen: string[], message: string | null = null): SortieOverlay =>
     ({ kind: 'sortie', stage, candidates, chosen, message });
@@ -96,10 +96,10 @@ describe('出撃の一覧', () => {
     const slot = sortieSlot(candidates.length);
     expect(overlayTap(make(full), center(slot))).toEqual({ type: 'none' });
   });
-  it('8 人で入れようとすると断りの文', () => {
+  it('上限（説得のあるステージは 7 人）で入れようとすると、上限の人数入りの断りの文', () => {
     const o = applySortieToggle(make(full), 'ally12', nameOf);
     expect(o.chosen).toEqual(full);
-    expect(o.message).toBe('8 人まで。先に 誰かを 外す');
+    expect(o.message).toBe('7 人まで。先に 誰かを 外す');
   });
   it('外せない仲間を外そうとすると名前入りの断りの文', () => {
     const o = applySortieToggle(make(full), 'roran', nameOf);

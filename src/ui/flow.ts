@@ -1,3 +1,4 @@
+import { xpRateOf } from '../core/growth';
 import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema';
@@ -43,7 +44,11 @@ function hasBonus(b: StatBonus): boolean {
 }
 
 /** 今回のクリアの時間と、一番速い記録。best は書き換えた後の値、isRecord は初めてか前より速いとき */
-export type ClearRecord = { seconds: number; best: number; prevBest: number | null; isRecord: boolean };
+export type ClearRecord = {
+  seconds: number; best: number; prevBest: number | null; isRecord: boolean;
+  /** 守り切るステージ: 今回倒れた仲間の数、記録（少ない方。書き換えた後）、前の記録、更新したか。それ以外は 0・null・null・false */
+  fallen: number; bestFallen: number | null; prevBestFallen: number | null; isFallenRecord: boolean;
+};
 
 export type StageResult = { save: SaveData; gains: XpGain[]; clear: ClearRecord };
 
@@ -64,7 +69,7 @@ export function applyStageClear(
     const base: CharProgress = hasBonus(u.statBonus)
       ? { level: u.level, xp: u.xp, bonus: { ...u.statBonus } }
       : { level: u.level, xp: u.xp };
-    const after = u.retired ? base : applyXp(base, reg.growth.clearXp, reg.growth);
+    const after = u.retired ? base : applyXp(base, Math.floor(reg.growth.clearXp * xpRateOf(reg, u.defId) + 1e-9), reg.growth);
     units[u.defId] = after;
     gains.push({ id: u.defId, before, after, leveledUp: after.level > before.level, joined: battle.joined.includes(u.defId) });
   }
@@ -90,11 +95,19 @@ export function applyStageClear(
   const isRecord = prevBest === null || seconds < prevBest;
   const best = isRecord ? seconds : prevBest;
 
+  // 守り切るステージは、倒れた仲間の数で評価する（加わった仲間も数える）
+  const isSurvive = reg.stages.find((s) => s.id === stageId)?.victory.type === 'survive';
+  const fallen = isSurvive ? battle.units.filter((u) => u.side === 'player' && u.retired).length : 0;
+  const prevBestFallen = isSurvive ? (save.bestFallen[stageId] ?? null) : null;
+  const isFallenRecord = isSurvive && (prevBestFallen === null || fallen < prevBestFallen);
+  const bestFallen = isSurvive ? (isFallenRecord ? fallen : prevBestFallen) : null;
+
   return {
-    clear: { seconds, best, prevBest, isRecord },
+    clear: { seconds, best, prevBest, isRecord, fallen, bestFallen, prevBestFallen, isFallenRecord },
     save: {
       ...save,
       bestTimes: isRecord ? { ...save.bestTimes, [stageId]: seconds } : save.bestTimes,
+      bestFallen: isFallenRecord ? { ...save.bestFallen, [stageId]: fallen } : save.bestFallen,
       clearedStageIds: save.clearedStageIds.includes(stageId)
         ? save.clearedStageIds
         : [...save.clearedStageIds, stageId],

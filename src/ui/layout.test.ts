@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  BOTTOM_PANEL_Y, BTN, FACE_PX, MESSAGE_BAR, SPEECH_BODY_X, SPEECH_MAX_LINES, TALK_WINDOW,
+  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_TOP, FACE_PX, MESSAGE_BAR, SPEECH_BODY_X, SPEECH_MAX_LINES, TALK_WINDOW, conditionCardY,
   hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageSlot,
   STAGE_LIST_VIEW, stageListContentH,
   CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, STAT_CARD, enemyBtnIn, enemyListRow,
@@ -249,5 +249,22 @@ describe('出撃の一覧のレイアウト', () => {
     expect(inside(SORTIE_BTN, MESSAGE_BAR)).toBe(true);
     expect(inside(START_BTN, MESSAGE_BAR)).toBe(true);
     expect(overlap(SORTIE_BTN, START_BTN)).toBe(false);
+  });
+});
+
+describe('conditionCardY（配置の画面の勝ちの条件の札）', () => {
+  const foot = (x: number, y: number) => ({ x, y });
+  it('敵がいなければマップの一番上（CONDITION_CARD_TOP）', () => {
+    expect(conditionCardY([], 578)).toBe(CONDITION_CARD_TOP);
+  });
+  it('上の敵の絵と重なるなら、その下の重ならない位置まで下げる', () => {
+    const foes = [foot(250, 100)]; // 足元 y 100 の敵の絵は y 64〜104
+    const y = conditionCardY(foes, 578);
+    expect(y).toBeGreaterThanOrEqual(104);
+    expect(y + CONDITION_CARD_H).toBeLessThanOrEqual(578);
+  });
+  it('札は仲間の開始位置（配置の線 maxBottom より下）に掛けない', () => {
+    const foes = Array.from({ length: 60 }, (_, i) => foot(270, 70 + i * 9));
+    expect(conditionCardY(foes, 578) + CONDITION_CARD_H).toBeLessThanOrEqual(578);
   });
 });

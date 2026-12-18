@@ -15,7 +15,7 @@
   "skillId": "kekkai",
   "color": "#d8d070",
   "sprites": {
-    "role": "role-shugo.png",
+    "role": "role-guard.png",
     "face": "ally10-face.png",
     "faceSmall": "ally10-face-small.png",
     "map": {

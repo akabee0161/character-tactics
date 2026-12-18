@@ -47,26 +47,71 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 6,
-  "parTimes": { "gold": 28, "silver": 37, "bronze": 56 },
+  "enemyLevel": 5,
+  "expectedLevel": 11,
+  "parTimes": { "gold": 113, "silver": 129, "bronze": 155 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "narazumono-11", "pos": { "x": 112, "y": 432 }, "ai": { "kind": "sentry", "sightRange": 100 } },
     { "defId": "narazumono-12", "pos": { "x": 368, "y": 432 }, "ai": { "kind": "sentry", "sightRange": 100 } },
     { "defId": "tatemochi",  "pos": { "x": 240, "y": 432 }, "ai": { "kind": "sentry", "sightRange": 110 } },
     { "defId": "majinaishi", "pos": { "x": 240, "y": 304 }, "ai": { "kind": "sentry", "sightRange": 150 } },
-    { "defId": "yumihei",    "pos": { "x": 176, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 130 } },
-    { "defId": "yumihei-2",    "pos": { "x": 336, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 130 } },
-    { "defId": "majinaishi-2", "pos": { "x": 240, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 150 } },
+    { "defId": "majinaishi-2",    "pos": { "x": 176, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 130 } },
+    { "defId": "majinaishi", "pos": { "x": 240, "y": 176 }, "ai": { "kind": "sentry", "sightRange": 150 } },
     { "defId": "narazumono-13", "pos": { "x": 176, "y": 480 }, "ai": { "kind": "aggressive" } },
     { "defId": "narazumono-14", "pos": { "x": 304, "y": 480 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi-3", "pos": { "x": 176, "y": 304 }, "ai": { "kind": "sentry", "sightRange": 100 } },
-    { "defId": "majinaishi", "pos": { "x": 304, "y": 304 }, "ai": { "kind": "sentry", "sightRange": 100 } },
+    { "defId": "majinaishi-2", "pos": { "x": 304, "y": 304 }, "ai": { "kind": "sentry", "sightRange": 100 } },
     { "defId": "narazumono", "pos": { "x": 240, "y": 208 }, "ai": { "kind": "sentry", "sightRange": 100 } },
     { "defId": "narazumono-2", "pos": { "x": 80, "y": 368 }, "ai": { "kind": "sentry", "sightRange": 100 } },
-    { "defId": "majinaishi-2", "pos": { "x": 64, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 150 } },
-    { "defId": "majinaishi-3", "pos": { "x": 432, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 150 } },
-    { "defId": "majinaishi", "pos": { "x": 240, "y": 368 }, "ai": { "kind": "sentry", "sightRange": 150 } }
+    { "defId": "majinaishi", "pos": { "x": 64, "y": 240 }, "ai": { "kind": "sentry", "sightRange": 150 } },
+    { "defId": "majinaishi-2", "pos": { "x": 240, "y": 368 }, "ai": { "kind": "sentry", "sightRange": 150 } }
+  ],
+  "waves": [
+    { "at": 10.3, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 15.4, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 20.5, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 25.5, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 30.6, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 35.6, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 40.5, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 45.7, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 50.7, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 55.7, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 60.8, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 65.8, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }, { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 70.8, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 75.9, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 80.9, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 80 } }
+    ] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
@@ -80,9 +125,9 @@
     { "speaker": "roran", "text": "まだ先がある！進むぞ！" }
   ],
   "persuasions": [
-    {"unitId": "ally06", "level": 7, "foeId": "ally06-foe", "pos": {"x": 448, "y": 496}, "ai": {"kind": "sentry", "sightRange": 150}, "persuader": "mist", "talk": [{"speaker": "mist", "text": "{ally06}、私です。{mist}です"}, {"speaker": "ally06", "text": "{mist}……？ 私、だまされて いたのね。\n一緒に 戦わせて！"}, {"text": "{ally06}が 仲間に 加わった！"}]}
+    {"unitId": "ally06", "level": 11, "foeId": "ally06-foe", "pos": {"x": 448, "y": 496}, "ai": {"kind": "sentry", "sightRange": 150}, "persuader": "mist", "talk": [{"speaker": "mist", "text": "{ally06}、私です。{mist}です"}, {"speaker": "ally06", "text": "{mist}……？ 私、だまされて いたのね。\n一緒に 戦わせて！"}, {"text": "{ally06}が 仲間に 加わった！"}]}
   ],
   "joins": [
-    {"unitId": "ally10", "level": 7, "talk": [{"speaker": "ally10", "text": "塔の 魔力から 皆を 守る\n結界なら 得意だよ。"}, {"speaker": "roran", "text": "ありがたい。よろしく、{ally10}！"}, {"text": "{ally10}が 仲間に 加わった！"}]}
+    {"unitId": "ally10", "level": 11, "talk": [{"speaker": "ally10", "text": "塔の 魔力から 皆を 守る\n結界なら 得意だよ。"}, {"speaker": "roran", "text": "ありがたい。よろしく、{ally10}！"}, {"text": "{ally10}が 仲間に 加わった！"}]}
   ]
 }

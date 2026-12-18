@@ -4,6 +4,16 @@ import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema';
 import type { CharProgress, PartyProgress } from './types';
 
+/**
+ * そのステージで最初に出撃できる人数の上限。MAX_PARTY から、勧誘（説得・加入の村）で場に加わる仲間の数を引く。
+ * 勧誘で加わった仲間を、その場で使える枠を空けておくため（2026-12-17 依頼者）。下限 1。
+ * 場の上限（下の段の枠、MAX_PARTY）は変わらない
+ */
+export function sortieLimit(stage: StageDef): number {
+  const recruits = stage.persuasions.length + stage.villages.filter((v) => v.effect.type === 'recruit').length;
+  return Math.max(1, MAX_PARTY - recruits);
+}
+
 /** 倒れたら即敗北するユニットの defId（出撃から外せない）。定義順・重複なし */
 export function lockedIds(stage: StageDef): string[] {
   const out: string[] = [];
@@ -52,20 +62,21 @@ export function sortieProgress(stage: StageDef, party: PartyProgress, defId: str
 
 /**
  * ステージに入ったときの出撃。外せない仲間 → 開始時の加入 → 前回の出撃 → 自動の順
- * （開始時の加入 → roster → members）で MAX_PARTY 人まで埋める。
+ * （開始時の加入 → roster → members）で sortieLimit 人まで埋める。
  * 候補にいない ID は飛ばし、重複を除く。返す並びは sortieCandidates の並び
  */
 export function initialSortie(
   reg: Registry, stage: StageDef, members: readonly string[], previous: readonly string[],
 ): string[] {
   const candidates = sortieCandidates(reg, stage, members);
+  const limit = sortieLimit(stage);
   const joins = startJoinIds(stage, members);
   const priority = [
     ...lockedIds(stage), ...joins, ...previous, ...joins, ...stage.roster, ...members,
   ];
   const picked: string[] = [];
   for (const id of priority) {
-    if (picked.length >= MAX_PARTY) break;
+    if (picked.length >= limit) break;
     if (candidates.includes(id) && !picked.includes(id)) picked.push(id);
   }
   return candidates.filter((id) => picked.includes(id));
@@ -84,11 +95,11 @@ export function toggleSortie(
     if (lockedIds(stage).includes(id)) return { chosen: [...chosen], refusal: 'locked' };
     return { chosen: keep(chosen.filter((c) => c !== id)), refusal: null };
   }
-  if (chosen.length >= MAX_PARTY) return { chosen: [...chosen], refusal: 'full' };
+  if (chosen.length >= sortieLimit(stage)) return { chosen: [...chosen], refusal: 'full' };
   return { chosen: keep([...chosen, id]), refusal: null };
 }
 
-/** 出撃を選ぶ画面を出すのは、候補が MAX_PARTY 人を超えるときだけ */
-export function canChooseSortie(candidates: readonly string[]): boolean {
-  return candidates.length > MAX_PARTY;
+/** 出撃を選ぶ画面を出すのは、候補が出撃の上限（sortieLimit）を超えるときだけ */
+export function canChooseSortie(stage: StageDef, candidates: readonly string[]): boolean {
+  return candidates.length > sortieLimit(stage);
 }

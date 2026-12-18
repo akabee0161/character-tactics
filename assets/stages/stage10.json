@@ -45,8 +45,9 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 20,
-  "parTimes": { "gold": 26, "silver": 35, "bronze": 52 },
+  "enemyLevel": 8,
+  "expectedLevel": 15,
+  "parTimes": { "gold": 94, "silver": 107, "bronze": 129 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "garum",      "pos": { "x": 240, "y": 112 }, "ai": { "kind": "aggressive" } },
@@ -61,10 +62,72 @@
     { "defId": "majinaishi-2", "pos": { "x": 444, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 444, "y": 432 }, "leash": 2, "sightRange": 140 } },
     { "defId": "narazumono", "pos": { "x": 244, "y": 432 }, "ai": { "kind": "guard", "post": { "x": 244, "y": 432 }, "leash": 2, "sightRange": 140 } }
   ],
-  "spawners": [
-    { "defId": "narazumono", "pos": { "x": 80, "y": 80 }, "firstAfter": 15, "every": 12, "total": 3 }
+  "waves": [
+    { "at": 5, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 12, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }, { "defId": "tatemochi", "pos": { "x": 48, "y": 80 } }
+    ] },
+    { "at": 19, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 432, "y": 80 } }
+    ] },
+    { "at": 26, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 30, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 34, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 38, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 42, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
+    ] },
+    { "at": 46, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }
+    ] },
+    { "at": 50, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 54, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 58, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 62, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 66, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
+    ] },
+    { "at": 70, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }
+    ] },
+    { "at": 74, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 78, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 82, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 86, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 90, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 80 } }
+    ] },
+    { "at": 94, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 432, "y": 80 } }
+    ] }
   ],
-  "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
+  "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 24, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran", "mist"] }],
   "intro": [
     { "speaker": "garum", "text": "暴れまわってくれたな。\nしかしそれもここで終わりだ！" },

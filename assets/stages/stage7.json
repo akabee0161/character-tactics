@@ -48,29 +48,80 @@
       { "x": 240, "y": 592 }
     ]
   },
-  "enemyLevel": 14,
-  "parTimes": { "gold": 24, "silver": 32, "bronze": 48 },
+  "enemyLevel": 5,
+  "expectedLevel": 12,
+  "parTimes": { "gold": 106, "silver": 120, "bronze": 145 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "majinaishi-2", "pos": { "x": 240, "y": 336 }, "ai": { "kind": "sentry", "sightRange": 150 } },
-    { "defId": "majinaishi-3", "pos": { "x": 112, "y": 400 }, "ai": { "kind": "aggressive" } },
     { "defId": "majinaishi", "pos": { "x": 368, "y": 400 }, "ai": { "kind": "aggressive" } },
     { "defId": "majinaishi-2", "pos": { "x": 240, "y": 400 }, "ai": { "kind": "aggressive" } },
-    { "defId": "majinaishi-3", "pos": { "x": 176, "y": 336 }, "ai": { "kind": "sentry", "sightRange": 100 } },
     { "defId": "tatemochi", "pos": { "x": 316, "y": 48 }, "ai": { "kind": "guard", "post": { "x": 316, "y": 48 }, "leash": 2, "sightRange": 150 } },
-    { "defId": "tatemochi-2", "pos": { "x": 311, "y": 74 }, "ai": { "kind": "guard", "post": { "x": 311, "y": 74 }, "leash": 2, "sightRange": 150 } },
-    { "defId": "tatemochi", "pos": { "x": 298, "y": 97 }, "ai": { "kind": "guard", "post": { "x": 298, "y": 97 }, "leash": 2, "sightRange": 150 } },
-    { "defId": "tatemochi-2", "pos": { "x": 278, "y": 114 }, "ai": { "kind": "guard", "post": { "x": 278, "y": 114 }, "leash": 2, "sightRange": 150 } },
+    { "defId": "tatemochi-2", "pos": { "x": 298, "y": 97 }, "ai": { "kind": "guard", "post": { "x": 298, "y": 97 }, "leash": 2, "sightRange": 150 } },
     { "defId": "tatemochi", "pos": { "x": 253, "y": 123 }, "ai": { "kind": "guard", "post": { "x": 253, "y": 123 }, "leash": 2, "sightRange": 150 } },
-    { "defId": "tatemochi-2", "pos": { "x": 227, "y": 123 }, "ai": { "kind": "guard", "post": { "x": 227, "y": 123 }, "leash": 2, "sightRange": 150 } },
-    { "defId": "tatemochi", "pos": { "x": 202, "y": 114 }, "ai": { "kind": "guard", "post": { "x": 202, "y": 114 }, "leash": 2, "sightRange": 150 } },
-    { "defId": "tatemochi-2", "pos": { "x": 198, "y": 76 }, "ai": { "kind": "guard", "post": { "x": 198, "y": 76 }, "leash": 2, "sightRange": 150 } },
+    { "defId": "tatemochi-2", "pos": { "x": 202, "y": 114 }, "ai": { "kind": "guard", "post": { "x": 202, "y": 114 }, "leash": 2, "sightRange": 150 } },
     { "defId": "tatemochi", "pos": { "x": 164, "y": 48 }, "ai": { "kind": "guard", "post": { "x": 164, "y": 48 }, "leash": 2, "sightRange": 150 } }
   ],
-  "spawners": [
-    { "defId": "yumihei",    "pos": { "x": 368, "y": 48 }, "firstAfter": 5, "every": 6, "total": 2 }
+  "waves": [
+    { "at": 14.0, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 18.4, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 22.8, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 27.2, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
+    ] },
+    { "at": 31.6, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 36.0, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 40.4, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 49.2, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 53.6, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 58.0, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 62.4, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
+    ] },
+    { "at": 66.8, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 71.2, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 75.6, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 84.4, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] },
+    { "at": 88.8, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 48, "y": 304 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 304 } }
+    ] },
+    { "at": 93.2, "enemies": [
+      { "defId": "tatemochi", "pos": { "x": 464, "y": 304 } }
+    ] },
+    { "at": 97.6, "enemies": [
+      { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }, { "defId": "majinaishi", "pos": { "x": 240, "y": 688 } }
+    ] },
+    { "at": 102.0, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 240, "y": 80 } }
+    ] }
   ],
-  "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
+  "victory": { "type": "annihilate" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
     { "speaker": "gau", "text": "奥から増援が来るぞ。\nもたもたしてられない！" },
@@ -84,7 +135,6 @@
     {"id": "v1", "col": 2, "row": 6, "text": "{visitor}は 戦い方を 教わり、 経験値が 入った！", "npc": "npc05", "talk": [{"speaker": "npc05", "text": "関所を 越えるなら、 戦い方を 教えよう。"}, {"speaker": "npc05", "text": "止まらずに、 敵を 引きつけて 戦う ことじゃ。"}, {"speaker": "$visitor", "text": "勉強に なります！"}], "effect": {"type": "xp", "amount": 10}}
   ],
   "joins": [
-    {"unitId": "ally11", "level": 8, "talk": [{"speaker": "ally11", "text": "関所の 上を 飛んでいたら、\n皆が 見えたんだ！ 僕も 行く！"}, {"speaker": "roran", "text": "空から 頼むよ。よろしく、{ally11}！"}, {"text": "{ally11}が 仲間に 加わった！"}]},
-    {"unitId": "ally13", "level": 8, "talk": [{"speaker": "ally13", "text": "関所の 番兵は もう 懲り懲りだ。\n俺の 斧で 道を 切り開こう。"}, {"speaker": "roran", "text": "力強いな。よろしく、{ally13}！"}, {"text": "{ally13}が 仲間に 加わった！"}]}
+    {"unitId": "ally11", "level": 12, "talk": [{"speaker": "ally11", "text": "関所の 上を 飛んでいたら、\n皆が 見えたんだ！ 僕も 行く！"}, {"speaker": "roran", "text": "空から 頼むよ。よろしく、{ally11}！"}, {"text": "{ally11}が 仲間に 加わった！"}]}
   ]
 }

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyDef } from '../engine/schema';
 import { hasThreatWithinMelee } from './combat';
-import { MIN_SEPARATION } from './constants';
+import { MELEE_RANGE, MIN_SEPARATION } from './constants';
 import { distance, fitsAt, isWalkableAt, speedAt } from './field';
 import { hostilesOf, step } from './sim';
 import { beginBattle, createBattleState } from './state';
-import { instantAttacks, testRegistry } from './testing';
+import { instantAttacks, reachOf, testRegistry } from './testing';
 import { NO_BONUS } from './types';
 import type { AiDef, BattleState, CharProgress, StageDef, Unit, Vec2 } from './types';
 
@@ -18,7 +18,7 @@ function makeTestUnit(s: BattleState, def: EnemyDef, pos: Vec2, ai: AiDef): Unit
     bowDamageCap: def.bowDamageCap, skillId: def.skillId,
     level: 1, xp: 0,
     statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
-    goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
+    goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false, xpCarry: 0,
     windup: 0, pendingHit: null,
     ai: { def: ai, mode: 'idle', alerted: false, targetUid: null, home: { ...pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
@@ -34,9 +34,10 @@ const STAGE: StageDef = {
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
   enemyLevel: 1,
+  expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [{ defId: 'narazumono', pos: { x: 304, y: 16 }, ai: { kind: 'aggressive' } }],
-  spawners: [],
+  waves: [],
   joins: [],
   persuasions: [],
   villages: [],
@@ -57,9 +58,10 @@ const AI_STAGE: StageDef = {
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
   enemyLevel: 1,
+  expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },
   enemies: [],
-  spawners: [],
+  waves: [],
   joins: [],
   persuasions: [],
   villages: [],
@@ -94,7 +96,7 @@ function spawnEnemy(s: BattleState, defId: string, pos: { x: number; y: number }
     bowDamageCap: def.bowDamageCap, skillId: def.skillId,
     level: 1, xp: 0,
     statBonus: { ...NO_BONUS }, stagePower: 0, cheerUntil: -1, cheerPower: 0, wardUntil: -1, wardResist: 0, flying: false, tauntUntil: -1, persuasion: null,
-    goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false,
+    goalPos: null, goalField: null, engagedWith: null, closingOn: null, attackCooldown: 0, retired: false, xpCarry: 0,
     windup: 0, pendingHit: null,
     ai: { def: { kind: 'aggressive' }, mode: 'idle', alerted: false, targetUid: null, home: { ...pos }, spottedAt: null },
     skillCooldownUntil: 0, funbaruUntil: -1, neraiuchiArmed: false, pinchShown: false,
@@ -225,6 +227,18 @@ describe('step: 交戦の成立と解除', () => {
     expect(s.events).toContainEqual({
       type: 'engage', uid: roran.uid, defId: 'roran', targetUid: e.uid, targetDefId: 'narazumono', firstMeeting: true,
     });
+  });
+
+  it('射程のわずか外（浮動小数の誤差ぶん）で止まった味方と敵も、交戦が成立する（最小距離の押し戻しが BLOCKED_EPS 未満の動きを捨てて膠着しない）', () => {
+    const { state: s } = fresh();
+    for (const u of s.units) if (u.side === 'player' && u.defId !== 'roran') u.pos = { x: 900, y: 900 };
+    const roran = unitOf(s, 'roran');
+    roran.pos = { x: 100, y: 80 };
+    const e = spawnEnemy(s, 'narazumono', { x: 100 + MIN_SEPARATION + 2e-5, y: 80 });
+    expect(MELEE_RANGE).toBe(MIN_SEPARATION);
+    step(s, [{ type: 'move', uid: roran.uid, dest: { ...e.pos } }], 1 / 60);
+    for (let i = 0; i < 10; i++) step(s, [], 1 / 60);
+    expect(roran.engagedWith).toBe(e.uid);
   });
 
   it('同じ敵種の 2 回目は firstMeeting が false', () => {
@@ -609,69 +623,6 @@ describe('AI の くみこみ', () => {
   });
 });
 
-describe('時間湧き', () => {
-  function spawnStage() {
-    const reg = testRegistry();
-    const stage = reg.stages.find((s) => s.spawners.length > 0);
-    if (!stage) throw new Error('spawners を持つステージが assets に無い');
-    const progress: Record<string, CharProgress> = {};
-    for (const id of reg.units.keys()) progress[id] = { level: 1, xp: 0 };
-    const state = createBattleState(reg, stage, { units: progress, members: [], claimed: [] }, 1);
-    beginBattle(state);
-    return { stage, state };
-  }
-
-  it('時間湧きの敵も enemyLevel で出る', () => {
-    const { stage, state } = spawnStage();
-    state.stage = { ...state.stage, enemyLevel: 6 };
-    state.time = stage.spawners[0]!.firstAfter;
-    step(state, [], 1 / 60);
-    const spawned = state.units[state.units.length - 1]!;
-    expect(spawned.side).toBe('enemy');
-    expect(spawned.level).toBe(6);
-  });
-
-  it('firstAfter に達すると敵が1体増える', () => {
-    const { stage, state } = spawnStage();
-    const before = state.units.filter((u) => u.side === 'enemy').length;
-    state.time = stage.spawners[0]!.firstAfter;
-    step(state, [], 1 / 60);
-    expect(state.units.filter((u) => u.side === 'enemy').length).toBe(before + 1);
-    expect(state.spawnCounts[0]).toBe(1);
-  });
-
-  it('湧いた敵は aggressive で追ってくる', () => {
-    const { stage, state } = spawnStage();
-    state.time = stage.spawners[0]!.firstAfter;
-    step(state, [], 1 / 60);
-    const spawned = state.units[state.units.length - 1]!;
-    expect(spawned.side).toBe('enemy');
-    expect(spawned.ai!.def.kind).toBe('aggressive');
-    // 湧いたその tick で aggressive AI が動き出すので、ちょうど湧き口の座標に
-    // 止まっているとは限らない。湧いた瞬間の座標は enemySpawned イベント側で見る
-    const ev = state.events.find((e) => e.type === 'enemySpawned');
-    expect(ev && ev.type === 'enemySpawned' ? ev.pos : null).toEqual(stage.spawners[0]!.pos);
-  });
-
-  it('enemySpawned イベントを出す', () => {
-    const { stage, state } = spawnStage();
-    state.time = stage.spawners[0]!.firstAfter;
-    step(state, [], 1 / 60);
-    expect(state.events.some((e) => e.type === 'enemySpawned')).toBe(true);
-  });
-
-  it('total を超えて湧かない', () => {
-    const { stage, state } = spawnStage();
-    const before = state.units.filter((u) => u.side === 'enemy').length;
-    const total = stage.spawners.reduce((n, s) => n + s.total, 0);
-    // 湧き口ごとに1 tick 1体なので、total 回ぶん十分に時間を進めて回す
-    for (let i = 0; i < total + 5; i++) {
-      state.time += 1000;
-      step(state, [], 1 / 60);
-    }
-    expect(state.units.filter((u) => u.side === 'enemy').length).toBe(before + total);
-  });
-});
 
 describe('しじされた いどうは とまらない', () => {
   // ines(ゆみ、range160)などが割りこんで交戦してしまうと、claimed に敵の uid が
@@ -1084,7 +1035,7 @@ describe('森', () => {
     mapRows: ['...FFFF...', '...FFFF...', '...FFFF...', '..........'],
     legend: FOREST_LEGEND,
     enemies: [],
-    victory: { ...STAGE.victory, by: 'ines' },
+    victory: { ...reachOf(STAGE), by: 'ines' },
   };
 
   it('まっすぐの線が森を通るときは、森を回って目的地に着く', () => {
@@ -1166,5 +1117,70 @@ describe('引きつける', () => {
     const foe = spawnEnemy(s, 'narazumono', { x: 320, y: 200 });
     step(s, [], 0.1);
     expect(foe.ai!.targetUid).toBe(other.uid);
+  });
+});
+describe('波', () => {
+  const WAVE_STAGE: StageDef = {
+    ...AI_STAGE,
+    waves: [
+      { at: 20, enemies: [
+        { defId: 'narazumono', pos: { x: 400, y: 300 } },
+        { defId: 'yumihei', pos: { x: 464, y: 300 } },
+      ] },
+      { at: 40, enemies: [{ defId: 'narazumono', pos: { x: 400, y: 300 } }] },
+    ],
+  };
+  const enemyCount = (s: BattleState) => s.units.filter((u) => u.side === 'enemy').length;
+
+  it('at の秒に、波の敵が aggressive・enemyLevel で出て、enemySpawned が敵の数だけ出る', () => {
+    const { state } = fresh({ ...WAVE_STAGE, enemyLevel: 6 });
+    state.time = 20;
+    step(state, [], 1 / 60);
+    const spawned = state.units.filter((u) => u.side === 'enemy');
+    expect(spawned).toHaveLength(2);
+    for (const u of spawned) {
+      expect(u.level).toBe(6);
+      expect(u.ai!.def.kind).toBe('aggressive');
+    }
+    expect(state.events.filter((e) => e.type === 'enemySpawned')).toHaveLength(2);
+    expect(state.wavesSpawned).toBe(1);
+  });
+
+  it('at より前は出ない', () => {
+    const { state } = fresh(WAVE_STAGE);
+    state.time = 19;
+    step(state, [], 1 / 60);
+    expect(enemyCount(state)).toBe(0);
+    expect(state.wavesSpawned).toBe(0);
+  });
+
+  it('波は 1 度だけ出る（出し終えた後は増えない）', () => {
+    const { state } = fresh(WAVE_STAGE);
+    for (let i = 0; i < 5; i++) {
+      state.time += 1000;
+      step(state, [], 1 / 60);
+    }
+    expect(enemyCount(state)).toBe(3);
+    expect(state.wavesSpawned).toBe(2);
+  });
+});
+
+describe('波の出る場所に味方がいる', () => {
+  it('味方が立っている場所に出る波は、近くの空いたマスへずれて出る（味方・同じ波の敵と重ならない）', () => {
+    const spot = { x: 400, y: 304 };
+    const stage: StageDef = {
+      ...AI_STAGE,
+      waves: [{ at: 1, enemies: [{ defId: 'narazumono', pos: spot }, { defId: 'narazumono', pos: spot }] }],
+    };
+    const { state } = fresh(stage);
+    state.units.find((u) => u.side === 'player')!.pos = { ...spot };
+    state.time = 1;
+    step(state, [], 1 / 60);
+    const ev = state.events.filter((e) => e.type === 'enemySpawned');
+    expect(ev).toHaveLength(2);
+    const [a, b] = ev.map((e) => (e.type === 'enemySpawned' ? e.pos : spot));
+    expect(distance(a!, spot)).toBeGreaterThan(MELEE_RANGE);
+    expect(distance(b!, spot)).toBeGreaterThan(MELEE_RANGE);
+    expect(distance(a!, b!)).toBeGreaterThan(MELEE_RANGE);
   });
 });

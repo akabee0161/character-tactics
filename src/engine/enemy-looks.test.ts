@@ -83,7 +83,7 @@ describe('ステージへの割り当て', () => {
   const BASES = ['narazumono', 'tatemochi', 'yumihei', 'majinaishi', 'garum'];
   type StageJson = {
     enemies: { defId: string }[];
-    spawners?: { defId: string }[];
+    waves?: { enemies: { defId: string }[] }[];
   };
   const stageFiles = readdirSync(STAGE_DIR).filter((f) => f.endsWith('.json'));
   const kindById = new Map(DEFS.map((d) => [d.id, kindOf(d)]));
@@ -114,7 +114,7 @@ describe('ステージへの割り当て', () => {
     for (const f of stageFiles) {
       const s = load(f);
       for (const e of s.enemies) used.add(e.defId);
-      for (const sp of s.spawners ?? []) used.add(sp.defId);
+      for (const w of s.waves ?? []) for (const e of w.enemies) used.add(e.defId);
     }
     for (const d of DEFS) {
       if (d.id === 'ally06-foe' || d.id === 'ally08-foe') continue; // 説得の相手は persuasions で出る
@@ -122,9 +122,11 @@ describe('ステージへの割り当て', () => {
     }
   });
 
-  it('時間湧きの defId は 1 つ目の見た目のまま', () => {
+  it('波の敵の defId は 1 つ目の見た目のまま', () => {
     for (const f of stageFiles) {
-      for (const s of load(f).spawners ?? []) expect(BASES, `${f} ${s.defId}`).toContain(s.defId);
+      for (const w of load(f).waves ?? []) {
+        for (const e of w.enemies) expect(BASES, `${f} ${e.defId}`).toContain(e.defId);
+      }
     }
   });
 });

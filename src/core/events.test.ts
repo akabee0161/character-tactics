@@ -6,8 +6,8 @@ import {
   completeRecruit, isVisiting, rewardKey, updatePersuasions, updateVillages, VILLAGE_DONE_TEXT,
 } from './events';
 import { step } from './sim';
-import { beginBattle, createBattleState } from './state';
-import { testRegistry } from './testing';
+import { beginBattle, createBattleState, statsForLevel } from './state';
+import { reachOf, testRegistry } from './testing';
 import type { BattleState, Unit } from './types';
 
 const V_COL = 5;
@@ -338,6 +338,19 @@ describe('completeRecruit: レベル', () => {
   });
 });
 
+describe('completeRecruit: 最大 HP の倍率', () => {
+  it('加わった仲間の最大 HP に reg.growth.hpScale が掛かる', () => {
+    const { s } = withPersuasion();
+    s.reg = { ...s.reg, growth: { ...s.reg.growth, hpScale: 3 } };
+    roranOf(s).pos = { x: 310, y: 300 };
+    updatePersuasions(s);
+    const joined = completeRecruit(s)!;
+    const expected = statsForLevel(s.reg.units.get('ally05')!, 3, 3).maxHp;
+    expect(joined.maxHp).toBe(expected);
+    expect(joined.hp).toBe(expected);
+  });
+});
+
 describe('completeRecruit', () => {
   it('加入すると敵が消え、同じ位置に味方が現れる', () => {
     const { s, foe } = withPersuasion();
@@ -380,6 +393,19 @@ describe('completeRecruit', () => {
     expect(s.benchedRecruits).toEqual([{ defId: 'ally05', level: 3 }]);
   });
 
+  it('7 人出撃・1 人倒れたあと加入しても場に出る（出撃を 7 人に絞った分の空き）', () => {
+    const { s } = withPersuasion();
+    roranOf(s).pos = { x: 310, y: 300 };
+    updatePersuasions(s);
+    const base = players(s)[0]!;
+    while (players(s).length < MAX_PARTY - 1) s.units.push({ ...base, uid: `x${s.units.length}` });
+    players(s)[3]!.retired = true;
+    const joined = completeRecruit(s);
+    expect(joined).not.toBeNull();
+    expect(players(s)).toHaveLength(MAX_PARTY);
+    expect(s.benchedRecruits).toEqual([]);
+  });
+
   it('倒れた味方も場の人数に数える（下の段の枠は倒れた人も含めた 8 人）', () => {
     const { s } = withPersuasion();
     roranOf(s).pos = { x: 310, y: 300 };
@@ -404,7 +430,7 @@ describe('completeRecruit', () => {
   it('勝利の条件を満たしても、加入の会話が先に出る', () => {
     const { s } = withPersuasion();
     roranOf(s).pos = { x: 310, y: 300 };
-    s.stage = { ...s.stage, victory: { ...s.stage.victory, pos: { x: 310, y: 300 }, radius: 40, by: 'roran' } };
+    s.stage = { ...s.stage, victory: { ...reachOf(s.stage), pos: { x: 310, y: 300 }, radius: 40, by: 'roran' } };
     step(s, [], 1 / 60);
     expect(s.pendingRecruit).not.toBeNull();
     expect(s.phase).toBe('battle');
@@ -453,5 +479,20 @@ describe('村の出来事の fresh と pendingRecruit.village', () => {
     const s = fresh([{ ...village({ type: 'xp', amount: 1 }), text: VILLAGE_DONE_TEXT }]);
     visit(s);
     expect(s.events[0]).toMatchObject({ type: 'villageVisited', fresh: true, text: VILLAGE_DONE_TEXT });
+  });
+});
+
+describe('村の経験値と xpRate', () => {
+  it('xpRate 0.5 の仲間が村の経験値 2 を受けると 1 入る', () => {
+    const s = fresh([village({ type: 'xp', amount: 2 })]);
+    const u = players(s)[0]!;
+    const units = new Map(s.reg.units);
+    units.set(u.defId, { ...units.get(u.defId)!, xpRate: 0.5 });
+    s.reg = { ...s.reg, units };
+    placeAll(s, FAR);
+    u.pos = { ...NEAR };
+    const before = u.xp;
+    updateVillages(s);
+    expect(u.xp).toBe(before + 1);
   });
 });

@@ -5,7 +5,7 @@ import type { BattleState, HitSource, Projectile, Unit } from './types';
 
 /** 遠距離の1発を撃つ。近接はここを通らない */
 export function spawnProjectile(state: BattleState, source: HitSource, target: Unit): void {
-  if (source.attack === 'melee') return;
+  if (source.attack === 'melee' || source.attack === 'heal') return;
   state.projectiles.push({
     id: `pj${state.nextProjectileId++}`,
     kind: source.attack,

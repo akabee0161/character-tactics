@@ -1,0 +1,23 @@
+{
+  "id": "ally16", "name": "ニナ", "role": "回復",
+  "combat": true,
+  "maxHp": 22, "power": 5, "guard": 3,
+  "resist": 7,
+  "attack": "heal", "range": 140,
+  "attackInterval": 3, "speed": 60,
+  "growth": { "maxHp": 1.2, "power": 0.5, "guard": 0.15, "resist": 0.4, "speed": 0 },
+  "skillId": "teate",
+  "xpRate": 1,
+  "color": "#8ad0a0",
+  "sprites": {
+    "role": "role-heal.png",
+    "face": "ally16-face.png",
+    "faceSmall": "ally16-face-small.png",
+    "map": {
+      "sheet": "ally16-map.png", "frame": 32,
+      "idle": { "frames": 2, "fps": 4 },
+      "walk": { "frames": 4, "fps": 8 },
+      "attack": { "frames": 3, "fps": 6 }
+    }
+  }
+}

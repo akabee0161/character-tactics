@@ -1,5 +1,5 @@
 {
-  "id": "roran", "name": "ロラン", "role": "盾",
+  "id": "roran", "name": "ロラン", "role": "剣",
   "combat": true,
   "maxHp": 30, "power": 6, "guard": 5,
   "resist": 2,
@@ -9,7 +9,7 @@
   "skillId": "funbaru",
   "color": "#4a80c8",
   "sprites": {
-    "role": "role-tate.png",
+    "role": "role-sword.png",
     "face": "roran-face.png",
     "faceSmall": "roran-face-small.png",
     "map": {

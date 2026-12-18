@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // 仮アセットの生成器。本番の絵が揃ったら、このファイルごと消してよい。
-// 使い方: node tools/gen-placeholder-sprites.mjs <ID>...  （例: ally05 role-yari）
+// 使い方: node tools/gen-placeholder-sprites.mjs <ID>...  （例: ally06）
 // 引数に並べた ID の絵だけを書く。引数が無ければ何も書かずに 1 で終わる
 // （全部を書き直すと、今の本番の絵を仮の絵で上書きしてしまうため）
-// 顔は書かない（顔グラは illust-asset-forge の生成イラスト。仮の顔で上書きしないため）
+// 顔は --face <ID>... のときだけ、まだ無い PNG だけを書く（顔グラは illust-asset-forge の生成イラストで、
+// 本番の顔を仮の顔で上書きしないため。同じ名前の PNG がすでにあれば何も書かずに 1 で終わる）
 import { deflateSync } from 'node:zlib';
-import { writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -170,15 +171,6 @@ function sheetFor(def) {
   return c;
 }
 
-/** クラスの印。64×64。武器の形だけ */
-function roleFor(weapon, color) {
-  const s = 64, c = canvas(s, s);
-  const w = WEAPON[weapon];
-  rect(c, 0, 0, s, s, shade(hex(color), 0.45));
-  rect(c, 0.5 * s - (w.w * s * 1.6) / 2, 0.5 * s - (w.h * s * 1.6) / 2, w.w * s * 1.6, w.h * s * 1.6, w.col);
-  return c;
-}
-
 // ---- 定義 ----
 
 const CHARS = [
@@ -200,33 +192,21 @@ const CHARS = [
   { id: 'ally10', color: '#d8d070', weapon: 'shield', frame: 32 },
   { id: 'ally11', color: '#78c8e8', weapon: 'wing', frame: 32 },
   { id: 'ally12', color: '#58b848', weapon: 'bow', frame: 32 },
-  { id: 'ally13', color: '#b05030', weapon: 'axe', frame: 32 },
+  { id: 'ally16', color: '#8ad0a0', weapon: 'staff', frame: 32 },
   { id: 'ally14', color: '#5a6a8a', weapon: 'shield', frame: 32 },
   { id: 'ally15', color: '#d89a5a', weapon: 'spear', frame: 32 },
 ];
 
-const ROLES = [
-  ['role-tate', 'shield', '#4a80c8'],
-  ['role-yumi', 'bow', '#3faa6a'],
-  ['role-mahou', 'staff', '#c86fb0'],
-  ['role-monomi', 'dagger', '#e0a03c'],
-  ['role-teki', 'sword', '#b03a3a'],
-  ['role-teki-yumi', 'bow', '#7a6a3a'],
-  ['role-teki-mahou', 'staff', '#6a4a8a'],
-  ['role-yari', 'spear', '#c85a5a'],
-  ['role-ouen', 'flag', '#5ab0b8'],
-  ['role-ono', 'axe', '#a0602e'],
-  ['role-shugo', 'shield', '#d8d070'],
-  ['role-hikou', 'wing', '#78c8e8'],
-];
-
-const ids = process.argv.slice(2);
+const args = process.argv.slice(2);
+const faceMode = args[0] === '--face';
+const ids = faceMode ? args.slice(1) : args;
 if (ids.length === 0) {
-  console.error('使い方: node tools/gen-placeholder-sprites.mjs <ID>...  （例: ally05 role-yari）');
+  console.error('使い方: node tools/gen-placeholder-sprites.mjs <ID>...  （例: ally06）');
+  console.error('顔: node tools/gen-placeholder-sprites.mjs --face <ID>...  （まだ無い顔だけを仮の丸で書く）');
   console.error('引数が無いときは何も書きません（今の絵を上書きしないため）');
   process.exit(1);
 }
-const known = new Set([...CHARS.map((d) => d.id), ...ROLES.map(([n]) => n)]);
+const known = new Set(CHARS.map((d) => d.id));
 const unknown = ids.filter((id) => !known.has(id));
 if (unknown.length > 0) {
   console.error(`知らない ID です: ${unknown.join(' ')}`);
@@ -234,13 +214,41 @@ if (unknown.length > 0) {
 }
 
 for (const def of CHARS) {
-  if (!ids.includes(def.id)) continue;
+  if (faceMode || !ids.includes(def.id)) continue;
   const sheet = sheetFor(def);
   writeFileSync(join(OUT, `${def.id}-map.png`), encodePng(sheet));
   console.log(`${def.id}-map.png ${sheet.w}x${sheet.h}`);
 }
-for (const [name, weapon, color] of ROLES) {
-  if (!ids.includes(name)) continue;
-  writeFileSync(join(OUT, `${name}.png`), encodePng(roleFor(weapon, color)));
-  console.log(`${name}.png 64x64`);
+
+// ---- 仮の顔（--face） ----
+
+/** 透明の地に、ユニットの色の丸。256px と 128px（small）の 2 枚 */
+function faceFor(def, size) {
+  const c = canvas(size, size);
+  const col = hex(def.color);
+  disc(c, size / 2, size / 2, size * 0.42, shade(col, 0.6));
+  disc(c, size / 2, size / 2, size * 0.38, col);
+  return c;
+}
+
+if (faceMode) {
+  const targets = ids.map((id) => CHARS.find((d) => d.id === id));
+  if (targets.some((d) => !d)) {
+    console.error(`--face は CHARS にある ID だけです: ${ids.join(' ')}`);
+    process.exit(1);
+  }
+  const jobs = targets.flatMap((def) => [
+    [`${def.id}-face.png`, def, 256],
+    [`${def.id}-face-small.png`, def, 128],
+  ]);
+  const existing = jobs.filter(([name]) => existsSync(join(OUT, name)));
+  if (existing.length > 0) {
+    console.error(`すでに あるので 書きません: ${existing.map(([n]) => n).join(' ')}`);
+    process.exit(1);
+  }
+  for (const [name, def, size] of jobs) {
+    writeFileSync(join(OUT, name), encodePng(faceFor(def, size)));
+    console.log(`${name} ${size}x${size}`);
+  }
+  process.exit(0);
 }

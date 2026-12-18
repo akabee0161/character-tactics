@@ -153,7 +153,7 @@ function unitName(id: string): string {
 function sortieCard(stage: StageDef, id: string): StatCard {
   const def = registry.units.get(id)!;
   const p = sortieProgress(stage, save, id);
-  return { ...cardFromDef(registry, id, statsForLevel(def, p.level, p.bonus)), level: p.level };
+  return { ...cardFromDef(registry, id, statsForLevel(def, p.level, registry.growth.hpScale, p.bonus)), level: p.level };
 }
 
 /** 「決める」。選んだ内容が今の場と同じなら閉じるだけ。違えば、選んだ内容で戦いの状態を作り直す */
@@ -394,7 +394,7 @@ function onPointerDown(ev: PointerEvent): void {
         return;
       }
       const candidates = sortieCandidates(registry, battle.stage, save.members);
-      const canChoose = canChooseSortie(candidates);
+      const canChoose = canChooseSortie(battle.stage, candidates);
       if (canChoose && hitRect(SORTIE_BTN, p)) {
         const chosen = battle.units.filter((u) => u.side === 'player').map((u) => u.defId);
         openOverlay({ kind: 'sortie', stage: battle.stage, candidates, chosen, message: null });
@@ -705,7 +705,7 @@ function render(): void {
       if (battle) {
         drawBattle(ctx, registry, battle, selected, effects, escorts, images, anim);
         drawBottomBar(ctx, registry, battle, selected, escorts, images);
-        drawPlacement(ctx, battle, canChooseSortie(sortieCandidates(registry, battle.stage, save.members)));
+        drawPlacement(ctx, battle, canChooseSortie(battle.stage, sortieCandidates(registry, battle.stage, save.members)));
         drawOverlay();
       }
       break;
@@ -727,7 +727,7 @@ function render(): void {
       }
       break;
     case 'result':
-      if (result) drawResult(ctx, registry, result.gains, result.clear, registry.stages.find((s) => s.id === stageId)!.parTimes, images);
+      if (result) drawResult(ctx, registry, result.gains, result.clear, registry.stages.find((s) => s.id === stageId)!, images);
       drawOverlay();
       break;
     case 'defeat':

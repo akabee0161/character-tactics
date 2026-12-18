@@ -22,6 +22,7 @@ describe('applyXp', () => {
     healXp: 1,
     assistRatio: 0.5,
     clearXp: 10,
+    hpScale: 1,
   });
 
   it('applyXp は bonus を残す', () => {
@@ -71,7 +72,7 @@ describe('10ステージぶんの成長曲線', () => {
     const rewardOf = (defId: string): number => reg.enemies.get(defId)?.xpReward ?? 0;
     let total = 0;
     for (const e of stage.enemies) total += rewardOf(e.defId);
-    for (const s of stage.spawners) total += rewardOf(s.defId) * s.total;
+    for (const w of stage.waves) for (const e of w.enemies) total += rewardOf(e.defId);
     return reg.growth.clearXp + total / 4;
   }
 

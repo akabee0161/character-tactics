@@ -1,25 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { newSave } from '../save/save';
 import {
-  BATTLE_DT, BATTLE_TIME_LIMIT, botCommands, TARGET_BANDS, formatTable, isOutOfBand, playThrough, runBattle,
-  boostLevels, goalSafeDest, routeAvoidingGoal, walkableSafeDest,
-  pickRushers, rushCommands, runRush, RUSH_SEEDS, RUSH_SKILL_NEAR,
+  BATTLE_DT, BATTLE_TIME_LIMIT, HUMAN_LAG, NO_LAG, botCommands, runBattle,
+  goalSafeDest, pinchedCount, routeAvoidingGoal, walkableSafeDest,
 } from './balance';
 import { cellCenter, cellIndexAt, distanceToSegment, isWalkableAt, makeGrid } from './field';
-import type { StageStat } from './balance';
 import { step } from './sim';
+import { canUseSkill } from './skills';
 import { beginBattle, createBattleState } from './state';
-import { limitReach } from './skills';
 import type { BattleState } from './types';
-import { testRegistry } from './testing';
+import { reachOf, testRegistry } from './testing';
 
 const reg = testRegistry();
+// ボットの仕組み（編成・説得・加入・時間切れ）を確かめるテストは、倍率を見ない。
+// 実アセットの倍率（戦闘が長い）で回すと遅いので、最大 HP の倍率 1 の登録簿で回す
+const fast = { ...reg, growth: { ...reg.growth, hpScale: 1 } };
 const stage = (id: string) => reg.stages.find((s) => s.id === id)!;
-const NO_RUSH = { medianSeconds: 0, rushRates: {}, fastMedianSeconds: 0 };
 
 describe('runBattle', () => {
   it('ステージ1が上限の時間内に終わり、人数が合う', () => {
-    const out = runBattle(reg, stage('stage1'), newSave(reg), 1);
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
     expect(['victory', 'defeat', 'timeout']).toContain(out.result);
     expect(out.seconds).toBeLessThanOrEqual(BATTLE_TIME_LIMIT + BATTLE_DT);
     expect(out.deployed).toBe(4);
@@ -27,21 +27,21 @@ describe('runBattle', () => {
   });
 
   it('同じ引数なら同じ結果になる', () => {
-    const a = runBattle(reg, stage('stage1'), newSave(reg), 7);
-    const b = runBattle(reg, stage('stage1'), newSave(reg), 7);
+    const a = runBattle(fast, stage('stage1'), newSave(reg), 7);
+    const b = runBattle(fast, stage('stage1'), newSave(reg), 7);
     expect([a.result, a.seconds, a.survivors]).toEqual([b.result, b.seconds, b.survivors]);
   });
 
   it('ステージ4で村へ寄って ally07 が加わる', () => {
     const save = { ...newSave(reg), members: [] };
-    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage3'), save, seed).state.joined);
+    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(fast, stage('stage3'), save, seed).state.joined);
     expect(joined.some((j) => j.includes('ally07'))).toBe(true);
   });
 
-  it('ステージ2は開始時に ally05 が加わり5人で出る', () => {
-    const out = runBattle(reg, stage('stage2'), { ...newSave(reg), members: [] }, 1);
-    expect(out.state.joined).toContain('ally05');
-    expect(out.deployed).toBe(5);
+  it('ステージ2は開始時に ally05・ally16 が加わり6人で出る', () => {
+    const out = runBattle(fast, stage('stage2'), { ...newSave(reg), members: [] }, 1);
+    expect(out.state.joined).toEqual(['ally05', 'ally16']);
+    expect(out.deployed).toBe(6);
   });
 
   it('敵が残っている間は、全員の move の目的地が敵の位置のどれかになる', () => {
@@ -64,52 +64,20 @@ describe('runBattle', () => {
     expect(checked).toBeGreaterThan(0);
   });
 
-  it('ステージ2は seed が違えば seconds が全部同じにはならない', () => {
-    const secs = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => runBattle(reg, stage('stage2'), { ...newSave(reg), members: [] }, seed).seconds);
+  it('ステージ3は seed が違えば seconds が全部同じにはならない（ステージ2は守り切るで、秒が制限時間に固定される）', () => {
+    const secs = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => runBattle(fast, stage('stage3'), newSave(reg), seed).seconds);
     expect(new Set(secs).size).toBeGreaterThan(1);
   }, 60_000);
 
   it('ステージ7で ally06 が説得で加わる', () => {
-    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage6'), newSave(reg), seed).state.joined);
+    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(fast, stage('stage6'), newSave(reg), seed).state.joined);
     expect(joined.some((j) => j.includes('ally06'))).toBe(true);
   }, 60_000);
 
   it('ステージ9で ally08 が説得で加わる', () => {
-    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(reg, stage('stage8'), newSave(reg), seed).state.joined);
+    const joined = [1, 2, 3, 4, 5].map((seed) => runBattle(fast, stage('stage8'), newSave(reg), seed).state.joined);
     expect(joined.some((j) => j.includes('ally08'))).toBe(true);
   }, 60_000);
-});
-
-describe('TARGET_BANDS / formatTable', () => {
-  it('isOutOfBand は帯の端を含み、外を真にする', () => {
-    const row = (r: number, grownRate = 100): StageStat => ({
-      stageId: 'stage1', name: '', reached: 1, firstTryRate: r, avgDeployed: 0, avgSurvivors: 0, grownRate, avgLevel: 1, leftoverRate: 0, ...NO_RUSH,
-    });
-    expect([row(95), row(100), row(94.9)].map(isOutOfBand)).toEqual([false, false, true]);
-  });
-
-  it('育てた場合が 80〜100 の外でも帯の外になる', () => {
-    const row = (grownRate: number): StageStat => ({
-      stageId: 'stage1', name: '', reached: 1, firstTryRate: 100, avgDeployed: 0, avgSurvivors: 0, grownRate, avgLevel: 1, leftoverRate: 0, ...NO_RUSH,
-    });
-    expect([row(80), row(100), row(79.9)].map(isOutOfBand)).toEqual([false, false, true]);
-  });
-
-  it('キーがステージの id と一致する', () => {
-    expect(Object.keys(TARGET_BANDS).sort()).toEqual(reg.stages.map((s) => s.id).sort());
-  });
-
-  it('帯の外の行だけに「帯の外」が出る', () => {
-    const row = (stageId: string, firstTryRate: number): StageStat => ({
-      stageId, name: stageId, reached: 10, firstTryRate, avgDeployed: 4, avgSurvivors: 3, grownRate: 100, avgLevel: 5, leftoverRate: 0, ...NO_RUSH,
-    });
-    const [lo, hi] = TARGET_BANDS['stage1']!;
-    const lines = formatTable([row('stage1', (lo + hi) / 2), row('stage2', 0)]).split('\n');
-    const l1 = lines.find((l) => l.includes('stage1'))!;
-    const l2 = lines.find((l) => l.includes('stage2'))!;
-    expect(l1).not.toContain('帯の外');
-    expect(l2).toContain('帯の外');
-  });
 });
 
 describe('botCommands の動き', () => {
@@ -124,7 +92,7 @@ describe('botCommands の動き', () => {
   const spawnerOnly = (): StageDefLike => ({
     ...stage('stage1'),
     enemies: [],
-    spawners: [{ defId: 'narazumono', pos: { x: 48, y: 208 }, firstAfter: 9999, every: 15, total: 1 }],
+    waves: [{ at: 9999, enemies: [{ defId: 'narazumono', pos: { x: 48, y: 208 } }] }],
   });
 
   it('交戦中（engagedWith あり）の味方には move を出さない', () => {
@@ -139,19 +107,66 @@ describe('botCommands の動き', () => {
   it('敵がいなくても湧き残りがあれば move を出さず、時間切れになる', () => {
     const s = spawnerOnly();
     expect(moves(botCommands(battleOf(s), 0))).toEqual([]);
-    const out = runBattle(reg, s, newSave(reg), 1);
+    const out = runBattle(fast, s, newSave(reg), 1);
     expect(out.result).toBe('timeout');
-    expect(out.seconds).toBeGreaterThanOrEqual(BATTLE_TIME_LIMIT);
-    expect(out.seconds).toBeLessThanOrEqual(BATTLE_TIME_LIMIT + BATTLE_DT);
+    // 1/60 の足し算の誤差で 54001 tick 目に入らない（ちょうど 54000 tick で打ち切る）
+    expect(Math.round(out.seconds / BATTLE_DT)).toBe(Math.round(BATTLE_TIME_LIMIT / BATTLE_DT));
   }, 60_000);
 
   it('敵が 0 体で湧き残りも無ければ、全員がゴールへ move する', () => {
-    const s = { ...stage('stage1'), enemies: [], spawners: [] };
+    const s = { ...stage('stage1'), enemies: [], waves: [] };
     const state = battleOf(s);
     const ms = moves(botCommands(state, 0));
     expect(ms.length).toBe(players(state).length);
-    for (const c of ms) expect(c.dest).toEqual(s.victory.pos);
+    for (const c of ms) expect(c.dest).toEqual(reachOf(s).pos);
   });
+
+  it('survive のステージで敵が 0 体のとき、ボットは move を出さない（ゴールへ向かわない）', () => {
+    const s = { ...stage('stage1'), enemies: [], waves: [], victory: { type: 'survive' as const, seconds: 240 } };
+    expect(moves(botCommands(battleOf(s), 0))).toEqual([]);
+  });
+
+  it('survive のステージで敵が 0 体になったとき、移動中の味方には今の位置への move を出して止める', () => {
+    const s = { ...stage('stage1'), enemies: [], waves: [], victory: { type: 'survive' as const, seconds: 240 } };
+    const state = battleOf(s);
+    const walking = players(state)[0]!;
+    walking.goalPos = { x: walking.pos.x + 100, y: walking.pos.y };
+    const ms = moves(botCommands(state, 0));
+    expect(ms.map((c) => c.uid)).toEqual([walking.uid]);
+    expect(ms[0]!.dest).toEqual(walking.pos);
+  });
+
+  it('survive のステージで敵がいるとき、ボットは最寄りの敵へ move する', () => {
+    const s = { ...stage('stage1'), victory: { type: 'survive' as const, seconds: 240 } };
+    const state = battleOf(s);
+    const ms = moves(botCommands(state, 0));
+    expect(ms.length).toBeGreaterThan(0);
+    const foes = state.units.filter((u) => u.side === 'enemy');
+    for (const c of ms) expect(foes.some((e) => e.pos.x === c.dest.x && e.pos.y === c.dest.y)).toBe(true);
+  });
+
+  it('annihilate のステージで、ボットは最寄りの敵へ move する。敵が 0 体なら留まる', () => {
+    const s = { ...stage('stage1'), victory: { type: 'annihilate' as const } };
+    const state = battleOf(s);
+    const ms = moves(botCommands(state, 0));
+    expect(ms.length).toBeGreaterThan(0);
+    const foes = state.units.filter((u) => u.side === 'enemy');
+    for (const c of ms) expect(foes.some((e) => e.pos.x === c.dest.x && e.pos.y === c.dest.y)).toBe(true);
+    const empty = { ...s, enemies: [], waves: [] };
+    expect(moves(botCommands(battleOf(empty), 0))).toEqual([]);
+  });
+
+  it('annihilate のステージを、ボットが最後まで戦って勝てる（出ていない波が残る間は留まる）', () => {
+    const s = {
+      ...stage('stage1'),
+      victory: { type: 'annihilate' as const },
+      waves: [{ at: 5, enemies: [{ defId: 'narazumono', pos: stage('stage1').enemies[0]!.pos }] }],
+    };
+    const out = runBattle(fast, s, newSave(reg), 1);
+    expect(out.result).toBe('victory');
+    expect(out.state.wavesSpawned).toBe(1);
+    expect(out.enemiesLeft).toBe(0);
+  }, 60_000);
 
   it('反応の遅れが過ぎるまで move は出さないが、必殺技は出す', () => {
     const state = battleOf(stage('stage1'));
@@ -186,22 +201,10 @@ describe('goalSafeDest', () => {
   });
 });
 
-describe('boostLevels', () => {
-  it('全員を +3、上限で止め、経験値を 0 にする。元は変えない', () => {
-    const save = newSave(reg);
-    save.units.roran = { level: 29, xp: 5 };
-    save.units.ines = { level: 4, xp: 3 };
-    const out = boostLevels(save, 3, 30);
-    expect(out.units.roran).toEqual({ level: 30, xp: 0 });
-    expect(out.units.ines).toEqual({ level: 7, xp: 0 });
-    expect(save.units.roran).toEqual({ level: 29, xp: 5 });
-  });
-});
-
 it('ボットは敵が残っている間、ゴールの半径 + 20 の内側へ move を出さない', () => {
   const state = createBattleState(reg, stage('stage1'), newSave(reg), 1);
   beginBattle(state);
-  const { pos, radius } = state.stage.victory;
+  const { pos, radius } = reachOf(state.stage);
   const foe = state.units.find((u) => u.side === 'enemy')!;
   foe.pos = { x: pos.x + 5, y: pos.y + 5 }; // ゴールの中に敵がいる
   const ms = botCommands(state, 0, new Map()).filter((c) => c.type === 'move');
@@ -212,25 +215,44 @@ it('ボットは敵が残っている間、ゴールの半径 + 20 の内側へ 
   }
 });
 
+it('runBattle の pinched は、pinchShown が立った味方の数と同じ', () => {
+  const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
+  const flagged = out.state.units.filter((u) => u.side === 'player' && u.pinchShown).length;
+  expect(out.pinched).toBe(flagged);
+  // 立った味方がいる戦闘でも確かめる（立っていない戦闘だけだと 0 = 0 で通ってしまう）
+  const state = createBattleState(reg, stage('stage1'), newSave(reg), 1);
+  beginBattle(state);
+  const [a, b] = state.units.filter((u) => u.side === 'player');
+  a!.pinchShown = true;
+  b!.pinchShown = true;
+  state.units.find((u) => u.side === 'enemy')!.pinchShown = true; // 敵は数えない
+  expect(pinchedCount(state)).toBe(2);
+});
+
 it('runBattle は終了時の敵の残り（生きている敵 + 湧き残り）を返す', () => {
-  const out = runBattle(reg, stage('stage1'), newSave(reg), 1);
+  const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
   const alive = out.state.units.filter((u) => u.side === 'enemy' && !u.retired && u.hp > 0).length;
-  const spawnLeft = out.state.stage.spawners.reduce((a, sp, i) => a + sp.total - (out.state.spawnCounts[i] ?? 0), 0);
+  const spawnLeft = out.state.stage.waves
+    .slice(out.state.wavesSpawned)
+    .reduce((a, w) => a + w.enemies.length, 0);
   expect(out.enemiesLeft).toBe(alive + spawnLeft);
 });
+
+// 石のマスがある石切り場（stage5）の地図で見る。今は守り切るステージだが、ゴールの円は reach と同じ形で渡す
+const GOAL = { type: 'reach' as const, pos: { x: 240, y: 48 }, radius: 40, by: 'any' as const };
 
 describe('ゴールの円を避ける目的地', () => {
   const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
   it('walkableSafeDest: 押し出した先が石のマスなら、円の外の歩けるマスへ寄せる（s6 の湧き位置）', () => {
     const state = s6();
-    const v = state.stage.victory;
+    const v = GOAL;
     const out = walkableSafeDest(state.grid, { x: 240, y: 80 }, v);
     expect(isWalkableAt(state.grid, out)).toBe(true);
     expect(Math.hypot(out.x - v.pos.x, out.y - v.pos.y)).toBeGreaterThanOrEqual(v.radius + 20 - 1e-6);
   });
   it('routeAvoidingGoal: 最短の道がゴールを横切るとき、円を通らない道の途中の点を返す（s6 の上の通路）', () => {
     const state = s6();
-    const v = state.stage.victory;
+    const v = GOAL;
     const from = { x: 270, y: 230 };
     const dest = { x: 112, y: 100 };
     const w = routeAvoidingGoal(state.grid, from, dest, v);
@@ -240,15 +262,15 @@ describe('ゴールの円を避ける目的地', () => {
   it('routeAvoidingGoal: まっすぐ行けて円を通らないなら dest のまま', () => {
     const state = s6();
     const dest = { x: 240, y: 560 };
-    expect(routeAvoidingGoal(state.grid, { x: 240, y: 620 }, dest, state.stage.victory)).toEqual(dest);
+    expect(routeAvoidingGoal(state.grid, { x: 240, y: 620 }, dest, GOAL)).toEqual(dest);
   });
 });
 
 describe('ゴールの円に入りかけた味方', () => {
-  const s6 = () => createBattleState(reg, stage('stage5'), newSave(reg), 1);
+  const s6 = () => createBattleState(reg, stage('stage6'), newSave(reg), 1);
   it('routeAvoidingGoal: 円の中にいる点からは、まず円の外（半径 + 20 以上、すぐ近く）へ出る点を返す', () => {
     const state = s6();
-    const v = state.stage.victory;
+    const v = reachOf(state.stage);
     const from = { x: v.pos.x - 16, y: v.pos.y + 30 }; // 円の中（距離 34）
     const w = routeAvoidingGoal(state.grid, from, { x: 112, y: 100 }, v);
     const d = Math.hypot(w.x - v.pos.x, w.y - v.pos.y);
@@ -259,7 +281,7 @@ describe('ゴールの円に入りかけた味方', () => {
   it('ボットは、敵が残るのに半径 + 14 の内側へ入りかけた味方へ、60 tick を待たず move を出し直す', () => {
     const state = s6();
     beginBattle(state);
-    const v = state.stage.victory;
+    const v = reachOf(state.stage);
     const roran = state.units.find((u) => u.side === 'player' && u.defId === 'roran')!;
     roran.pos = { x: v.pos.x + 10, y: v.pos.y + v.radius + 6 }; // 縁のすぐ外（距離 46 < 54）
     roran.engagedWith = null;
@@ -272,7 +294,7 @@ describe('ゴールの円に入りかけた味方', () => {
   it('縁から遠い味方には、今までどおり 60 tick は出し直さない', () => {
     const state = s6();
     beginBattle(state);
-    const v = state.stage.victory;
+    const v = reachOf(state.stage);
     const roran = state.units.find((u) => u.side === 'player' && u.defId === 'roran')!;
     roran.pos = { x: v.pos.x, y: v.pos.y + 300 };
     roran.engagedWith = null;
@@ -329,160 +351,191 @@ describe('出発のマスの中心が円の中のとき: 脱出先までの経�
   });
 });
 
-describe('1 人の突っ込みと全員の急ぎ', () => {
-  const battleOf = (id: string): BattleState => {
-    const state = createBattleState(reg, stage(id), newSave(reg), 1);
+describe('runBattle の編成', () => {
+  it('渡した編成で出撃する', () => {
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1, ['roran', 'ines', 'mist']);
+    const defIds = out.state.units.filter((u) => u.side === 'player').map((u) => u.defId).sort();
+    expect(defIds).toEqual(['ines', 'mist', 'roran']);
+  });
+
+  it('編成を渡さなければ自動の決め方（4 人）', () => {
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
+    expect(out.state.units.filter((u) => u.side === 'player').length).toBe(4);
+  });
+});
+
+describe('botCommands: 回復専門の仲間', () => {
+  const dist = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y);
+  /** ステージ 2 を始め、ally16 の近くに敵を置いて、ほかの味方を決まった HP・位置にする */
+  function healerField(): { state: BattleState; healer: BattleState['units'][number] } {
+    const state = createBattleState(reg, stage('stage2'), { ...newSave(reg), members: [] }, 1);
+    beginBattle(state);
+    const healer = state.units.find((u) => u.defId === 'ally16')!;
+    return { state, healer };
+  }
+  const moveOf = (cmds: ReturnType<typeof botCommands>, uid: string) =>
+    cmds.find((c) => c.type === 'move' && c.uid === uid) as { type: 'move'; uid: string; dest: { x: number; y: number } } | undefined;
+
+  it('heal のユニットには、敵でなく HP の割合が一番低い味方（自分を除く）の方へ move を出す', () => {
+    const { state, healer } = healerField();
+    const others = state.units.filter((u) => u.side === 'player' && u.uid !== healer.uid);
+    for (const u of others) u.hp = Math.floor(u.maxHp * 0.8);
+    // 一番遠い味方を一番弱らせる。敵は回復役のすぐ近くに置く
+    const weakest = others.reduce((a, b) => (dist(b.pos, healer.pos) > dist(a.pos, healer.pos) ? b : a));
+    weakest.hp = Math.floor(weakest.maxHp * 0.4);
+    const foe = state.units.find((u) => u.side === 'enemy')!;
+    foe.pos = { x: healer.pos.x + 20, y: healer.pos.y };
+    const dest = moveOf(botCommands(state, 0, new Map()), healer.uid)!.dest;
+    expect(dist(dest, weakest.pos)).toBeLessThan(dist(dest, foe.pos));
+  });
+
+  it('味方が全員満タンなら一番近い味方の方へ向かう', () => {
+    const { state, healer } = healerField();
+    const others = state.units.filter((u) => u.side === 'player' && u.uid !== healer.uid);
+    for (const u of others) u.hp = u.maxHp;
+    const nearest = others.reduce((a, b) => (dist(b.pos, healer.pos) < dist(a.pos, healer.pos) ? b : a));
+    const foe = state.units.find((u) => u.side === 'enemy')!;
+    foe.pos = { x: healer.pos.x - 20, y: healer.pos.y };
+    const dest = moveOf(botCommands(state, 0, new Map()), healer.uid)!.dest;
+    expect(dist(dest, nearest.pos)).toBeLessThan(dist(dest, foe.pos));
+  });
+});
+
+describe('emptySeconds（敵が 1 体もいない秒数）', () => {
+  it('敵も波も無いステージでは、戦闘の秒数とほぼ同じ', () => {
+    const bare = { ...stage('stage1'), enemies: [], waves: [] };
+    const out = runBattle(fast, bare, newSave(reg), 1);
+    expect(out.seconds).toBeGreaterThan(0);
+    expect(out.emptySeconds).toBeCloseTo(out.seconds, 1);
+  });
+
+  it('敵がいる間は数えない（0 以上、戦闘の秒数より短い）', () => {
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
+    expect(out.emptySeconds).toBeGreaterThanOrEqual(0);
+    expect(out.emptySeconds).toBeLessThan(out.seconds);
+  });
+});
+
+describe('longestEmptySeconds（敵が 1 体もいない状態が続いた最長の秒数）', () => {
+  it('敵も波も無いステージでは、戦闘の秒数とほぼ同じ（途切れない 1 区間）', () => {
+    const bare = { ...stage('stage1'), enemies: [], waves: [] };
+    const out = runBattle(fast, bare, newSave(reg), 1);
+    expect(out.longestEmptySeconds).toBeCloseTo(out.seconds, 1);
+  });
+
+  it('合計（emptySeconds）を超えない', () => {
+    const out = runBattle(fast, stage('stage1'), newSave(reg), 1);
+    expect(out.longestEmptySeconds).toBeGreaterThanOrEqual(0);
+    expect(out.longestEmptySeconds).toBeLessThanOrEqual(out.emptySeconds + 1e-9);
+  });
+});
+
+describe('操作の遅れ', () => {
+  const oneFoe = () => ({ ...stage('stage1'), enemies: stage('stage1').enemies.slice(0, 1), waves: [] });
+  const battle = (): BattleState => {
+    const state = createBattleState(reg, oneFoe(), newSave(reg), 1);
     beginBattle(state);
     return state;
   };
   const players = (state: BattleState) => state.units.filter((u) => u.side === 'player');
+  const foeUid = (state: BattleState) => state.units.find((u) => u.side === 'enemy')!.uid;
+  const moves = (cmds: ReturnType<typeof botCommands>) => cmds.flatMap((c) => (c.type === 'move' ? [c] : []));
+  const skills = (cmds: ReturnType<typeof botCommands>) => cmds.filter((c) => c.type === 'skill');
+  const call = (state: BattleState, tick: number, mem: Map<string, { key: string; tick: number }>, clock: { nextMoveAt: number; nextSkillAt: number }) =>
+    botCommands(state, tick, mem, new Map(), HUMAN_LAG, clock);
 
-  it('pickRushers: walker は飛行でない生きている仲間で speed が一番高い 1 人', () => {
-    const state = battleOf('stage1');
-    const got = pickRushers(state, 'walker');
-    expect(got).toHaveLength(1);
-    const best = Math.max(...players(state).filter((u) => !u.flying).map((u) => u.speed));
-    expect(got[0]!.speed).toBe(best);
-    expect(got[0]!.flying).toBe(false);
+  it('遅れありでは、1 tick に出す move は 1 つまで', () => {
+    const state = battle();
+    expect(players(state).length).toBeGreaterThanOrEqual(3);
+    const ms = moves(call(state, 0, new Map(), { nextMoveAt: 0, nextSkillAt: 0 }));
+    expect(ms.length).toBe(1);
   });
 
-  it('pickRushers: 飛行の仲間がいなければ flyer は空、gau は defId gau の 1 人、all は全員', () => {
-    const state = battleOf('stage1');
-    expect(pickRushers(state, 'flyer')).toEqual([]);
-    expect(pickRushers(state, 'gau').map((u) => u.defId)).toEqual(['gau']);
-    expect(pickRushers(state, 'all')).toHaveLength(players(state).length);
+  it('move を出したら moveGap が過ぎるまで次の move を出さない', () => {
+    const state = battle();
+    const mem = new Map();
+    const clock = { nextMoveAt: 0, nextSkillAt: 0 };
+    expect(moves(call(state, 0, mem, clock)).length).toBe(1);
+    state.time = 0.49;
+    expect(moves(call(state, 1, mem, clock)).length).toBe(0);
+    state.time = 0.5;
+    expect(moves(call(state, 2, mem, clock)).length).toBe(1);
   });
 
-  it('pickRushers: 倒れた仲間は数えない', () => {
-    const state = battleOf('stage1');
-    for (const u of players(state)) u.hp = 0;
-    expect(pickRushers(state, 'all')).toEqual([]);
-    expect(pickRushers(state, 'walker')).toEqual([]);
+  it('目標が変わった人を、出し直しの人より先に出す', () => {
+    const state = battle();
+    const key = foeUid(state);
+    const [changed, ...rest] = players(state);
+    const mem = new Map<string, { key: string; tick: number }>();
+    mem.set(changed!.uid, { key: 'old', tick: 100 });
+    rest.forEach((u, i) => mem.set(u.uid, { key, tick: i }));
+    const ms = moves(call(state, 100, mem, { nextMoveAt: 0, nextSkillAt: 0 }));
+    expect(ms.map((c) => c.uid)).toEqual([changed!.uid]);
   });
 
-  it('rushCommands は走らせる仲間にだけゴールへの move を出し、ほかには何も出さない', () => {
-    const state = battleOf('stage1');
-    const roran = players(state).find((u) => u.defId === 'roran')!;
-    const cmds = rushCommands(state, new Set([roran.uid]), 0, new Map());
-    expect(cmds.length).toBeGreaterThan(0);
-    expect(cmds.every((c) => c.uid === roran.uid)).toBe(true);
-    const moves = cmds.flatMap((c) => (c.type === 'move' ? [c] : []));
-    expect(moves).toHaveLength(1);
-    expect(moves[0]!.dest).toEqual(state.stage.victory.pos);
+  it('最後の指示から長い人を先に出す', () => {
+    const state = battle();
+    const key = foeUid(state);
+    const ps = players(state);
+    const mem = new Map<string, { key: string; tick: number }>();
+    // 3 人目が一番古い。残りは出し直しの時が来ていない
+    mem.set(ps[0]!.uid, { key, tick: 30 });
+    mem.set(ps[1]!.uid, { key, tick: 20 });
+    mem.set(ps[2]!.uid, { key, tick: 10 });
+    for (const u of ps.slice(3)) mem.set(u.uid, { key, tick: 100 });
+    const ms = moves(call(state, 100, mem, { nextMoveAt: 0, nextSkillAt: 0 }));
+    expect(ms.map((c) => c.uid)).toEqual([ps[2]!.uid]);
+    // 出した人だけ記憶が更新される
+    expect(mem.get(ps[2]!.uid)!.tick).toBe(100);
+    expect(mem.get(ps[1]!.uid)!.tick).toBe(20);
   });
 
-  it('rushCommands は交戦中でも move を出し、60 tick は出し直さない', () => {
-    const state = battleOf('stage1');
-    const roran = players(state).find((u) => u.defId === 'roran')!;
-    roran.engagedWith = 'dummy';
-    const memory = new Map();
-    const set = new Set([roran.uid]);
-    expect(rushCommands(state, set, 0, memory).some((c) => c.type === 'move')).toBe(true);
-    expect(rushCommands(state, set, 30, memory).some((c) => c.type === 'move')).toBe(false);
-    expect(rushCommands(state, set, 60, memory).some((c) => c.type === 'move')).toBe(true);
+  it('ゴールの近くにいる人が毎 tick 出し直しの枠を取らず、ほかの人にも回る', () => {
+    const state = battle();
+    const v = state.stage.victory;
+    if (v.type !== 'reach') throw new Error('stage1 は reach のはず');
+    const key = foeUid(state);
+    const [near, ...rest] = players(state);
+    near!.pos = { x: v.pos.x, y: v.pos.y + v.radius };
+    const mem = new Map<string, { key: string; tick: number }>();
+    mem.set(near!.uid, { key, tick: 99 });
+    rest.forEach((u, i) => mem.set(u.uid, { key, tick: i }));
+    const ms = moves(call(state, 100, mem, { nextMoveAt: 0, nextSkillAt: 0 }));
+    expect(ms.map((c) => c.uid)).not.toEqual([near!.uid]);
+    expect(ms.length).toBe(1);
   });
 
-  it('rushCommands は needsDest の技を、敵が近くにいないあいだは取っておく（壁の前まで使わない人を測る）', () => {
-    const state = battleOf('stage1');
-    const gau = players(state).find((u) => u.defId === 'gau')!;
-    gau.skillCooldownUntil = 0;
-    const cmds = rushCommands(state, new Set([gau.uid]), 0, new Map());
-    expect(cmds.some((c) => c.type === 'skill')).toBe(false);
+  it('必殺技は skillGap が過ぎるまで次の人のを出さない', () => {
+    const state = battle();
+    expect(players(state).filter((u) => u.skillId !== null && canUseSkill(state, u.uid)).length).toBeGreaterThanOrEqual(2);
+    const clock = { nextMoveAt: 0, nextSkillAt: 0 };
+    const mem = new Map();
+    const first = skills(call(state, 0, mem, clock));
+    expect(first.length).toBe(1);
+    // 技が実際に発動した（クールダウンが進んだ）ことを真似る
+    state.units.find((u) => u.uid === first[0]!.uid)!.skillCooldownUntil = 99;
+    state.time = 0.99;
+    expect(skills(call(state, 1, mem, clock)).length).toBe(0);
+    state.time = 1.0;
+    expect(skills(call(state, 2, mem, clock)).length).toBe(1);
   });
 
-  it('rushCommands は敵が近い（RUSH_SKILL_NEAR 以内）か交戦中なら、needsDest の技を出す', () => {
-    const state = battleOf('stage1');
-    const gau = players(state).find((u) => u.defId === 'gau')!;
-    gau.skillCooldownUntil = 0;
-    const foe = state.units.find((u) => u.side === 'enemy')!;
-    foe.pos = { x: gau.pos.x + RUSH_SKILL_NEAR - 1, y: gau.pos.y };
-    expect(rushCommands(state, new Set([gau.uid]), 0, new Map()).some((c) => c.type === 'skill')).toBe(true);
-    foe.pos = { x: gau.pos.x + RUSH_SKILL_NEAR + 5, y: gau.pos.y };
-    expect(rushCommands(state, new Set([gau.uid]), 0, new Map()).some((c) => c.type === 'skill')).toBe(false);
-    gau.engagedWith = foe.uid;
-    expect(rushCommands(state, new Set([gau.uid]), 0, new Map()).some((c) => c.type === 'skill')).toBe(true);
+  it('発動しなかった技は skillGap を使わず、次の tick にほかの人の技を出す', () => {
+    const state = battle();
+    const clock = { nextMoveAt: 0, nextSkillAt: 0 };
+    const mem = new Map();
+    const first = skills(call(state, 0, mem, clock));
+    expect(first.length).toBe(1);
+    // クールダウンが進まない = 発動しなかった（例: 回復の技で HP の減った味方がいない）
+    state.time = 0.05;
+    const second = skills(call(state, 1, mem, clock));
+    expect(second.length).toBe(1);
+    expect(second[0]!.uid).not.toBe(first[0]!.uid);
   });
 
-  it('rushCommands は needsDest の技を、ゴールへの向きに、届く距離で止めて出す', () => {
-    const state = battleOf('stage1');
-    const gau = players(state).find((u) => u.defId === 'gau')!;
-    gau.skillCooldownUntil = 0;
-    gau.engagedWith = 'dummy';
-    const cmds = rushCommands(state, new Set([gau.uid]), 0, new Map());
-    const skill = cmds.find((c) => c.type === 'skill');
-    expect(skill).toBeDefined();
-    if (skill?.type !== 'skill' || !skill.dest) throw new Error('dest が無い');
-    expect(distanceToSegment(skill.dest, gau.pos, state.stage.victory.pos)).toBeLessThan(1);
-    const max = 4 * state.grid.cell;
-    const expected = limitReach(gau.pos, state.stage.victory.pos, max);
-    expect(skill.dest.x).toBeCloseTo(expected.x, 6);
-    expect(skill.dest.y).toBeCloseTo(expected.y, 6);
+  it('NO_LAG では今までどおり全員に move を出す', () => {
+    const state = battle();
+    const ms = moves(botCommands(state, 0, new Map(), new Map(), NO_LAG));
+    expect(ms.length).toBe(players(state).length);
   });
-
-  describe('行き先の要る技のあとの move', () => {
-    const setup = () => {
-      const state = battleOf('stage1');
-      const gau = players(state).find((u) => u.defId === 'gau')!;
-      gau.skillCooldownUntil = 0;
-      gau.engagedWith = 'dummy';
-      const set = new Set([gau.uid]);
-      const memory = new Map();
-      const first = rushCommands(state, set, 0, memory);
-      expect(first.some((c) => c.type === 'move')).toBe(true);
-      expect(first.some((c) => c.type === 'skill')).toBe(true);
-      return { state, gau, set, memory };
-    };
-
-    it('技が成功した（再使用の待ちが入った）次の tick に、ゴールへの move を出し直す（技が移動の指示を消すため）', () => {
-      const { state, gau, set, memory } = setup();
-      gau.skillCooldownUntil = state.time + 14; // 成功のしるし
-      const next = rushCommands(state, set, 1, memory);
-      expect(next.some((c) => c.type === 'move')).toBe(true);
-    });
-
-    it('技が壁で出なかった（再使用の待ちが入らない）なら、次の tick に move を出し直さない（交戦を解き続けないため）', () => {
-      const { state, set, memory } = setup();
-      const next = rushCommands(state, set, 1, memory);
-      expect(next.some((c) => c.type === 'move')).toBe(false);
-    });
-  });
-
-  it('runRush は走らせる仲間がいなければ null', () => {
-    expect(runRush(reg, stage('stage1'), newSave(reg), 1, 'flyer')).toBeNull();
-  });
-
-  it('runRush は同じ引数なら同じ結果になり、時間の上限で終わる', () => {
-    const a = runRush(reg, stage('stage1'), newSave(reg), 3, 'walker')!;
-    const b = runRush(reg, stage('stage1'), newSave(reg), 3, 'walker')!;
-    expect([a.result, a.seconds]).toEqual([b.result, b.seconds]);
-    expect(a.seconds).toBeLessThanOrEqual(BATTLE_TIME_LIMIT + BATTLE_DT);
-  });
-
-  it('突っ込みは帯の判定に使わない（100% 勝っても帯の外にならない）', () => {
-    const row = (rushRates: StageStat['rushRates']): StageStat => ({
-      stageId: 'stage2', name: '', reached: 1, firstTryRate: 100, avgDeployed: 0, avgSurvivors: 0, grownRate: 100, avgLevel: 1,
-      leftoverRate: 0, medianSeconds: 0, fastMedianSeconds: 0, rushRates,
-    });
-    expect(isOutOfBand(row({ walker: 100, flyer: 100, gau: 100, all: 100 }))).toBe(false);
-  });
-
-  it('formatTable に突っ込み・急ぎの列が出る（判定は出ない）', () => {
-    const s: StageStat = {
-      stageId: 'stage2', name: 'a', reached: 10, firstTryRate: 100, avgDeployed: 4, avgSurvivors: 3, grownRate: 100, avgLevel: 5,
-      leftoverRate: 0, medianSeconds: 75.3, fastMedianSeconds: 40, rushRates: { walker: 50, gau: 0, all: 100 },
-    };
-    const text = formatTable([s]);
-    for (const h of ['突っ込み(歩き)', '突っ込み(飛行)', '突っ込み(ガウ)', '急ぎ(秒)', 'クリア(秒)']) expect(text).toContain(h);
-    const line = text.split('\n').find((l) => l.includes('stage2'))!;
-    expect(line).toContain('75.3');
-  });
-
-  it('playThrough のシード ≤ RUSH_SEEDS は rush が入り、それより上は空', () => {
-    const small = { ...reg, stages: reg.stages.slice(0, 1) };
-    const withRush = playThrough(small, 1)[0]!;
-    expect(Object.keys(withRush.rush).length).toBeGreaterThan(0);
-    expect(withRush.rush.walker).toBeDefined();
-    const without = playThrough(small, RUSH_SEEDS + 1)[0]!;
-    expect(without.rush).toEqual({});
-  }, 120_000);
 });

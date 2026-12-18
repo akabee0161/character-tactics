@@ -46,12 +46,18 @@
     ]
   },
   "enemyLevel": 1,
-  "parTimes": { "gold": 8, "silver": 10, "bronze": 16 },
+  "expectedLevel": 1,
+  "parTimes": { "gold": 45, "silver": 60, "bronze": 90 },
   "roster": ["roran", "ines", "mist", "gau"],
   "enemies": [
     { "defId": "narazumono", "pos": { "x": 144, "y": 464 }, "ai": { "kind": "aggressive" } },
     { "defId": "narazumono-2", "pos": { "x": 336, "y": 464 }, "ai": { "kind": "aggressive" } },
     { "defId": "narazumono-3", "pos": { "x": 240, "y": 240 }, "ai": { "kind": "aggressive" } }
+  ],
+  "waves": [
+    { "at": 15, "enemies": [
+      { "defId": "narazumono", "pos": { "x": 48, "y": 336 } }, { "defId": "narazumono", "pos": { "x": 48, "y": 336 } }
+    ] }
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],

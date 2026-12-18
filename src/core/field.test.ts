@@ -137,6 +137,21 @@ describe('stepCost', () => {
 });
 
 describe('computeFlowField', () => {
+  it('同じ grid・同じゴールのマスなら同じ FlowField を返す', () => {
+    const g = makeGrid(32, ['...', '...']);
+    const a = computeFlowField(g, { x: 16, y: 16 });
+    const b = computeFlowField(g, { x: 20, y: 10 }); // 同じマス
+    expect(b).toBe(a);
+    expect(computeFlowField(g, { x: 48, y: 16 })).not.toBe(a); // 別のマス
+  });
+
+  it('別の grid とは共有しない', () => {
+    const gridA = makeGrid(32, ['...', '...']);
+    const gridB = makeGrid(32, ['...', '...']);
+    const p = { x: 16, y: 16 };
+    expect(computeFlowField(gridA, p)).not.toBe(computeFlowField(gridB, p));
+  });
+
   const FOREST = {
     '.': { tile: null, walkable: true },
     F: { tile: null, walkable: true, speed: 0.5 },

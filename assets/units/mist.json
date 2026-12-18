@@ -9,7 +9,7 @@
   "skillId": "omajinai",
   "color": "#c86fb0",
   "sprites": {
-    "role": "role-mahou.png",
+    "role": "role-magic.png",
     "face": "mist-face.png",
     "faceSmall": "mist-face-small.png",
     "map": {

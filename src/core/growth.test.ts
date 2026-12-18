@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awardXp, awardXpForEvents, xpForDefeat } from './growth';
+import { awardXp, awardXpForEvents, xpForDefeat, xpRateOf } from './growth';
 import { xpToNext } from './progress';
 import { beginBattle, createBattleState, statsForLevel } from './state';
 import { testRegistry } from './testing';
@@ -41,8 +41,8 @@ describe('awardXp', () => {
     const u = playerOf(s, 'roran');
     const def = s.reg.units.get('roran')!;
     awardXp(s, u, xpToNext(1, s.reg.growth.xpPerLevel));
-    expect(u.maxHp).toBe(statsForLevel(def, 2).maxHp);
-    expect(u.power).toBe(statsForLevel(def, 2).power);
+    expect(u.maxHp).toBe(statsForLevel(def, 2, s.reg.growth.hpScale).maxHp);
+    expect(u.power).toBe(statsForLevel(def, 2, s.reg.growth.hpScale).power);
   });
 
   it('レベルアップしても上乗せが残る', () => {
@@ -53,8 +53,8 @@ describe('awardXp', () => {
     u.maxHp += 3; u.power += 1; u.guard += 2;
     awardXp(s, u, xpToNext(1, s.reg.growth.xpPerLevel));
     expect(u.level).toBe(2);
-    expect(u.maxHp).toBe(statsForLevel(def, 2, u.statBonus).maxHp);
-    expect(u.power).toBe(statsForLevel(def, 2, u.statBonus).power);
+    expect(u.maxHp).toBe(statsForLevel(def, 2, s.reg.growth.hpScale, u.statBonus).maxHp);
+    expect(u.power).toBe(statsForLevel(def, 2, s.reg.growth.hpScale, u.statBonus).power);
     expect(u.guard).toBe(def.guard + 2);
     expect(u.speed).toBe(def.speed);
   });
@@ -84,7 +84,7 @@ describe('awardXp', () => {
     const def = s.reg.units.get('roran')!;
     expect(ev).toMatchObject({
       uid: u.uid, defId: 'roran', fromLevel: 1, level: 2,
-      before: statsForLevel(def, 1), after: statsForLevel(def, 2),
+      before: statsForLevel(def, 1, s.reg.growth.hpScale), after: statsForLevel(def, 2, s.reg.growth.hpScale),
     });
   });
 
@@ -257,3 +257,57 @@ function totalXp(reg: Registry, unit: Unit): number {
   for (let lv = 1; lv < unit.level; lv++) total += xpToNext(lv, reg.growth.xpPerLevel);
   return total;
 }
+
+/** 仲間の定義の xpRate だけを差し替えた登録簿の場（キャッシュされた登録簿は書き換えない） */
+function withXpRate(defId: string, xpRate: number): BattleState {
+  const base = testRegistry();
+  const units = new Map(base.units);
+  units.set(defId, { ...base.units.get(defId)!, xpRate });
+  const reg: Registry = { ...base, units };
+  const progress: Record<string, { level: number; xp: number }> = {};
+  for (const id of reg.units.keys()) progress[id] = { level: 1, xp: 0 };
+  const s = createBattleState(reg, reg.stages[0]!, { units: progress, members: [], claimed: [] }, 1);
+  beginBattle(s);
+  return s;
+}
+
+describe('xpRate（経験値の倍率）', () => {
+  it('xpRate 0.5 なら 1 ずつ 2 回で 1 入る（端数を捨てない）', () => {
+    const s = withXpRate('roran', 0.5);
+    const u = playerOf(s, 'roran');
+    awardXp(s, u, 1);
+    expect(u.xp).toBe(0);
+    expect(u.xpCarry).toBe(0.5);
+    awardXp(s, u, 1);
+    expect(u.xp).toBe(1);
+    expect(u.xpCarry).toBe(0);
+  });
+
+  it('xpRate を書かない仲間は今と同じ量が入る', () => {
+    const s = fresh();
+    const u = playerOf(s, 'roran');
+    expect(s.reg.units.get('roran')!.xpRate).toBeUndefined();
+    awardXp(s, u, 3);
+    expect(u.xp).toBe(3);
+    expect(u.xpCarry).toBe(0);
+  });
+
+  it('xpRateOf は定義の値、書かなければ 1、敵は 1', () => {
+    const s = withXpRate('roran', 0.25);
+    expect(xpRateOf(s.reg, 'roran')).toBe(0.25);
+    expect(xpRateOf(s.reg, 'mist')).toBe(1);
+    expect(xpRateOf(s.reg, [...s.reg.enemies.keys()][0]!)).toBe(1);
+  });
+
+  it('awardXpForEvents の heal の経験値にも xpRate が掛かる', () => {
+    const s = withXpRate('mist', 0.5);
+    const mist = playerOf(s, 'mist');
+    const heal = {
+      type: 'heal' as const, targetPos: { x: 0, y: 0 }, amount: 5,
+      sourceUid: mist.uid, sourceDefId: 'mist', sourcePos: { x: 0, y: 0 },
+    };
+    s.events = [heal, heal];
+    awardXpForEvents(s);
+    expect(mist.xp).toBe(Math.floor(s.reg.growth.healXp * 2 * 0.5));
+  });
+});

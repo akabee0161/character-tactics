@@ -7,8 +7,7 @@ import {
   CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, FACE_PX, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y, SORTIE_SHEET, STAT_CARD,
   enemyListRow, sortieSlot, sortieStrengthBtn,
 } from './layout';
-import { MAX_PARTY } from '../core/constants';
-import { lockedIds } from '../core/sortie';
+import { lockedIds, sortieLimit } from '../core/sortie';
 import type { Overlay, SortieOverlay } from './overlay';
 import { button, panel } from './screens';
 import {
@@ -96,9 +95,9 @@ export function drawStatCard(
     ctx.font = '20px sans-serif';
     ctx.fillText(statLabel(key, card.attack), left, y + 22, 100);
     ctx.fillStyle = '#2a3642';
-    ctx.fillRect(left + 108, y + 8, 200, 14);
+    ctx.fillRect(left + 108, y + 8, 190, 14);
     ctx.fillStyle = up ? GOLD : '#7fb3e0';
-    ctx.fillRect(left + 108, y + 8, 200 * barRatio(key, card.stats[key]), 14);
+    ctx.fillRect(left + 108, y + 8, 190 * barRatio(key, card.stats[key]), 14);
     ctx.textAlign = 'right';
     ctx.fillStyle = up ? GOLD : INK;
     const value = card.before && up ? `${card.before.stats[key]} → ${card.stats[key]}` : `${card.stats[key]}`;
@@ -175,7 +174,7 @@ export function drawSortieList(
   ctx.fillText('出撃する 仲間', left, SORTIE_SHEET.y + 40);
   ctx.fillStyle = GOLD;
   ctx.textAlign = 'right';
-  ctx.fillText(`${o.chosen.length} / ${MAX_PARTY}`, right, SORTIE_SHEET.y + 40);
+  ctx.fillText(`${o.chosen.length} / ${sortieLimit(o.stage)}`, right, SORTIE_SHEET.y + 40);
   ctx.textAlign = 'left';
   ctx.fillStyle = MUTED;
   ctx.font = '16px sans-serif';

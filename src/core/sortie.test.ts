@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { canChooseSortie, initialSortie, lockedIds, sortieCandidates, sortieProgress, toggleSortie } from './sortie';
+import { canChooseSortie, initialSortie, lockedIds, sortieCandidates, sortieLimit, sortieProgress, toggleSortie } from './sortie';
+import { MAX_PARTY } from './constants';
 import { testRegistry } from './testing';
 
 const reg = testRegistry();
 const stage = (id: string) => reg.stages.find((s) => s.id === id)!;
 // s9 の時点で加わっている 8 人（並びは加わった順の例）
-const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13'];
+const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16'];
 
 describe('出撃の決め方', () => {
   it('外せない仲間は負けの条件の unitLost の仲間', () => {
@@ -16,20 +17,42 @@ describe('出撃の決め方', () => {
     expect(sortieCandidates(reg, stage('stage8'), M9)).toEqual(
       ['roran', 'ines', 'mist', 'gau', ...M9, 'ally14']);
   });
-  it('前回の出撃が無いときは今の自動の 8 人（並びは候補の順）', () => {
+  it('sortieLimit: 説得か加入の村があるステージは MAX_PARTY から勧誘の数を引く（説得 1 つなら 7）。無ければ MAX_PARTY', () => {
+    expect(stage('stage6').persuasions).toHaveLength(1);
+    expect(stage('stage8').persuasions).toHaveLength(1);
+    expect(sortieLimit(stage('stage6'))).toBe(MAX_PARTY - 1);
+    expect(sortieLimit(stage('stage8'))).toBe(MAX_PARTY - 1);
+    expect(sortieLimit(stage('stage1'))).toBe(MAX_PARTY);
+    expect(sortieLimit({ ...stage('stage1'), persuasions: stage('stage6').persuasions, villages: [] })).toBe(MAX_PARTY - 1);
+    const recruitVillages = stage('stage3').villages.filter((v) => v.effect.type === 'recruit').length;
+    expect(sortieLimit(stage('stage3'))).toBe(MAX_PARTY - stage('stage3').persuasions.length - recruitVillages);
+    expect(sortieLimit({ ...stage('stage1'), persuasions: [], villages: [] })).toBe(MAX_PARTY);
+  });
+  it('sortieLimit: 下限は 1', () => {
+    const many = Array.from({ length: MAX_PARTY + 3 }, () => stage('stage6').persuasions[0]!);
+    expect(sortieLimit({ ...stage('stage6'), persuasions: many })).toBe(1);
+  });
+  it('前回の出撃が無いときは今の自動の 7 人（並びは候補の順。説得のあるステージ）', () => {
     expect(initialSortie(reg, stage('stage8'), M9, [])).toEqual(
-      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally14']);
+      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally14']);
+  });
+  it('前回 8 人でも 7 人に切る', () => {
+    const prev = ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally12'];
+    const out = initialSortie(reg, stage('stage8'), M9, prev);
+    expect(out).toHaveLength(MAX_PARTY - 1);
+    expect(out).toContain('roran');
+    expect(out).toContain('ally14');
   });
   it('前回の出撃を引き継ぎ、外せない仲間と開始時の加入を先に入れ、あふれた分は前回の後ろから外れる', () => {
-    const prev = ['roran', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13', 'ines', 'mist'];
+    const prev = ['roran', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16', 'ines', 'mist'];
     expect(initialSortie(reg, stage('stage8'), M9, prev)).toEqual(
-      ['roran', 'ines', 'ally12', 'ally10', 'ally06', 'ally11', 'ally13', 'ally14']);
+      ['roran', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16', 'ally14']);
   });
   it('前回の出撃のうち候補にいない ID・重複は飛ばし、足りない分を自動の順で埋める', () => {
-    expect(initialSortie(reg, stage('stage8'), M9, ['ghost', 'ally13', 'ally13', 'ally08'])).toEqual(
-      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally13', 'ally14']);
+    expect(initialSortie(reg, stage('stage8'), M9, ['ghost', 'ally16', 'ally16', 'ally08'])).toEqual(
+      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally16', 'ally14']);
   });
-  it('入れる・外す・外せない・8 人', () => {
+  it('入れる・外す・外せない・満員（説得のあるステージは 7 人）', () => {
     const s = stage('stage8');
     const c = sortieCandidates(reg, s, M9);
     const full = initialSortie(reg, s, M9, []);
@@ -37,13 +60,18 @@ describe('出撃の決め方', () => {
     expect(toggleSortie(s, full, 'ally12', c)).toEqual({ chosen: full, refusal: 'full' });
     const seven = toggleSortie(s, full, 'gau', c);
     expect(seven).toEqual({ chosen: full.filter((id) => id !== 'gau'), refusal: null });
+    expect(seven.chosen).toHaveLength(MAX_PARTY - 2);
     expect(toggleSortie(s, seven.chosen, 'ally12', c).chosen).toEqual(
-      ['roran', 'ines', 'mist', 'ally05', 'ally07', 'ally09', 'ally12', 'ally14']);
+      ['roran', 'ines', 'mist', 'ally05', 'ally07', 'ally12', 'ally14']);
     expect(toggleSortie(s, full, 'ghost', c)).toEqual({ chosen: full, refusal: null });
   });
-  it('候補が 8 人を超えるときだけ選べる', () => {
-    expect(canChooseSortie(sortieCandidates(reg, stage('stage1'), []))).toBe(false);
-    expect(canChooseSortie(sortieCandidates(reg, stage('stage8'), M9))).toBe(true);
+  it('候補が上限を超えるときだけ選べる（説得のあるステージは 7 人を超えたら）', () => {
+    expect(canChooseSortie(stage('stage1'), sortieCandidates(reg, stage('stage1'), []))).toBe(false);
+    expect(canChooseSortie(stage('stage8'), sortieCandidates(reg, stage('stage8'), M9))).toBe(true);
+    const seven = ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09'];
+    expect(canChooseSortie(stage('stage8'), seven)).toBe(false);
+    expect(canChooseSortie(stage('stage8'), [...seven, 'ally12'])).toBe(true);
+    expect(canChooseSortie(stage('stage1'), [...seven, 'ally12'])).toBe(false);
   });
   it('開始時の加入の進行は加わるときのレベル、それ以外はセーブの値', () => {
     const party = { units: { ines: { level: 6, xp: 3 } }, members: M9, claimed: [] };
