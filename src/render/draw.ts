@@ -1,6 +1,7 @@
 import { bondSupporters } from '../core/bonds';
 import { isFunbaruActive } from '../core/combat';
 import { activeBuffs, drawBuffMarks } from './buff-marks';
+import { nowMs } from './clock';
 import type { ActiveBuffs } from './buff-marks';
 import { playerUnits } from '../core/sim';
 import { statsForLevel } from '../core/state';
@@ -103,7 +104,7 @@ export function drawBattle(
   } else {
     // 暗いステージ: 地形とユニットの体に膜をかけ、印・つなぐ線・HPバー・選択の輪は膜の上に描く
     drawUnits(ctx, reg, state, selected, effects, images, anim, 'bodies');
-    drawLighting(ctx, state, performance.now());
+    drawLighting(ctx, state, nowMs());
     drawVictoryMarker(ctx, state.stage);
     drawGoalMarkers(ctx, reg, state, selected);
     drawBonds(ctx, state);
@@ -709,7 +710,7 @@ function drawTopBar(ctx: CanvasRenderingContext2D, state: BattleState): void {
 /** 増援の警告の印。出る場所に赤い輪と「！」と残り秒（波が出る WAVE_WARN_SECONDS 秒前から、出るまで） */
 function drawWaveWarnings(ctx: CanvasRenderingContext2D, state: BattleState): void {
   if (state.phase !== 'battle') return;
-  const pulse = 1 + 0.1 * Math.sin(performance.now() / 130);
+  const pulse = 1 + 0.1 * Math.sin(nowMs() / 130);
   for (const w of upcomingWarnings(state.stage, state.wavesSpawned, state.time)) {
     const p = mapToLogical(w.pos);
     ctx.save();
