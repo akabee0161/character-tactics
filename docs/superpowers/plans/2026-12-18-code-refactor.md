@@ -10,6 +10,17 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-18-code-refactor-design.md`
 
+## 実行するモデル（勧め）
+
+| PR | タスク | 勧めるモデル | 理由 |
+|---|---|---|---|
+| PR 1 | Task 1〜5 | Sonnet | 道具の追加とファイルの移動が中心で、計画に名前と手順が決まっている |
+| PR 2 | Task 6〜13 | Opus | 状態の分け方・画面の境目・テストの作り方など、計画が作り手に任せた判断が多い |
+| PR 3 | Task 14〜15 | Sonnet | ファイルを分けて import を付け替える機械的な作業 |
+| PR 4 | Task 16〜18 | Sonnet | 見本で依頼者の承認を得てから作る。README の書き直しは中身を落とさないことだけが要る |
+
+モデルは PR の切れ目（マージの合図の後）で切り替える。
+
 ## Global Constraints
 
 - 論理解像度 540 × 945、Canvas2D の描画（`src/render/viewport.ts`）は変えない
