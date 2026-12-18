@@ -86,6 +86,6 @@ export function sortieStrengthHit(slot: Rect): Rect {
   const h = 44;
   return { x: slot.x + slot.w - w, y: slot.y + slot.h - h, w, h };
 }
-/** 断りの文を出す行（15 枠の下と「決める」の間）の中心の y */
+/** 断りの文を出す行（枠の並びの見える範囲 SORTIE_LIST_VIEW の下と「決める」の間）の中心の y */
 export const SORTIE_MESSAGE_Y = 642;
 export const SORTIE_DECIDE_BTN: Rect = { x: SORTIE_SHEET.x + (SORTIE_SHEET.w - 200) / 2, y: 690, w: 200, h: 56 };

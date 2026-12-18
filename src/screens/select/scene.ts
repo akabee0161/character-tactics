@@ -42,10 +42,10 @@ export const selectScene: Scene = {
     // 1 本目の指で一覧を送っている間は、2 本目の指で新しい操作を始めない（マップの操作と同じ）
     if (app.select.drag !== null) return;
     if (hitRect(ROSTER_VIEW, p)) {
-      app.select.drag = { target: 'roster', pointerId, startY: p.y, startScrollY: app.select.rosterScroll };
+      app.select.drag = { target: 'roster', pointerId, startX: p.x, startY: p.y, startScrollY: app.select.rosterScroll };
       app.services.capture(pointerId);
     } else if (hitRect(STAGE_LIST_VIEW, p)) {
-      app.select.drag = { target: 'stages', pointerId, startY: p.y, startScrollY: app.select.scrollY };
+      app.select.drag = { target: 'stages', pointerId, startX: p.x, startY: p.y, startScrollY: app.select.scrollY };
       app.services.capture(pointerId);
     }
   },
@@ -63,7 +63,9 @@ export const selectScene: Scene = {
     if (!drag || pointerId !== drag.pointerId) return;
     app.select.drag = null;
     // 指がほとんど動いていなければ選んだとみなす。動いていればスクロールだった
-    if (app.overlay || !isTap(p.y - drag.startY)) return;
+    if (app.overlay || !isTap(p.y - drag.startY, p.x - drag.startX)) return;
+    // 離した位置が見える範囲の外なら押したことにしない（範囲の外に切られた枠に当たらない）
+    if (!hitRect(drag.target === 'roster' ? ROSTER_VIEW : STAGE_LIST_VIEW, p)) return;
     if (drag.target === 'roster') {
       const ids = partyIds(app.reg, app.save.members);
       const i = ids.findIndex((_, n) => hitRect(rosterSlot(n, app.select.rosterScroll), p));

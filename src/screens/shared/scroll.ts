@@ -1,4 +1,4 @@
-import { TAP_SLOP } from '../shared/input';
+import { TAP_SLOP } from './input';
 
 /**
  * 縦スクロールの計算。描画にも入力にも属さないので独立させる。
@@ -16,10 +16,10 @@ export function clampScroll(offset: number, max: number): number {
 }
 
 /**
- * 指を離したときにタップ扱いにするか。しきい値は盤面のドラッグ判定と同じ
+ * 指を離したときにタップ扱いにするか。押した点からの縦と横を合わせた距離で見る（盤面のドラッグ判定と同じ）。しきい値は
  * TAP_SLOP を使う。画面ごとに違う値にすると、同じ指の動きが場所によって
  * タップになったりならなかったりする
  */
-export function isTap(dy: number): boolean {
-  return Math.abs(dy) <= TAP_SLOP;
+export function isTap(dy: number, dx = 0): boolean {
+  return Math.hypot(dx, dy) <= TAP_SLOP;
 }

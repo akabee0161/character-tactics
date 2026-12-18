@@ -1,4 +1,5 @@
 import type { Rect } from '../../core/types';
+import { nowMs } from '../../render/clock';
 import { maxScroll } from './scroll';
 
 /**
@@ -22,17 +23,21 @@ export function drawScrollBar(ctx: CanvasRenderingContext2D, view: Rect, content
   ctx.fillRect(trackX, thumbY, 4, thumbH);
 }
 
-/** 下に続きがあれば下端に「∨」、上へ戻れれば上端に「∧」を、見える範囲の中央に出す。max は送れる最大の量 */
+/**
+ * 下に続きがあれば下端に「∨」、上へ戻れれば上端に「∧」を、見える範囲の中央に出す。max は送れる最大の量。
+ * 印は 0〜4px ゆっくり下へ揺れる（承認した見本どおり）。時計は描画の時計（?shot では決まった値）
+ */
 export function drawMoreChevrons(ctx: CanvasRenderingContext2D, view: Rect, max: number, scrollY: number): void {
   if (max <= 0) return;
   const cx = view.x + view.w / 2;
+  const bob = 2 + 2 * Math.sin(nowMs() / 190);
   ctx.save();
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   if (scrollY < max - 1) {
-    const y = view.y + view.h - 16;
+    const y = view.y + view.h - 16 + bob;
     ctx.beginPath();
     ctx.moveTo(cx - 11, y);
     ctx.lineTo(cx, y + 10);
@@ -40,7 +45,7 @@ export function drawMoreChevrons(ctx: CanvasRenderingContext2D, view: Rect, max:
     ctx.stroke();
   }
   if (scrollY > 1) {
-    const y = view.y + 6;
+    const y = view.y + 6 + bob;
     ctx.beginPath();
     ctx.moveTo(cx - 11, y + 10);
     ctx.lineTo(cx, y);

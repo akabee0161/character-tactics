@@ -5,6 +5,8 @@ import { maxScroll } from '../shared/scroll';
 import { openOverlay } from '../shared/overlay-layer';
 import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
 import { partyIds } from '../../core/party';
+import { newSave } from '../../save/save';
+import { testRegistry } from '../shared/test-app';
 import { enterSelect } from './scene';
 
 function selectApp() {
@@ -154,5 +156,56 @@ describe('仲間の一覧の縦送り（18 人）', () => {
     slide(app, inside(ROSTER_VIEW, 100, 200), -200);
     enterSelect(app);
     expect(app.select.rosterScroll).toBe(0);
+  });
+});
+
+describe('一覧の見える範囲の外では離しても何も起きない', () => {
+  const app18 = () => {
+    const app = makeTestApp({ allies: 18 });
+    enterSelect(app);
+    return app;
+  };
+
+  it('仲間の一覧: 範囲の中で押して、下の外（見えていない 17 人目の枠の上）で離しても、札は開かない', () => {
+    const app = app18();
+    const x = 270;
+    pointer(app, 'down', { x, y: ROSTER_VIEW.y + ROSTER_VIEW.h - 2 });
+    pointer(app, 'up', { x, y: ROSTER_VIEW.y + ROSTER_VIEW.h + 6 });
+    expect(rosterSlot(16, 0).y).toBeGreaterThanOrEqual(ROSTER_VIEW.y + ROSTER_VIEW.h);
+    expect(app.overlay).toBeNull();
+  });
+
+  it('仲間の一覧: 送り終えた後、範囲の中で押して、上の外（送り出された 1 人目の枠の上）で離しても、札は開かない', () => {
+    const app = app18();
+    pointer(app, 'down', inside(ROSTER_VIEW, 100, 200));
+    pointer(app, 'move', inside(ROSTER_VIEW, 100, 0));
+    pointer(app, 'up', inside(ROSTER_VIEW, 100, 0));
+    expect(app.select.rosterScroll).toBe(rosterScrollMax(18));
+    const hidden = rosterSlot(0, app.select.rosterScroll);
+    expect(hidden.y + hidden.h).toBeLessThanOrEqual(ROSTER_VIEW.y);
+    pointer(app, 'down', { x: 100, y: ROSTER_VIEW.y + 2 });
+    pointer(app, 'up', { x: 100, y: ROSTER_VIEW.y - 5 });
+    expect(app.overlay).toBeNull();
+  });
+
+  it('仲間の一覧: 横に大きく動かして隣の枠の上で離しても、札は開かない', () => {
+    const app = app18();
+    const a = inside(rosterSlot(0, 0));
+    const b = inside(rosterSlot(1, 0));
+    pointer(app, 'down', a);
+    pointer(app, 'move', b);
+    pointer(app, 'up', b);
+    expect(app.overlay).toBeNull();
+  });
+
+  it('ステージの一覧: 範囲の中で押して、外で離しても、ステージは始まらない', () => {
+    const save = { ...newSave(testRegistry()), clearedStageIds: testRegistry().stages.map((s) => s.id) };
+    const app = makeTestApp({ save });
+    enterSelect(app);
+    const x = stageSlot(6).x + 20;
+    pointer(app, 'down', { x, y: STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h - 2 });
+    pointer(app, 'up', { x, y: STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h + 6 });
+    expect(app.scene).toBe('select');
+    expect(app.session).toBeNull();
   });
 });

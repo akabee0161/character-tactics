@@ -18,7 +18,7 @@ export type Overlay =
   };
 
 /** 縦に送っている指。pointerId の指の動きだけを見る */
-export type ScrollDrag = { pointerId: number; startY: number; startScrollY: number };
+export type ScrollDrag = { pointerId: number; startX: number; startY: number; startScrollY: number };
 
 export type SortieOverlay = Extract<Overlay, { kind: 'sortie' }>;
 

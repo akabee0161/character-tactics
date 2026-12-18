@@ -42,3 +42,12 @@ describe('isTap', () => {
     expect(isTap(-13)).toBe(false);
   });
 });
+
+describe('isTap（横の動きも見る）', () => {
+  it('縦と横を合わせた距離が TAP_SLOP 以内ならタップ', () => {
+    expect(isTap(0, 12)).toBe(true);
+    expect(isTap(6, 6)).toBe(true);
+    expect(isTap(9, 9)).toBe(false); // 約 12.7
+    expect(isTap(0, 13)).toBe(false);
+  });
+});

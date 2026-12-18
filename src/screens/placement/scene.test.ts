@@ -232,3 +232,22 @@ describe('出撃の一覧の縦送り（18 人）', () => {
     expect(sortie(app).scrollY).toBe(0);
   });
 });
+
+describe('出撃の一覧: 横に大きく動かしたときは入れ外しにならない', () => {
+  it('枠を押して、横に隣の枠まで動かして離しても、どちらの枠も切り替わらない', () => {
+    const reg = testRegistry();
+    const probe = { allies: 18 };
+    const index = reg.stages.findIndex((_, i) => startButton(placementApp(i, probe)) === START_BTN);
+    const app = placementApp(index, probe);
+    tap(app, inside(SORTIE_BTN));
+    const o = () => app.overlay as SortieOverlay;
+    const before = [...o().chosen];
+    const a = inside(sortieSlot(4, 0), 10, 10);
+    const b = inside(sortieSlot(5, 0), 10, 10);
+    pointer(app, 'down', a);
+    pointer(app, 'move', b);
+    pointer(app, 'up', b);
+    expect(o().chosen).toEqual(before);
+    expect(o().message).toBeNull();
+  });
+});

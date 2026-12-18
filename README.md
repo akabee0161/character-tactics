@@ -258,7 +258,7 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 
 ## 画面を直すときに見るファイル
 
-画面は `src/screens/<画面>/` に分かれている。どの画面も、入力と切り替えは `scene.ts`（Canvas を使わずテストできる）、描画は `view.ts`、ボタンや枠の位置は `layout.ts`。直したいものから、開くファイルを選ぶ。
+画面は `src/screens/<画面>/` に分かれている。どの画面も、入力と切り替えは `scene.ts`（Canvas を使わずテストできる）、描画は `view.ts`、ボタンや枠の位置は `layout.ts`（`levelup` には無い）。直したいものから、開くファイルを選ぶ。
 
 | 画面 | 直したいもの | 見るファイル |
 |---|---|---|
@@ -279,6 +279,7 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 | 札・敵の一覧・出撃の一覧の描画 | `src/screens/shared/card-view.ts` |
 | 重ねる物の開け閉め・押した場所・出撃の一覧の縦送り | `src/screens/shared/overlay.ts`・`overlay-layer.ts` |
 | 縦に送れる一覧の計算・印 | `src/screens/shared/scroll.ts`・`scroll-hint.ts` |
+| マップ上の仲間を押す・引く（配置と戦闘） | `src/screens/shared/map-pointer.ts`・`input.ts`（`TAP_SLOP`・タップか引きかの判定）・`hit.ts`（枠に当たったか） |
 | 札の中身（能力の数・ステージの敵のまとめ方） | `src/screens/shared/stat-card.ts` |
 | 枠・ボタンの描き方 | `src/screens/shared/widgets.ts` |
 | 画面の切り替え・ゲーム全体の状態 | `src/screens/shared/app.ts`（`App`）・`scenes.ts`・`scene.ts` |
@@ -364,31 +365,35 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 
 ## コンテンツの足しかた
 
-**コードを書き換えずに足せるもの**
+### コードを書き換えずに足せるもの
 
-### ステージ
+#### ステージ
 
 - `assets/stages/<id>.json` を1本置く。
-#### クリアの時間
+
+##### クリアの時間
 
 - **`parTimes`（必須）** はクリアの時間（秒）の金・銀・銅の目安で、整数・金 < 銀 < 銅（そうでなければ起動時エラー）。
 - 新しいステージは、`npm run balance` の「クリア(秒)」（想定レベルで勝った回の時間の中央値）を見て決める。
 - 直すと前の記録の評価も変わる。
-#### ファイル名と並び順
+
+##### ファイル名と並び順
 
 - ファイル名と `id` を一致させ、`order` に並び順を書く（昇順に並ぶ。欠番は自由、重複は起動時エラー。10, 20, 30 と空けておくと後から間に挟める）。
 - **並び順を決めるのは `order` だけで、`id` の数字ではない**。
   - 今は `id` の番号も遊ぶ順に合わせてある（ガルム戦が `stage10`、`order: 100`）。
   - `id` はセーブデータのクリア記録が参照するので、振り直したら `SAVE_VERSION` を上げて旧セーブを読み捨てる。
   - 2026-12-05 に旧 stage3（ガルム戦）を stage10 へ、旧 stage4〜10 を stage3〜9 へ振り直し、`SAVE_VERSION` を 3 にした。
-#### マップと配置
+
+##### マップと配置
 
 - マップは **16列 × 23行、`cell` は 32**。
 - `placement.minY` より下（画面で下）の歩けるマスが配置できる範囲で、`placement.starts` に開始時の立ち位置を並べる（roster より少なければ先頭から繰り返す）。
 - **最初からいる敵は `placement.minY` より上（`y < minY`）に置く**。
 - 線より下はプレイヤーの配置範囲なので、置くと起動時エラーになる（波の敵 `waves` は線の下にも置ける）。
 - 敵・開始位置・波の敵・見張りの持ち場は、足元の箱（「アセットの大きさの規約」）が通れないマスにかからない位置に置く（かかると起動時エラー）。
-#### 勝ちの条件
+
+##### 勝ちの条件
 
 - **勝ちの条件 `victory`** は `type` が次の 3 つのどれか。
   - `reach`（`pos`・`radius`・`by`）。目標地点に着けば勝ち。`pos` は最上段に置く（下から上へ攻める）。目標地点を小さくしてその前に動かない強い敵を置けば、実質「ボスを倒したら勝ち」になる。
@@ -396,11 +401,13 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
   - `annihilate`。生きている敵が 0 体で、出ていない波も無ければ勝ち。説得の相手も倒すか加わるまで数える。
 - ステージの `waves` は下の「波の敵」の項を見る。
 - 上の帯の札は戦闘の前（勝ちの条件）と戦闘中（`reach` 以外は残り）に全種類で出し、中ほどの大きな札（配置の画面）は `reach` 以外だけ出す。
-#### 敵のレベルと想定レベル
+
+##### 敵のレベルと想定レベル
 
 - **`enemyLevel`（1 以上の整数、必須）** は、そのステージの敵（配置・波・説得の相手）のレベルで、敵の能力はこの値で決まる（始まりの道が 1、ガルムの最後が 20。遊ぶ順に下がらない（テストが見る））。
 - **`expectedLevel`（1 以上の整数、必須）** は、そのステージに挑むときの、出撃する仲間の平均レベルの目安で、バランステストがここから測る（遊ぶ順に下がらない（テストが見る）。今の値は工程 4 で、通しでボットがそのステージに着いたときの平均レベルの小数を切り捨てて決めた。必要経験値（`xpPerLevel`）を変えたら決め直す）。
-#### マスの文字（`legend`）
+
+##### マスの文字（`legend`）
 
 - マスの文字の意味は `legend` で決められる。
   - 形は `{ ".": { "tile": "tile-plain.png", "walkable": true }, "T": { "tile": "tile-tree.png", "walkable": false }, "F": { "tile": "tile-forest.png", "walkable": true, "speed": 0.5 } }`。
@@ -411,27 +418,28 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
   - 膜はマップの範囲だけにかかり、`light` のあるマスのまわりを放射状に抜く。輪の大きさと明るさはゆっくり揺れ、絵は止まった 1 枚のまま。
   - `darkness` を書かないステージは今までどおり暗くしない。
 - `legend` を書くと `mapRows` にはそのキーだけが使え、書かなければ `.`（歩ける）と `#`（歩けない）を単色で描く。
-#### タイル画像
+
+##### タイル画像
 
 - タイル画像は 16×16 か 32×32 で、拡大せず元の大きさで敷く（16px なら1マスに 2×2、32px なら1枚。ほかの大きさだと `npm test` が落ちる）。
 - タイルは `sprites.json` に書いて `tile-<名前>.png` として書き出す（「ドット絵の作りかた」）。
 - 地面（16px）は `tile/<名前>.png`、物（村・岩・木など、32px）は `sets/<名前>.png` を指す（forge の `build/tile/` にも同じ名前の 16px の旧版 `village` `rock` `tree` があるが、そちらを指すと1マスに4つ並ぶ。16px も 32px も `npm test` は通るので、検査では気付けない）
 
-### 途中で加わる仲間のレベル
+#### 途中で加わる仲間のレベル
 
 - ステージの `joins`・村の `recruit`・`persuasions` で加わる仲間の `level` は、そのステージの `expectedLevel` と同じにする（2026-12-14 依頼者。後から加わる仲間が育つ機会をそろえ、全体の平均を押し下げないため。`stage-limits.test.ts` が見る。想定レベルを変えたら加入のレベルも直す）
 
-### ステージ開始時の会話
+#### ステージ開始時の会話
 
 - ステージの `intro` に書く。
 - `speaker` を省略すると地の文になり、本文は `text` に直書きするか `lineId` で `assets/lines/` を参照する（両方書いても、どちらも書かなくてもエラー）
 
-### 本拠地に到達したときの会話
+#### 本拠地に到達したときの会話
 
 - ステージの `outro` に書く。
 - 書き方は `intro` と同じ
 
-### 味方・同行 NPC
+#### 味方・同行 NPC
 
 - `assets/units/<id>.json`。
 - `combat: false` にすると攻撃しない同行者になる。
@@ -443,13 +451,13 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - どの仲間も、伸びが 0.5 以上の能力を 1 つ以上持つ（テストが見る）。
 - 魔法で攻撃する仲間（`attack: "magic"`）は `power` が魔力になる
 
-### 経験値の倍率 `xpRate`
+#### 経験値の倍率 `xpRate`
 
 - 味方の定義の任意の項目（0 より大きく 1 以下、省略時 1）。
 - その仲間に入る経験値の倍率で、戦闘中の経験値（命中・回復・撃破・村のごほうび）とクリアの報酬に掛ける。
 - 戦闘中の端数はその戦闘の間だけ持ち越し（`Unit.xpCarry`。セーブしない）、クリアの報酬の端数は捨てる（経験値は整数で持つ）
 
-### 敵
+#### 敵
 
 - `assets/enemies/<id>.json`。
 - 仲間と同じ `growth`（必須）を持つ。
@@ -459,7 +467,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - 敵の攻撃は、そのステージに加わる頃の仲間（レベル 1 の初めの値ではなく、加わったときのレベル）が 1 発で倒れない強さにする（最も打たれ弱い ally06 は HP が低く、まじない師の魔法が痛い。敵の攻撃力は `enemyLevel` で上がるので、`enemyLevel` を上げたら見直す）。
 - こちらはテストでは見ていない
 
-### 敵の見た目
+#### 敵の見た目
 
 - 見た目ごとに別の ID の定義を持つ（今は 22 個。ならず者 14・盾持ち 2・弓兵 3・まじない師 3）。
 - 同じ種類は `kind` を同じにし、強さの数値・攻撃の型・`role` を揃える（揃っているかは `src/engine/enemy-looks.test.ts` が見る。顔は比べない）。
@@ -468,7 +476,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - forge の絵の書き出しは「ドット絵の作りかた」の 2 段の手順で行う（`export.py` の単独実行は敵のシートが消えて失敗する）。
 - ステージへの割り当ては、盾持ち・弓兵・まじない師はステージ番号でずらした巡回、ならず者はステージ 1 から `enemies` の出てくる順にステージをまたいで 14 通りを続けて巡回する（同じステージで同じ ID は 2 回出ない）
 
-### 波の敵
+#### 波の敵
 
 - ステージの `waves` に `{ "at": 20, "enemies": [{ "defId": ..., "pos": ... }] }` を `at`（戦闘開始からの秒）の昇順に並べる。
 - `at` の秒に `enemies` が同時に出る（同じ秒は 1 つの波にまとめる。前の波以下の `at` は読み込みでエラー。`at` は警告の秒 `WAVE_WARN_SECONDS`（3）以上にする。`stage-limits.test.ts` が見る）。
@@ -480,7 +488,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - 出る場所は決まった座標（ランダムにしない）。
 - 以前の `spawners` は `waves` に置き換わり、書くと読み込みでエラー（設計: `docs/superpowers/specs/2026-12-13-combat-tempo-design.md`）
 
-### 守備と魔法防御
+#### 守備と魔法防御
 
 - ユニットの定義の `guard` は近接と弓のダメージを、`resist` は魔法のダメージを引く。
 - 魔法系は `resist` を高く、盾・斧系は `guard` を高くする。
@@ -490,7 +498,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - マップの外には出ない。
 - 飛行の足元には影が出る
 
-### ユニットの絵
+#### ユニットの絵
 
 - `assets/images/` に PNG を置き、`assets/units/<id>.json`（敵は `assets/enemies/<id>.json`）の `sprites` に書く。
 - `role` はクラスアイコン、`face` は顔（下パネル・ステージ選択・会話・リザルト）。
@@ -506,7 +514,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - コマの**下から 2px 上の行（32px のコマなら y=30）が足元**で、そこがユニットの位置に来るように描く（pixel-asset-forge の `unit` 規約と同じ）。
 - HPバー・旗・リングは絵の中心を基準に置く
 
-### 仮の絵の作り直し
+#### 仮の絵の作り直し
 
 - 役割アイコン（`role-*.png`）はすべて本番の絵。
 - heal・spear・axe・guard・cheer・flight・shield・warlord（ガルム）の 8 枚は、forge の `pixel-asset-forge/assets/item/` に 32px の item として描き、`sprites.json` で書き出す。
@@ -521,7 +529,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - 本番の絵が揃ったらこの生成器は消してよい。
 - 差し替えは PNG を上書きするだけで、コマ数を変えるときだけ JSON の数値を直す
 
-### 攻撃の種別
+#### 攻撃の種別
 
 - `attack` は `melee` / `bow` / `magic` / `heal`。
 - `heal` は敵を攻撃せず、敵と交戦しない。
@@ -534,7 +542,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - `bow` と `magic` は飛翔体として飛び、届いた瞬間にダメージが出る。
 - `bowDamageCap` が効くのは `bow` だけ
 
-### 仲間の加入・村・説得
+#### 仲間の加入・村・説得
 
 - ステージに `joins`・`persuasions`・`villages` を書く（どれも省略できる）。
 - 加入する仲間は `assets/units/<id>.json` に置く。
@@ -554,7 +562,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - **新しい仲間の ID は名前と関係ない `allyNN`（説得の相手の敵は `allyNN-foe`）にする。** JSON のファイル名・`assets/images/` の名前・セリフのキー・セーブのキーに名前を入れない。名前が出てよいのは、ユニットの JSON の `name` と本文（`{id}` で書く）だけ。今の4人（`roran` `ines` `mist` `gau`）の ID は変えない。
 - 仲間の人数に上限はない（`roster` と加入しうる仲間をいくら足してもよい）。ステージ選択の仲間一覧と出撃の一覧は、16 人目から縦に送れる。場に出るのは 8 人まで（`MAX_PARTY`）。
 
-### 村人
+#### 村人
 
 - `assets/npcs/<id>.json`（`id`・`name`・`color`・`sprites.face`・任意の `sprites.faceSmall`。意味はユニットと同じ）。
 - ID は名前と関係ない `npcNN`。
@@ -562,15 +570,15 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - 絵を替えるときは PNG を上書きするだけで、コードは直さない。
 - 村の `talk` の `speaker` に書くと会話の話し手になる（仲間・敵・村人の順に ID を引く）
 
-### セリフ
+#### セリフ
 
 - `assets/lines/*.json`
 
-### 絆
+#### 絆
 
 - `assets/bonds.json`
 
-### 成長の調整
+#### 成長の調整
 
 - `assets/growth.json`。
 - 項目は次のとおり。
@@ -582,9 +590,9 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - 1 レベルの強化量は、仲間・敵それぞれの `growth`。
 - 経験値が小数にならないよう `hitXp` / `damagedXp` / `healXp` / `clearXp` は整数で検証する
 
-**コードが要るもの**
+### コードが要るもの
 
-### 新しいスキル
+#### 新しいスキル
 
 - 今あるのは踏ん張る・狙い撃ち・おまじない・手当て（範囲の味方全員を回復。減っている者がいなければ出ない）・駆け抜ける・引きつける・火の雨・突き・はげます・たたき割り（守備を無視する 1 体への固定ダメージ）・結界（範囲の味方の魔法防御を一定時間上げる）・急降下（指した場所へ飛び、着いた場所の周りの敵に固定ダメージ）。
 - 足すときは `src/core/skills.ts` の `SKILL_EFFECTS` に効果を足し、`assets/skills.json` に数値を足し、`src/render/skill-fx.ts` の `SKILL_FX`（描き方）と `SKILL_FX_DURATION`（演出の秒数）に見た目を足す（12 個すべて必要で、`effects.test.ts` が見る）。
@@ -596,11 +604,11 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 - 駆け抜ける・急降下には `params.startCooldown`（戦闘の開始から使えない秒数。今は 14。無い技は開始からすぐ使える）もある。
 - `assets/skills.json` の各スキルには `params.cooldown`（秒）と `summary`（カードに出す一言の説明。`{duration}` のように `params` のキーを書くと値に置き換わる。`params` に無いキーは起動時エラー）が必須
 
-### 新しい AI パターン
+#### 新しい AI パターン
 
 - `src/core/ai.ts` の `AI_BEHAVIORS` に足し、`src/engine/schema/stage-rules.ts` の `AiDef` と `AI_KINDS` に variant を足す
 
-### 新しい勝敗条件
+#### 新しい勝敗条件
 
 - `src/engine/schema/stage-rules.ts` の `VictoryCond` / `DefeatCond` に variant を足し、`src/core/objectives.ts` で判定を書く
 

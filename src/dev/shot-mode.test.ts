@@ -48,3 +48,11 @@ describe('withShotAllies', () => {
     expect(shotAllyIds(reg, 10)).toEqual([]);
   });
 });
+
+describe('撮影の台本と写した仲間の id', () => {
+  it('台本 full18 の members にある shot-ally* は、withShotAllies が足す id と同じ（本物の仲間が増えて番号がずれたら落ちる）', async () => {
+    const { SAVES } = await import('../../tools/shots-scenario');
+    const members = (SAVES.full18 as { members: string[] }).members.filter((id) => id.startsWith('shot-ally'));
+    expect(members).toEqual(shotAllyIds(testRegistry(), 18));
+  });
+});
