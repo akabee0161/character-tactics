@@ -1,4 +1,4 @@
-import type { ValidationError } from '../../engine/schema';
+import type { ValidationError } from '../../engine/schema/validate';
 import { INK, clear } from './widgets';
 
 /** データの読み込みに失敗したときの画面。何が読めなかったかを 20 件まで並べる */

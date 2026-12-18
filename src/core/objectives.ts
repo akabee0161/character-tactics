@@ -1,6 +1,6 @@
 import { distance } from './field';
 import { wavesLeft } from './spawns';
-import type { DefeatCond, VictoryCond } from '../engine/schema';
+import type { DefeatCond, VictoryCond } from '../engine/schema/stage-rules';
 import type { BattleState, Unit } from './types';
 
 function livingPlayers(state: BattleState): Unit[] {

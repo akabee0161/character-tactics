@@ -4,7 +4,7 @@ import {
 } from './dialogue';
 import { testRegistry } from './testing';
 import type { SimEvent } from './types';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 
 describe('lines', () => {
   it('すべてのセリフが 2 行いない', () => {

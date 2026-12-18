@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALERT_MARK_DURATION, alertMarks, escortDefIds } from './objectives-view';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 import type { Unit } from '../core/types';
 
 const BASE = { id: 's', name: 'S', cell: 32, mapRows: ['..'], placement: { minY: 0, starts: [] }, roster: [], enemies: [] } as unknown as StageDef;

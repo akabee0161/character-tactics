@@ -1,6 +1,6 @@
 import { buildRegistry } from './registry';
 import type { Registry } from './registry';
-import type { Validated } from './schema';
+import type { Validated } from './schema/validate';
 
 /**
  * ビルド時にアセットをバンドルへ同梱する。非同期ロードとローディング画面を作らずに済み、

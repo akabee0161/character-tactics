@@ -1,11 +1,16 @@
-export type { AttackKind, StatKey, Vec2 } from '../engine/schema';
+export type { AttackKind, StatKey, Vec2 } from '../engine/schema/base';
 
 /** 画面の長方形（論理座標）。レイアウトと当たり判定と描画で共有する */
 export type Rect = { x: number; y: number; w: number; h: number };
-export type { AiDef, DefeatCond, EnemyPlacement, Legend, ReachCond, StageDef, VictoryCond } from '../engine/schema';
+export type { AiDef, DefeatCond, EnemyPlacement, ReachCond, VictoryCond } from '../engine/schema/stage-rules';
+export type { Legend } from '../engine/schema/stage-map';
+export type { StageDef } from '../engine/schema/stage';
 
 import type { Registry } from '../engine/registry';
-import type { AiDef, AttackKind, RecruitDef, StageDef, StatKey, Vec2 } from '../engine/schema';
+import type { AttackKind, StatKey, Vec2 } from '../engine/schema/base';
+import type { StageDef } from '../engine/schema/stage';
+import type { RecruitDef } from '../engine/schema/stage-events';
+import type { AiDef } from '../engine/schema/stage-rules';
 import type { FieldCache } from './fields';
 
 export type Grid = {

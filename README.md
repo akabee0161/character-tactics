@@ -229,6 +229,8 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 | `src/render/images.ts` | 画像の読み込みとキャッシュ |
 | `src/render/sprites.ts` | 画像とプレースホルダを1本にまとめた描画 |
 | `src/render/anim.ts` | 向き・状態・コマ番号の計算（DOM に触らない） |
+| `src/render/battle/` | 戦闘の描画。入口は `draw-battle.ts`（描く順番）。色の表は `palette.ts`。地形・明かりは `terrain.ts`、ユニット・HP バー・絆は `units.ts`、目印は `marks.ts`、飛翔体・演出は `fx-draw.ts`、上の帯・増援の警告は `top-bar.ts`、ドラッグの予告は `drag-preview.ts`、`?debug` の表示は `debug-overlay.ts` |
+| `src/engine/schema/` | JSON の決まりの確認（検証）を種類ごとに分けたもの。共通の部品は `validate.ts`、型と定数（`StatKey`・`Vec2`・`CELL_PX` など）は `base.ts`、絵の指定は `sprites.ts`、ユニット・敵・村人は `units.ts`、技・絆・セリフ・成長は `data-files.ts`、ステージはマップ（`stage-map.ts`）・勝敗・AI・配置・波（`stage-rules.ts`）・会話・加入・説得・村（`stage-events.ts`）・全体（`stage.ts`） |
 | `src/main.ts` | 入口。画面の大きさ・読み込み・入力のイベントを、今の画面（`SCENES[app.scene]`）へ渡すだけ |
 | `src/screens/` | 画面ごとのフォルダ（`title`・`select`・`placement`・`battle`・`levelup`・`talk`・`result`・`defeat`）。どの画面も `scene.ts`（入力と画面の切り替え。Canvas を使わずテストできる）と `view.ts`（描画）に分け、ボタンの位置などは `layout.ts` に置く |
 | `src/screens/shared/` | 画面どうしで使う物。`app.ts`（ゲーム全体の状態 `App` と、ブラウザに触れる物をまとめた `Services`）・`session.ts`（1 回の戦闘の状態 `BattleSession`）・`scene.ts`（画面の型）・`scenes.ts`（画面の表 `SCENES`）・`layout.ts`（画面どうしで使う位置）・`widgets.ts`（枠・ボタン）・`test-app.ts`（テスト用の `App`） |
@@ -360,8 +362,8 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 コードが要るもの:
 
 - **新しいスキル** — 今あるのは踏ん張る・狙い撃ち・おまじない・手当て（範囲の味方全員を回復。減っている者がいなければ出ない）・駆け抜ける・引きつける・火の雨・突き・はげます・たたき割り（守備を無視する 1 体への固定ダメージ）・結界（範囲の味方の魔法防御を一定時間上げる）・急降下（指した場所へ飛び、着いた場所の周りの敵に固定ダメージ）。足すときは `src/core/skills.ts` の `SKILL_EFFECTS` に効果を足し、`assets/skills.json` に数値を足し、`src/render/skill-fx.ts` の `SKILL_FX`（描き方）と `SKILL_FX_DURATION`（演出の秒数）に見た目を足す（12 個すべて必要で、`effects.test.ts` が見る）。効果は `out.aim`（指した所など）と `out.affected`（効いた相手の位置）に描画用の値を書く。ドット絵に替えるときは、その技の描き方だけを替える。駆け抜ける・急降下は指した所が遠すぎると、向きを保って `params.maxCells`（マス数。今は 4）で止めた所へ行く（止めた所が壁なら駆け抜けるは出ない）。ダメージを与える技（駆け抜ける・火の雨・突き・たたき割り・急降下）の `damage` と、おまじないの `heal` は基本量で、実際の量は、おまじない・手当ての回復が「基本量 + round(使ったユニットの魔力 × `hpScale`)」、ダメージの技が「基本量 + 使ったユニットの攻撃力」（攻撃力の分には `hpScale` を掛けない。基本量は掛け済み。`skillAmount`。カードの数も同じ式。はげます・村の加算は含めない）。技のダメージは守備・魔法防御を引かない。駆け抜ける・急降下には `params.startCooldown`（戦闘の開始から使えない秒数。今は 14。無い技は開始からすぐ使える）もある。`assets/skills.json` の各スキルには `params.cooldown`（秒）と `summary`（カードに出す一言の説明。`{duration}` のように `params` のキーを書くと値に置き換わる。`params` に無いキーは起動時エラー）が必須
-- **新しい AI パターン** — `src/core/ai.ts` の `AI_BEHAVIORS` に足し、`src/engine/schema.ts` の `AiDef` と `AI_KINDS` に variant を足す
-- **新しい勝敗条件** — `src/engine/schema.ts` の `VictoryCond` / `DefeatCond` に variant を足し、`src/core/objectives.ts` で判定を書く
+- **新しい AI パターン** — `src/core/ai.ts` の `AI_BEHAVIORS` に足し、`src/engine/schema/stage-rules.ts` の `AiDef` と `AI_KINDS` に variant を足す
+- **新しい勝敗条件** — `src/engine/schema/stage-rules.ts` の `VictoryCond` / `DefeatCond` に variant を足し、`src/core/objectives.ts` で判定を書く
 
 JSON が壊れていると起動時にエラー画面が出て止まる。どのファイルのどのフィールドがなぜ不正かが出るので、それを直すこと。
 

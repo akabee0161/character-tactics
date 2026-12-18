@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { applyXp, xpToNext } from './progress';
 import { testRegistry } from './testing';
 import type { Registry } from '../engine/registry';
-import type { GrowthDef, StageDef } from '../engine/schema';
+import type { GrowthDef } from '../engine/schema/data-files';
+import type { StageDef } from '../engine/schema/stage';
 
 describe('xpToNext', () => {
   it('レベル × xpPerLevel', () => {

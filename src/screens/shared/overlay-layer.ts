@@ -2,7 +2,7 @@ import { sortieProgress } from '../../core/sortie';
 import { rebuildForSortie, statsForLevel } from '../../core/state';
 import type { Vec2 } from '../../core/types';
 import { lookupDef } from '../../engine/registry';
-import type { StageDef } from '../../engine/schema';
+import type { StageDef } from '../../engine/schema/stage';
 import type { ImageCache } from '../../render/images';
 import { drawEnemyList, drawSortieList, drawStatCard } from './card-view';
 import { applySortieToggle, closeOverlay, overlayTap } from './overlay';

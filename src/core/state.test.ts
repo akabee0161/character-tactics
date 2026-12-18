@@ -7,7 +7,7 @@ import { beginBattle, canPlaceAt, createBattleState, freeStartSpot, makeEnemyUni
 import { initialSortie } from './sortie';
 import { testRegistry } from './testing';
 import type { Registry } from '../engine/registry';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 import type { BattleState, CharProgress } from './types';
 
 function fresh(): { reg: Registry; stage: StageDef; state: BattleState } {

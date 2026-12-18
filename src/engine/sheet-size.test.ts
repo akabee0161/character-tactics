@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateEnemyDef, validateUnitDef } from './schema';
-import type { MapSheet } from './schema';
+import type { MapSheet } from './schema/sprites';
+import { validateEnemyDef, validateUnitDef } from './schema/units';
 import { TILE_SIDES } from '../render/sprites';
 
 /** PNG の IHDR は先頭24バイトに入っている。幅は 16、高さは 20 バイト目から */

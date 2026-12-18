@@ -1,6 +1,6 @@
 import { nearestWithin } from './combat';
 import { distance, hasLineOfSight, isWalkableAt } from './field';
-import type { AiDef } from '../engine/schema';
+import type { AiDef } from '../engine/schema/stage-rules';
 import type { AiState, Grid, Unit, Vec2 } from './types';
 
 /** 帰還先に着いたとみなす距離 */

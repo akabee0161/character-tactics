@@ -1,7 +1,7 @@
 import { MAX_PARTY } from './constants';
 import { partyIds } from './party';
 import type { Registry } from '../engine/registry';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 import type { CharProgress, PartyProgress } from './types';
 
 /**

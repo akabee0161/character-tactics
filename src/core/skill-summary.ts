@@ -1,5 +1,5 @@
-import { SUMMARY_PLACEHOLDER } from '../engine/schema';
-import type { SkillDef } from '../engine/schema';
+import { SUMMARY_PLACEHOLDER } from '../engine/schema/data-files';
+import type { SkillDef } from '../engine/schema/data-files';
 
 /** 技を使う人の攻撃力（魔力）を足して出す量。ダメージの技の damage（倍率なし）と、回復の技の heal（hpScale 倍） */
 export const POWER_SKILL_PARAMS = ['damage', 'heal'] as const;

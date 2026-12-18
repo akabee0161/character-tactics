@@ -2,7 +2,7 @@ import { MAX_PARTY } from '../../core/constants';
 import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from '../../core/clear-time';
 import { defOrFallback } from '../../render/def-fallback';
 import type { Registry } from '../../engine/registry';
-import type { ParTimes, StageDef } from '../../engine/schema';
+import type { ParTimes, StageDef } from '../../engine/schema/stage';
 import type { ImageCache } from '../../render/images';
 import { victoryHeading } from '../../render/objective-text';
 import { FACE_PX, drawFace } from '../../render/sprites';

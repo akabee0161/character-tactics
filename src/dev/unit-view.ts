@@ -3,7 +3,7 @@
 import { imageUrls, loadRegistry } from '../engine/loader';
 import { SKILL_EFFECT_IDS } from '../core/skills';
 import { makeImageCache } from '../render/images';
-import { FLYING_LIFT, UNIT_R, drawUnitFigure } from '../render/draw';
+import { FLYING_LIFT, UNIT_R, drawUnitFigure } from '../render/battle/units';
 import { bodyCenter } from '../render/sprites';
 import type { SpriteDef } from '../render/sprites';
 import type { AnimState, Dir } from '../render/anim';

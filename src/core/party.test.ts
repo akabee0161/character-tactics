@@ -3,7 +3,7 @@ import { testRegistry } from './testing';
 import { MAX_MEMBERS, MAX_PARTY } from './constants';
 import { partyIds, recruitUnitIds } from './party';
 import type { Registry } from '../engine/registry';
-import type { UnitDef } from '../engine/schema';
+import type { UnitDef } from '../engine/schema/units';
 
 function reg(ids: string[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']): Registry {
   const base = testRegistry();

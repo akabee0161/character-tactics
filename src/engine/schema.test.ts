@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  validateBondsFile, validateEnemyDef, validateGrowthFile, validateLinesFile, validateNpcDef, validateSkillsFile, VISITOR_SPEAKER,
-  validateStageDef, validateUnitDef,
-} from './schema';
+import { validateBondsFile, validateGrowthFile, validateLinesFile, validateSkillsFile } from './schema/data-files';
+import { validateStageDef } from './schema/stage';
+import { VISITOR_SPEAKER } from './schema/stage-events';
+import { validateEnemyDef, validateNpcDef, validateUnitDef } from './schema/units';
 
 const VALID_UNIT = {
   id: 'roran', name: 'ロラン', role: 'たて',

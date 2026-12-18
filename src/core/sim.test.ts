@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EnemyDef } from '../engine/schema';
+import type { EnemyDef } from '../engine/schema/units';
 import { hasThreatWithinMelee } from './combat';
 import { MELEE_RANGE, MIN_SEPARATION } from './constants';
 import { distance, fitsAt, isWalkableAt, speedAt } from './field';

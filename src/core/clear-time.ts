@@ -1,4 +1,5 @@
-import type { ParTimes, VictoryCond } from '../engine/schema';
+import type { ParTimes } from '../engine/schema/stage';
+import type { VictoryCond } from '../engine/schema/stage-rules';
 
 export type Rank = 'gold' | 'silver' | 'bronze';
 

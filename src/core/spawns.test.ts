@@ -5,7 +5,7 @@ import { distance, isWalkableAt } from './field';
 import { beginBattle, createBattleState } from './state';
 import { testRegistry } from './testing';
 import type { BattleState, CharProgress, StageDef } from './types';
-import type { WaveDef } from '../engine/schema';
+import type { WaveDef } from '../engine/schema/stage-rules';
 
 const wave = (at: number): WaveDef => ({ at, enemies: [{ defId: 'narazumono', pos: { x: 0, y: 0 } }] });
 
