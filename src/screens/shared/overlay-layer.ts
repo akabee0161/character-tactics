@@ -81,7 +81,7 @@ export function overlayPointerDown(app: App, { p, pointerId }: PointerIn): void 
   if (o.kind === 'sortie' && hitRect(SORTIE_LIST_VIEW, p)) {
     // 1 本目の指で送っている間は、2 本目の指で新しい操作を始めない
     if (o.drag !== null) return;
-    app.overlay = { ...o, drag: { pointerId, startX: p.x, startY: p.y, startScrollY: o.scrollY } };
+    app.overlay = { ...o, drag: { pointerId, startX: p.x, startY: p.y, startScrollY: o.scrollY, moved: false } };
     app.services.capture(pointerId);
     return;
   }
@@ -92,16 +92,16 @@ export function overlayPointerMove(app: App, { p, pointerId }: PointerIn): void 
   const o = app.overlay;
   if (o?.kind !== 'sortie' || o.drag === null || o.drag.pointerId !== pointerId) return;
   const scrollY = clampScroll(o.drag.startScrollY - (p.y - o.drag.startY), sortieScrollMax(o.candidates.length));
-  app.overlay = { ...o, scrollY };
+  app.overlay = { ...o, scrollY, drag: { ...o.drag, moved: o.drag.moved || !isTap(p.y - o.drag.startY, p.x - o.drag.startX) } };
 }
 
 export function overlayPointerUp(app: App, { p, pointerId }: PointerIn): void {
   const o = app.overlay;
   if (o?.kind !== 'sortie' || o.drag === null || o.drag.pointerId !== pointerId) return;
-  const { startX, startY } = o.drag;
+  const { startX, startY, moved } = o.drag;
   app.overlay = { ...o, drag: null };
   // ほとんど動いていなければ押したとみなす。動いていれば送りだった
-  if (isTap(p.y - startY, p.x - startX)) tapOverlay(app, p);
+  if (!moved && isTap(p.y - startY, p.x - startX)) tapOverlay(app, p);
 }
 
 export function overlayPointerCancel(app: App, { pointerId }: PointerIn): void {

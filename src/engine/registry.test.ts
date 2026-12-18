@@ -465,8 +465,9 @@ describe('実アセットのステージ', () => {
 describe('実アセットの仲間', () => {
   const reg = testRegistry();
 
-  it('仲間は 15 人', () => {
-    expect(reg.units.size).toBe(15);
+  it('仲間の定義が読み込めて、どの仲間もキーの id が定義の id と同じ（人数は固定しない。仲間は JSON を足すだけで増やせる）', () => {
+    expect(reg.units.size).toBeGreaterThan(0);
+    for (const [id, def] of reg.units) expect(def.id, `units のキー ${id}`).toBe(id);
   });
 
   it('どの仲間も、伸びが 0.5 以上の能力を 1 つ以上持つ（育てても強くならない仲間を作らない）', () => {

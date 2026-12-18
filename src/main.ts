@@ -1,6 +1,6 @@
 import { SKILL_EFFECT_IDS } from './core/skills';
 import type { Vec2 } from './core/types';
-import { parseShotMode, withShotAllies } from './dev/shot-mode';
+import { parseShotMode, shotStorage, withShotAllies } from './dev/shot-mode';
 import { imageUrls, loadRegistry } from './engine/loader';
 import { setClock } from './render/clock';
 import { allLoaded, makeImageCache } from './render/images';
@@ -74,8 +74,10 @@ if (debugMode) {
   });
 }
 
-const app = createApp(registry, loadSave(window.localStorage, registry), {
-  storage: window.localStorage,
+// &allies=N のときは、写した仲間の記録が通常のセーブに残らないよう、書き込みを元の保存先へ届かせない
+const storage = shotMode?.allies != null ? shotStorage(window.localStorage) : window.localStorage;
+const app = createApp(registry, loadSave(storage, registry), {
+  storage,
   // 会話の文字幅測定。ctx を閉じ込めるので会話の処理は Canvas を知らない
   measure: (t) => {
     ctx.save();

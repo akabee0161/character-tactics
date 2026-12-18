@@ -251,3 +251,22 @@ describe('出撃の一覧: 横に大きく動かしたときは入れ外しに�
     expect(o().message).toBeNull();
   });
 });
+
+describe('出撃の一覧: 一度 TAP_SLOP を超えて動かしたら、開始点へ戻して離してもタップにしない', () => {
+  it('枠を押して、送ってから開始点へ戻して離しても、入れ外しにならない', () => {
+    const reg = testRegistry();
+    const probe = { allies: 18 };
+    const index = reg.stages.findIndex((_, i) => startButton(placementApp(i, probe)) === START_BTN);
+    const app = placementApp(index, probe);
+    tap(app, inside(SORTIE_BTN));
+    const o = () => app.overlay as SortieOverlay;
+    const before = [...o().chosen];
+    const from = inside(sortieSlot(4, 0), 10, 10);
+    pointer(app, 'down', from);
+    pointer(app, 'move', { x: from.x, y: from.y - 40 });
+    pointer(app, 'move', from);
+    pointer(app, 'up', from);
+    expect(o().chosen).toEqual(before);
+    expect(o().message).toBeNull();
+  });
+});

@@ -45,7 +45,11 @@ export type App = {
   select: {
     scrollY: number;
     rosterScroll: number;
-    drag: { target: 'stages' | 'roster'; pointerId: number; startX: number; startY: number; startScrollY: number } | null;
+    drag: {
+      target: 'stages' | 'roster'; pointerId: number; startX: number; startY: number; startScrollY: number;
+      /** 一度でも TAP_SLOP を超えて動かしたか。超えたら、開始点へ戻して離してもタップにしない */
+      moved: boolean;
+    } | null;
   };
   /** 勝った後の結果の画面に出す物 */
   result: { gains: XpGain[]; clear: ClearRecord } | null;

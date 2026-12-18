@@ -18,7 +18,11 @@ export type Overlay =
   };
 
 /** 縦に送っている指。pointerId の指の動きだけを見る */
-export type ScrollDrag = { pointerId: number; startX: number; startY: number; startScrollY: number };
+export type ScrollDrag = {
+  pointerId: number; startX: number; startY: number; startScrollY: number;
+  /** 一度でも TAP_SLOP を超えて動かしたか。超えたら、開始点へ戻して離してもタップにしない */
+  moved: boolean;
+};
 
 export type SortieOverlay = Extract<Overlay, { kind: 'sortie' }>;
 

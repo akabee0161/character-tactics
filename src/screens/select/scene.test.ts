@@ -209,3 +209,28 @@ describe('一覧の見える範囲の外では離しても何も起きない', (
     expect(app.session).toBeNull();
   });
 });
+
+describe('一度 TAP_SLOP を超えて動かしたら、開始点へ戻って離してもタップにしない', () => {
+  it('仲間の一覧: 送ってから開始点へ戻して離しても、札は開かない', () => {
+    const app = makeTestApp({ allies: 18 });
+    enterSelect(app);
+    const from = inside(ROSTER_VIEW, 100, 200);
+    pointer(app, 'down', from);
+    pointer(app, 'move', { x: from.x, y: from.y - 40 });
+    pointer(app, 'move', from);
+    pointer(app, 'up', from);
+    expect(app.overlay).toBeNull();
+  });
+
+  it('ステージの一覧: 送ってから開始点へ戻して離しても、ステージは始まらない', () => {
+    const app = makeTestApp();
+    enterSelect(app);
+    const from = STAGE1;
+    pointer(app, 'down', from);
+    pointer(app, 'move', { x: from.x, y: from.y - 40 });
+    pointer(app, 'move', from);
+    pointer(app, 'up', from);
+    expect(app.scene).toBe('select');
+    expect(app.session).toBeNull();
+  });
+});
