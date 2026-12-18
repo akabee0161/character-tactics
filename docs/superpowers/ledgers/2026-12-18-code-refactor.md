@@ -58,3 +58,4 @@ Final: Ruling: M-2（押した瞬間でなく離したときに起きる）は�
 Final: Ruling: M-7 HANDOVER の進捗は依頼者の指示（工程 4 ← 今ここ、段階: 完了）のまま — 作業の指示どおり
 Final: Ruling: 送り中に 2 本目の指で「決める」を押せる件は PR の「リスク」に書く（レビューも妥当と判断）
 Task 18: complete (npm test 1725 passed, test:full 1728 passed, build ok, unit-view 0 NG, shots 既存 15 枚差 0・新 5 枚は基準なし, balance cmp same)
+CodeRabbit 指摘（PR #106）: 依頼者の判断（12-18）で直した — 1 allies の上限 MAX_SHOT_ALLIES=100（有限の整数のみ）、2 一度 TAP_SLOP を超えて動かした操作は開始点へ戻して離してもタップにしない（moved）、3 仲間の人数の固定をやめた（registry.test・loader.test・shot-mode.test。方針 A）、4 ?shot&allies のときの保存を元の保存先へ書かない（shotStorage）。1・2・4 は落ちるテストを先に書いて RED→GREEN、suite 1733/1733、shots 既存 15 枚差 0、balance cmp same
