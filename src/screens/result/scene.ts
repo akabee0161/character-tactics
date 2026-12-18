@@ -1,0 +1,39 @@
+import { MAX_PARTY } from '../../core/constants';
+import { hitRect } from '../../ui/hit';
+import { BTN, resultSlot } from '../../ui/layout';
+import { cardFromGain } from '../../ui/stat-card';
+import { drawOverlay, openOverlay, tapOverlay } from '../shared/overlay-layer';
+import type { Scene } from '../shared/scene';
+import { enterSelect } from '../select/scene';
+import { drawResult } from './view';
+
+/** 勝った後の結果。レベルが上がった行を押すと、上がった能力の札が開く */
+export const resultScene: Scene = {
+  draw(app, ctx, images) {
+    const s = app.session;
+    if (app.result && s) {
+      const stage = app.reg.stages.find((st) => st.id === s.stageId)!;
+      drawResult(ctx, app.reg, app.result.gains, app.result.clear, stage, images);
+    }
+    drawOverlay(app, ctx, images);
+  },
+
+  pointerDown(app, { p }) {
+    if (app.overlay) {
+      tapOverlay(app, p);
+      return;
+    }
+    if (hitRect(BTN.next, p)) {
+      enterSelect(app);
+      return;
+    }
+    const gains = app.result?.gains.slice(0, MAX_PARTY) ?? [];
+    for (let i = 0; i < gains.length; i++) {
+      const g = gains[i]!;
+      if (g.leveledUp && !g.joined && hitRect(resultSlot(i), p)) {
+        openOverlay(app, { kind: 'card', card: cardFromGain(app.reg, g), back: null });
+        return;
+      }
+    }
+  },
+};

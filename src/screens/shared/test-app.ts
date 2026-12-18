@@ -5,8 +5,10 @@ import type { Registry } from '../../engine/registry';
 import { SAVE_KEY } from '../../save/save';
 import type { SaveData, StorageLike } from '../../save/save';
 import { makeDebugClock } from '../../ui/debug';
+import type { Rect, Vec2 } from '../../core/types';
 import { createApp } from './app';
 import type { App } from './app';
+import { SCENES } from './scenes';
 
 let cached: Registry | null = null;
 
@@ -31,6 +33,27 @@ export function memoryStorage(failWrites = false): StorageLike & { written(): st
     },
     written: () => store.get(SAVE_KEY) ?? null,
   };
+}
+
+/** 枠の中の点。既定は真ん中 */
+export function inside(r: Rect, dx = r.w / 2, dy = r.h / 2): Vec2 {
+  return { x: r.x + dx, y: r.y + dy };
+}
+
+/** 今の画面の部品へ、指の入力を 1 つ渡す。画面が途中で替わったら、次の入力は替わった先の画面へ届く（ブラウザと同じ） */
+export function pointer(app: App, kind: 'down' | 'move' | 'up' | 'cancel', p: Vec2, pointerId = 1): void {
+  const scene = SCENES[app.scene];
+  const ev = { p, pointerId };
+  if (kind === 'down') scene?.pointerDown?.(app, ev);
+  else if (kind === 'move') scene?.pointerMove?.(app, ev);
+  else if (kind === 'up') scene?.pointerUp?.(app, ev);
+  else scene?.pointerCancel?.(app, ev);
+}
+
+/** 同じ所で押して離す */
+export function tap(app: App, p: Vec2, pointerId = 1): void {
+  pointer(app, 'down', p, pointerId);
+  pointer(app, 'up', p, pointerId);
 }
 
 /** 本物の registry・メモリの storage・1 文字 10px で測る measure・種 1 の App */

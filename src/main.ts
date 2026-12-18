@@ -9,8 +9,8 @@ import {
   pickDialogue, pickRecruitTalk, pickStageOutro, pickVillageTalk,
 } from './core/dialogue';
 import { SKILL_EFFECT_IDS } from './core/skills';
-import { beginBattle, canPlaceAt, placeUnit, rebuildForSortie, statsForLevel } from './core/state';
-import { canChooseSortie, sortieCandidates, sortieProgress } from './core/sortie';
+import { beginBattle, canPlaceAt, placeUnit } from './core/state';
+import { canChooseSortie, sortieCandidates } from './core/sortie';
 import { playerUnits, step } from './core/sim';
 import { UNIT_R, drawBattle, drawDebugOverlay, drawDragPreview } from './render/draw';
 import { bodyCenter } from './render/sprites';
@@ -25,32 +25,25 @@ import { applyStageClear, canSkipIntro, markIntroRead } from './save/progression
 import { hitRect, pickUnit } from './ui/hit';
 import { resolveMapGesture } from './ui/input';
 import {
-  BOTTOM_PANEL_Y, BTN, MESSAGE_BAR, SORTIE_BTN, START_BTN, STAGE_LIST_VIEW, TALK_FONT, TALK_MAX_LINES,
-  portraitSlot, resultSlot, rosterSlot, stageListContentH,
+  BOTTOM_PANEL_Y, BTN, MESSAGE_BAR, SORTIE_BTN, START_BTN, TALK_FONT, TALK_MAX_LINES, portraitSlot,
 } from './ui/layout';
-import { clampScroll, isTap, maxScroll } from './ui/scroll';
-import { drawEnemyList, drawSortieList, drawStatCard } from './ui/card-view';
-import { applySortieToggle, closeOverlay, overlayTap } from './ui/overlay';
-import type { Overlay, SortieOverlay } from './ui/overlay';
-import { stageTapTarget } from './ui/select-tap';
-import { allyCardFromSave, cardFromDef, cardFromGain, cardFromUnit, enemyCard, stageEnemies } from './ui/stat-card';
-import type { StatCard } from './ui/stat-card';
-import type { StageDef } from './engine/schema';
+import { drawStatCard } from './ui/card-view';
+import { cardFromUnit, stageEnemies } from './ui/stat-card';
 import { nextInterrupt } from './ui/interrupts';
 import type { Interrupt } from './ui/interrupts';
 import { levelUpCard, mergeLevelUps } from './ui/levelup';
-import { partyIds } from './core/party';
 import {
-  drawBottomBar, drawDefeat, drawLoadErrors, drawPlacement, drawResult,
-  drawFallenBanner, drawSpeechBar, drawStageSelect, drawTalk, drawTitle,
+  drawBottomBar, drawLoadErrors, drawPlacement, drawFallenBanner, drawSpeechBar, drawTalk,
 } from './ui/screens';
 import { advanceTalk, skipTalk, tickTalk } from './ui/talk';
-import { loadSave, newSave } from './save/save';
+import { loadSave } from './save/save';
 import type { BattleState, Unit, Vec2 } from './core/types';
 import { createApp, persist } from './screens/shared/app';
 import type { App } from './screens/shared/app';
-import { TALK_MAX_WIDTH, beginStage, startTalk } from './screens/shared/session';
+import { TALK_MAX_WIDTH, startTalk } from './screens/shared/session';
 import type { BattleSession } from './screens/shared/session';
+import { drawOverlay, openOverlay, tapOverlay } from './screens/shared/overlay-layer';
+import { SCENES } from './screens/shared/scenes';
 
 const FIXED_DT = 1 / 60;
 
@@ -125,81 +118,6 @@ const app: App = createApp(registry, loadSave(window.localStorage, registry), {
   debugClock,
 });
 
-function stageScrollMax(): number {
-  return maxScroll(stageListContentH(registry.stages.length), STAGE_LIST_VIEW.h);
-}
-
-/**
- * 重ねる物を開く。開いたとき、進行中のドラッグ（ステージ一覧のスクロール・マップの操作）は終える。
- * 終えないと、別の指で押した下で、最初の指のドラッグが動き続ける。重ねる物を開くところはすべてここを通す
- */
-function openOverlay(o: Overlay): void {
-  app.overlay = o;
-  app.select.drag = null;
-  if (app.session) {
-    app.session.pointerStart = null;
-    app.session.dragMap = null;
-  }
-}
-
-/** 出撃の一覧の枠に出す名前。定義が無い id は id のまま */
-function unitName(id: string): string {
-  return lookupDef(registry, id)?.name ?? id;
-}
-
-/** 出撃の一覧の「強さ」で開くカード。出撃の候補の今の進行（レベル・能力の加算）から出す */
-function sortieCard(stage: StageDef, id: string): StatCard {
-  const def = registry.units.get(id)!;
-  const p = sortieProgress(stage, app.save, id);
-  return { ...cardFromDef(registry, id, statsForLevel(def, p.level, registry.growth.hpScale, p.bonus)), level: p.level };
-}
-
-/** 「決める」。選んだ内容が今の場と同じなら閉じるだけ。違えば、選んだ内容で戦いの状態を作り直す */
-function decideSortie(o: SortieOverlay): void {
-  const s = app.session;
-  if (!s) return;
-  const onField = s.battle.units.filter((u) => u.side === 'player');
-  const same = onField.length === o.chosen.length && onField.every((u) => o.chosen.includes(u.defId));
-  if (!same) {
-    const kept = new Map<string, Vec2>(onField.map((u) => [u.defId, { ...u.pos }]));
-    s.battle = rebuildForSortie(registry, o.stage, app.save, s.seed, o.chosen, kept);
-    s.selected = null;
-  }
-  app.overlay = null;
-}
-
-/** 重ねている物の上を押したときの処理 */
-function tapOverlay(p: Vec2): void {
-  const overlay = app.overlay;
-  if (!overlay) return;
-  const t = overlayTap(overlay, p);
-  if (t.type === 'close') app.overlay = closeOverlay(overlay);
-  else if (t.type === 'open') openOverlay({ kind: 'card', card: t.card, back: overlay });
-  else if (overlay.kind === 'sortie') {
-    if (t.type === 'toggle') app.overlay = applySortieToggle(overlay, t.id, unitName);
-    else if (t.type === 'strength') openOverlay({ kind: 'card', card: sortieCard(overlay.stage, t.id), back: overlay });
-    else if (t.type === 'decide') decideSortie(overlay);
-  }
-}
-
-function drawOverlay(): void {
-  const overlay = app.overlay;
-  if (!overlay) return;
-  if (overlay.kind === 'card') drawStatCard(ctx, registry, overlay.card, images, '閉じる');
-  else if (overlay.kind === 'sortie') {
-    const stage = overlay.stage;
-    drawSortieList(ctx, registry, overlay, (id) => sortieProgress(stage, app.save, id).level, images);
-  } else drawEnemyList(ctx, registry, overlay, images);
-}
-
-/** 選択画面に入るたびに一番上へ戻す */
-function toStageSelect(): void {
-  app.select.scrollY = 0;
-  app.overlay = null;
-  app.select.drag = null;
-  app.scene = 'select';
-}
-
 /** 攻撃モーションの長さ。シートを持たないユニットは null */
 function attackDuration(defId: string): number | null {
   const def = lookupDef(registry, defId);
@@ -257,38 +175,14 @@ function finishStage(s: BattleSession): void {
 
 function onPointerDown(ev: PointerEvent): void {
   const p = toLogical(ev);
+  const scene = SCENES[app.scene];
+  if (scene) {
+    scene.pointerDown?.(app, { p, pointerId: ev.pointerId });
+    return;
+  }
   const s = app.session;
 
   switch (app.scene) {
-    case 'title':
-      if (hitRect(BTN.titleNew, p)) {
-        app.save = newSave(registry);
-        persist(app);
-        toStageSelect();
-      } else if (app.hasSave && hitRect(BTN.titleContinue, p)) {
-        toStageSelect();
-      }
-      return;
-
-    case 'select': {
-      if (app.overlay) {
-        tapOverlay(p);
-        return;
-      }
-      const ids = partyIds(registry, app.save.members);
-      for (let i = 0; i < ids.length; i++) {
-        if (hitRect(rosterSlot(i), p)) {
-          openOverlay({ kind: 'card', card: allyCardFromSave(registry, app.save, ids[i]!), back: null });
-          return;
-        }
-      }
-      if (hitRect(STAGE_LIST_VIEW, p)) {
-        app.select.drag = { pointerId: ev.pointerId, startY: p.y, startScrollY: app.select.scrollY };
-        app.services.capture(ev.pointerId);
-      }
-      return;
-    }
-
     case 'talk': {
       if (!s?.talk) return;
       const talk = s.talk;
@@ -329,7 +223,7 @@ function onPointerDown(ev: PointerEvent): void {
     case 'placement': {
       if (!s) return;
       if (app.overlay) {
-        tapOverlay(p);
+        tapOverlay(app, p);
         return;
       }
       const battle = s.battle;
@@ -337,7 +231,7 @@ function onPointerDown(ev: PointerEvent): void {
       const canChoose = canChooseSortie(battle.stage, candidates);
       if (canChoose && hitRect(SORTIE_BTN, p)) {
         const chosen = battle.units.filter((u) => u.side === 'player').map((u) => u.defId);
-        openOverlay({ kind: 'sortie', stage: battle.stage, candidates, chosen, message: null });
+        openOverlay(app, { kind: 'sortie', stage: battle.stage, candidates, chosen, message: null });
         return;
       }
       if (hitRect(canChoose ? START_BTN : MESSAGE_BAR, p)) {
@@ -368,32 +262,6 @@ function onPointerDown(ev: PointerEvent): void {
       return;
     }
 
-    case 'result': {
-      if (app.overlay) {
-        tapOverlay(p);
-        return;
-      }
-      if (hitRect(BTN.next, p)) {
-        toStageSelect();
-        return;
-      }
-      // レベルアップした行を押すと、上がった能力の札が開く
-      const gains = app.result?.gains.slice(0, MAX_PARTY) ?? [];
-      for (let i = 0; i < gains.length; i++) {
-        const g = gains[i]!;
-        if (g.leveledUp && !g.joined && hitRect(resultSlot(i), p)) {
-          openOverlay({ kind: 'card', card: cardFromGain(registry, g), back: null });
-          return;
-        }
-      }
-      return;
-    }
-
-    case 'defeat':
-      if (!s) return;
-      if (hitRect(BTN.retry, p)) beginStage(app, s.stageIndex, true);
-      else if (hitRect(BTN.toSelect, p)) toStageSelect();
-      return;
   }
 }
 
@@ -410,7 +278,7 @@ function beginMapPointer(s: BattleSession, p: Vec2, ev: PointerEvent): void {
     if (!unit || unit.retired) return;
     if (app.scene === 'placement') {
       // 配置の場面の顔の枠は、強さを見る札を開く（選ぶ・動かすのはマップ上の仲間を押す）
-      openOverlay({ kind: 'card', card: cardFromUnit(registry, unit, null), back: null });
+      openOverlay(app, { kind: 'card', card: cardFromUnit(registry, unit, null), back: null });
       return;
     }
     // ポートレートのタップは「選択して必殺技を出す」。選択の解除はマップ上の再タップで行う
@@ -435,7 +303,7 @@ function beginMapPointer(s: BattleSession, p: Vec2, ev: PointerEvent): void {
     if (enemy) {
       const name = lookupDef(registry, enemy.defId)?.name;
       const count = stageEnemies(registry, state.stage).find((e) => e.name === name)?.count ?? 1;
-      openOverlay({ kind: 'card', card: cardFromUnit(registry, enemy, count), back: null });
+      openOverlay(app, { kind: 'card', card: cardFromUnit(registry, enemy, count), back: null });
       return;
     }
   }
@@ -453,10 +321,9 @@ function beginMapPointer(s: BattleSession, p: Vec2, ev: PointerEvent): void {
 }
 
 function onPointerMove(ev: PointerEvent): void {
-  const drag = app.select.drag;
-  if (drag && ev.pointerId === drag.pointerId) {
-    const dy = toLogical(ev).y - drag.startY;
-    app.select.scrollY = clampScroll(drag.startScrollY - dy, stageScrollMax());
+  const scene = SCENES[app.scene];
+  if (scene) {
+    scene.pointerMove?.(app, { p: toLogical(ev), pointerId: ev.pointerId });
     return;
   }
   const s = app.session;
@@ -465,24 +332,9 @@ function onPointerMove(ev: PointerEvent): void {
 }
 
 function onPointerUp(ev: PointerEvent): void {
-  const drag = app.select.drag;
-  if (drag && ev.pointerId === drag.pointerId) {
-    app.select.drag = null;
-    const p = toLogical(ev);
-    // 指がほとんど動いていなければ選んだとみなす。動いていればスクロールだった
-    if (app.scene === 'select' && !app.overlay && isTap(p.y - drag.startY)) {
-      const target = stageTapTarget(registry, app.save, { x: p.x, y: p.y + app.select.scrollY });
-      if (target.type === 'stage') {
-        beginStage(app, target.index, false);
-      } else if (target.type === 'enemies') {
-        const stage = registry.stages[target.index]!;
-        const enemies = stageEnemies(registry, stage);
-        openOverlay({
-          kind: 'enemies', title: stage.name, enemies,
-          cards: enemies.map((e) => enemyCard(registry, e.defId, e.count, stage.enemyLevel)),
-        });
-      }
-    }
+  const scene = SCENES[app.scene];
+  if (scene) {
+    scene.pointerUp?.(app, { p: toLogical(ev), pointerId: ev.pointerId });
     return;
   }
   const s = app.session;
@@ -514,9 +366,9 @@ function onPointerUp(ev: PointerEvent): void {
 }
 
 function onPointerCancel(ev: PointerEvent): void {
-  const drag = app.select.drag;
-  if (drag && ev.pointerId === drag.pointerId) {
-    app.select.drag = null;
+  const scene = SCENES[app.scene];
+  if (scene) {
+    scene.pointerCancel?.(app, { p: toLogical(ev), pointerId: ev.pointerId });
     return;
   }
   const s = app.session;
@@ -620,15 +472,13 @@ function render(): void {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(vp.scale, 0, 0, vp.scale, vp.offsetX, vp.offsetY);
 
+  const scene = SCENES[app.scene];
+  if (scene) {
+    scene.draw(app, ctx, images);
+    return;
+  }
   const s = app.session;
   switch (app.scene) {
-    case 'title':
-      drawTitle(ctx, app.hasSave);
-      break;
-    case 'select':
-      drawStageSelect(ctx, registry, app.save, images, app.select.scrollY);
-      drawOverlay();
-      break;
     case 'talk':
       if (s?.talk) {
         drawBattle(ctx, registry, s.battle, null, s.effects, s.escorts, images, s.anim);
@@ -653,7 +503,7 @@ function render(): void {
         drawBattle(ctx, registry, battle, s.selected, s.effects, s.escorts, images, s.anim);
         drawBottomBar(ctx, registry, battle, s.selected, s.escorts, images);
         drawPlacement(ctx, battle, canChooseSortie(battle.stage, sortieCandidates(registry, battle.stage, app.save.members)));
-        drawOverlay();
+        drawOverlay(app, ctx, images);
       }
       break;
     case 'levelup':
@@ -673,15 +523,6 @@ function render(): void {
         const banner = currentBanner(s.fallen);
         if (banner !== null) drawFallenBanner(ctx, registry, banner, images);
       }
-      break;
-    case 'result':
-      if (app.result && s) {
-        drawResult(ctx, registry, app.result.gains, app.result.clear, registry.stages.find((st) => st.id === s.stageId)!, images);
-      }
-      drawOverlay();
-      break;
-    case 'defeat':
-      drawDefeat(ctx);
       break;
   }
 

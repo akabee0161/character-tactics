@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import type { ClearRecord, XpGain } from '../../save/progression';
+import { BTN, resultSlot } from '../../ui/layout';
+import { goTo } from '../shared/app';
+import { beginStage } from '../shared/session';
+import { inside, makeTestApp, tap } from '../shared/test-app';
+
+const CLEAR: ClearRecord = {
+  seconds: 60, best: 60, prevBest: null, isRecord: true,
+  fallen: 0, bestFallen: null, prevBestFallen: null, isFallenRecord: false,
+};
+
+function resultApp(gains: XpGain[]) {
+  const app = makeTestApp();
+  beginStage(app, 0, false);
+  app.result = { gains, clear: CLEAR };
+  goTo(app, 'result');
+  return app;
+}
+
+const LEVELED: XpGain = {
+  id: 'roran', before: { level: 1, xp: 0 }, after: { level: 2, xp: 0 }, leveledUp: true, joined: false,
+};
+
+describe('結果', () => {
+  it('「次へ」でステージ選択の一番上へ戻る', () => {
+    const app = resultApp([]);
+    app.select.scrollY = 120;
+    tap(app, inside(BTN.next));
+    expect(app.scene).toBe('select');
+    expect(app.select.scrollY).toBe(0);
+    expect(app.overlay).toBeNull();
+  });
+
+  it('レベルが上がった行を押すと札が開き、開いている間は「次へ」の位置を押しても札が閉じるだけ', () => {
+    const app = resultApp([LEVELED]);
+    tap(app, inside(resultSlot(0)));
+    expect(app.overlay?.kind).toBe('card');
+    tap(app, inside(BTN.next));
+    expect(app.overlay).toBeNull();
+    expect(app.scene).toBe('result');
+  });
+
+  it('レベルが上がっていない行を押しても札は開かない', () => {
+    const app = resultApp([{ ...LEVELED, leveledUp: false }]);
+    tap(app, inside(resultSlot(0)));
+    expect(app.overlay).toBeNull();
+  });
+});
