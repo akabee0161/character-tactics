@@ -181,6 +181,18 @@ CHROME=~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome \
 - **結果**: `out/unit-view/unit-view.png`（全シートを並べた画面）と `unit-view.json`（升ごとの結果）。`out/` は git 管理外。`npm run build` は `out/play/character-tactics/` だけを消すので残る
 - メモリはスクリプトが制限しない。サーバの空きが少ないので、上の `systemd-run` を付けて起こす
 
+### 全画面の撮影と画素の比べ（`npm run shots`・`npm run shots:compare`）
+
+コードの整理（リファクタリング）で、画面の見た目と動きが変わっていないことを、仕組みで示すための道具（作業するエージェントが使う）。ゲームを `?shot`（乱数の種と時計を固定し、`requestAnimationFrame` のループを回さずに `window.__shot.step(コマ数)` で進める）で開き、`tools/shots-scenario.ts` の台本（名前付きセーブ・タップ・ドラッグ・コマ数）で、タイトル・ステージ選択・札・会話・配置・出撃の一覧・戦闘・レベルアップ・村・加入・終わりの会話・結果・負けの 15 枚を撮る。種と時計が同じなので、同じコードなら同じ絵になる。`?shot` が無いときのゲームの動きは変わらない。
+
+```bash
+CHROME=~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome npm run shots [-- --out <dir>]   # 既定 out/shots。<dir>/<名前>.png を書く
+npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違う画面を 1 行ずつ出す。終了コード 0 = 全部一致、1 = 違いあり
+```
+
+- 戦いの進み方（数値・AI など）を変えたら、台本のコマ数が合わなくなることがある。そのときは台本を直し、撮り直す
+- `CHROME` が無ければ終了コード 2（`unit-view` と同じ）。`CDP_PORT`（既定 9333）も同じ
+
 ## 構成
 
 | ディレクトリ / ファイル | 責務 |
@@ -202,9 +214,10 @@ CHROME=~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome \
 | `tools/balance-report.ts` | `npm run balance:report` の入口（`--json` の結果を集計して表を出す） |
 | `.github/workflows/balance.yml` | バランステストを GitHub Actions で並べて流す（手で始めたときだけ） |
 | `tools/unit-view.ts` | `npm run unit-view` の入口（開発サーバと Chromium を起こして結果を読み、終了コードを返す） |
+| `tools/shots.ts`・`tools/shots-scenario.ts`・`tools/shots-compare.ts` | `npm run shots`（台本で全画面を撮る）・`npm run shots:compare`（2 つのフォルダを画素で比べる）の入口と台本 |
 | `tools/cdp.ts` | ヘッドレス Chromium を CDP で動かす道具（開発サーバの起動・ページを開く・評価・撮影）。依存を足さず組み込みの `WebSocket` で話す |
 | `unit-view.html` | ユニットの絵の確認用ページ（開発用。本番の配信物に入らない） |
-| `src/dev/` | `unit-view.html` の中身。並べ方（`unit-view-layout.ts`）・画素の照らし合わせ（`unit-view-compare.ts`）は純関数で、ページ本体（`unit-view.ts`）は描画コードなのでテストしない |
+| `src/dev/` | `unit-view.html` の中身と、撮影・比べの純関数（`shot-mode.ts`・`shot-compare.ts`）。並べ方（`unit-view-layout.ts`）・画素の照らし合わせ（`unit-view-compare.ts`）は純関数で、ページ本体（`unit-view.ts`）は描画コードなのでテストしない |
 | `src/engine/png-node.ts` | PNG を読む関数（テスト専用。`node:zlib` を使うのでブラウザのコードから import しない） |
 | `src/core/party.ts` | 出撃の候補になる仲間の並び（加入しうる仲間は加わるまで出ない。切らずに全員。場の 8 人は `state.ts` が決める） |
 | `src/core/sortie.ts` | 出撃の決め方（純ロジック）。外せない仲間（負けの条件の `unitLost`）・出撃の候補・最初の出撃（外せない仲間 → 開始時の加入 → 前回の出撃 → 自動の順で 8 人まで）・入れる/外すの判定。説得する役は外せる仲間のまま |

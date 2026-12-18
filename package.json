@@ -15,7 +15,9 @@
     "balance": "vite-node tools/balance.ts --",
     "hits": "vite-node tools/hits.ts --",
     "balance:report": "vite-node tools/balance-report.ts --",
-    "unit-view": "vite-node tools/unit-view.ts --"
+    "unit-view": "vite-node tools/unit-view.ts --",
+    "shots": "vite-node tools/shots.ts --",
+    "shots:compare": "vite-node tools/shots-compare.ts --"
   },
   "devDependencies": {
     "@types/node": "^26.4.1",
