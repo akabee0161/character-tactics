@@ -1,7 +1,7 @@
 import type { Vec2 } from '../core/types';
 import type { Registry } from '../engine/registry';
 import type { SaveData } from '../save/save';
-import { isStageUnlocked } from './flow';
+import { isStageUnlocked } from '../save/progression';
 import { hitRect } from './hit';
 import { enemyBtnIn, stageSlot } from './layout';
 

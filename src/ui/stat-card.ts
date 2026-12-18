@@ -5,7 +5,7 @@ import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import type { EnemyDef, StageDef, UnitDef } from '../engine/schema';
 import type { SaveData } from '../save/save';
-import type { XpGain } from './flow';
+import type { XpGain } from '../save/progression';
 
 /** 札に並べる能力の順 */
 export const STAT_ORDER: readonly StatKey[] = ['maxHp', 'power', 'guard', 'resist', 'speed'];

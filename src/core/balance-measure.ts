@@ -11,7 +11,7 @@ import { runBattle } from './balance';
 import type { BattleOutcome } from './balance';
 import { expectedSave, randomSortie } from './balance-party';
 import { partyIds } from './party';
-import { applyStageClear } from '../ui/flow';
+import { applyStageClear } from '../save/progression';
 import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
 

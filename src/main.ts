@@ -27,7 +27,7 @@ import { clearSpeech, makeSpeechState, pushSpeech, tickSpeech } from './ui/speec
 import {
   clearFallen, currentBanner, makeFallenState, noteFallen, tickFallen, timeScale,
 } from './ui/fallen';
-import { applyStageClear, canSkipIntro, markIntroRead } from './ui/flow';
+import { applyStageClear, canSkipIntro, markIntroRead } from './save/progression';
 import { hitRect, pickUnit } from './ui/hit';
 import { resolveMapGesture } from './ui/input';
 import type { PointerStart } from './ui/input';
@@ -56,7 +56,7 @@ import { advanceTalk, makeTalkState, skipTalk, tickTalk } from './ui/talk';
 import type { Measure, TalkState } from './ui/talk';
 import { loadSave, newSave, writeSave } from './save/save';
 import type { SaveData } from './save/save';
-import type { ClearRecord, XpGain } from './ui/flow';
+import type { ClearRecord, XpGain } from './save/progression';
 import type { BattleState, Unit, Vec2 } from './core/types';
 
 const FIXED_DT = 1 / 60;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resultLine } from './result-text';
-import type { XpGain } from './flow';
+import type { XpGain } from '../save/progression';
 import { testRegistry } from '../core/testing';
 import { statsForLevel } from '../core/state';
 

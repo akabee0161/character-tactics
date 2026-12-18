@@ -13,7 +13,7 @@ import {
   conditionCardY, enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
 } from './layout';
 import { currentSpeaker, pageCount, visibleLines } from './talk';
-import { isStageUnlocked } from './flow';
+import { isStageUnlocked } from '../save/progression';
 import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from './clear-time';
 import { maxScroll } from './scroll';
 import { resultLine } from './result-text';
@@ -22,7 +22,7 @@ import { KIND_COLOR, KIND_LABEL } from './stat-card';
 import type { Speech } from './speech';
 import type { TalkState } from './talk';
 import type { FallenBanner } from './fallen';
-import type { ClearRecord, XpGain } from './flow';
+import type { ClearRecord, XpGain } from '../save/progression';
 import type { Registry } from '../engine/registry';
 import type { ParTimes, StageDef, ValidationError } from '../engine/schema';
 import type { SaveData } from '../save/save';
