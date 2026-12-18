@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { testRegistry } from './testing';
-import { hitsToKill, parseLevelArg, stageEnemyDefIds } from './balance-hits';
-import { makeEnemyUnit } from './state';
-import { createBattleState } from './state';
-import { expectedSave } from './balance-party';
+import { testRegistry } from '../core/testing';
+import { hitsToKill, parseLevelArg, stageEnemyDefIds } from './hits';
+import { makeEnemyUnit } from '../core/state';
+import { createBattleState } from '../core/state';
+import { expectedSave } from './party';
 
 const reg = testRegistry();
 const stage = reg.stages[1]!;

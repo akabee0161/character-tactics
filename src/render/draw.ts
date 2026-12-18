@@ -14,7 +14,7 @@ import { flicker, lightSources } from './lighting';
 import type { LightSource } from './lighting';
 import { alertMarks } from './objectives-view';
 import { upcomingWarnings } from '../core/spawns';
-import { victoryLabel, victoryProgress } from '../ui/objective-text';
+import { victoryLabel, victoryProgress } from './objective-text';
 import { STILL, frameFor, stateOf } from './anim';
 import type { AnimFrame, AnimStore } from './anim';
 import { FOOT_INSET, bodyCenter, drawHalf, drawMapUnit, tileSide } from './sprites';

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { recruitUnitIds } from './party';
-import { MAX_PARTY } from './constants';
-import { lockedIds, sortieCandidates } from './sortie';
-import { expectedSave, membersBefore, randomSortie } from './balance-party';
-import { partyIds } from './party';
-import { testRegistry } from './testing';
+import { recruitUnitIds } from '../core/party';
+import { MAX_PARTY } from '../core/constants';
+import { lockedIds, sortieCandidates } from '../core/sortie';
+import { expectedSave, membersBefore, randomSortie } from './party';
+import { partyIds } from '../core/party';
+import { testRegistry } from '../core/testing';
 
 const reg = testRegistry();
 const stage = (id: string) => reg.stages.find((s) => s.id === id)!;

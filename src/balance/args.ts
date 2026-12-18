@@ -1,4 +1,4 @@
-import { MAX_SEED } from './balance-measure';
+import { MAX_SEED } from './measure';
 
 /** tools/balance.ts の引数の解釈（純関数。process には触れない） */
 

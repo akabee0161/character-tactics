@@ -5,7 +5,7 @@ import { loadRegistry } from '../src/engine/loader';
 import { SKILL_EFFECT_IDS } from '../src/core/skills';
 import {
   formatLossTable, summarizeLosses, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, anyOutOfBand, statsFromTrials, summarizeThrough,
-} from '../src/core/balance-measure';
+} from '../src/balance/measure';
 
 const USAGE = '使い方: npm run balance:report -- <json>... [--check]';
 const argv = process.argv.slice(2).filter((a) => a !== '--');

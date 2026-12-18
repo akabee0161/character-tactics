@@ -1,5 +1,5 @@
 import { wrapText } from './talk';
-import type { Rect } from './hit';
+import type { Rect } from '../core/types';
 
 /** 下パネルの上端。マップ領域(MAP_ORIGIN.y + 23行 × 32px)の直下 */
 export const BOTTOM_PANEL_Y = 786;
@@ -67,12 +67,6 @@ export function resultSlot(index: number): Rect {
 export function portraitSlot(index: number): Rect {
   return { x: 4 + index * 66, y: 858, w: 64, h: 80 };
 }
-
-/**
- * 顔の枠の直径。顔は 64px のドット絵で、大きい枠（会話・セリフ欄）は等倍、
- * 小さい枠（仲間一覧・リザルト・下のバー）は半分で描く（README「アセットの大きさの規約」）
- */
-export const FACE_PX = { large: 64, small: 32, panel: 40 } as const;
 
 /**
  * ポートレートの中でクラス（役割）を出す場所。

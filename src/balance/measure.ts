@@ -7,10 +7,10 @@
  */
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema';
-import { runBattle } from './balance';
-import type { BattleOutcome } from './balance';
-import { expectedSave, randomSortie } from './balance-party';
-import { partyIds } from './party';
+import { runBattle } from './bot';
+import type { BattleOutcome } from './bot';
+import { expectedSave, randomSortie } from './party';
+import { partyIds } from '../core/party';
 import { applyStageClear } from '../save/progression';
 import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
