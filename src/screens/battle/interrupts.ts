@@ -1,6 +1,6 @@
-import { villageStops } from '../core/dialogue';
-import type { PendingRecruit, SimEvent } from '../core/types';
-import type { LevelUpEvent } from './levelup';
+import { villageStops } from '../../core/dialogue';
+import type { PendingRecruit, SimEvent } from '../../core/types';
+import type { LevelUpEvent } from '../shared/levelup';
 
 /** 戦闘を止める理由。村の会話 → 加入の会話 → レベルアップのカードの順に出す */
 export type Interrupt =

@@ -1,5 +1,5 @@
-import { distance } from '../core/field';
-import type { Vec2 } from '../core/types';
+import { distance } from '../../core/field';
+import type { Vec2 } from '../../core/types';
 
 /** これ以下の移動量で離したらタップ扱いにする（論理座標のピクセル） */
 export const TAP_SLOP = 12;

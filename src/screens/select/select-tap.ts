@@ -1,8 +1,8 @@
-import type { Vec2 } from '../core/types';
-import type { Registry } from '../engine/registry';
-import type { SaveData } from '../save/save';
-import { isStageUnlocked } from '../save/progression';
-import { hitRect } from './hit';
+import type { Vec2 } from '../../core/types';
+import type { Registry } from '../../engine/registry';
+import type { SaveData } from '../../save/save';
+import { isStageUnlocked } from '../../save/progression';
+import { hitRect } from '../shared/hit';
 import { enemyBtnIn, stageSlot } from './layout';
 
 export type SelectTap = { type: 'stage'; index: number } | { type: 'enemies'; index: number } | { type: 'none' };

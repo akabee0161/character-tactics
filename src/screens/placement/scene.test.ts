@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Unit } from '../../core/types';
 import { mapToLogical } from '../../render/viewport';
-import { portraitSlot } from '../../ui/layout';
+import { portraitSlot } from '../shared/layout';
 import type { App } from '../shared/app';
 import { unitBody } from '../shared/map-pointer';
 import { openOverlay } from '../shared/overlay-layer';

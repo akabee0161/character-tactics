@@ -1,6 +1,6 @@
 import { newSave } from '../../save/save';
-import { hitRect } from '../../ui/hit';
-import { BTN } from '../../ui/layout';
+import { hitRect } from '../shared/hit';
+import { NEW_BTN, CONTINUE_BTN } from './layout';
 import { persist } from '../shared/app';
 import type { Scene } from '../shared/scene';
 import { enterSelect } from '../select/scene';
@@ -12,11 +12,11 @@ export const titleScene: Scene = {
     drawTitle(ctx, app.hasSave);
   },
   pointerDown(app, { p }) {
-    if (hitRect(BTN.titleNew, p)) {
+    if (hitRect(NEW_BTN, p)) {
       app.save = newSave(app.reg);
       persist(app);
       enterSelect(app);
-    } else if (app.hasSave && hitRect(BTN.titleContinue, p)) {
+    } else if (app.hasSave && hitRect(CONTINUE_BTN, p)) {
       enterSelect(app);
     }
   },

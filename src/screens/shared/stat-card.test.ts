@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   BAR_MAX, KIND_COLOR, KIND_LABEL, KIND_NOTE, allyCardFromSave, barRatio, cardFromGain, cardFromUnit, enemyCard, stageEnemies, statGains, statLabel,
 } from './stat-card';
-import { statsForLevel } from '../core/state';
-import { beginBattle, createBattleState } from '../core/state';
-import { testRegistry } from '../core/testing';
-import { newSave } from '../save/save';
+import { statsForLevel } from '../../core/state';
+import { beginBattle, createBattleState } from '../../core/state';
+import { testRegistry } from '../../core/testing';
+import { newSave } from '../../save/save';
 import { ENEMY_LIST_CLOSE_BTN, ENEMY_LIST_MAX_ROWS, enemyListRow } from './layout';
-import type { CharProgress } from '../core/types';
+import type { CharProgress } from '../../core/types';
 
 describe('stageEnemies', () => {
   it('魔導士の塔の敵は名前ごとにまとまる', () => {

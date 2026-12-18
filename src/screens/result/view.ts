@@ -8,8 +8,8 @@ import { victoryHeading } from '../../render/objective-text';
 import { FACE_PX, drawFace } from '../../render/sprites';
 import { LOGICAL_W } from '../../render/viewport';
 import type { ClearRecord, XpGain } from '../../save/progression';
-import { BTN, resultSlot } from '../../ui/layout';
-import { resultLine } from '../../ui/result-text';
+import { resultSlot, NEXT_BTN } from './layout';
+import { resultLine } from './result-text';
 import { INK, button, clear } from '../shared/widgets';
 
 export function drawResult(
@@ -50,7 +50,7 @@ export function drawResult(
     }
   });
 
-  button(ctx, BTN.next, '次へ', true, true);
+  button(ctx, NEXT_BTN, '次へ', true, true);
 }
 
 /** 結果の画面の見出しの下: 今回の時間と評価、一番速い記録。仲間の行（y=150〜）の上に収める */

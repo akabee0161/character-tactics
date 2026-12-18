@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPEECH_DURATION, clearSpeech, makeSpeechState, pushSpeech, tickSpeech } from './speech';
-import type { DialogueRequest } from '../core/dialogue';
+import type { DialogueRequest } from '../../core/dialogue';
 
 const req = (uid: string, defId: string, text: string): DialogueRequest =>
   ({ uid, speaker: { side: 'ally', id: defId }, lineId: text, text });

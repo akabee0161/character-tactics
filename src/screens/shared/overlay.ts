@@ -1,10 +1,8 @@
-import { sortieLimit, toggleSortie } from '../core/sortie';
-import type { Vec2 } from '../core/types';
-import type { StageDef } from '../engine/schema';
+import { sortieLimit, toggleSortie } from '../../core/sortie';
+import type { Vec2 } from '../../core/types';
+import type { StageDef } from '../../engine/schema';
 import { hitRect } from './hit';
-import {
-  CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthHit,
-} from './layout';
+import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthHit } from './layout';
 import type { StageEnemy, StatCard } from './stat-card';
 
 /** 画面に重ねて出す物。重ねている間は、下の画面に入力が届かない */

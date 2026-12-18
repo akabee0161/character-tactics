@@ -3,9 +3,10 @@ import { beginBattle, placeUnit } from '../../core/state';
 import { lookupDef } from '../../engine/registry';
 import { tickEffects } from '../../render/effects';
 import { logicalToMap } from '../../render/viewport';
-import { hitRect, pickUnit } from '../../ui/hit';
-import { BOTTOM_PANEL_Y, MESSAGE_BAR, SORTIE_BTN, START_BTN } from '../../ui/layout';
-import { cardFromUnit, stageEnemies } from '../../ui/stat-card';
+import { hitRect, pickUnit } from '../shared/hit';
+import { BOTTOM_PANEL_Y, MESSAGE_BAR } from '../shared/layout';
+import { SORTIE_BTN, START_BTN } from './layout';
+import { cardFromUnit, stageEnemies } from '../shared/stat-card';
 import type { App } from '../shared/app';
 import { goTo, persist } from '../shared/app';
 import {

@@ -1,5 +1,5 @@
-import { hitRect } from '../../ui/hit';
-import { BTN } from '../../ui/layout';
+import { hitRect } from '../shared/hit';
+import { RETRY_BTN, TO_SELECT_BTN } from './layout';
 import type { Scene } from '../shared/scene';
 import { beginStage } from '../shared/session';
 import { enterSelect } from '../select/scene';
@@ -13,7 +13,7 @@ export const defeatScene: Scene = {
   pointerDown(app, { p }) {
     const s = app.session;
     if (!s) return;
-    if (hitRect(BTN.retry, p)) beginStage(app, s.stageIndex, true);
-    else if (hitRect(BTN.toSelect, p)) enterSelect(app);
+    if (hitRect(RETRY_BTN, p)) beginStage(app, s.stageIndex, true);
+    else if (hitRect(TO_SELECT_BTN, p)) enterSelect(app);
   },
 };

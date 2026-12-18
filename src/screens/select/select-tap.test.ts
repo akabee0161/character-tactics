@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { stageTapTarget } from './select-tap';
 import { enemyBtnIn, stageSlot } from './layout';
-import { testRegistry } from '../core/testing';
-import { newSave } from '../save/save';
+import { testRegistry } from '../../core/testing';
+import { newSave } from '../../save/save';
 
 describe('stageTapTarget', () => {
   it('「敵を 見る」を押すと一覧、枠のほかの所は開始', () => {

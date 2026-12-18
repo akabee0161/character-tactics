@@ -1,4 +1,4 @@
-import { TAP_SLOP } from './input';
+import { TAP_SLOP } from '../shared/input';
 
 /**
  * 縦スクロールの計算。描画にも入力にも属さないので独立させる。

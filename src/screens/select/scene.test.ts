@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { TAP_SLOP } from '../../ui/input';
-import { STAGE_LIST_VIEW, rosterSlot, stageListContentH, stageSlot } from '../../ui/layout';
-import { maxScroll } from '../../ui/scroll';
+import { TAP_SLOP } from '../shared/input';
+import { STAGE_LIST_VIEW, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { maxScroll } from './scroll';
 import { openOverlay } from '../shared/overlay-layer';
 import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
 import { enterSelect } from './scene';

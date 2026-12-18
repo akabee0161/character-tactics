@@ -55,7 +55,7 @@
 | `stat` | 訪れた1人の HP・攻撃・守り・速さのどれかが上がる。レベルアップしても残る（一度きり） |
 | `recruit` | 加入の会話が始まり、新しい仲間が村に加わる |
 
-村に着くと、種類によらず戦闘が止まり、村人と訪れた仲間の会話（`drawTalk`）が出る。最後の行は何が起きたかの説明。会話が終わると戦闘に戻る（`recruit` の村は村人との会話のあとに加入の会話が続く）。効果（回復など）は着いた瞬間に出ている。同じ瞬間にレベルアップが重なったときは、会話が先でカードがあと。村と加入（説得）が重なったときは村の会話 → 加入の会話 → カードの順（`src/ui/interrupts.ts` の `nextInterrupt`）。同じ瞬間に 2 つの村へ着いたときは最初の村の会話だけ出る（今は 1 ステージ 1 村）。負けが決まった瞬間は、止めずにそのまま負けの画面。会話に入るとき、構えていた必殺技・ドラッグ・セリフ欄は片付く。
+村に着くと、種類によらず戦闘が止まり、村人と訪れた仲間の会話（`drawTalk`）が出る。最後の行は何が起きたかの説明。会話が終わると戦闘に戻る（`recruit` の村は村人との会話のあとに加入の会話が続く）。効果（回復など）は着いた瞬間に出ている。同じ瞬間にレベルアップが重なったときは、会話が先でカードがあと。村と加入（説得）が重なったときは村の会話 → 加入の会話 → カードの順（`src/screens/battle/interrupts.ts` の `nextInterrupt`）。同じ瞬間に 2 つの村へ着いたときは最初の村の会話だけ出る（今は 1 ステージ 1 村）。負けが決まった瞬間は、止めずにそのまま負けの画面。会話に入るとき、構えていた必殺技・ドラッグ・セリフ欄は片付く。
 
 一度きりのごほうび（`xp`・`stat`）を受け取ったあとの村、すでに仲間にいる人の `recruit` の村は、会話を出さず、「村の 人が 手を ふっている」とセリフ欄に出るだけで、戦闘は止まらない（遊び直しのたびに同じ会話を読まされないため。出来事の `fresh` が `false`）。村人は `assets/npcs/` に置く（顔は 6 人それぞれのイラスト）。
 
@@ -74,7 +74,7 @@
 - 負けて「もう一度」を押すと、同じ出撃・同じ置き場所で始まる（置き場所はセーブに書かず、画面の側で覚える）
 - すでに加入している仲間を出撃から外しても、村での加入はやり直しにならない（セーブの `members` も見る）
 
-仲間が倒れると、画面の時間が 0.3 倍のゆっくりになり、マップの中ほどに帯（顔・名前・最期の言葉）が 1.5 秒出る。倒れた仲間は 2.5 秒点滅してから消える（点滅は画面の時間、帯とゆっくりは実時間。計算は倒れた瞬間に退場済みで、点滅の間も狙われない）。2 人が続けて倒れると帯は 1 人ずつ順に出て、ゆっくりが延びる。最期の言葉は帯で出すので、セリフ欄には出さない。村の会話・レベルアップのカード・加入の会話が始まると、会話・カードの間はゆっくりも帯も止まり、終わった後に残りの時間だけ続く。護衛対象が倒れて負けになる場合は、帯もゆっくりも無く、今までどおりすぐ負けの画面へ進む。仕組みは `src/ui/fallen.ts`（順番とゆっくりの長さ）と `src/render/effects.ts`（点滅）。
+仲間が倒れると、画面の時間が 0.3 倍のゆっくりになり、マップの中ほどに帯（顔・名前・最期の言葉）が 1.5 秒出る。倒れた仲間は 2.5 秒点滅してから消える（点滅は画面の時間、帯とゆっくりは実時間。計算は倒れた瞬間に退場済みで、点滅の間も狙われない）。2 人が続けて倒れると帯は 1 人ずつ順に出て、ゆっくりが延びる。最期の言葉は帯で出すので、セリフ欄には出さない。村の会話・レベルアップのカード・加入の会話が始まると、会話・カードの間はゆっくりも帯も止まり、終わった後に残りの時間だけ続く。護衛対象が倒れて負けになる場合は、帯もゆっくりも無く、今までどおりすぐ負けの画面へ進む。仕組みは `src/screens/shared/fallen.ts`（順番とゆっくりの長さ）と `src/render/effects.ts`（点滅）。
 
 必殺技には 11 個すべてに見た目がある（`src/render/skill-fx.ts`。図形で描く）。駆け抜ける・急降下は、計算では一瞬で行き先に着くが、画面の上だけ 0.6 秒かけて滑る（急降下は弧を描いて飛ぶ）。通り道の敵の数字・火花・倒れる白い輪と、行き先で殴られる数字は、見た目がそこを通る・着く時刻まで遅れて出る（描く時刻だけをずらし、計算は変えない）。滑っている仲間へ移動の指示を出すと、滑りを打ち切って計算の位置から続ける。
 
@@ -121,7 +121,7 @@ npm run balance:report -- <json>... [--check]
 - 速さ: 同じマスへの経路の計算はユニットをまたいで使い回す（`computeFlowField`）。手元では、ステージごとの測定だけなら 40 シードで約 2 分（通しを含めると長い）。**GitHub Actions の `balance`（手で始めたときだけ。Actions の画面の「Run workflow」）** は、ステージごと・通しのシードの束ごとに並べて動かし、集計した表を実行結果の画面（job summary）に出し、帯の外があれば失敗にする（`.github/workflows/balance.yml`）。公開リポジトリなので料金はかからない。入力は `stages`（空なら全ステージ）・`seeds`（既定 40）・`through`（既定 true）
 - **金・銀・銅の目安（`parTimes`）** は、ステージごとの測定（40 シード）の「クリア(秒)」の 0.45 倍・0.6 倍・0.9 倍（四捨五入）にする（2026-11-18 に決めた目安と同じ比。工程 4 でこの比で決め直した）。戦闘の長さが変わる調整をしたら決め直す。殲滅（`annihilate`）と、ボットが敵を全部倒してからゴールへ向かう到達（`reach`）のステージは、クリアの秒が最後の波より後に固まり、人は走り込めるので、この比は使わず、測った中央値の約 0.95 倍・1.08 倍・1.3 倍を金・銀・銅にする（stage3 は 2026-12-13 に別に決めた値。stage4・6・7・9・10 は工程 3 で同じ比にした。人が遊んで決め直してよい）。守り切る（`survive`）は秒が制限時間に固定されるので、目安の値のまま
 - 帯に入れるために動かしてよいのは、敵味方の最大 HP の倍率 `hpScale`（`assets/growth.json`）、仲間と敵の初めの値・伸び方、`enemyLevel`、`expectedLevel`、加わったときのレベル、技の基本量、経験値の数字、仲間の経験値の倍率 `xpRate`、`bowDamageCap`、ゴールの手前の敵の配置、「駆け抜ける」「急降下」の再使用の時間と届く距離。ステージ 1〜10 では、戦闘のテンポの作り直しの設計に従い、勝ちの条件の種類と数字（`survive` の秒、`reach` の目標地点の大きさ・場所）、波（数・時刻・場所・敵の種類）、最初からいる敵の配置も動かしてよい（最初からいる敵は 16 体まで、1 つの波は 8 体まで）。地形は動かさない。最初の敵は、工程 3 の作り直しでステージ 3（弓兵 2 体）・4（弓兵 1 体・見張り 2 体）・5（弓兵 2 体）・9（魔法兵 2 体）で減らし、ステージ 10 は盾の敵を 2 体足した。波の始まりは、ステージ 2・4〜9 で 14 秒に遅らせた（最初の敵と重なると、倒れた人数が目安の倍近くになるため）。ステージ 4〜6 の敵レベルは 5、ステージ 9・10 は 10。ガルム（`assets/enemies/garum.json`）は「なかなか倒れない」ボスにするため体力を基本 330・伸び 17（敵レベル 10 で約 480。想定レベルの仲間の通常攻撃で近接 17〜155 回、弓 34 回）にした。HP は `BAR_MAX.maxHp` を超えるので、`stat-card.test.ts` はガルムの HP を棒の上限の検査から外している（棒は満タンに見える）。遠距離の敵（弓兵・まじない師）は、1 つのステージに両方は出さない（`stage-limits.test.ts` が見る）ようにし、攻撃力を下げた（弓兵 5・まじない師 10）（`docs/superpowers/specs/2026-12-17-combat-tempo-step5-results.md`）。工程 5 の測定では、ステージ 8 の敵なし（5%前後）だけが帯の縁にある。敵レベルは 2〜5 が 1〜3、6〜8 が 5、9 が 6、10 が 8
-- `hpScale` を変えたら、技の基本量（おまじないの `heal`・技の `damage`）を `round(倍率 1 のときの値 × hpScale)` に掛け直し、`BAR_MAX.maxHp`（`src/ui/stat-card.ts`）を `120 × hpScale` を 10 の倍数に切り上げた値にする。`hp-scale.test.ts` は技の基本量が倍率に合っているかを見る（倍率 1 の基本量の一覧 `BASE_AT_HP_SCALE_1` と、`heal`・`damage` を持つ技が一覧に全部あるかも見る。技の基本量を調整・追加するときは、この一覧も直す）。`stat-card.test.ts` は `BAR_MAX.maxHp` が足りているかを、`hp-scale.test.ts` は `BAR_MAX.maxHp` が `120 × hpScale` を 10 の倍数に切り上げた値と一致しているかを見る。`bowDamageCap` は掛けない（通常の攻撃のダメージにかかる上限で、そのダメージは倍率を掛けないため）
+- `hpScale` を変えたら、技の基本量（おまじないの `heal`・技の `damage`）を `round(倍率 1 のときの値 × hpScale)` に掛け直し、`BAR_MAX.maxHp`（`src/screens/shared/stat-card.ts`）を `120 × hpScale` を 10 の倍数に切り上げた値にする。`hp-scale.test.ts` は技の基本量が倍率に合っているかを見る（倍率 1 の基本量の一覧 `BASE_AT_HP_SCALE_1` と、`heal`・`damage` を持つ技が一覧に全部あるかも見る。技の基本量を調整・追加するときは、この一覧も直す）。`stat-card.test.ts` は `BAR_MAX.maxHp` が足りているかを、`hp-scale.test.ts` は `BAR_MAX.maxHp` が `120 × hpScale` を 10 の倍数に切り上げた値と一致しているかを見る。`bowDamageCap` は掛けない（通常の攻撃のダメージにかかる上限で、そのダメージは倍率を掛けないため）
 - 2026-12-12 より前の調整の記録は `docs/superpowers/specs/2026-11-16-growth-classes-results.md`（旧い測り方。突っ込み・急ぎ・育てた場合・ステージごとの通しの帯）にある。いまは測らない
 - 工程 2（最大 HP の倍率 `hpScale`）の測定は `docs/superpowers/specs/2026-12-12-hp-scale-results.md`
 - 工程 3（回復専門の仲間）の測定は `docs/superpowers/specs/2026-12-12-healer-ally-results.md`
@@ -229,14 +229,17 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 | `src/render/images.ts` | 画像の読み込みとキャッシュ |
 | `src/render/sprites.ts` | 画像とプレースホルダを1本にまとめた描画 |
 | `src/render/anim.ts` | 向き・状態・コマ番号の計算（DOM に触らない） |
-| `src/ui/` | 画面遷移・入力・会話フェーズ |
-| `src/ui/speech.ts` | 戦闘中のセリフの保持と寿命 |
-| `src/ui/scroll.ts` | 縦スクロールの計算（ステージ選択が使う） |
-| `src/ui/stat-card.ts` | 能力のカードの中身（仲間・敵・レベルアップ）と、ステージの敵のまとめ方（純ロジック） |
-| `src/ui/overlay.ts` | カード・敵の一覧を重ねる状態と、押した場所の判定（純ロジック）。描画は `card-view.ts` |
-| `src/ui/levelup.ts` | 戦闘の途中のレベルアップを 1 人 1 枚にまとめる（純ロジック） |
-| `src/ui/fallen.ts` | 仲間が倒れたときの帯の順番とゆっくりの長さ（純ロジック）。描画は `screens.ts` の `drawFallenBanner` |
-| `src/ui/interrupts.ts` | 同じ tick に起きた、戦闘を止める理由の順番（村の会話 → 加入の会話 → レベルアップのカード。純ロジック） |
+| `src/main.ts` | 入口。画面の大きさ・読み込み・入力のイベントを、今の画面（`SCENES[app.scene]`）へ渡すだけ |
+| `src/screens/` | 画面ごとのフォルダ（`title`・`select`・`placement`・`battle`・`levelup`・`talk`・`result`・`defeat`）。どの画面も `scene.ts`（入力と画面の切り替え。Canvas を使わずテストできる）と `view.ts`（描画）に分け、ボタンの位置などは `layout.ts` に置く |
+| `src/screens/shared/` | 画面どうしで使う物。`app.ts`（ゲーム全体の状態 `App` と、ブラウザに触れる物をまとめた `Services`）・`session.ts`（1 回の戦闘の状態 `BattleSession`）・`scene.ts`（画面の型）・`scenes.ts`（画面の表 `SCENES`）・`layout.ts`（画面どうしで使う位置）・`widgets.ts`（枠・ボタン）・`test-app.ts`（テスト用の `App`） |
+| `src/screens/shared/speech.ts` | 戦闘中のセリフの保持と寿命 |
+| `src/screens/shared/talk-state.ts` | 会話フェーズの状態（純ロジック）。描画は `screens/talk/view.ts` |
+| `src/screens/select/scroll.ts` | 縦スクロールの計算（ステージ選択が使う） |
+| `src/screens/shared/stat-card.ts` | 能力のカードの中身（仲間・敵・レベルアップ）と、ステージの敵のまとめ方（純ロジック） |
+| `src/screens/shared/overlay.ts` | カード・敵の一覧を重ねる状態と、押した場所の判定（純ロジック）。描画は `card-view.ts`、画面からの開け閉めは `overlay-layer.ts` |
+| `src/screens/shared/levelup.ts` | 戦闘の途中のレベルアップを 1 人 1 枚にまとめる（純ロジック） |
+| `src/screens/shared/fallen.ts` | 仲間が倒れたときの帯の順番とゆっくりの長さ（純ロジック）。描画は `screens/battle/view.ts` の `drawFallenBanner` |
+| `src/screens/battle/interrupts.ts` | 同じ tick に起きた、戦闘を止める理由の順番（村の会話 → 加入の会話 → レベルアップのカード。純ロジック） |
 | `src/render/skill-fx.ts` | 技ごとの見た目の表（`SKILL_FX`）・演出の長さ・滑る技の長さ。図形で描き、計算には触らない |
 | `assets/npcs/` | 村人（会話の話し手だけ。顔の PNG は `assets/images/npcNN-face.png`） |
 | `src/save/` | localStorage の読み書き |
@@ -245,7 +248,7 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 | `illust-asset-forge/` | 顔グラなどのイラストを Colab で生成する道具（forge のコピー。「イラストの作りかた」） |
 | `sprites.json` | forge の生成物と `assets/images/` のファイル名の対応表 |
 
-`src/core/**` と `src/engine/**` は `window` / `document` / `localStorage` を参照しない。
+`src/core/**`・`src/engine/**`・`src/save/**`・`src/balance/**`・`src/screens/**` は `window` / `document` / `localStorage` を参照しない（ブラウザに触れる物は `Services` を通す。`src/layers.test.ts` が確かめる）。
 
 ## アセットの大きさの規約
 
@@ -263,7 +266,7 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 
 - 物の絵は地面（草）を背景に含めて描く
 - 顔を縮小して描くときだけぼかす（`smoothFor`、`src/render/sprites.ts`）。ほかはドット絵のまま
-- 顔の枠の大きさは `FACE_PX`、役割アイコンの枠は `roleBadgeIn`（`FACE_PX` は `src/render/sprites.ts`、`roleBadgeIn` は `src/ui/layout.ts`）
+- 顔の枠の大きさは `FACE_PX`、役割アイコンの枠は `roleBadgeIn`（`FACE_PX` は `src/render/sprites.ts`、`roleBadgeIn` は `src/screens/shared/layout.ts`）
 - **顔グラはイラスト（ドット絵にしない）:** 仲間・主人公・敵・村人の顔（30 人分）は、illust-asset-forge（このリポジトリの `illust-asset-forge/`）で生成したイラスト（画風は thick-line-flat）を使う。顔は 2 枚あり、`<id>-face.png`（大きい顔。頭の全体と首元。256px）は 64px の枠（会話・セリフ欄・カード）に、`<id>-face-small.png`（小さい顔。顔のアップ。128px）は 40px 以下の枠（下のバー・仲間一覧・リザルト）に使う（JSON の `sprites.faceSmall`。選ぶのは `faceImageFor`）
   - 作り方: 元画像（`illust-asset-forge/characters/<id>/source/face.png`、1024px。テンプレートは「胸から上」＝ `upper body`）から、`character.yaml` の `face_crop`（`large`・`small` の範囲）で切り出し、背景をマスク（`matte: true`。アニメ絵用の背景除去モデルを Modal で動かして作る）で透明にして、`python -m artgen.export <id>` が 2 枚を書き出す。書き出した 2 枚を `assets/images/` に写す。手順の詳細は `illust-asset-forge/README.md` の「顔の切り出し」
   - 範囲は、顔の大きさがそろうように Claude が決める（目から顎までの長さが枠に占める割合を全員で同じにする。大きい顔は目から顎の 3.6 倍・目の高さが上から 50%、小さい顔は 2.4 倍・42%）。依頼者が見比べて大きい・小さいと言った人は、その人だけ割合を変える。範囲と背景は `python -m artgen.crop_review <id> ...` の承認用ページで依頼者の承認を受ける

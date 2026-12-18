@@ -4,11 +4,11 @@ import type { Vec2 } from '../../core/types';
 import { lookupDef } from '../../engine/registry';
 import type { StageDef } from '../../engine/schema';
 import type { ImageCache } from '../../render/images';
-import { drawEnemyList, drawSortieList, drawStatCard } from '../../ui/card-view';
-import { applySortieToggle, closeOverlay, overlayTap } from '../../ui/overlay';
-import type { Overlay, SortieOverlay } from '../../ui/overlay';
-import { cardFromDef } from '../../ui/stat-card';
-import type { StatCard } from '../../ui/stat-card';
+import { drawEnemyList, drawSortieList, drawStatCard } from './card-view';
+import { applySortieToggle, closeOverlay, overlayTap } from './overlay';
+import type { Overlay, SortieOverlay } from './overlay';
+import { cardFromDef } from './stat-card';
+import type { StatCard } from './stat-card';
 import type { App } from './app';
 
 /**

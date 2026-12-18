@@ -4,9 +4,8 @@ import type { ImageCache } from '../../render/images';
 import { drawBattle } from '../../render/draw';
 import { victoryLabel } from '../../render/objective-text';
 import { LOGICAL_W, mapToLogical } from '../../render/viewport';
-import {
-  BOTTOM_PANEL_Y, CONDITION_CARD_H, CONDITION_CARD_W, CONDITION_CARD_X, MESSAGE_BAR, SORTIE_BTN, START_BTN, conditionCardY,
-} from '../../ui/layout';
+import { BOTTOM_PANEL_Y, MESSAGE_BAR } from '../shared/layout';
+import { CONDITION_CARD_H, CONDITION_CARD_W, CONDITION_CARD_X, SORTIE_BTN, START_BTN, conditionCardY } from './layout';
 import { drawBottomBar } from '../shared/hud';
 import { INK, button } from '../shared/widgets';
 import type { App } from '../shared/app';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MIN_TAP, hitRect, pickUnit } from './hit';
-import type { Unit } from '../core/types';
+import type { Unit } from '../../core/types';
 
 const unit = (uid: string, x: number, y: number, retired = false) =>
   ({ uid, pos: { x, y }, retired } as unknown as Unit);

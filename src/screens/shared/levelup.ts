@@ -1,5 +1,5 @@
-import type { SimEvent } from '../core/types';
-import type { Registry } from '../engine/registry';
+import type { SimEvent } from '../../core/types';
+import type { Registry } from '../../engine/registry';
 import { cardFromDef } from './stat-card';
 import type { StatCard } from './stat-card';
 

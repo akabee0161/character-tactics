@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ClearRecord, XpGain } from '../../save/progression';
-import { BTN, resultSlot } from '../../ui/layout';
+import { resultSlot, NEXT_BTN } from './layout';
 import { goTo } from '../shared/app';
 import { beginStage } from '../shared/session';
 import { inside, makeTestApp, tap } from '../shared/test-app';
@@ -26,7 +26,7 @@ describe('結果', () => {
   it('「次へ」でステージ選択の一番上へ戻る', () => {
     const app = resultApp([]);
     app.select.scrollY = 120;
-    tap(app, inside(BTN.next));
+    tap(app, inside(NEXT_BTN));
     expect(app.scene).toBe('select');
     expect(app.select.scrollY).toBe(0);
     expect(app.overlay).toBeNull();
@@ -36,7 +36,7 @@ describe('結果', () => {
     const app = resultApp([LEVELED]);
     tap(app, inside(resultSlot(0)));
     expect(app.overlay?.kind).toBe('card');
-    tap(app, inside(BTN.next));
+    tap(app, inside(NEXT_BTN));
     expect(app.overlay).toBeNull();
     expect(app.scene).toBe('result');
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { testRegistry } from '../core/testing';
-import type { SimEvent } from '../core/types';
+import { testRegistry } from '../../core/testing';
+import type { SimEvent } from '../../core/types';
 import {
   SLOW_PER_UNIT, SLOW_SCALE, clearFallen, currentBanner, makeFallenState, noteFallen, tickFallen, timeScale,
 } from './fallen';

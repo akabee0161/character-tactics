@@ -1,7 +1,7 @@
-import { xpToNext } from '../core/progress';
-import type { Registry } from '../engine/registry';
-import type { XpGain } from '../save/progression';
-import { cardFromGain, statGains, statLabel } from './stat-card';
+import { xpToNext } from '../../core/progress';
+import type { Registry } from '../../engine/registry';
+import type { XpGain } from '../../save/progression';
+import { cardFromGain, statGains, statLabel } from '../shared/stat-card';
 
 /**
  * 結果の画面の仲間の行の 2 行目。

@@ -4,7 +4,8 @@ import { fallbackDef } from '../../render/def-fallback';
 import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace } from '../../render/sprites';
 import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
-import { BTN, TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW } from '../../ui/layout';
+import { TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW } from '../shared/layout';
+import { SKIP_BTN } from './layout';
 import { button, panel } from '../shared/widgets';
 import { currentSpeaker, pageCount, visibleLines } from '../shared/talk-state';
 import type { TalkState } from '../shared/talk-state';
@@ -20,7 +21,7 @@ export function drawTalk(
   ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
   ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-  if (canSkip) button(ctx, BTN.skip, '飛ばす');
+  if (canSkip) button(ctx, SKIP_BTN, '飛ばす');
 
   const r = TALK_WINDOW;
   panel(ctx, r, '#f7f3e6');

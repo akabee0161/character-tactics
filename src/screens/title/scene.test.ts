@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { newSave } from '../../save/save';
-import { BTN } from '../../ui/layout';
+import { NEW_BTN, CONTINUE_BTN } from './layout';
 import { inside, makeTestApp, tap, testRegistry } from '../shared/test-app';
 
 describe('タイトル', () => {
   it('「最初から」で新しいセーブを書いてステージ選択へ', () => {
     const app = makeTestApp();
-    tap(app, inside(BTN.titleNew));
+    tap(app, inside(NEW_BTN));
     expect(app.scene).toBe('select');
     expect(app.save).toEqual(newSave(testRegistry()));
     expect(app.services.storage.written()).not.toBeNull();
@@ -16,24 +16,24 @@ describe('タイトル', () => {
   it('セーブが無いとき「続きから」は押せない', () => {
     const app = makeTestApp();
     expect(app.hasSave).toBe(false);
-    tap(app, inside(BTN.titleContinue));
+    tap(app, inside(CONTINUE_BTN));
     expect(app.scene).toBe('title');
   });
 
   it('セーブがあるとき「続きから」でステージ選択へ', () => {
     const app = makeTestApp({ save: newSave(testRegistry()) });
-    tap(app, inside(BTN.titleContinue));
+    tap(app, inside(CONTINUE_BTN));
     expect(app.scene).toBe('select');
   });
 
   it('セーブを書けない環境でも先へ進み、hasSave は前の値を保つ', () => {
     const fresh = makeTestApp({ failWrites: true });
-    tap(fresh, inside(BTN.titleNew));
+    tap(fresh, inside(NEW_BTN));
     expect(fresh.scene).toBe('select');
     expect(fresh.hasSave).toBe(false);
 
     const loaded = makeTestApp({ save: newSave(testRegistry()), failWrites: true });
-    tap(loaded, inside(BTN.titleNew));
+    tap(loaded, inside(NEW_BTN));
     expect(loaded.scene).toBe('select');
     expect(loaded.hasSave).toBe(true);
   });

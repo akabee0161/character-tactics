@@ -4,10 +4,12 @@ import { loadRegistry } from '../../engine/loader';
 import type { Registry } from '../../engine/registry';
 import { SAVE_KEY } from '../../save/save';
 import type { SaveData, StorageLike } from '../../save/save';
-import { makeDebugClock } from '../../ui/debug';
+import { makeDebugClock } from './debug';
+import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
 import type { Rect, Vec2 } from '../../core/types';
 import { canChooseSortie, sortieCandidates } from '../../core/sortie';
-import { MESSAGE_BAR, START_BTN } from '../../ui/layout';
+import { MESSAGE_BAR } from './layout';
+import { START_BTN } from '../placement/layout';
 import { createApp, goTo } from './app';
 import { beginStage } from './session';
 import type { App } from './app';
@@ -87,4 +89,19 @@ export function placementApp(index = 0): App & { services: App['services'] & { s
 export function startButton(app: App): Rect {
   const stage = app.session!.battle.stage;
   return canChooseSortie(stage, sortieCandidates(app.reg, stage, app.save.members)) ? START_BTN : MESSAGE_BAR;
+}
+
+/** a が b の中に収まる */
+export function rectInside(a: Rect, b: Rect): boolean {
+  return a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
+}
+
+/** 画面（540×945）の中に収まる */
+export function inScreen(r: Rect): boolean {
+  return r.x >= 0 && r.y >= 0 && r.x + r.w <= LOGICAL_W && r.y + r.h <= LOGICAL_H;
+}
+
+/** 2 つの枠が重なる */
+export function rectsOverlap(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }

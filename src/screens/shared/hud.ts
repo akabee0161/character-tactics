@@ -9,7 +9,7 @@ import { readyGlowAlpha } from '../../render/effects';
 import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace, drawRoleBadge } from '../../render/sprites';
 import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
-import { BOTTOM_PANEL_Y, hpBarIn, portraitSlot, roleBadgeIn } from '../../ui/layout';
+import { BOTTOM_PANEL_Y, hpBarIn, portraitSlot, roleBadgeIn } from './layout';
 import { panel } from './widgets';
 
 /** 下の帯（出撃した仲間の顔・HP・技の溜まり）。配置・戦闘・レベルアップの画面が使う */

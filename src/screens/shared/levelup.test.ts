@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { levelUpCard, mergeLevelUps } from './levelup';
 import type { LevelUpEvent } from './levelup';
-import { testRegistry } from '../core/testing';
-import { newSave } from '../save/save';
+import { testRegistry } from '../../core/testing';
+import { newSave } from '../../save/save';
 import { allyCardFromSave, enemyCard } from './stat-card';
 
 const st = (hp: number) => ({ maxHp: hp, power: 6, guard: 5, resist: 2, speed: 60 });

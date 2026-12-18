@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { skillParam } from '../engine/registry';
 import { testRegistry } from './testing';
-import { BAR_MAX } from '../ui/stat-card';
+import { BAR_MAX } from '../screens/shared/stat-card';
 
 /**
  * hpScale 1 の時点（工程 1 の終わり）の技の基本量。

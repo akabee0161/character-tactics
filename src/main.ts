@@ -10,8 +10,8 @@ import { createApp } from './screens/shared/app';
 import { FIXED_DT } from './screens/shared/scene';
 import type { PointerIn } from './screens/shared/scene';
 import { SCENES } from './screens/shared/scenes';
-import { debugKey, isDebugMode, makeDebugClock } from './ui/debug';
-import { TALK_FONT } from './ui/layout';
+import { debugKey, isDebugMode, makeDebugClock } from './screens/shared/debug';
+import { TALK_FONT } from './screens/shared/layout';
 import { drawLoadErrors } from './screens/shared/load-errors';
 
 /**

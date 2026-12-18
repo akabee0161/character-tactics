@@ -5,10 +5,10 @@ import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace } from '../../render/sprites';
 import { isStageUnlocked } from '../../save/progression';
 import type { SaveData } from '../../save/save';
-import { STAGE_LIST_VIEW, enemyBtnIn, rosterSlot, stageListContentH, stageSlot } from '../../ui/layout';
+import { STAGE_LIST_VIEW, enemyBtnIn, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { INK, clear, panel } from '../shared/widgets';
-import { maxScroll } from '../../ui/scroll';
-import { KIND_COLOR, KIND_LABEL } from '../../ui/stat-card';
+import { maxScroll } from './scroll';
+import { KIND_COLOR, KIND_LABEL } from '../shared/stat-card';
 
 export function drawStageSelect(
   ctx: CanvasRenderingContext2D,

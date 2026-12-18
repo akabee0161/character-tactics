@@ -1,4 +1,4 @@
-import type { DialogueRequest } from '../core/dialogue';
+import type { DialogueRequest } from '../../core/dialogue';
 
 /** セリフが消えるまでの秒数。読ませるのではなく気づかせるための長さ */
 export const SPEECH_DURATION = 3.0;

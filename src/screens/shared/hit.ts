@@ -1,5 +1,5 @@
-import { distance } from '../core/field';
-import type { Rect, Unit, Vec2 } from '../core/types';
+import { distance } from '../../core/field';
+import type { Rect, Unit, Vec2 } from '../../core/types';
 
 export const MIN_TAP = 64;
 

@@ -1,20 +1,17 @@
-import type { Registry } from '../engine/registry';
-import { lookupDef } from '../engine/registry';
-import type { ImageCache } from '../render/images';
-import { FACE_PX, drawFace, drawRoleBadge } from '../render/sprites';
-import { LOGICAL_H, LOGICAL_W } from '../render/viewport';
-import {
-  CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y, SORTIE_SHEET, STAT_CARD,
-  enemyListRow, sortieSlot, sortieStrengthBtn,
-} from './layout';
-import { lockedIds, sortieLimit } from '../core/sortie';
+import type { Registry } from '../../engine/registry';
+import { lookupDef } from '../../engine/registry';
+import type { ImageCache } from '../../render/images';
+import { FACE_PX, drawFace, drawRoleBadge } from '../../render/sprites';
+import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
+import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y, SORTIE_SHEET, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthBtn } from './layout';
+import { lockedIds, sortieLimit } from '../../core/sortie';
 import type { Overlay, SortieOverlay } from './overlay';
-import { INK, button, panel } from '../screens/shared/widgets';
+import { INK, button, panel } from './widgets';
 import {
   KIND_COLOR, KIND_LABEL, STAT_ORDER, barRatio, statGains, statLabel,
 } from './stat-card';
 import type { StatCard } from './stat-card';
-import { wrapText } from '../screens/shared/talk-state';
+import { wrapText } from './talk-state';
 
 const GOLD = '#ffd479';
 const MUTED = '#9fb3c4';

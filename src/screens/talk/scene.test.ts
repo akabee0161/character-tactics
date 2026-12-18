@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { pickStageIntro, pickStageOutro } from '../../core/dialogue';
 import { newSave } from '../../save/save';
 import { canSkipIntro } from '../../save/progression';
-import { BTN } from '../../ui/layout';
+import { SKIP_BTN } from './layout';
 import type { App } from '../shared/app';
 import { beginStage } from '../shared/session';
 import { inside, makeTestApp, tap, testRegistry } from '../shared/test-app';
@@ -34,7 +34,7 @@ describe('開始の会話', () => {
     const app = makeTestApp();
     beginStage(app, introIndex, false);
     const before = { ...app.session!.talk! };
-    tap(app, inside(BTN.skip));
+    tap(app, inside(SKIP_BTN));
     expect(app.scene).toBe('talk');
     expect(app.session!.talk!.done).toBe(false);
     expect(app.session!.talk!.shown).not.toBe(before.shown);
@@ -50,7 +50,7 @@ describe('開始の会話', () => {
     expect(canSkipIntro(save, stage)).toBe(true);
     const app = makeTestApp({ save });
     beginStage(app, introIndex, false);
-    tap(app, inside(BTN.skip));
+    tap(app, inside(SKIP_BTN));
     expect(app.scene).toBe('placement');
   });
 
@@ -80,7 +80,7 @@ describe('終わりの会話', () => {
     const app = makeTestApp();
     beginStage(app, outroIndex, false);
     startOutro(app);
-    tap(app, inside(BTN.skip));
+    tap(app, inside(SKIP_BTN));
     expect(app.scene).toBe('outro');
   });
 });

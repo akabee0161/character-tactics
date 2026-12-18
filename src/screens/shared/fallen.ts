@@ -1,5 +1,5 @@
-import type { Registry } from '../engine/registry';
-import type { SimEvent } from '../core/types';
+import type { Registry } from '../../engine/registry';
+import type { SimEvent } from '../../core/types';
 
 /** 倒れたときの画面の速さ（実時間に掛ける）。戦闘の計算の 1 歩の長さは変えない */
 export const SLOW_SCALE = 0.3;

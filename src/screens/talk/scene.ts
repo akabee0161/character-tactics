@@ -5,9 +5,10 @@ import { drawBattle } from '../../render/draw';
 import { resetAnim } from '../../render/anim';
 import { tickEffects } from '../../render/effects';
 import { applyStageClear, canSkipIntro, markIntroRead } from '../../save/progression';
-import { hitRect } from '../../ui/hit';
-import { BTN, TALK_MAX_LINES } from '../../ui/layout';
-import { clearSpeech } from '../../ui/speech';
+import { hitRect } from '../shared/hit';
+import { TALK_MAX_LINES } from '../shared/layout';
+import { SKIP_BTN } from './layout';
+import { clearSpeech } from '../shared/speech';
 import type { App } from '../shared/app';
 import { goTo, persist } from '../shared/app';
 import type { Scene } from '../shared/scene';
@@ -39,7 +40,7 @@ export function makeTalkScene(cfg: { canSkip(app: App): boolean; onDone(app: App
     pointerDown(app, { p }) {
       const talk = app.session?.talk;
       if (!talk) return;
-      if (cfg.canSkip(app) && hitRect(BTN.skip, p)) skipTalk(talk);
+      if (cfg.canSkip(app) && hitRect(SKIP_BTN, p)) skipTalk(talk);
       else advanceTalk(talk, app.services.measure, TALK_MAX_WIDTH, TALK_MAX_LINES);
       if (talk.done) cfg.onDone(app);
     },

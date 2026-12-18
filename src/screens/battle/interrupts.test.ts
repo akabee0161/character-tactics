@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { PendingRecruit, SimEvent } from '../core/types';
-import type { LevelUpEvent } from './levelup';
+import type { PendingRecruit, SimEvent } from '../../core/types';
+import type { LevelUpEvent } from '../shared/levelup';
 import { nextInterrupt } from './interrupts';
 
 const village = (fresh: boolean, villageId = 'v1', defId = 'gau'): SimEvent => ({

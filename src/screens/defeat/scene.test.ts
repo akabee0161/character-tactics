@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BTN } from '../../ui/layout';
+import { RETRY_BTN, TO_SELECT_BTN } from './layout';
 import { goTo } from '../shared/app';
 import { beginStage } from '../shared/session';
 import { inside, makeTestApp, tap } from '../shared/test-app';
@@ -19,7 +19,7 @@ describe('負け', () => {
   it('「もう一度」は、覚えた出撃と置き場所で同じステージを始め直す', () => {
     const app = defeatApp();
     const before = app.session;
-    tap(app, inside(BTN.retry));
+    tap(app, inside(RETRY_BTN));
     expect(app.session).not.toBe(before);
     const players = app.session!.battle.units.filter((u) => u.side === 'player');
     expect(players.map((u) => u.defId)).toEqual(app.retryStart!.sortie);
@@ -28,7 +28,7 @@ describe('負け', () => {
 
   it('「ステージを 選ぶ」でステージ選択へ', () => {
     const app = defeatApp();
-    tap(app, inside(BTN.toSelect));
+    tap(app, inside(TO_SELECT_BTN));
     expect(app.scene).toBe('select');
   });
 });

@@ -1,8 +1,8 @@
 import { drawBattle } from '../../render/draw';
 import type { ImageCache } from '../../render/images';
-import { drawStatCard } from '../../ui/card-view';
-import { levelUpCard } from '../../ui/levelup';
-import type { LevelUpEvent } from '../../ui/levelup';
+import { drawStatCard } from '../shared/card-view';
+import { levelUpCard } from '../shared/levelup';
+import type { LevelUpEvent } from '../shared/levelup';
 import { drawBottomBar } from '../shared/hud';
 import type { App } from '../shared/app';
 import type { BattleSession } from '../shared/session';

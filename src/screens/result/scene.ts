@@ -1,7 +1,7 @@
 import { MAX_PARTY } from '../../core/constants';
-import { hitRect } from '../../ui/hit';
-import { BTN, resultSlot } from '../../ui/layout';
-import { cardFromGain } from '../../ui/stat-card';
+import { hitRect } from '../shared/hit';
+import { resultSlot, NEXT_BTN } from './layout';
+import { cardFromGain } from '../shared/stat-card';
 import { drawOverlay, openOverlay, tapOverlay } from '../shared/overlay-layer';
 import type { Scene } from '../shared/scene';
 import { enterSelect } from '../select/scene';
@@ -23,7 +23,7 @@ export const resultScene: Scene = {
       tapOverlay(app, p);
       return;
     }
-    if (hitRect(BTN.next, p)) {
+    if (hitRect(NEXT_BTN, p)) {
       enterSelect(app);
       return;
     }

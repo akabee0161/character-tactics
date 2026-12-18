@@ -1,9 +1,9 @@
 import { partyIds } from '../../core/party';
-import { hitRect } from '../../ui/hit';
-import { STAGE_LIST_VIEW, rosterSlot, stageListContentH } from '../../ui/layout';
-import { clampScroll, isTap, maxScroll } from '../../ui/scroll';
-import { stageTapTarget } from '../../ui/select-tap';
-import { allyCardFromSave, enemyCard, stageEnemies } from '../../ui/stat-card';
+import { hitRect } from '../shared/hit';
+import { STAGE_LIST_VIEW, rosterSlot, stageListContentH } from './layout';
+import { clampScroll, isTap, maxScroll } from './scroll';
+import { stageTapTarget } from './select-tap';
+import { allyCardFromSave, enemyCard, stageEnemies } from '../shared/stat-card';
 import type { App } from '../shared/app';
 import { goTo } from '../shared/app';
 import { drawOverlay, openOverlay, tapOverlay } from '../shared/overlay-layer';
