@@ -60,7 +60,6 @@ function atBody(v: Vec2): Vec2 {
   return mapToLogical({ x: v.x, y: v.y - BODY_LIFT });
 }
 
-
 /** 倍率（hpScale）を掛ける前の、レベル成長込みの最大 HP から見た目の半径を導く。ID を直書きしない */
 function unscaledMaxHp(reg: Registry, unit: Unit): number {
   const def = reg.enemies.get(unit.defId);

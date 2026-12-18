@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { pickStageOutro } from '../../core/dialogue';
-import { inside, makeTestApp, placementApp, startButton, tap } from '../shared/test-app';
+import { inside, makeTestApp, placementApp, pointer, startButton, tap } from '../shared/test-app';
+import { mapToLogical } from '../../render/viewport';
+import { unitBody } from '../shared/map-pointer';
 import { goTo } from '../shared/app';
 import type { App } from '../shared/app';
 import { SCENES } from '../shared/scenes';
@@ -42,6 +44,22 @@ describe('戦闘', () => {
     app.session!.battle.phase = 'defeat';
     update(app, 0);
     expect(app.scene).toBe('defeat');
+  });
+
+  it('勝ち・負けで戦闘を終えると、進んでいたマップの操作を次の画面へ持ち越さない', () => {
+    for (const phase of ['victory', 'defeat'] as const) {
+      const app = battleApp();
+      const s = app.session!;
+      const u = s.battle.units.find((x) => x.side === 'player')!;
+      const from = mapToLogical(unitBody(app.reg, u));
+      pointer(app, 'down', from);
+      pointer(app, 'move', { x: from.x + 30, y: from.y });
+      expect(s.pointerStart).not.toBeNull();
+      s.battle.phase = phase;
+      update(app, 0);
+      expect(s.pointerStart).toBeNull();
+      expect(s.dragMap).toBeNull();
+    }
   });
 
   it('レベルアップの札は 1 回押すごとに 1 枚閉じ、全部閉じたら戦闘へ戻る', () => {

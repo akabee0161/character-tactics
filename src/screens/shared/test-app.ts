@@ -78,8 +78,11 @@ export function makeTestApp(opts: { save?: SaveData; failWrites?: boolean } = {}
 }
 
 /** ステージを始めて、開始の会話を飛ばして配置の画面にした App */
-export function placementApp(index = 0): App & { services: App['services'] & { storage: ReturnType<typeof memoryStorage> } } {
-  const app = makeTestApp();
+export function placementApp(
+  index = 0,
+  opts: { save?: SaveData; failWrites?: boolean } = {},
+): App & { services: App['services'] & { storage: ReturnType<typeof memoryStorage> } } {
+  const app = makeTestApp(opts);
   beginStage(app, index, false);
   goTo(app, 'placement');
   return app;

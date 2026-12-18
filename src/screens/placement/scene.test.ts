@@ -5,7 +5,9 @@ import { portraitSlot } from '../shared/layout';
 import type { App } from '../shared/app';
 import { unitBody } from '../shared/map-pointer';
 import { openOverlay } from '../shared/overlay-layer';
-import { inside, placementApp, pointer, startButton, tap } from '../shared/test-app';
+import { inside, placementApp, pointer, startButton, tap, testRegistry } from '../shared/test-app';
+import { newSave } from '../../save/save';
+import { SORTIE_BTN, START_BTN } from './layout';
 
 function players(app: App): Unit[] {
   return app.session!.battle.units.filter((u) => u.side === 'player');
@@ -52,6 +54,31 @@ describe('配置', () => {
     expect(app.session!.pointerStart?.pointerId).toBe(1);
     expect(app.session!.pointerStart?.uid).toBe(a!.uid);
     expect(app.overlay).toBeNull();
+  });
+
+  it('「始める」のセーブは hasSave も立てる。書けない環境では前の値のまま戦闘へ進む', () => {
+    const ok = placementApp();
+    expect(ok.hasSave).toBe(false);
+    tap(ok, inside(startButton(ok)));
+    expect(ok.hasSave).toBe(true);
+    const ng = placementApp(0, { failWrites: true });
+    tap(ng, inside(startButton(ng)));
+    expect(ng.scene).toBe('battle');
+    expect(ng.hasSave).toBe(false);
+  });
+
+  it('1 本目の指で仲間を掴んでいる間に、2 本目の指で「出撃を 選ぶ」を押すと、一覧が開き 1 本目の操作は終わる', () => {
+    const reg = testRegistry();
+    const save = { ...newSave(reg), members: [...reg.units.keys()] };
+    const index = reg.stages.findIndex((_, i) => startButton(placementApp(i, { save })) === START_BTN);
+    expect(index).toBeGreaterThanOrEqual(0);
+    const app = placementApp(index, { save });
+    pointer(app, 'down', onUnit(app, players(app)[0]!), 1);
+    expect(app.session!.pointerStart?.pointerId).toBe(1);
+    pointer(app, 'down', inside(SORTIE_BTN), 2);
+    expect(app.overlay?.kind).toBe('sortie');
+    expect(app.session!.pointerStart).toBeNull();
+    expect(app.session!.dragMap).toBeNull();
   });
 
   it('マップを引いている途中に重ねる物を開くと、引いていた操作は終わる', () => {

@@ -19,9 +19,12 @@ const FORBIDDEN: Record<string, string[]> = {
   render: ['screens', 'dev'],
 };
 
-/** ブラウザの物（window・document・localStorage）を名前で参照してはいけない層 */
+/** ブラウザの物を名前で参照してはいけない層。globalThis から辿るのも、時計・画面の更新の関数を直に呼ぶのも同じに扱う */
 const NO_DOM = ['engine', 'core', 'save', 'balance', 'screens'];
-const DOM_NAMES = new Set(['window', 'document', 'localStorage']);
+const DOM_NAMES = new Set([
+  'window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'globalThis',
+  'performance', 'requestAnimationFrame',
+]);
 
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];
@@ -57,7 +60,7 @@ function violations(): string[] {
   return found;
 }
 
-/** コメント・文字列を除いた、名前としての window・document・localStorage の出現 */
+/** コメント・文字列を除いた、名前としての DOM_NAMES の出現 */
 function domUses(): string[] {
   const found: string[] = [];
   for (const file of sourceFiles(SRC)) {
@@ -86,7 +89,14 @@ describe('層の向き', () => {
     expect(sourceFiles(SRC).some((f) => layerOf(f) === 'ui')).toBe(false);
   });
 
-  it('規則の層と画面の層は、ブラウザ（window・document・localStorage）に触れない', () => {
+  it('テスト用の App（screens/shared/test-app.ts）は、テストのファイルからだけ import する', () => {
+    const found = sourceFiles(SRC).filter((f) =>
+      ts.preProcessFile(readFileSync(f, 'utf8')).importedFiles.some((imp) => /(^|\/)test-app$/.test(imp.fileName)),
+    ).map((f) => relative(SRC, f));
+    expect(found).toEqual([]);
+  });
+
+  it('規則の層と画面の層は、ブラウザ（window・document・localStorage など）に触れない', () => {
     expect(sourceFiles(SRC).filter((f) => layerOf(f) === 'screens').length).toBeGreaterThan(20); // 走査が空振りしていない
     expect(domUses()).toEqual([]);
   });
