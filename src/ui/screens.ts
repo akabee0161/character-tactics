@@ -69,53 +69,6 @@ export function clear(ctx: CanvasRenderingContext2D): void {
   ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 }
 
-/** 配置の場面。canChoose（出撃を選べる）のとき、上段は左「出撃を 選ぶ」・右「始める」に分かれる */
-export function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState, canChoose: boolean): void {
-  ctx.fillStyle = 'rgba(16, 24, 32, 0.35)';
-  ctx.fillRect(0, 0, LOGICAL_W, BOTTOM_PANEL_Y);
-
-  // 置ける範囲を見せる。境界の線より下が置ける側
-  const edgeY = mapToLogical({ x: 0, y: state.stage.placement.minY }).y;
-  ctx.fillStyle = 'rgba(255, 212, 121, 0.12)';
-  ctx.fillRect(0, edgeY, LOGICAL_W, BOTTOM_PANEL_Y - edgeY);
-  ctx.strokeStyle = '#ffd479';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([8, 6]);
-  ctx.beginPath();
-  ctx.moveTo(0, edgeY);
-  ctx.lineTo(LOGICAL_W, edgeY);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // 勝ちの条件の札（見本で依頼者と合わせた形）。着くは、マップにゴールの旗が見えるので出さない
-  if (state.stage.victory.type !== 'reach') {
-    const foes = state.units.filter((u) => u.side === 'enemy' && !u.retired && u.hp > 0).map((u) => mapToLogical(u.pos));
-    const cy = conditionCardY(foes, edgeY);
-    ctx.fillStyle = 'rgba(16, 24, 32, 0.92)';
-    ctx.beginPath();
-    ctx.roundRect(CONDITION_CARD_X, cy, CONDITION_CARD_W, CONDITION_CARD_H, 10);
-    ctx.fill();
-    ctx.strokeStyle = '#ffd479';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#9fb3c4';
-    ctx.font = '16px sans-serif';
-    ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, cy + 20);
-    ctx.fillStyle = INK;
-    ctx.font = 'bold 26px sans-serif';
-    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, cy + 52);
-    ctx.textAlign = 'left';
-  }
-
-  if (canChoose) {
-    button(ctx, SORTIE_BTN, '出撃を 選ぶ', true, false);
-    button(ctx, START_BTN, '始める', true, true);
-  } else {
-    button(ctx, MESSAGE_BAR, '始める', true, true);
-  }
-}
-
 export function drawBottomBar(
   ctx: CanvasRenderingContext2D,
   reg: Registry,
@@ -202,60 +155,6 @@ export function drawBottomBar(
         ctx.fill();
       }
     });
-}
-
-/** 戦闘中のセリフ。下パネルの上段に出し、時間は止めない */
-export function drawSpeechBar(
-  ctx: CanvasRenderingContext2D,
-  reg: Registry,
-  speech: Speech,
-  images: ImageCache,
-): void {
-  const r = MESSAGE_BAR;
-  panel(ctx, r, '#f7f3e6');
-
-  const def = lookupDef(reg, speech.defId) ?? FALLBACK_DEF;
-  drawFace(ctx, { x: r.x + 36, y: r.y + r.h / 2 }, FACE_PX.large / 2, def, images);
-
-  ctx.fillStyle = '#1a1a1a';
-  ctx.font = `${SPEECH_FONT_PX}px sans-serif`;
-  const lines = speechLines(speech.text).slice(0, SPEECH_MAX_LINES);
-  // 行数によらず縦中央に来るように、上端からの余白を行数から出す
-  const top = r.y + (r.h - lines.length * SPEECH_LINE_H) / 2 + SPEECH_FONT_PX * 0.875;
-  lines.forEach((line, i) => {
-    ctx.fillText(line, r.x + SPEECH_BODY_X, top + i * SPEECH_LINE_H);
-  });
-}
-
-/** 仲間が倒れたときの帯。マップの上に重ね、顔・名前・最期の言葉を大きく出す。自動で消えるので操作は受けない */
-export const FALLEN_BANNER = { x: 0, y: 300, w: LOGICAL_W, h: 150 };
-
-export function drawFallenBanner(
-  ctx: CanvasRenderingContext2D,
-  reg: Registry,
-  banner: FallenBanner,
-  images: ImageCache,
-): void {
-  const r = FALLEN_BANNER;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-  ctx.fillRect(r.x, r.y, r.w, r.h);
-  ctx.fillStyle = INK;
-  ctx.fillRect(r.x, r.y, r.w, 2);
-  ctx.fillRect(r.x, r.y + r.h - 2, r.w, 2);
-
-  const def = lookupDef(reg, banner.defId) ?? { ...FALLBACK_DEF, name: banner.defId };
-  drawFace(ctx, { x: r.x + 24 + FACE_PX.large / 2, y: r.y + r.h / 2 }, FACE_PX.large / 2, def, images);
-
-  const bodyX = r.x + 24 + FACE_PX.large + 24;
-  ctx.fillStyle = INK;
-  ctx.font = '20px sans-serif';
-  ctx.fillText(def.name, bodyX, r.y + 42);
-  ctx.font = '30px sans-serif';
-  const lines = banner.text === null ? ['倒れた……'] : banner.text.split('\n');
-  // 帯の高さに収まる 2 行まで（最期の言葉は 2 行以内。lines のテストが見る）
-  lines.slice(0, 2).forEach((line, i) => {
-    ctx.fillText(line, bodyX, r.y + 88 + i * 38);
-  });
 }
 
 export function drawLoadErrors(ctx: CanvasRenderingContext2D, errors: ValidationError[]): void {

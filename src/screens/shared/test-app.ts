@@ -6,7 +6,10 @@ import { SAVE_KEY } from '../../save/save';
 import type { SaveData, StorageLike } from '../../save/save';
 import { makeDebugClock } from '../../ui/debug';
 import type { Rect, Vec2 } from '../../core/types';
-import { createApp } from './app';
+import { canChooseSortie, sortieCandidates } from '../../core/sortie';
+import { MESSAGE_BAR, START_BTN } from '../../ui/layout';
+import { createApp, goTo } from './app';
+import { beginStage } from './session';
 import type { App } from './app';
 import { SCENES } from './scenes';
 
@@ -70,4 +73,18 @@ export function makeTestApp(opts: { save?: SaveData; failWrites?: boolean } = {}
     debugClock: makeDebugClock(),
   });
   return app as App & { services: App['services'] & { storage: ReturnType<typeof memoryStorage> } };
+}
+
+/** ステージを始めて、開始の会話を飛ばして配置の画面にした App */
+export function placementApp(index = 0): App & { services: App['services'] & { storage: ReturnType<typeof memoryStorage> } } {
+  const app = makeTestApp();
+  beginStage(app, index, false);
+  goTo(app, 'placement');
+  return app;
+}
+
+/** 出撃を選べるステージは「始める」、選べないステージは上段の帯全体が「始める」 */
+export function startButton(app: App): Rect {
+  const stage = app.session!.battle.stage;
+  return canChooseSortie(stage, sortieCandidates(app.reg, stage, app.save.members)) ? START_BTN : MESSAGE_BAR;
 }

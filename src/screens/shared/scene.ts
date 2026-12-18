@@ -22,3 +22,6 @@ export type Scene = {
   pointerUp?(app: App, ev: PointerIn): void;
   pointerCancel?(app: App, ev: PointerIn): void;
 };
+
+/** 戦闘の 1 歩の時間（秒）。sim はこの固定の dt で進む。撮影（?shot）も 1 コマをこの長さで進める */
+export const FIXED_DT = 1 / 60;
