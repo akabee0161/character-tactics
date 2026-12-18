@@ -1,0 +1,142 @@
+// 全画面の撮影の台本。`npm run shots` が上から順に実行する。座標は論理座標（540×945）。
+// 画面に届くための名前付きセーブと固定のコマ数は、ここに全部書く。
+// 種と時計が固定なので、同じ台本は同じ絵になる。戦いの進み方を変える直し（数値・AI など）をしたら、台本のコマ数も見直す。
+import type { Vec2 } from '../src/core/types';
+
+export type ShotStep =
+  | { save: string }
+  | { tap: Vec2 }
+  | { drag: { from: Vec2; to: Vec2 } }
+  | { step: number }
+  | { shot: string };
+
+const base = { version: 3, claimed: [], sortie: [], bestTimes: {}, bestFallen: {} };
+const lv = (level: number) => ({ level, xp: 0 });
+
+/** 名前付きセーブ（localStorage に入れる中身）。null は「セーブなし」。units を省くと全員 Lv1 */
+export const SAVES: Record<string, object | null> = {
+  none: null,
+  /** 始めたばかり */
+  start: { ...base, clearedStageIds: [], readIntroStageIds: [], units: {}, members: [] },
+  /** 全員 Lv10。ステージ 1 の会話は読み済み（とばせる）。戦いをすばやく終わらせたい画面に使う */
+  strong: {
+    ...base, clearedStageIds: [], readIntroStageIds: ['stage1'], members: [],
+    units: { roran: lv(10), ines: lv(10), mist: lv(10), gau: lv(10) },
+  },
+  /** ステージ 8（説得で仲間が加わる）の手前。全員 Lv20 */
+  persuade8: {
+    ...base, clearedStageIds: ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7'], readIntroStageIds: ['stage8'], members: ['ally14'],
+    units: { roran: lv(20), ines: lv(20), mist: lv(20), gau: lv(20) },
+  },
+  /** 仲間が 11 人加わっていて、出撃を選べる。ステージ 2 に入れる */
+  full: {
+    ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1'],
+    members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16'],
+    units: {},
+  },
+  /** 全員 Lv1 のままステージ 3 へ。負ける */
+  weak: { ...base, clearedStageIds: ['stage1', 'stage2'], readIntroStageIds: ['stage3'], units: {}, members: [] },
+};
+
+const tap = (x: number, y: number): ShotStep => ({ tap: { x, y } });
+/** 会話を n 行読み進める（文字が出そろうのを待ってから押す） */
+const readTalk = (n: number): ShotStep[] => Array.from({ length: n }, () => [{ step: 120 }, tap(270, 800)] as ShotStep[]).flat();
+const CLOSE_CARD = tap(270, 724);
+const CONTINUE = tap(270, 658); // タイトルの「続きから」
+const STAGE1 = tap(80, 190);
+const STAGE2 = tap(340, 190);
+const STAGE3 = tap(80, 330);
+const STAGE8 = tap(400, 600);
+const SKIP = tap(450, 607); // 会話の「とばす」
+const START = tap(270, 822); // 配置の「始める」
+
+export const SCENARIO: ShotStep[] = [
+  // ここから、始めたばかりの旅（ステージ 1）
+  { save: 'none' },
+  { step: 1 },
+  { shot: 'title' },
+  { save: 'start' },
+  CONTINUE,
+  { step: 1 },
+  { shot: 'select' },
+  tap(90, 677), // 仲間の一覧の 1 人目
+  { step: 1 },
+  { shot: 'select-card' },
+  CLOSE_CARD,
+  tap(140, 250), // ステージ 1 の「敵を 見る」
+  { step: 1 },
+  { shot: 'select-enemies' },
+  tap(270, 682),
+  STAGE1,
+  { step: 120 },
+  { shot: 'talk' },
+  ...readTalk(4),
+  { step: 1 },
+  { shot: 'placement' },
+  tap(36, 898), // 顔の枠の 1 人目
+  { step: 1 },
+  { shot: 'placement-card' },
+  CLOSE_CARD,
+  START,
+  { step: 60 },
+  { shot: 'battle' },
+  { drag: { from: { x: 158, y: 692 }, to: { x: 126, y: 200 } } },
+  { step: 90 }, tap(270, 400),
+  { step: 90 }, tap(270, 400),
+  { step: 90 },
+  { shot: 'levelup' },
+
+  // 全員 Lv10 で、村の会話・勝ち・終わりの会話・結果まで
+  { save: 'strong' },
+  CONTINUE,
+  STAGE1,
+  { step: 1 },
+  SKIP,
+  { step: 1 },
+  START,
+  { step: 30 },
+  { drag: { from: { x: 158, y: 692 }, to: { x: 126, y: 200 } } },
+  { step: 720 },
+  { shot: 'village' },
+  ...readTalk(4),
+  { drag: { from: { x: 126, y: 200 }, to: { x: 254, y: 98 } } },
+  { step: 200 },
+  { shot: 'outro' },
+  ...readTalk(1),
+  { step: 1 },
+  { shot: 'result' },
+
+  // 説得で加わる仲間（ステージ 8。ガウがノエルに話しかける）
+  { save: 'persuade8' },
+  CONTINUE,
+  STAGE8,
+  { step: 1 },
+  SKIP,
+  { step: 1 },
+  START,
+  { step: 30 },
+  { drag: { from: { x: 254, y: 628 }, to: { x: 254, y: 470 } } },
+  { step: 300 },
+  { shot: 'recruit' },
+
+  // 出撃の一覧（仲間が 15 人いて、ステージ 2 は出撃を選べる）
+  { save: 'full' },
+  CONTINUE,
+  STAGE2,
+  { step: 1 },
+  tap(118, 822), // 「出撃を 選ぶ」
+  { step: 1 },
+  { shot: 'sortie' },
+
+  // 負け（全員 Lv1 でステージ 3 へ。レベルアップの札は押して閉じる）
+  { save: 'weak' },
+  CONTINUE,
+  STAGE3,
+  { step: 1 },
+  SKIP,
+  { step: 1 },
+  START,
+  ...Array.from({ length: 5 }, () => [{ step: 600 }, tap(270, 400)] as ShotStep[]).flat(),
+  { step: 600 },
+  { shot: 'defeat' },
+];

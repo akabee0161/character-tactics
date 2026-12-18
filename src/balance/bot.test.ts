@@ -3,13 +3,13 @@ import { newSave } from '../save/save';
 import {
   BATTLE_DT, BATTLE_TIME_LIMIT, HUMAN_LAG, NO_LAG, botCommands, runBattle,
   goalSafeDest, pinchedCount, routeAvoidingGoal, walkableSafeDest,
-} from './balance';
-import { cellCenter, cellIndexAt, distanceToSegment, isWalkableAt, makeGrid } from './field';
-import { step } from './sim';
-import { canUseSkill } from './skills';
-import { beginBattle, createBattleState } from './state';
-import type { BattleState } from './types';
-import { reachOf, testRegistry } from './testing';
+} from './bot';
+import { cellCenter, cellIndexAt, distanceToSegment, isWalkableAt, makeGrid } from '../core/field';
+import { step } from '../core/sim';
+import { canUseSkill } from '../core/skills';
+import { beginBattle, createBattleState } from '../core/state';
+import type { BattleState } from '../core/types';
+import { reachOf, testRegistry } from '../core/testing';
 
 const reg = testRegistry();
 // ボットの仕組み（編成・説得・加入・時間切れ）を確かめるテストは、倍率を見ない。

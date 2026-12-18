@@ -1,10 +1,10 @@
 import type { Registry } from '../engine/registry';
 import { lookupDef } from '../engine/registry';
 import type { ImageCache } from '../render/images';
-import { drawFace, drawRoleBadge } from '../render/sprites';
+import { FACE_PX, drawFace, drawRoleBadge } from '../render/sprites';
 import { LOGICAL_H, LOGICAL_W } from '../render/viewport';
 import {
-  CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, FACE_PX, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y, SORTIE_SHEET, STAT_CARD,
+  CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y, SORTIE_SHEET, STAT_CARD,
   enemyListRow, sortieSlot, sortieStrengthBtn,
 } from './layout';
 import { lockedIds, sortieLimit } from '../core/sortie';

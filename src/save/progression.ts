@@ -3,7 +3,7 @@ import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
-import type { SaveData } from '../save/save';
+import type { SaveData } from './save';
 
 export function isStageUnlocked(reg: Registry, save: SaveData, index: number): boolean {
   if (index < 0 || index >= reg.stages.length) return false;

@@ -1,13 +1,13 @@
-// ステージの難易度を測る CLI。使い方は BALANCE_USAGE（src/core/balance-args.ts）。
+// ステージの難易度を測る CLI。使い方は BALANCE_USAGE（src/balance/args.ts）。
 // 生の結果を --json で書き、tools/balance-report.ts で集計できる（GitHub Actions はこの形で並べて動かす）
 import { writeFileSync } from 'node:fs';
 import { loadRegistry } from '../src/engine/loader';
 import { SKILL_EFFECT_IDS } from '../src/core/skills';
-import { BALANCE_USAGE, parseBalanceArgs } from '../src/core/balance-args';
+import { BALANCE_USAGE, parseBalanceArgs } from '../src/balance/args';
 import {
   RESULTS_VERSION, formatStageTable, formatThroughTable, formatMemberLevelTable, formatLossTable, summarizeLosses, summarizeMemberLevels, playThrough, anyOutOfBand, statsFromTrials, summarizeThrough, trialStage,
-} from '../src/core/balance-measure';
-import type { StageTrial, ThroughRun } from '../src/core/balance-measure';
+} from '../src/balance/measure';
+import type { StageTrial, ThroughRun } from '../src/balance/measure';
 
 const r = loadRegistry(SKILL_EFFECT_IDS);
 if (!r.ok) {

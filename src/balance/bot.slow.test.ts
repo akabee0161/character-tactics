@@ -1,7 +1,7 @@
 // ボットで通しを最後まで遊ばせる遅いテスト（1〜2 ステージに絞る）。`npm test` は流さず、`npm run test:full` と本番反映の CI が流す。
 import { describe, expect, it } from 'vitest';
-import { MAX_ATTEMPTS, REPLAY_CAP, playThrough } from './balance-measure';
-import { testRegistry } from './testing';
+import { MAX_ATTEMPTS, REPLAY_CAP, playThrough } from './measure';
+import { testRegistry } from '../core/testing';
 
 const reg = testRegistry();
 const stages = reg.stages.slice(0, 2);

@@ -3,31 +3,31 @@ import { MAX_PARTY } from '../core/constants';
 import { partyIds } from '../core/party';
 import { DEFAULT_SKILL_COOLDOWN } from '../core/skills';
 import type { ImageCache } from '../render/images';
-import { drawFace, drawRoleBadge } from '../render/sprites';
+import { FACE_PX, drawFace, drawRoleBadge } from '../render/sprites';
 import { BUFF_COLOR, activeBuffs, drawUpTriangle } from '../render/buff-marks';
 import { readyGlowAlpha } from '../render/effects';
 import { LOGICAL_H, LOGICAL_W, mapToLogical } from '../render/viewport';
 import {
-  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_W, CONDITION_CARD_X, FACE_PX, MESSAGE_BAR, SORTIE_BTN, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
+  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_W, CONDITION_CARD_X, MESSAGE_BAR, SORTIE_BTN, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H,
   SPEECH_MAX_LINES, STAGE_LIST_VIEW, START_BTN, TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW,
   conditionCardY, enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
 } from './layout';
 import { currentSpeaker, pageCount, visibleLines } from './talk';
-import { isStageUnlocked } from './flow';
-import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from './clear-time';
+import { isStageUnlocked } from '../save/progression';
+import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from '../core/clear-time';
 import { maxScroll } from './scroll';
 import { resultLine } from './result-text';
-import { victoryHeading, victoryLabel } from './objective-text';
+import { victoryHeading, victoryLabel } from '../render/objective-text';
 import { KIND_COLOR, KIND_LABEL } from './stat-card';
 import type { Speech } from './speech';
 import type { TalkState } from './talk';
 import type { FallenBanner } from './fallen';
-import type { ClearRecord, XpGain } from './flow';
+import type { ClearRecord, XpGain } from '../save/progression';
 import type { Registry } from '../engine/registry';
 import type { ParTimes, StageDef, ValidationError } from '../engine/schema';
 import type { SaveData } from '../save/save';
 import type { BattleState } from '../core/types';
-import type { Rect } from './hit';
+import type { Rect } from '../core/types';
 
 const INK = '#f2efe4';
 const PANEL = 'rgba(16, 24, 32, 0.88)';

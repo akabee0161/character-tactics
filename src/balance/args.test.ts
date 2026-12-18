@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseBalanceArgs } from './balance-args';
-import { MAX_SEED } from './balance-measure';
+import { parseBalanceArgs } from './args';
+import { MAX_SEED } from './measure';
 
 const IDS = ['stage1', 'stage2', 'stage3', 'stage7'];
 

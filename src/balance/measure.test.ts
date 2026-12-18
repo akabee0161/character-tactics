@@ -3,10 +3,10 @@ import {
   ARRIVAL_BAND, EMPTY_SHARE_BAND, LONGEST_EMPTY_BAND, STAGE_TARGETS, belowBandOf, fallenBandOf, FALLEN_BAND, BELOW_BAND, PINCH_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, winFloorOf,
   LOSS_MAX, EARLY_STAGE_IDS, lossesOf, summarizeLosses, lossVerdict, formatLossTable,
   MAX_SEED, countReplays, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, throughVerdict, trialStage, anyOutOfBand,
-} from './balance-measure';
-import type { StageStat, StageTrial, ThroughRun, ThroughStat } from './balance-measure';
-import { expectedSave } from './balance-party';
-import { testRegistry } from './testing';
+} from './measure';
+import type { StageStat, StageTrial, ThroughRun, ThroughStat } from './measure';
+import { expectedSave } from './party';
+import { testRegistry } from '../core/testing';
 
 const reg = testRegistry();
 const stage = (id: string) => reg.stages.find((s) => s.id === id)!;

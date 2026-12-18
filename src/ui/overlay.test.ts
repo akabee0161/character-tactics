@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applySortieToggle, closeOverlay, overlayTap } from './overlay';
 import type { SortieOverlay } from './overlay';
 import { initialSortie, sortieCandidates } from '../core/sortie';
-import type { Rect } from './hit';
+import type { Rect } from '../core/types';
 import type { Overlay } from './overlay';
 import {
   CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthBtn,

@@ -1,6 +1,6 @@
 import { wavesLeft } from '../core/spawns';
 import type { BattleState, VictoryCond } from '../core/types';
-import { formatClearTime } from './clear-time';
+import { formatClearTime } from '../core/clear-time';
 
 /** 勝ちの条件の文言（戦闘の前と戦闘中に出す）。ゲーム内の文字なので漢字仮名交じり */
 export function victoryLabel(cond: VictoryCond): string {

@@ -2,13 +2,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_TOP, FACE_PX, MESSAGE_BAR, SPEECH_BODY_X, SPEECH_MAX_LINES, TALK_WINDOW, conditionCardY,
+  BOTTOM_PANEL_Y, BTN, CONDITION_CARD_H, CONDITION_CARD_TOP, MESSAGE_BAR, SPEECH_BODY_X, SPEECH_MAX_LINES, TALK_WINDOW, conditionCardY,
   hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageSlot,
   STAGE_LIST_VIEW, stageListContentH,
   CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, STAT_CARD, enemyBtnIn, enemyListRow,
   SORTIE_BTN, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y, SORTIE_SHEET, START_BTN, sortieSlot, sortieStrengthBtn,
 } from './layout';
-import type { Rect } from './hit';
+import type { Rect } from '../core/types';
+import { FACE_PX } from '../render/sprites';
 import { MAX_PARTY } from '../core/constants';
 import { MAX_MEMBERS } from '../engine/limits';
 import { LOGICAL_H, LOGICAL_W, MAP_ORIGIN } from '../render/viewport';

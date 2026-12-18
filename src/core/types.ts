@@ -1,4 +1,7 @@
 export type { AttackKind, StatKey, Vec2 } from '../engine/schema';
+
+/** 画面の長方形（論理座標）。レイアウトと当たり判定と描画で共有する */
+export type Rect = { x: number; y: number; w: number; h: number };
 export type { AiDef, DefeatCond, EnemyPlacement, Legend, ReachCond, StageDef, VictoryCond } from '../engine/schema';
 
 import type { Registry } from '../engine/registry';

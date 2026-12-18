@@ -128,7 +128,7 @@ function connect(wsUrl: string): Promise<Cdp> {
 }
 
 /** Chromium を起こして CDP で繋ぐ。close で Chromium を止め、一時のプロファイルを消す */
-export async function launchChrome(opts: { chrome: string; port: number }): Promise<{ cdp: Cdp; close(): Promise<void> }> {
+export async function launchChrome(opts: { chrome: string; port: number; onSpawn?: (stop: () => Promise<void>) => void }): Promise<{ cdp: Cdp; close(): Promise<void> }> {
   // そのポートに先客（別の Chromium）がいると、その page を自分のものと取り違えて操作してしまう。先に空きを確かめる
   if (await portAnswers(opts.port)) {
     throw new Error(`Chromium が起きない: CDP のポート ${opts.port} はすでに使われている（CDP_PORT を変えてください）`);
@@ -152,6 +152,8 @@ export async function launchChrome(opts: { chrome: string; port: number }): Prom
     }
     rmSync(profile, { recursive: true, force: true });
   };
+  // 起動を待っている間に中断されても、呼び出し側が Chromium を止められるように、止める関数を先に渡す
+  opts.onSpawn?.(stop);
   try {
     const wsUrl = await Promise.race([
       // 空きを確かめた後で別の Chromium が同じポートを取る競合に備え、繋ぐ先は自分が起こした Chromium（User-Agent の印）に限る

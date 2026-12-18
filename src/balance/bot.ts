@@ -32,20 +32,20 @@
  *   同じ人ばかり選ばれて飢える人が出ない）。遅れを外す（NO_LAG）のはテストと、遅れなしの比べのときだけ。
  * - pendingRecruit が立ったら、次の tick の前に completeRecruit を呼ぶ（本物は会話のあとに呼ぶ）。
  * - 乱数は使わない。1 戦は戦闘時間 BATTLE_TIME_LIMIT 秒まで。超えたら timeout（負け扱い）。
- * 通し・ステージごとの測定・集計・帯・表は balance-measure.ts。
+ * 通し・ステージごとの測定・集計・帯・表は measure.ts。
  */
 import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import type { ReachCond, StageDef } from '../engine/schema';
-import { completeRecruit } from './events';
-import { cellCenter, cellIndexAt, computeFlowField, distance, distanceToSegment, flowDirection, hasClearPath, isWalkableAt } from './field';
-import { makeRng, nextFloat } from './rng';
-import { step } from './sim';
-import type { SimCommand } from './sim';
-import { canUseSkill } from './skills';
-import { wavesLeft } from './spawns';
-import { beginBattle, createBattleState, placeUnit } from './state';
-import type { BattleState, FlowField, Grid, PartyProgress, Unit, Vec2 } from './types';
+import { completeRecruit } from '../core/events';
+import { cellCenter, cellIndexAt, computeFlowField, distance, distanceToSegment, flowDirection, hasClearPath, isWalkableAt } from '../core/field';
+import { makeRng, nextFloat } from '../core/rng';
+import { step } from '../core/sim';
+import type { SimCommand } from '../core/sim';
+import { canUseSkill } from '../core/skills';
+import { wavesLeft } from '../core/spawns';
+import { beginBattle, createBattleState, placeUnit } from '../core/state';
+import type { BattleState, FlowField, Grid, PartyProgress, Unit, Vec2 } from '../core/types';
 
 export const BATTLE_DT = 1 / 60;
 export const BATTLE_TIME_LIMIT = 900; // 秒

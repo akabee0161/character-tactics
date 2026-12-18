@@ -1,5 +1,7 @@
 import { imageUrls, loadRegistry } from './engine/loader';
-import { makeImageCache } from './render/images';
+import { allLoaded, makeImageCache } from './render/images';
+import { setClock } from './render/clock';
+import { parseShotMode } from './dev/shot-mode';
 import { lookupDef, skillParam } from './engine/registry';
 import { completeRecruit } from './core/events';
 import { MAX_PARTY } from './core/constants';
@@ -25,7 +27,7 @@ import { clearSpeech, makeSpeechState, pushSpeech, tickSpeech } from './ui/speec
 import {
   clearFallen, currentBanner, makeFallenState, noteFallen, tickFallen, timeScale,
 } from './ui/fallen';
-import { applyStageClear, canSkipIntro, markIntroRead } from './ui/flow';
+import { applyStageClear, canSkipIntro, markIntroRead } from './save/progression';
 import { hitRect, pickUnit } from './ui/hit';
 import { resolveMapGesture } from './ui/input';
 import type { PointerStart } from './ui/input';
@@ -54,7 +56,7 @@ import { advanceTalk, makeTalkState, skipTalk, tickTalk } from './ui/talk';
 import type { Measure, TalkState } from './ui/talk';
 import { loadSave, newSave, writeSave } from './save/save';
 import type { SaveData } from './save/save';
-import type { ClearRecord, XpGain } from './ui/flow';
+import type { ClearRecord, XpGain } from './save/progression';
 import type { BattleState, Unit, Vec2 } from './core/types';
 
 const FIXED_DT = 1 / 60;
@@ -234,6 +236,8 @@ const images = makeImageCache(imageUrls());
 const commands: SimCommand[] = [];
 let accumulator = 0;
 let lastTime = performance.now();
+/** ?shot のとき（撮影）。種と時計を固定し、ループを回さずに window.__shot でコマを進める */
+const shotMode = parseShotMode(window.location.search);
 
 /** ?debug のときだけ、戦闘中の一時停止・コマ送り・スロー再生を効かせる（攻撃コマの確認用） */
 const debugMode = isDebugMode(window.location.search);
@@ -259,7 +263,7 @@ function beginStage(index: number, retry: boolean): void {
   const stage = registry.stages[index]!;
   stageIndex = index;
   stageId = stage.id;
-  stageSeed = Date.now() % 100000;
+  stageSeed = shotMode !== null ? shotMode.seed : Date.now() % 100000;
   battle = retry && retryStart !== null && retryStart.stageId === stage.id
     ? rebuildForSortie(registry, stage, save, stageSeed, retryStart.sortie, retryStart.positions)
     : createBattleState(registry, stage, save, stageSeed, initialSortie(registry, stage, save.members, save.sortie));
@@ -757,4 +761,21 @@ function loop(now: number): void {
   render();
   requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+
+if (shotMode !== null) {
+  let shotTime = 0;
+  setClock(() => shotTime * 1000);
+  (window as unknown as { __shot: unknown }).__shot = {
+    ready: () => allLoaded(images),
+    step(frames: number): void {
+      for (let i = 0; i < frames; i++) {
+        shotTime += FIXED_DT;
+        update(FIXED_DT);
+        render();
+      }
+    },
+  };
+  render();
+} else {
+  requestAnimationFrame(loop);
+}

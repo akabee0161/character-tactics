@@ -1,8 +1,8 @@
 // 敵 1 体を倒すのに要る通常の攻撃の回数を、ステージの敵ごとに出す。使い方: npm run hits -- <stageId>
 import { loadRegistry } from '../src/engine/loader';
 import { SKILL_EFFECT_IDS } from '../src/core/skills';
-import { hitsToKill, parseLevelArg, stageEnemyDefIds } from '../src/core/balance-hits';
-import { expectedSave } from '../src/core/balance-party';
+import { hitsToKill, parseLevelArg, stageEnemyDefIds } from '../src/balance/hits';
+import { expectedSave } from '../src/balance/party';
 import { createBattleState, makeEnemyUnit } from '../src/core/state';
 
 const r = loadRegistry(SKILL_EFFECT_IDS);

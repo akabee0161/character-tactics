@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyStageClear, canSkipIntro, hasReadIntro, isStageUnlocked, markIntroRead } from './flow';
+import { applyStageClear, canSkipIntro, hasReadIntro, isStageUnlocked, markIntroRead } from './progression';
 import { applyXp } from '../core/progress';
-import { newSave } from '../save/save';
+import { newSave } from './save';
 import { beginBattle, createBattleState } from '../core/state';
 import { testRegistry } from '../core/testing';
 import type { Registry } from '../engine/registry';

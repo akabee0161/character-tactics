@@ -3,7 +3,7 @@ import { testRegistry } from '../core/testing';
 import { sortieSlot } from '../ui/layout';
 import { SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y } from '../ui/layout';
 import { MAX_MEMBERS } from './limits';
-import { BATTLE_TIME_LIMIT } from '../core/balance';
+import { BATTLE_TIME_LIMIT } from '../balance/bot';
 import { WAVE_WARN_SECONDS } from '../core/constants';
 
 describe('仲間の数（出撃の一覧の枠）', () => {

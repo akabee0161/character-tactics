@@ -1,6 +1,6 @@
 import { xpToNext } from '../core/progress';
 import type { Registry } from '../engine/registry';
-import type { XpGain } from './flow';
+import type { XpGain } from '../save/progression';
 import { cardFromGain, statGains, statLabel } from './stat-card';
 
 /**

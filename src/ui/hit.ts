@@ -1,9 +1,7 @@
 import { distance } from '../core/field';
-import type { Unit, Vec2 } from '../core/types';
+import type { Rect, Unit, Vec2 } from '../core/types';
 
 export const MIN_TAP = 64;
-
-export type Rect = { x: number; y: number; w: number; h: number };
 
 export function hitRect(r: Rect, p: Vec2): boolean {
   return p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
