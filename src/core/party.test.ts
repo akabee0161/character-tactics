@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { testRegistry } from './testing';
-import { MAX_MEMBERS, MAX_PARTY } from './constants';
+import { MAX_PARTY } from './constants';
 import { partyIds, recruitUnitIds } from './party';
 import type { Registry } from '../engine/registry';
 import type { UnitDef } from '../engine/schema/units';
@@ -31,9 +31,8 @@ describe('partyIds', () => {
     expect(partyIds(reg(), ['f', 'e', 'zzz', 'f'])).toEqual(['a', 'b', 'c', 'd', 'g', 'h', 'f', 'e']);
   });
 
-  it('切らずに全員を返す（場は 8 人まで、仲間は 15 人まで）', () => {
+  it('切らずに全員を返す（場は 8 人まで。仲間の人数に上限はない）', () => {
     expect(MAX_PARTY).toBe(8);
-    expect(MAX_MEMBERS).toBe(15);
     expect(partyIds(reg(), ['e', 'f'])).toHaveLength(8);
     expect(partyIds(reg(), ['e', 'f']).slice(-2)).toEqual(['e', 'f']);
     // 一覧そのものが 8 を超えても切らない

@@ -4,7 +4,8 @@
 import type { Vec2 } from '../src/core/types';
 
 export type ShotStep =
-  | { save: string }
+  /** allies を付けると、撮影のときだけ仲間を allies 人に増やして開く（?shot&allies=N） */
+  | { save: string; allies?: number }
   | { tap: Vec2 }
   | { drag: { from: Vec2; to: Vec2 } }
   | { step: number }
@@ -32,6 +33,12 @@ export const SAVES: Record<string, object | null> = {
   full: {
     ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1'],
     members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16'],
+    units: {},
+  },
+  /** 仲間が 18 人（15 人に、写した 3 人を足す）。ステージ 2 に入れる。仲間の一覧・出撃の一覧が縦に送れる */
+  full18: {
+    ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1'],
+    members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'shot-ally16', 'shot-ally17', 'shot-ally18'],
     units: {},
   },
   /** 全員 Lv1 のままステージ 3 へ。負ける */
@@ -127,6 +134,27 @@ export const SCENARIO: ShotStep[] = [
   tap(118, 822), // 「出撃を 選ぶ」
   { step: 1 },
   { shot: 'sortie' },
+
+  // 仲間が 18 人のとき（写した 3 人を足す）。仲間の一覧と出撃の一覧が縦に送れる
+  { save: 'full18', allies: 18 },
+  CONTINUE,
+  { step: 1 },
+  { shot: 'select18' },
+  { drag: { from: { x: 270, y: 900 }, to: { x: 270, y: 700 } } },
+  { step: 1 },
+  { shot: 'select18-scrolled' },
+  tap(270, 700), // 送った後の 16 人目の枠より上の枠（強さの札が開く）
+  { step: 1 },
+  { shot: 'select18-card' },
+  CLOSE_CARD,
+  STAGE2,
+  { step: 1 },
+  tap(118, 822), // 「出撃を 選ぶ」
+  { step: 1 },
+  { shot: 'sortie18' },
+  { drag: { from: { x: 270, y: 560 }, to: { x: 270, y: 300 } } },
+  { step: 1 },
+  { shot: 'sortie18-scrolled' },
 
   // 負け（全員 Lv1 でステージ 3 へ。レベルアップの札は押して閉じる）
   { save: 'weak' },

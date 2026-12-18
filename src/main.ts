@@ -1,6 +1,6 @@
 import { SKILL_EFFECT_IDS } from './core/skills';
 import type { Vec2 } from './core/types';
-import { parseShotMode } from './dev/shot-mode';
+import { parseShotMode, withShotAllies } from './dev/shot-mode';
 import { imageUrls, loadRegistry } from './engine/loader';
 import { setClock } from './render/clock';
 import { allLoaded, makeImageCache } from './render/images';
@@ -61,10 +61,10 @@ if (!loadResult.ok) {
   drawLoadErrors(ctx, loadResult.errors);
   throw new Error(`assets の 読み込みに 失敗: ${loadResult.errors.length} 件`);
 }
-const registry = loadResult.value;
-
 /** ?shot のとき（撮影）。種と時計を固定し、ループを回さずに window.__shot でコマを進める */
 const shotMode = parseShotMode(window.location.search);
+// 撮影のときだけ、&allies=N で仲間を N 人に増やす（16 人以上の画面を撮る）
+const registry = shotMode?.allies != null ? withShotAllies(loadResult.value, shotMode.allies) : loadResult.value;
 /** ?debug のときだけ、戦闘中の一時停止・コマ送り・スロー再生を効かせる（攻撃コマの確認用） */
 const debugMode = isDebugMode(window.location.search);
 const debugClock = makeDebugClock();

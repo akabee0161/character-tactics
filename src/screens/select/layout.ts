@@ -20,9 +20,22 @@ export function stageListContentH(count: number): number {
   return last.y + last.h - STAGE_LIST_VIEW.y;
 }
 
-/** ステージ選択の下に出す仲間の一覧。3列×5行（最大 15 人）。上に見出しを出す */
-export function rosterSlot(index: number): Rect {
-  return { x: 12 + (index % 3) * 174, y: 652 + Math.floor(index / 3) * 56, w: 168, h: 50 };
+/**
+ * ステージ選択の下に出す仲間の一覧の見える範囲。上に見出しを出す。
+ * 15 人（5 行）までは収まり、16 人目からは縦に送る
+ */
+export const ROSTER_VIEW: Rect = { x: 0, y: 652, w: 540, h: 278 };
+
+/** 仲間の一覧の枠。3 列。scrollY は縦に送った量（送らなければ 0） */
+export function rosterSlot(index: number, scrollY: number): Rect {
+  return { x: 12 + (index % 3) * 174, y: ROSTER_VIEW.y + Math.floor(index / 3) * 56 - scrollY, w: 168, h: 50 };
+}
+
+/** 仲間が count 人のとき、縦に送れる最大の量。収まるなら 0 */
+export function rosterScrollMax(count: number): number {
+  if (count <= 0) return 0;
+  const last = rosterSlot(count - 1, 0);
+  return Math.max(0, last.y + last.h - (ROSTER_VIEW.y + ROSTER_VIEW.h));
 }
 
 /** ステージの枠の中の「敵を 見る」ボタン。下寄りの中央 */

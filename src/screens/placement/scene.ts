@@ -12,7 +12,8 @@ import { goTo, persist } from '../shared/app';
 import {
   allyAt, beginMapGesture, cancelMapPointer, endMapPointer, moveMapPointer, portraitAt, unitBody,
 } from '../shared/map-pointer';
-import { openOverlay, tapOverlay } from '../shared/overlay-layer';
+import { openOverlay, overlayPointerCancel, overlayPointerDown, overlayPointerMove, overlayPointerUp } from '../shared/overlay-layer';
+import { newSortieOverlay } from '../shared/overlay';
 import type { Scene } from '../shared/scene';
 import { drawPlacementScreen } from './view';
 
@@ -47,7 +48,7 @@ export const placementScene: Scene = {
     if (!s) return;
     const { p } = ev;
     if (app.overlay) {
-      tapOverlay(app, p);
+      overlayPointerDown(app, ev);
       return;
     }
     const battle = s.battle;
@@ -55,7 +56,7 @@ export const placementScene: Scene = {
     const canChoose = canChooseSortie(battle.stage, candidates);
     if (canChoose && hitRect(SORTIE_BTN, p)) {
       const chosen = battle.units.filter((u) => u.side === 'player').map((u) => u.defId);
-      openOverlay(app, { kind: 'sortie', stage: battle.stage, candidates, chosen, message: null });
+      openOverlay(app, newSortieOverlay(battle.stage, candidates, chosen));
       return;
     }
     if (hitRect(canChoose ? START_BTN : MESSAGE_BAR, p)) {
@@ -88,10 +89,18 @@ export const placementScene: Scene = {
   },
 
   pointerMove(app, ev) {
+    if (app.overlay) {
+      overlayPointerMove(app, ev);
+      return;
+    }
     if (app.session) moveMapPointer(app.session, ev);
   },
 
   pointerUp(app, ev) {
+    if (app.overlay) {
+      overlayPointerUp(app, ev);
+      return;
+    }
     const s = app.session;
     if (!s) return;
     const g = endMapPointer(s, ev);
@@ -102,6 +111,7 @@ export const placementScene: Scene = {
   },
 
   pointerCancel(app, ev) {
+    if (app.overlay) overlayPointerCancel(app, ev);
     if (app.session) cancelMapPointer(app.session, ev);
   },
 };

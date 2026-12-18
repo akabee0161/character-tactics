@@ -5,6 +5,10 @@ import { lookupDef } from '../../engine/registry';
 import type { StageDef } from '../../engine/schema/stage';
 import type { ImageCache } from '../../render/images';
 import { drawEnemyList, drawSortieList, drawStatCard } from './card-view';
+import { hitRect } from './hit';
+import { SORTIE_LIST_VIEW, sortieScrollMax } from './layout';
+import { clampScroll, isTap } from './scroll';
+import type { PointerIn } from './scene';
 import { applySortieToggle, closeOverlay, overlayTap } from './overlay';
 import type { Overlay, SortieOverlay } from './overlay';
 import { cardFromDef } from './stat-card';
@@ -64,6 +68,45 @@ export function tapOverlay(app: App, p: Vec2): void {
     else if (t.type === 'strength') openOverlay(app, { kind: 'card', card: sortieCard(app, overlay.stage, t.id), back: overlay });
     else if (t.type === 'decide') decideSortie(app, overlay);
   }
+}
+
+/**
+ * 重ねている物への指の入力。出撃の一覧の枠の並びだけは縦に送れるので、押した指を覚えておき、
+ * ほとんど動かさずに離したら押したことにする（ステージ選択の一覧と同じ TAP_SLOP）。
+ * それ以外の場所（「決める」・カード・敵の一覧）は押した時点で処理する
+ */
+export function overlayPointerDown(app: App, { p, pointerId }: PointerIn): void {
+  const o = app.overlay;
+  if (!o) return;
+  if (o.kind === 'sortie' && hitRect(SORTIE_LIST_VIEW, p)) {
+    // 1 本目の指で送っている間は、2 本目の指で新しい操作を始めない
+    if (o.drag !== null) return;
+    app.overlay = { ...o, drag: { pointerId, startY: p.y, startScrollY: o.scrollY } };
+    app.services.capture(pointerId);
+    return;
+  }
+  tapOverlay(app, p);
+}
+
+export function overlayPointerMove(app: App, { p, pointerId }: PointerIn): void {
+  const o = app.overlay;
+  if (o?.kind !== 'sortie' || o.drag === null || o.drag.pointerId !== pointerId) return;
+  const scrollY = clampScroll(o.drag.startScrollY - (p.y - o.drag.startY), sortieScrollMax(o.candidates.length));
+  app.overlay = { ...o, scrollY };
+}
+
+export function overlayPointerUp(app: App, { p, pointerId }: PointerIn): void {
+  const o = app.overlay;
+  if (o?.kind !== 'sortie' || o.drag === null || o.drag.pointerId !== pointerId) return;
+  const moved = p.y - o.drag.startY;
+  app.overlay = { ...o, drag: null };
+  // ほとんど動いていなければ押したとみなす。動いていれば送りだった
+  if (isTap(moved)) tapOverlay(app, p);
+}
+
+export function overlayPointerCancel(app: App, { pointerId }: PointerIn): void {
+  const o = app.overlay;
+  if (o?.kind === 'sortie' && o.drag?.pointerId === pointerId) app.overlay = { ...o, drag: null };
 }
 
 export function drawOverlay(app: App, ctx: CanvasRenderingContext2D, images: ImageCache): void {

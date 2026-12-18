@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { TAP_SLOP } from '../shared/input';
-import { STAGE_LIST_VIEW, rosterSlot, stageListContentH, stageSlot } from './layout';
-import { maxScroll } from './scroll';
+import { ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { maxScroll } from '../shared/scroll';
 import { openOverlay } from '../shared/overlay-layer';
 import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
+import { partyIds } from '../../core/party';
 import { enterSelect } from './scene';
 
 function selectApp() {
@@ -38,7 +39,7 @@ describe('ステージ選択', () => {
 
   it('仲間の枠で札が開き、開いている間は一覧を押してもステージは始まらない', () => {
     const app = selectApp();
-    tap(app, inside(rosterSlot(0)));
+    tap(app, inside(rosterSlot(0, 0)));
     expect(app.overlay?.kind).toBe('card');
     tap(app, STAGE1);
     expect(app.scene).toBe('select');
@@ -57,7 +58,7 @@ describe('ステージ選択', () => {
     const app = selectApp();
     const from = inside(STAGE_LIST_VIEW, 100, 300);
     pointer(app, 'down', from, 1);
-    pointer(app, 'down', inside(rosterSlot(0)), 2);
+    pointer(app, 'down', inside(rosterSlot(0, 0)), 2);
     expect(app.overlay).toBeNull();
     pointer(app, 'down', STAGE1, 2);
     pointer(app, 'up', STAGE1, 2);
@@ -72,5 +73,86 @@ describe('ステージ選択', () => {
     pointer(app, 'down', STAGE1);
     pointer(app, 'cancel', STAGE1);
     expect(app.select.drag).toBeNull();
+  });
+});
+
+describe('仲間の一覧の縦送り（18 人）', () => {
+  const app18 = () => {
+    const app = makeTestApp({ allies: 18 });
+    enterSelect(app);
+    return app;
+  };
+  const SLIDE = TAP_SLOP + 1;
+  /** 仲間の一覧の上で、dy だけ縦に動かして離す（上へ動かすと一覧は下へ送られる） */
+  const slide = (app: ReturnType<typeof app18>, from: { x: number; y: number }, dy: number) => {
+    const to = { x: from.x, y: from.y + dy };
+    pointer(app, 'down', from);
+    pointer(app, 'move', to);
+    pointer(app, 'up', to);
+  };
+
+  it('仲間は 18 人並び、送れる量は 0 より大きい', () => {
+    const app = app18();
+    expect(partyIds(app.reg, app.save.members)).toHaveLength(18);
+    expect(rosterScrollMax(18)).toBeGreaterThan(0);
+    expect(app.select.rosterScroll).toBe(0);
+  });
+
+  it('一覧を TAP_SLOP + 1 以上動かして離すと、札は開かず、送りの量が変わる', () => {
+    const app = app18();
+    slide(app, inside(ROSTER_VIEW, 100, 100), -SLIDE);
+    expect(app.overlay).toBeNull();
+    expect(app.select.rosterScroll).toBe(SLIDE);
+    expect(app.select.scrollY).toBe(0);
+  });
+
+  it('送れる量より先へは送れず、上へも戻りすぎない', () => {
+    const app = app18();
+    slide(app, inside(ROSTER_VIEW, 100, 200), -200);
+    expect(app.select.rosterScroll).toBe(rosterScrollMax(18));
+    slide(app, inside(ROSTER_VIEW, 100, 10), 200);
+    expect(app.select.rosterScroll).toBe(0);
+  });
+
+  it('送った後に 16 人目の枠の位置で押して離すと、16 人目の札が開く', () => {
+    const app = app18();
+    const max = rosterScrollMax(18);
+    slide(app, inside(ROSTER_VIEW, 100, 200), -200);
+    expect(app.select.rosterScroll).toBe(max);
+    tap(app, inside(rosterSlot(15, max)));
+    expect(app.overlay?.kind).toBe('card');
+    const id = partyIds(app.reg, app.save.members)[15]!;
+    expect(app.overlay?.kind === 'card' && app.overlay.card.name).toBe(app.reg.units.get(id)!.name);
+  });
+
+  it('送っていない状態では、見える範囲の外にある 16 人目の枠の位置を押しても札は開かない', () => {
+    const app = app18();
+    tap(app, inside(rosterSlot(15, 0)));
+    expect(app.overlay).toBeNull();
+  });
+
+  it('ほとんど動かさずに離したときは送りが変わらず札が開く（動きが TAP_SLOP 以内）', () => {
+    const app = app18();
+    const from = inside(rosterSlot(0, 0));
+    slide(app, from, -TAP_SLOP);
+    expect(app.overlay?.kind).toBe('card');
+  });
+
+  it('仲間の一覧を送っている間に、2 本目の指でステージを押しても何も始まらない', () => {
+    const app = app18();
+    const from = inside(ROSTER_VIEW, 100, 100);
+    pointer(app, 'down', from, 1);
+    pointer(app, 'down', STAGE1, 2);
+    pointer(app, 'up', STAGE1, 2);
+    expect(app.session).toBeNull();
+    pointer(app, 'move', { x: from.x, y: from.y - 30 }, 1);
+    expect(app.select.rosterScroll).toBe(30);
+  });
+
+  it('入り直すと仲間の一覧も一番上へ戻る', () => {
+    const app = app18();
+    slide(app, inside(ROSTER_VIEW, 100, 200), -200);
+    enterSelect(app);
+    expect(app.select.rosterScroll).toBe(0);
   });
 });

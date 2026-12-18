@@ -57,10 +57,21 @@ export const ENEMY_LIST_CLOSE_BTN: Rect = { x: ENEMY_LIST.x + (ENEMY_LIST.w - 20
 export const ENEMY_LIST_MAX_ROWS: number =
   Math.floor((ENEMY_LIST_CLOSE_BTN.y - (enemyListRow(0).y + enemyListRow(0).h)) / 64) + 1;
 
-/** 出撃の一覧。見出し・説明の下に 3 列で 15 枠、その下に断りの文、下寄りの中央に「決める」 */
+/**
+ * 出撃の一覧。見出し・説明の下に 3 列の枠の並び（見える範囲は SORTIE_LIST_VIEW）、その下に断りの文、下寄りの中央に「決める」。
+ * 15 枠（5 行）までは収まり、16 人目からは枠の並びだけを縦に送る（見出し・断りの文・「決める」は動かない）
+ */
 export const SORTIE_SHEET: Rect = { x: 12, y: 120, w: 516, h: 640 };
-export function sortieSlot(index: number): Rect {
-  return { x: SORTIE_SHEET.x + 8 + (index % 3) * 168, y: SORTIE_SHEET.y + 90 + Math.floor(index / 3) * 80, w: 160, h: 74 };
+export const SORTIE_LIST_VIEW: Rect = { x: SORTIE_SHEET.x + 2, y: SORTIE_SHEET.y + 84, w: SORTIE_SHEET.w - 4, h: 418 };
+/** 出撃の一覧の枠。scrollY は縦に送った量（送らなければ 0）。見える範囲の外にある枠は、押しても当たらない */
+export function sortieSlot(index: number, scrollY = 0): Rect {
+  return { x: SORTIE_SHEET.x + 8 + (index % 3) * 168, y: SORTIE_SHEET.y + 90 + Math.floor(index / 3) * 80 - scrollY, w: 160, h: 74 };
+}
+/** 候補が count 人のとき、縦に送れる最大の量。収まるなら 0。最後の枠の下に 6px の余白を残す */
+export function sortieScrollMax(count: number): number {
+  if (count <= 0) return 0;
+  const last = sortieSlot(count - 1, 0);
+  return Math.max(0, last.y + last.h + 6 - (SORTIE_LIST_VIEW.y + SORTIE_LIST_VIEW.h));
 }
 /** 枠の右下の「強さ」ボタン（押すとその仲間のカード） */
 export function sortieStrengthBtn(slot: Rect): Rect {

@@ -2,16 +2,30 @@ import { sortieLimit, toggleSortie } from '../../core/sortie';
 import type { Vec2 } from '../../core/types';
 import type { StageDef } from '../../engine/schema/stage';
 import { hitRect } from './hit';
-import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthHit } from './layout';
+import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthHit } from './layout';
 import type { StageEnemy, StatCard } from './stat-card';
 
 /** 画面に重ねて出す物。重ねている間は、下の画面に入力が届かない */
 export type Overlay =
   | { kind: 'card'; card: StatCard; back: Overlay | null }
   | { kind: 'enemies'; title: string; enemies: StageEnemy[]; cards: StatCard[] }
-  | { kind: 'sortie'; stage: StageDef; candidates: string[]; chosen: string[]; message: string | null };
+  | {
+    kind: 'sortie'; stage: StageDef; candidates: string[]; chosen: string[]; message: string | null;
+    /** 枠の並びを縦に送った量。16 人目からの候補を見るために送る */
+    scrollY: number;
+    /** 枠の並びを指で送っている途中の状態。離す・取り消されると null に戻る */
+    drag: ScrollDrag | null;
+  };
+
+/** 縦に送っている指。pointerId の指の動きだけを見る */
+export type ScrollDrag = { pointerId: number; startY: number; startScrollY: number };
 
 export type SortieOverlay = Extract<Overlay, { kind: 'sortie' }>;
+
+/** 開いた直後の出撃の一覧。送っていない・断りの文なし */
+export function newSortieOverlay(stage: StageDef, candidates: string[], chosen: string[]): SortieOverlay {
+  return { kind: 'sortie', stage, candidates, chosen, message: null, scrollY: 0, drag: null };
+}
 
 export type OverlayTap =
   | { type: 'close' } | { type: 'open'; card: StatCard } | { type: 'none' }
@@ -25,8 +39,10 @@ export function overlayTap(o: Overlay, p: Vec2): OverlayTap {
   if (o.kind === 'sortie') {
     // 一覧の外を押しても閉じない（選び直しが消えるため）。閉じるのは「決める」だけ
     if (hitRect(SORTIE_DECIDE_BTN, p)) return o.chosen.length === 0 ? { type: 'none' } : { type: 'decide' };
+    // 枠の並びは見える範囲の中だけ押せる（送り出されて見えない枠は押せない）
+    if (!hitRect(SORTIE_LIST_VIEW, p)) return { type: 'none' };
     for (let i = 0; i < o.candidates.length; i++) {
-      const slot = sortieSlot(i);
+      const slot = sortieSlot(i, o.scrollY);
       if (hitRect(sortieStrengthHit(slot), p)) return { type: 'strength', id: o.candidates[i]! };
       if (hitRect(slot, p)) return { type: 'toggle', id: o.candidates[i]! };
     }

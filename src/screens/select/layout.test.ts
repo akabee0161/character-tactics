@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_MEMBERS } from '../../engine/limits';
 import { inScreen, rectInside } from '../shared/test-app';
-import { STAGE_LIST_VIEW, enemyBtnIn, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { ROSTER_VIEW, STAGE_LIST_VIEW, enemyBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 
 describe('ステージ選択のレイアウト', () => {
   it('ステージスロットは 2れつ で がめんに おさまる', () => {
@@ -11,11 +10,11 @@ describe('ステージ選択のレイアウト', () => {
   });
 
   it('仲間一覧は 15 人が 3 列で画面に収まり、ステージ一覧と重ならない', () => {
-    for (let i = 0; i < MAX_MEMBERS; i++) expect(inScreen(rosterSlot(i))).toBe(true);
-    expect(rosterSlot(1).y).toBe(rosterSlot(0).y);
-    expect(rosterSlot(1).x).toBeGreaterThanOrEqual(rosterSlot(0).x + rosterSlot(0).w);
-    expect(rosterSlot(3).y).toBeGreaterThanOrEqual(rosterSlot(0).y + rosterSlot(0).h);
-    expect(STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h).toBeLessThanOrEqual(rosterSlot(0).y - 24);
+    for (let i = 0; i < 15; i++) expect(inScreen(rosterSlot(i, 0))).toBe(true);
+    expect(rosterSlot(1, 0).y).toBe(rosterSlot(0, 0).y);
+    expect(rosterSlot(1, 0).x).toBeGreaterThanOrEqual(rosterSlot(0, 0).x + rosterSlot(0, 0).w);
+    expect(rosterSlot(3, 0).y).toBeGreaterThanOrEqual(rosterSlot(0, 0).y + rosterSlot(0, 0).h);
+    expect(STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h).toBeLessThanOrEqual(rosterSlot(0, 0).y - 24);
   });
 
   it('「敵を 見る」はステージの枠の内側', () => {
@@ -42,6 +41,34 @@ describe('ステージ一覧のスクロール', () => {
   });
 
   it('見える範囲は 仲間一覧に かぶらない', () => {
-    expect(STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h).toBeLessThanOrEqual(rosterSlot(0).y);
+    expect(STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h).toBeLessThanOrEqual(rosterSlot(0, 0).y);
+  });
+});
+
+describe('仲間一覧の縦送り', () => {
+  it('15 人までは送れず、枠の位置は送りのない今の式と同じ', () => {
+    expect(rosterScrollMax(0)).toBe(0);
+    expect(rosterScrollMax(15)).toBe(0);
+    for (let i = 0; i < 15; i++) {
+      expect(rosterSlot(i, 0)).toEqual({ x: 12 + (i % 3) * 174, y: 652 + Math.floor(i / 3) * 56, w: 168, h: 50 });
+    }
+  });
+
+  it('16 人以上は送れる。いちばん下まで送ると最後の枠が見える範囲に入る', () => {
+    for (const n of [16, 18, 30]) {
+      const max = rosterScrollMax(n);
+      expect(max, `${n} 人`).toBeGreaterThan(0);
+      expect(rectInside(rosterSlot(n - 1, max), ROSTER_VIEW), `${n} 人の最後の枠`).toBe(true);
+      expect(rectInside(rosterSlot(0, 0), ROSTER_VIEW)).toBe(true);
+    }
+  });
+
+  it('送ると枠はその分だけ上へ動く', () => {
+    expect(rosterSlot(4, 30).y).toBe(rosterSlot(4, 0).y - 30);
+  });
+
+  it('見える範囲は画面の中に収まり、ステージ一覧に重ならない', () => {
+    expect(inScreen(ROSTER_VIEW)).toBe(true);
+    expect(STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h).toBeLessThanOrEqual(ROSTER_VIEW.y - 24);
   });
 });

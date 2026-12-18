@@ -1,7 +1,7 @@
 import { partyIds } from '../../core/party';
 import { hitRect } from '../shared/hit';
-import { STAGE_LIST_VIEW, rosterSlot, stageListContentH } from './layout';
-import { clampScroll, isTap, maxScroll } from './scroll';
+import { ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
+import { clampScroll, isTap, maxScroll } from '../shared/scroll';
 import { stageTapTarget } from './select-tap';
 import { allyCardFromSave, enemyCard, stageEnemies } from '../shared/stat-card';
 import type { App } from '../shared/app';
@@ -11,25 +11,26 @@ import type { Scene } from '../shared/scene';
 import { beginStage } from '../shared/session';
 import { drawStageSelect } from './view';
 
-/** ステージ選択に入る。入るたびに一覧を一番上へ戻し、重ねた物と縦送りを捨てる */
+/** ステージ選択に入る。入るたびに 2 つの一覧を一番上へ戻し、重ねた物と縦送りを捨てる */
 export function enterSelect(app: App): void {
   app.select.scrollY = 0;
+  app.select.rosterScroll = 0;
   app.select.drag = null;
   app.overlay = null;
   goTo(app, 'select');
 }
 
-function scrollMax(app: App): number {
+function stageScrollMax(app: App): number {
   return maxScroll(stageListContentH(app.reg.stages.length), STAGE_LIST_VIEW.h);
 }
 
 /**
- * ステージ選択。上はステージの一覧（縦に送れる）、下は仲間の一覧。
- * 一覧の上で押して、ほとんど動かさずに離したらステージを選ぶ。動かしたら送るだけ
+ * ステージ選択。上はステージの一覧、下は仲間の一覧。どちらも縦に送れる（仲間は 16 人目から）。
+ * 一覧の上で押して、ほとんど動かさずに離したらステージ（仲間は強さの札）を選ぶ。動かしたら送るだけ
  */
 export const selectScene: Scene = {
   draw(app, ctx, images) {
-    drawStageSelect(ctx, app.reg, app.save, images, app.select.scrollY);
+    drawStageSelect(ctx, app.reg, app.save, images, app.select.scrollY, app.select.rosterScroll);
     drawOverlay(app, ctx, images);
   },
 
@@ -40,15 +41,11 @@ export const selectScene: Scene = {
     }
     // 1 本目の指で一覧を送っている間は、2 本目の指で新しい操作を始めない（マップの操作と同じ）
     if (app.select.drag !== null) return;
-    const ids = partyIds(app.reg, app.save.members);
-    for (let i = 0; i < ids.length; i++) {
-      if (hitRect(rosterSlot(i), p)) {
-        openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, ids[i]!), back: null });
-        return;
-      }
-    }
-    if (hitRect(STAGE_LIST_VIEW, p)) {
-      app.select.drag = { pointerId, startY: p.y, startScrollY: app.select.scrollY };
+    if (hitRect(ROSTER_VIEW, p)) {
+      app.select.drag = { target: 'roster', pointerId, startY: p.y, startScrollY: app.select.rosterScroll };
+      app.services.capture(pointerId);
+    } else if (hitRect(STAGE_LIST_VIEW, p)) {
+      app.select.drag = { target: 'stages', pointerId, startY: p.y, startScrollY: app.select.scrollY };
       app.services.capture(pointerId);
     }
   },
@@ -56,7 +53,9 @@ export const selectScene: Scene = {
   pointerMove(app, { p, pointerId }) {
     const drag = app.select.drag;
     if (!drag || pointerId !== drag.pointerId) return;
-    app.select.scrollY = clampScroll(drag.startScrollY - (p.y - drag.startY), scrollMax(app));
+    const next = drag.startScrollY - (p.y - drag.startY);
+    if (drag.target === 'roster') app.select.rosterScroll = clampScroll(next, rosterScrollMax(partyIds(app.reg, app.save.members).length));
+    else app.select.scrollY = clampScroll(next, stageScrollMax(app));
   },
 
   pointerUp(app, { p, pointerId }) {
@@ -65,6 +64,12 @@ export const selectScene: Scene = {
     app.select.drag = null;
     // 指がほとんど動いていなければ選んだとみなす。動いていればスクロールだった
     if (app.overlay || !isTap(p.y - drag.startY)) return;
+    if (drag.target === 'roster') {
+      const ids = partyIds(app.reg, app.save.members);
+      const i = ids.findIndex((_, n) => hitRect(rosterSlot(n, app.select.rosterScroll), p));
+      if (i >= 0) openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, ids[i]!), back: null });
+      return;
+    }
     const target = stageTapTarget(app.reg, app.save, { x: p.x, y: p.y + app.select.scrollY });
     if (target.type === 'stage') {
       beginStage(app, target.index, false);
