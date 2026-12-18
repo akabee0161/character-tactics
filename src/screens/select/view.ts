@@ -6,7 +6,7 @@ import { FACE_PX, drawFace } from '../../render/sprites';
 import { isStageUnlocked } from '../../save/progression';
 import type { SaveData } from '../../save/save';
 import { STAGE_LIST_VIEW, enemyBtnIn, rosterSlot, stageListContentH, stageSlot } from '../../ui/layout';
-import { INK, clear, panel } from '../../ui/screens';
+import { INK, clear, panel } from '../shared/widgets';
 import { maxScroll } from '../../ui/scroll';
 import { KIND_COLOR, KIND_LABEL } from '../../ui/stat-card';
 

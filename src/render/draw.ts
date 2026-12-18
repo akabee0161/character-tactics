@@ -5,9 +5,9 @@ import { nowMs } from './clock';
 import type { ActiveBuffs } from './buff-marks';
 import { playerUnits } from '../core/sim';
 import { statsForLevel } from '../core/state';
-import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema';
+import { defOrFallback } from './def-fallback';
 import { imageFor } from './images';
 import type { ImageCache } from './images';
 import { flicker, lightSources } from './lighting';
@@ -60,11 +60,6 @@ function atBody(v: Vec2): Vec2 {
   return mapToLogical({ x: v.x, y: v.y - BODY_LIFT });
 }
 
-const FALLBACK_DEF = { name: '', color: '#888888', role: '', sprites: { role: null, face: null, faceSmall: null, map: null } };
-
-function defOf(reg: Registry, defId: string): { name: string; color: string } & SpriteDef {
-  return lookupDef(reg, defId) ?? { ...FALLBACK_DEF, name: defId };
-}
 
 /** 倍率（hpScale）を掛ける前の、レベル成長込みの最大 HP から見た目の半径を導く。ID を直書きしない */
 function unscaledMaxHp(reg: Registry, unit: Unit): number {
@@ -173,7 +168,7 @@ function drawVisitedVillages(ctx: CanvasRenderingContext2D, state: BattleState):
 function drawPersuasionMarks(ctx: CanvasRenderingContext2D, reg: Registry, state: BattleState): void {
   for (const u of state.units) {
     if (u.side !== 'enemy' || u.persuasion === null || u.retired || u.hp <= 0) continue;
-    const def = defOf(reg, u.defId);
+    const def = defOrFallback(reg, u.defId);
     const p = bodyCenter(mapToLogical(u.pos), def, UNIT_R);
     const half = drawHalf(def, UNIT_R);
     // HPバー（幅 26）と「！」（中央）に重ならないよう、HPバーの右隣に置く
@@ -194,7 +189,7 @@ function drawAlertMarks(ctx: CanvasRenderingContext2D, reg: Registry, state: Bat
   ctx.font = 'bold 22px sans-serif';
   ctx.textAlign = 'center';
   for (const m of alertMarks(state.units, state.time)) {
-    const def = defOf(reg, m.defId);
+    const def = defOrFallback(reg, m.defId);
     const p = bodyCenter(mapToLogical(m.pos), def, UNIT_R);
     const half = drawHalf(def, UNIT_R);
     ctx.fillText('！', p.x, p.y - half - 10);
@@ -257,7 +252,7 @@ function drawEscortMarks(ctx: CanvasRenderingContext2D, state: BattleState, esco
   ctx.fillStyle = COLORS.escort;
   for (const u of state.units) {
     if (u.retired || u.side !== 'player' || !escorts.has(u.defId)) continue;
-    const def = defOf(state.reg, u.defId);
+    const def = defOrFallback(state.reg, u.defId);
     const p = bodyCenter(mapToLogical(u.pos), def, UNIT_R);
     const half = drawHalf(def, UNIT_R);
     ctx.beginPath();
@@ -279,8 +274,8 @@ function drawBonds(ctx: CanvasRenderingContext2D, state: BattleState): void {
     for (const s of bondSupporters(state.reg, unit.uid, unit.defId, unit.pos, supportersList)) {
       const other = units.find((u) => u.uid === s.uid);
       if (!other) continue;
-      const a = bodyCenter(mapToLogical(unit.pos), defOf(state.reg, unit.defId), UNIT_R);
-      const b = bodyCenter(mapToLogical(other.pos), defOf(state.reg, other.defId), UNIT_R);
+      const a = bodyCenter(mapToLogical(unit.pos), defOrFallback(state.reg, unit.defId), UNIT_R);
+      const b = bodyCenter(mapToLogical(other.pos), defOrFallback(state.reg, other.defId), UNIT_R);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
@@ -321,7 +316,7 @@ function drawFallenUnit(
   ctx: CanvasRenderingContext2D, reg: Registry, unit: Unit, effects: EffectState,
   images: ImageCache, anim: AnimStore, time: number,
 ): void {
-  const def = defOf(reg, unit.defId);
+  const def = defOrFallback(reg, unit.defId);
   const foot = mapToLogical(displayPos(effects, unit.uid, unit.pos));
   const p = bodyCenter(foot, def, UNIT_R);
   const sheet = def.sprites.map;
@@ -354,7 +349,7 @@ function drawUnits(
     const kbOffset = kb
       ? { x: kb.dir.x * (kb.ttl / KNOCKBACK_DURATION) * 6, y: kb.dir.y * (kb.ttl / KNOCKBACK_DURATION) * 6 }
       : { x: 0, y: 0 };
-    const def = defOf(reg, unit.defId);
+    const def = defOrFallback(reg, unit.defId);
     const radius = isAlly ? UNIT_R : enemyRadius(unscaledMaxHp(reg, unit));
     // unit.pos は足元。絵と、絵に付いて回る HPバー・旗・リングは絵の中心を基準に置く
     const shown = displayPos(effects, unit.uid, unit.pos);
@@ -752,7 +747,7 @@ export function drawGoalMarkers(
     if (unit.side !== 'player' || unit.retired || !unit.goalPos) continue;
     const a = mapToLogical(unit.pos);
     const g = mapToLogical(unit.goalPos);
-    const color = defOf(reg, unit.defId).color;
+    const color = defOrFallback(reg, unit.defId).color;
     const isSelected = unit.uid === selected;
 
     ctx.strokeStyle = color;
@@ -790,7 +785,7 @@ export function drawDragPreview(
 ): void {
   const a = mapToLogical(fromMap);
   const b = mapToLogical(toMap);
-  const def = defOf(reg, defId);
+  const def = defOrFallback(reg, defId);
   const color = blocked ? COLORS.hpEnemy : def.color;
 
   ctx.strokeStyle = color;
@@ -828,7 +823,7 @@ export function drawDebugOverlay(
   ctx.textAlign = 'center';
   for (const u of state.units) {
     if (u.retired) continue;
-    const sheet = defOf(reg, u.defId).sprites.map;
+    const sheet = defOrFallback(reg, u.defId).sprites.map;
     if (sheet === null) continue;
     const frame = frameFor(anim, u.uid, sheet, state.time);
     const feet = mapToLogical(u.pos);

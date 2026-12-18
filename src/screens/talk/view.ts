@@ -1,10 +1,11 @@
 import { lookupSpeaker } from '../../engine/registry';
 import type { Registry } from '../../engine/registry';
+import { fallbackDef } from '../../render/def-fallback';
 import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace } from '../../render/sprites';
 import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
 import { BTN, TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW } from '../../ui/layout';
-import { FALLBACK_DEF, button, panel } from '../../ui/screens';
+import { button, panel } from '../shared/widgets';
 import { currentSpeaker, pageCount, visibleLines } from '../shared/talk-state';
 import type { TalkState } from '../shared/talk-state';
 
@@ -29,7 +30,7 @@ export function drawTalk(
   const bodyX = r.x + (speaker === null ? TALK_PAD : TALK_BODY_X);
 
   if (speaker !== null) {
-    const info = lookupSpeaker(reg, speaker) ?? { ...FALLBACK_DEF, name: speaker };
+    const info = lookupSpeaker(reg, speaker) ?? fallbackDef(speaker);
     drawFace(ctx, { x: r.x + 54, y: r.y + 60 }, FACE_PX.large / 2, info, images);
     ctx.fillStyle = '#1a1a1a';
     ctx.font = '20px sans-serif';

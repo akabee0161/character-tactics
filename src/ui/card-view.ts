@@ -9,14 +9,13 @@ import {
 } from './layout';
 import { lockedIds, sortieLimit } from '../core/sortie';
 import type { Overlay, SortieOverlay } from './overlay';
-import { button, panel } from './screens';
+import { INK, button, panel } from '../screens/shared/widgets';
 import {
   KIND_COLOR, KIND_LABEL, STAT_ORDER, barRatio, statGains, statLabel,
 } from './stat-card';
 import type { StatCard } from './stat-card';
 import { wrapText } from '../screens/shared/talk-state';
 
-const INK = '#f2efe4';
 const GOLD = '#ffd479';
 const MUTED = '#9fb3c4';
 

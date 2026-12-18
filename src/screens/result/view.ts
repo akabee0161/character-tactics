@@ -1,6 +1,6 @@
 import { MAX_PARTY } from '../../core/constants';
 import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from '../../core/clear-time';
-import { lookupDef } from '../../engine/registry';
+import { defOrFallback } from '../../render/def-fallback';
 import type { Registry } from '../../engine/registry';
 import type { ParTimes, StageDef } from '../../engine/schema';
 import type { ImageCache } from '../../render/images';
@@ -10,7 +10,7 @@ import { LOGICAL_W } from '../../render/viewport';
 import type { ClearRecord, XpGain } from '../../save/progression';
 import { BTN, resultSlot } from '../../ui/layout';
 import { resultLine } from '../../ui/result-text';
-import { FALLBACK_DEF, INK, button, clear } from '../../ui/screens';
+import { INK, button, clear } from '../shared/widgets';
 
 export function drawResult(
   ctx: CanvasRenderingContext2D,
@@ -33,7 +33,7 @@ export function drawResult(
   ctx.font = '19px sans-serif';
   gains.slice(0, MAX_PARTY).forEach((g, i) => {
     const r = resultSlot(i);
-    const def = lookupDef(reg, g.id) ?? { ...FALLBACK_DEF, name: g.id };
+    const def = defOrFallback(reg, g.id);
     drawFace(ctx, { x: r.x + 20, y: r.y + r.h / 2 }, FACE_PX.small / 2, def, images);
     ctx.fillStyle = INK;
     ctx.font = '19px sans-serif';

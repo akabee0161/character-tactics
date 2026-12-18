@@ -1,6 +1,6 @@
 import { LOGICAL_W } from '../../render/viewport';
 import { BTN } from '../../ui/layout';
-import { INK, button, clear } from '../../ui/screens';
+import { INK, button, clear } from '../shared/widgets';
 
 export function drawDefeat(ctx: CanvasRenderingContext2D): void {
   clear(ctx);

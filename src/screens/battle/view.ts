@@ -1,4 +1,4 @@
-import { lookupDef } from '../../engine/registry';
+import { defOrFallback } from '../../render/def-fallback';
 import type { Registry } from '../../engine/registry';
 import { drawBattle, drawDebugOverlay } from '../../render/draw';
 import type { ImageCache } from '../../render/images';
@@ -8,7 +8,8 @@ import { debugLabel } from '../../ui/debug';
 import { currentBanner } from '../../ui/fallen';
 import type { FallenBanner } from '../../ui/fallen';
 import { MESSAGE_BAR, SPEECH_BODY_X, SPEECH_FONT_PX, SPEECH_LINE_H, SPEECH_MAX_LINES, speechLines } from '../../ui/layout';
-import { FALLBACK_DEF, INK, drawBottomBar, panel } from '../../ui/screens';
+import { drawBottomBar } from '../shared/hud';
+import { INK, panel } from '../shared/widgets';
 import type { Speech } from '../../ui/speech';
 import type { App } from '../shared/app';
 import { drawMapDragPreview } from '../shared/map-pointer';
@@ -36,7 +37,7 @@ function drawSpeechBar(
   const r = MESSAGE_BAR;
   panel(ctx, r, '#f7f3e6');
 
-  const def = lookupDef(reg, speech.defId) ?? FALLBACK_DEF;
+  const def = defOrFallback(reg, speech.defId);
   drawFace(ctx, { x: r.x + 36, y: r.y + r.h / 2 }, FACE_PX.large / 2, def, images);
 
   ctx.fillStyle = '#1a1a1a';
@@ -65,7 +66,7 @@ function drawFallenBanner(
   ctx.fillRect(r.x, r.y, r.w, 2);
   ctx.fillRect(r.x, r.y + r.h - 2, r.w, 2);
 
-  const def = lookupDef(reg, banner.defId) ?? { ...FALLBACK_DEF, name: banner.defId };
+  const def = defOrFallback(reg, banner.defId);
   drawFace(ctx, { x: r.x + 24 + FACE_PX.large / 2, y: r.y + r.h / 2 }, FACE_PX.large / 2, def, images);
 
   const bodyX = r.x + 24 + FACE_PX.large + 24;

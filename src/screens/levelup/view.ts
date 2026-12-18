@@ -3,7 +3,7 @@ import type { ImageCache } from '../../render/images';
 import { drawStatCard } from '../../ui/card-view';
 import { levelUpCard } from '../../ui/levelup';
 import type { LevelUpEvent } from '../../ui/levelup';
-import { drawBottomBar } from '../../ui/screens';
+import { drawBottomBar } from '../shared/hud';
 import type { App } from '../shared/app';
 import type { BattleSession } from '../shared/session';
 

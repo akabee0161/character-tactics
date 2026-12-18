@@ -12,7 +12,7 @@ import type { PointerIn } from './screens/shared/scene';
 import { SCENES } from './screens/shared/scenes';
 import { debugKey, isDebugMode, makeDebugClock } from './ui/debug';
 import { TALK_FONT } from './ui/layout';
-import { drawLoadErrors } from './ui/screens';
+import { drawLoadErrors } from './screens/shared/load-errors';
 
 /**
  * 起動・キャンバスの大きさ合わせ・ループだけを持つ。画面ごとの入力・更新・描画は

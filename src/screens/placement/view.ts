@@ -7,7 +7,8 @@ import { LOGICAL_W, mapToLogical } from '../../render/viewport';
 import {
   BOTTOM_PANEL_Y, CONDITION_CARD_H, CONDITION_CARD_W, CONDITION_CARD_X, MESSAGE_BAR, SORTIE_BTN, START_BTN, conditionCardY,
 } from '../../ui/layout';
-import { INK, button, drawBottomBar } from '../../ui/screens';
+import { drawBottomBar } from '../shared/hud';
+import { INK, button } from '../shared/widgets';
 import type { App } from '../shared/app';
 import { drawMapDragPreview } from '../shared/map-pointer';
 import { drawOverlay } from '../shared/overlay-layer';
