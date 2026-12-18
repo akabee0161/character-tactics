@@ -1,6 +1,7 @@
 import { defeatScene } from '../defeat/scene';
 import { resultScene } from '../result/scene';
 import { selectScene } from '../select/scene';
+import { eventScene, outroScene, talkScene } from '../talk/scene';
 import { titleScene } from '../title/scene';
 import type { Scene, SceneId } from './scene';
 
@@ -8,6 +9,9 @@ import type { Scene, SceneId } from './scene';
 export const SCENES: Partial<Record<SceneId, Scene>> = {
   title: titleScene,
   select: selectScene,
+  talk: talkScene,
+  event: eventScene,
+  outro: outroScene,
   result: resultScene,
   defeat: defeatScene,
 };

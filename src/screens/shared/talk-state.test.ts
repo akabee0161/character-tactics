@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   TALK_CHARS_PER_SEC, advanceTalk, currentSpeaker, isPageComplete, makeTalkState,
   pageCount, skipTalk, splitPages, tickTalk, visibleLines, wrapText,
-} from './talk';
-import type { TalkLine } from '../core/dialogue';
+} from './talk-state';
+import type { TalkLine } from '../../core/dialogue';
 
 /** テスト用の測定。1文字 = 10px とみなす */
 const measure = (t: string): number => t.length * 10;

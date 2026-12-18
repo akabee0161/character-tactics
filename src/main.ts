@@ -33,14 +33,14 @@ import { nextInterrupt } from './ui/interrupts';
 import type { Interrupt } from './ui/interrupts';
 import { levelUpCard, mergeLevelUps } from './ui/levelup';
 import {
-  drawBottomBar, drawLoadErrors, drawPlacement, drawFallenBanner, drawSpeechBar, drawTalk,
+  drawBottomBar, drawLoadErrors, drawPlacement, drawFallenBanner, drawSpeechBar,
 } from './ui/screens';
-import { advanceTalk, skipTalk, tickTalk } from './ui/talk';
+import { advanceTalk, skipTalk, tickTalk } from './screens/shared/talk-state';
 import { loadSave } from './save/save';
 import type { BattleState, Unit, Vec2 } from './core/types';
 import { createApp, persist } from './screens/shared/app';
 import type { App } from './screens/shared/app';
-import { TALK_MAX_WIDTH, startTalk } from './screens/shared/session';
+import { startEventTalk, startOutro } from './screens/talk/scene';
 import type { BattleSession } from './screens/shared/session';
 import { drawOverlay, openOverlay, tapOverlay } from './screens/shared/overlay-layer';
 import { SCENES } from './screens/shared/scenes';
@@ -139,40 +139,6 @@ function toLogical(ev: PointerEvent): Vec2 {
   return screenToLogical(vp, ev.clientX - rect.left, ev.clientY - rect.top);
 }
 
-/** 会話フェーズを終える。読み切った記録を残してから配置へ移る */
-function endTalk(s: BattleSession): void {
-  const next = markIntroRead(app.save, s.stageId);
-  if (next !== app.save) {
-    app.save = next;
-    persist(app);
-  }
-  app.scene = 'placement';
-}
-
-/** 村の会話を終える。残っているレベルアップのカードがあれば先に出し、なければ戦闘へ戻る */
-function endVillageTalk(s: BattleSession): void {
-  s.talk = null;
-  // 同じ tick に加入の予約があれば、カードより先に加入の会話（次の update で nextInterrupt が拾う）
-  app.scene = s.levelUps.length > 0 && s.battle.pendingRecruit === null ? 'levelup' : 'battle';
-}
-
-/** 加入の会話を終える。仲間を足して戦闘へ戻る */
-function endRecruitTalk(s: BattleSession): void {
-  completeRecruit(s.battle);
-  s.talk = null;
-  // 同じ tick のレベルアップのカードが残っていれば、戦闘が進む前に出す
-  app.scene = s.levelUps.length > 0 ? 'levelup' : 'battle';
-}
-
-/** 勝利の後始末。会話があってもなくても、必ずここを1度だけ通す */
-function finishStage(s: BattleSession): void {
-  const r = applyStageClear(registry, app.save, s.stageId, s.battle);
-  app.save = r.save;
-  persist(app);
-  app.result = { gains: r.gains, clear: r.clear };
-  app.scene = 'result';
-}
-
 function onPointerDown(ev: PointerEvent): void {
   const p = toLogical(ev);
   const scene = SCENES[app.scene];
@@ -183,15 +149,6 @@ function onPointerDown(ev: PointerEvent): void {
   const s = app.session;
 
   switch (app.scene) {
-    case 'talk': {
-      if (!s?.talk) return;
-      const talk = s.talk;
-      if (canSkipIntro(app.save, s.battle.stage) && hitRect(BTN.skip, p)) skipTalk(talk);
-      else advanceTalk(talk, app.services.measure, TALK_MAX_WIDTH, TALK_MAX_LINES);
-      if (talk.done) endTalk(s);
-      return;
-    }
-
     case 'levelup':
       if (!s) return;
       // どこを押しても札を 1 枚閉じる。全部閉じたら戦闘に戻る（加入の会話・勝利の会話は次の update で判定する）
@@ -199,26 +156,6 @@ function onPointerDown(ev: PointerEvent): void {
       if (s.levelUps.length === 0) app.scene = 'battle';
       return;
 
-    case 'event': {
-      // 加入の会話。「飛ばす」は無く、タップは必ず 1 行進むだけ
-      if (!s?.talk) return;
-      advanceTalk(s.talk, app.services.measure, TALK_MAX_WIDTH, TALK_MAX_LINES);
-      if (s.talk.done) {
-        // 加入の会話なら仲間を足す。村の会話なら、残るカードがあれば先に出す
-        if (s.eventTalkIsRecruit) endRecruitTalk(s);
-        else endVillageTalk(s);
-      }
-      return;
-    }
-
-    case 'outro': {
-      if (!s?.talk) return;
-      // クリア済みのステージ（2周目以降）だけ「とばす」を出す
-      if (app.save.clearedStageIds.includes(s.stageId) && hitRect(BTN.skip, p)) skipTalk(s.talk);
-      else advanceTalk(s.talk, app.services.measure, TALK_MAX_WIDTH, TALK_MAX_LINES);
-      if (s.talk.done) finishStage(s);
-      return;
-    }
 
     case 'placement': {
       if (!s) return;
@@ -383,6 +320,11 @@ canvas.addEventListener('pointerup', onPointerUp);
 canvas.addEventListener('pointercancel', onPointerCancel);
 
 function update(realDt: number): void {
+  const scene = SCENES[app.scene];
+  if (scene) {
+    scene.update?.(app, realDt);
+    return;
+  }
   const phase = app.scene;
   const s = app.session;
   // 一時停止とスロー再生は戦闘中だけ。会話や画面遷移まで止めると操作できなくなる
@@ -393,10 +335,6 @@ function update(realDt: number): void {
   if (!s) return;
   const dt = phase === 'battle' && !stepping ? base * timeScale(s.fallen) : base;
   tickEffects(s.effects, dt);
-  if ((phase === 'talk' || phase === 'outro' || phase === 'event') && s.talk) {
-    tickTalk(s.talk, dt);
-    return;
-  }
   if (phase !== 'battle') return;
   const battle = s.battle;
   syncDisplayedHp(s.effects, battle.units, dt);
@@ -432,10 +370,7 @@ function update(realDt: number): void {
       return;
     }
     if (interrupt.kind === 'village') {
-      s.talk = startTalk(app, pickVillageTalk(registry, battle.stage, interrupt.villageId, interrupt.visitorDefId));
-      s.eventTalkIsRecruit = false;
-      if (s.talk.done) endVillageTalk(s);
-      else app.scene = 'event';
+      startEventTalk(app, pickVillageTalk(registry, battle.stage, interrupt.villageId, interrupt.visitorDefId), false);
       return;
     }
     // 村の加入は村人との会話から、説得は加入の会話だけ
@@ -443,10 +378,7 @@ function update(realDt: number): void {
     const lines = pending.village !== null
       ? pickVillageTalk(registry, battle.stage, pending.village.villageId, pending.village.visitorDefId)
       : pickRecruitTalk(registry, pending.recruit);
-    s.talk = startTalk(app, lines);
-    s.eventTalkIsRecruit = true;
-    if (s.talk.done) endRecruitTalk(s);
-    else app.scene = 'event';
+    startEventTalk(app, lines, true);
     return;
   }
   updateMotion(s.anim, battle.units, battle.time);
@@ -454,15 +386,7 @@ function update(realDt: number): void {
   if (battle.phase === 'defeat') {
     app.scene = 'defeat';
   } else if (battle.phase === 'victory') {
-    clearSpeech(s.speech);   // 会話の邪魔になるので消す。時間は止まっている
-    s.talk = startTalk(app, pickStageOutro(registry, battle.stage));
-    if (s.talk.done) finishStage(s);
-    else {
-      // battle.time は勝利で止まる。anim を持ち越すと最後の攻撃者が
-      // 攻撃コマのまま固まって見えるので、アウトロ開始時にクリアする
-      resetAnim(s.anim);
-      app.scene = 'outro';
-    }
+    startOutro(app);
   }
 }
 
@@ -479,24 +403,6 @@ function render(): void {
   }
   const s = app.session;
   switch (app.scene) {
-    case 'talk':
-      if (s?.talk) {
-        drawBattle(ctx, registry, s.battle, null, s.effects, s.escorts, images, s.anim);
-        drawTalk(ctx, registry, s.talk, canSkipIntro(app.save, s.battle.stage), images);
-      }
-      break;
-    case 'outro':
-      if (s?.talk) {
-        drawBattle(ctx, registry, s.battle, null, s.effects, s.escorts, images, s.anim);
-        drawTalk(ctx, registry, s.talk, app.save.clearedStageIds.includes(s.stageId), images);
-      }
-      break;
-    case 'event':
-      if (s?.talk) {
-        drawBattle(ctx, registry, s.battle, null, s.effects, s.escorts, images, s.anim);
-        drawTalk(ctx, registry, s.talk, false, images);
-      }
-      break;
     case 'placement':
       if (s) {
         const battle = s.battle;

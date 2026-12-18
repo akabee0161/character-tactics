@@ -5,7 +5,7 @@ import { newSave, writeSave } from '../../save/save';
 import type { SaveData, StorageLike } from '../../save/save';
 import type { DebugClock } from '../../ui/debug';
 import type { Overlay } from '../../ui/overlay';
-import type { Measure } from '../../ui/talk';
+import type { Measure } from './talk-state';
 import type { SceneId } from './scene';
 import type { BattleSession } from './session';
 

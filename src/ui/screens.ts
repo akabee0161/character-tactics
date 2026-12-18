@@ -12,7 +12,7 @@ import {
   SPEECH_MAX_LINES, STAGE_LIST_VIEW, START_BTN, TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW,
   conditionCardY, enemyBtnIn, hpBarIn, portraitSlot, resultSlot, roleBadgeIn, rosterSlot, speechLines, stageListContentH, stageSlot,
 } from './layout';
-import { currentSpeaker, pageCount, visibleLines } from './talk';
+import { currentSpeaker, pageCount, visibleLines } from '../screens/shared/talk-state';
 import { isStageUnlocked } from '../save/progression';
 import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from '../core/clear-time';
 import { maxScroll } from './scroll';
@@ -20,7 +20,7 @@ import { resultLine } from './result-text';
 import { victoryHeading, victoryLabel } from '../render/objective-text';
 import { KIND_COLOR, KIND_LABEL } from './stat-card';
 import type { Speech } from './speech';
-import type { TalkState } from './talk';
+import type { TalkState } from '../screens/shared/talk-state';
 import type { FallenBanner } from './fallen';
 import type { ClearRecord, XpGain } from '../save/progression';
 import type { Registry } from '../engine/registry';
@@ -256,51 +256,6 @@ export function drawFallenBanner(
   lines.slice(0, 2).forEach((line, i) => {
     ctx.fillText(line, bodyX, r.y + 88 + i * 38);
   });
-}
-
-/** 会話フェーズのウィンドウ。背景のマップは呼び出し側が先に描いておく */
-export function drawTalk(
-  ctx: CanvasRenderingContext2D,
-  reg: Registry,
-  state: TalkState,
-  canSkip: boolean,
-  images: ImageCache,
-): void {
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-  if (canSkip) button(ctx, BTN.skip, '飛ばす');
-
-  const r = TALK_WINDOW;
-  panel(ctx, r, '#f7f3e6');
-
-  const speaker = currentSpeaker(state);
-  // 地の文は顔の丸も名前も出さず、本文を左端から描く
-  const bodyX = r.x + (speaker === null ? TALK_PAD : TALK_BODY_X);
-
-  if (speaker !== null) {
-    const info = lookupSpeaker(reg, speaker) ?? { ...FALLBACK_DEF, name: speaker };
-    drawFace(ctx, { x: r.x + 54, y: r.y + 60 }, FACE_PX.large / 2, info, images);
-    ctx.fillStyle = '#1a1a1a';
-    ctx.font = '20px sans-serif';
-    ctx.fillText(info.name, bodyX, r.y + 34);
-  }
-
-  ctx.fillStyle = '#1a1a1a';
-  ctx.font = TALK_FONT;
-  visibleLines(state).forEach((line, i) => {
-    ctx.fillText(line, bodyX, r.y + 74 + i * TALK_LINE_H);
-  });
-
-  ctx.font = '18px sans-serif';
-  ctx.fillStyle = '#666';
-  ctx.textAlign = 'right';
-  if (pageCount(state) > 1) {
-    ctx.fillText(`${state.page + 1} / ${pageCount(state)}`, r.x + r.w - 20, r.y + r.h - 18);
-  } else {
-    ctx.fillText('タップで 次へ', r.x + r.w - 20, r.y + r.h - 18);
-  }
-  ctx.textAlign = 'left';
 }
 
 export function drawLoadErrors(ctx: CanvasRenderingContext2D, errors: ValidationError[]): void {

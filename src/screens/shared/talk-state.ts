@@ -4,7 +4,7 @@
  * 文字幅の測定は関数として受け取る。本番は ctx.measureText(t).width、
  * テストはダミーを渡す。これによりこのモジュールは Canvas に依存しない。
  */
-import type { TalkLine } from '../core/dialogue';
+import type { TalkLine } from '../../core/dialogue';
 
 export type Measure = (text: string) => number;
 

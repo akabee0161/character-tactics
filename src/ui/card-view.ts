@@ -14,7 +14,7 @@ import {
   KIND_COLOR, KIND_LABEL, STAT_ORDER, barRatio, statGains, statLabel,
 } from './stat-card';
 import type { StatCard } from './stat-card';
-import { wrapText } from './talk';
+import { wrapText } from '../screens/shared/talk-state';
 
 const INK = '#f2efe4';
 const GOLD = '#ffd479';

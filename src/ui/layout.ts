@@ -1,4 +1,4 @@
-import { wrapText } from './talk';
+import { wrapText } from '../screens/shared/talk-state';
 import type { Rect } from '../core/types';
 
 /** 下パネルの上端。マップ領域(MAP_ORIGIN.y + 23行 × 32px)の直下 */

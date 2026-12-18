@@ -16,8 +16,8 @@ import { TALK_BODY_X, TALK_MAX_LINES, TALK_PAD, TALK_WINDOW } from '../../ui/lay
 import type { LevelUpEvent } from '../../ui/levelup';
 import { makeSpeechState } from '../../ui/speech';
 import type { SpeechState } from '../../ui/speech';
-import { makeTalkState } from '../../ui/talk';
-import type { TalkState } from '../../ui/talk';
+import { makeTalkState } from './talk-state';
+import type { TalkState } from './talk-state';
 import type { App } from './app';
 
 /** 1 回の戦闘の状態。配置・戦闘・会話（開始・村/加入・終わり）・レベルアップ・負けの画面が共有する */
