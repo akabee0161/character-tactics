@@ -1,4 +1,4 @@
-// テスト専用。`node:zlib` を使うのでブラウザのコードから import しない。
+// 色の型 6 / 2 を読む PNG のデコーダ。`node:zlib` を使うのでブラウザのコードから import しない（テストと tools/ 用）。
 // 対応する形式は、色の型 6（RGBA。pixel-asset-forge/tools/export.py の出力）と色の型 2（RGB。ヘッドレス Chromium のスクリーンショット）、深度 8、インターレースなしだけ。
 // 返すのは常に RGBA（色の型 2 は A = 255）。
 import { inflateSync } from 'node:zlib';

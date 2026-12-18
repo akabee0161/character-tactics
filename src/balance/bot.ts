@@ -32,7 +32,7 @@
  *   同じ人ばかり選ばれて飢える人が出ない）。遅れを外す（NO_LAG）のはテストと、遅れなしの比べのときだけ。
  * - pendingRecruit が立ったら、次の tick の前に completeRecruit を呼ぶ（本物は会話のあとに呼ぶ）。
  * - 乱数は使わない。1 戦は戦闘時間 BATTLE_TIME_LIMIT 秒まで。超えたら timeout（負け扱い）。
- * 通し・ステージごとの測定・集計・帯・表は balance-measure.ts。
+ * 通し・ステージごとの測定・集計・帯・表は measure.ts。
  */
 import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';

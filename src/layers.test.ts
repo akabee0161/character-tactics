@@ -54,6 +54,7 @@ function violations(): string[] {
 
 describe('層の向き', () => {
   it('下の層が上の層を import しない', () => {
+    expect(sourceFiles(SRC).length).toBeGreaterThan(50); // 走査が空振りしていない
     expect(violations()).toEqual([]);
   });
 });

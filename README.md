@@ -187,10 +187,11 @@ CHROME=~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome \
 
 ```bash
 CHROME=~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome npm run shots [-- --out <dir>]   # 既定 out/shots。<dir>/<名前>.png を書く
-npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違う画面を 1 行ずつ出す。終了コード 0 = 全部一致、1 = 違いあり
+npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違う画面を 1 行ずつ出す。終了コード 0 = 全部一致、1 = 違いあり、2 = 読めない・比べる画面が 0 枚
 ```
 
 - 戦いの進み方（数値・AI など）を変えたら、台本のコマ数が合わなくなることがある。そのときは台本を直し、撮り直す
+- 比べる元は同じマシンで撮る（日本語の `sans-serif` の字体がマシンで違うと、画素が揃わない）
 - `CHROME` が無ければ終了コード 2（`unit-view` と同じ）。`CDP_PORT`（既定 9333）も同じ
 
 ## 構成
