@@ -5,9 +5,9 @@ import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace } from '../../render/sprites';
 import { isStageUnlocked } from '../../save/progression';
 import type { SaveData } from '../../save/save';
-import { STAGE_LIST_VIEW, enemyBtnIn, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { ROSTER_VIEW, STAGE_LIST_VIEW, enemyBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { drawMoreChevrons, drawScrollBar } from '../shared/scroll-hint';
 import { INK, clear, panel } from '../shared/widgets';
-import { maxScroll } from './scroll';
 import { KIND_COLOR, KIND_LABEL } from '../shared/stat-card';
 
 export function drawStageSelect(
@@ -16,6 +16,7 @@ export function drawStageSelect(
   save: SaveData,
   images: ImageCache,
   scrollY: number,
+  rosterScroll: number,
 ): void {
   clear(ctx);
   ctx.fillStyle = INK;
@@ -87,37 +88,24 @@ export function drawStageSelect(
   });
 
   ctx.restore();
-  drawScrollBar(ctx, reg.stages.length, scrollY);
-  drawRoster(ctx, reg, save, images);
-}
-
-/**
- * まだ下に続きがあることを見せる。出さないと、画面に収まっている数が
- * 全部だと思われる。収まりきっているときは出さない
- */
-function drawScrollBar(ctx: CanvasRenderingContext2D, count: number, scrollY: number): void {
-  const v = STAGE_LIST_VIEW;
-  const max = maxScroll(stageListContentH(count), v.h);
-  if (max <= 0) return;
-
-  const trackX = v.x + v.w - 10;
-  const thumbH = Math.max(40, (v.h * v.h) / stageListContentH(count));
-  const thumbY = v.y + (v.h - thumbH) * (scrollY / max);
-  ctx.fillStyle = 'rgba(242, 239, 228, 0.18)';
-  ctx.fillRect(trackX, v.y, 4, v.h);
-  ctx.fillStyle = 'rgba(242, 239, 228, 0.55)';
-  ctx.fillRect(trackX, thumbY, 4, thumbH);
+  drawScrollBar(ctx, STAGE_LIST_VIEW, stageListContentH(reg.stages.length), scrollY);
+  drawRoster(ctx, reg, save, images, rosterScroll);
 }
 
 function drawRoster(
-  ctx: CanvasRenderingContext2D, reg: Registry, save: SaveData, images: ImageCache,
+  ctx: CanvasRenderingContext2D, reg: Registry, save: SaveData, images: ImageCache, scrollY: number,
 ): void {
   const ids = partyIds(reg, save.members);
   ctx.fillStyle = INK;
   ctx.font = '18px sans-serif';
-  ctx.fillText(`仲間 ${ids.length}人（押すと 強さが 見られる）`, 14, rosterSlot(0).y - 10);
+  ctx.fillText(`仲間 ${ids.length}人（押すと 強さが 見られる）`, 14, ROSTER_VIEW.y - 10);
+  // 16 人目からは縦に送る。見える範囲の外にはみ出す分は切る
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ROSTER_VIEW.x, ROSTER_VIEW.y, ROSTER_VIEW.w, ROSTER_VIEW.h);
+  ctx.clip();
   ids.forEach((id, i) => {
-    const r = rosterSlot(i);
+    const r = rosterSlot(i, scrollY);
     panel(ctx, r, '#18222c');
     const def = reg.units.get(id)!;
     drawFace(ctx, { x: r.x + 24, y: r.y + r.h / 2 }, FACE_PX.small / 2, def, images);
@@ -140,4 +128,8 @@ function drawRoster(
     ctx.fillText(kind, tag.x + tag.w / 2, tag.y + 12);
     ctx.textAlign = 'left';
   });
+  ctx.restore();
+  const max = rosterScrollMax(ids.length);
+  drawScrollBar(ctx, ROSTER_VIEW, max + ROSTER_VIEW.h, scrollY);
+  drawMoreChevrons(ctx, ROSTER_VIEW, max, scrollY);
 }

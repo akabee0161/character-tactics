@@ -71,7 +71,7 @@ async function main(): Promise<number> {
     dev = await startDevServer();
     browser = await launchChrome({ chrome, port, onSpawn: (stop) => { stopLaunching = stop; } });
     const { cdp } = browser;
-    const url = `${dev.url}?shot`;
+    let url = `${dev.url}?shot`;
     const size = { width: LOGICAL_W, height: LOGICAL_H };
     await openPage(cdp, url, size);
     await waitFor<boolean>(cdp, 'window.__shot?.ready() ? true : null', WAIT_MS);
@@ -86,6 +86,7 @@ async function main(): Promise<number> {
         await evaluate(cdp, `(${js}, true)`);
         // 同じ URL を続けて開き直すと、3 回目からページが立ち上がらないことがある。いったん空のページを挟む
         await openPage(cdp, 'about:blank', size);
+        url = `${dev.url}?shot${s.allies === undefined ? '' : `&allies=${s.allies}`}`;
         await openPage(cdp, url, size);
         await waitFor<boolean>(cdp, 'window.__shot?.ready() ? true : null', WAIT_MS);
       } else if ('tap' in s) {

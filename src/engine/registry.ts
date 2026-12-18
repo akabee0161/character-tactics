@@ -1,4 +1,3 @@
-import { MAX_MEMBERS } from './limits';
 import { fillNames } from './names';
 import { validateBondsFile, validateGrowthFile, validateLinesFile, validateSkillsFile } from './schema/data-files';
 import type { BondDef, GrowthDef, SkillDef } from './schema/data-files';
@@ -293,13 +292,6 @@ export function buildRegistry(
         errors.push({ file, path: `villages[${i}].npc`, reason: `npcs に ない id: ${v.npc}` });
       }
       checkLines(`villages[${i}].talk`, v.talk, true);
-    });
-  }
-
-  if (recruitedAt.size + rosterAll.size > MAX_MEMBERS) {
-    errors.push({
-      file: 'assets/stages/', path: 'roster',
-      reason: `roster の なかま（${rosterAll.size}）と くわわる なかま（${recruitedAt.size}）の ごうけいが ${MAX_MEMBERS} 人を こえている`,
     });
   }
 

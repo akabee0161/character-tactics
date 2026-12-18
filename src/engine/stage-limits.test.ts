@@ -1,23 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { testRegistry } from '../core/testing';
-import { sortieSlot } from '../screens/shared/layout';
-import { SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y } from '../screens/shared/layout';
-import { MAX_MEMBERS } from './limits';
 import { BATTLE_TIME_LIMIT } from '../balance/bot';
 import { WAVE_WARN_SECONDS } from '../core/constants';
-
-describe('仲間の数（出撃の一覧の枠）', () => {
-  it('仲間の定義は出撃の一覧の枠（15）以下', () => {
-    expect(testRegistry().units.size).toBeLessThanOrEqual(MAX_MEMBERS);
-    expect(MAX_MEMBERS).toBe(15);
-  });
-
-  it('15 番目の枠は断りの文の行・「決める」にかからない', () => {
-    const last = sortieSlot(MAX_MEMBERS - 1);
-    expect(last.y + last.h).toBeLessThanOrEqual(SORTIE_MESSAGE_Y);
-    expect(last.y + last.h).toBeLessThanOrEqual(SORTIE_DECIDE_BTN.y);
-  });
-});
 
 describe('ステージの敵の総数', () => {
   it('どのステージも最初からいる敵（enemies）は 16 体以下', () => {

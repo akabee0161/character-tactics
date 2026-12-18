@@ -2,7 +2,8 @@
 import { SKILL_EFFECT_IDS } from '../../core/skills';
 import { loadRegistry } from '../../engine/loader';
 import type { Registry } from '../../engine/registry';
-import { SAVE_KEY } from '../../save/save';
+import { SAVE_KEY, newSave } from '../../save/save';
+import { withShotAllies } from '../../dev/shot-mode';
 import type { SaveData, StorageLike } from '../../save/save';
 import { makeDebugClock } from './debug';
 import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
@@ -62,11 +63,14 @@ export function tap(app: App, p: Vec2, pointerId = 1): void {
 }
 
 /** 本物の registry・メモリの storage・1 文字 10px で測る measure・種 1 の App */
-export function makeTestApp(opts: { save?: SaveData; failWrites?: boolean } = {}): App & {
+export function makeTestApp(opts: { save?: SaveData; failWrites?: boolean; allies?: number } = {}): App & {
   services: App['services'] & { storage: ReturnType<typeof memoryStorage> };
 } {
   const storage = memoryStorage(opts.failWrites ?? false);
-  const app = createApp(testRegistry(), opts.save ?? null, {
+  // allies を渡すと、仲間が allies 人（全員が加わった状態）の App にする（16 人以上の画面を試す）
+  const reg = opts.allies === undefined ? testRegistry() : withShotAllies(testRegistry(), opts.allies);
+  const save = opts.save ?? (opts.allies === undefined ? null : { ...newSave(reg), members: [...reg.units.keys()] });
+  const app = createApp(reg, save, {
     storage,
     measure: (t) => t.length * 10,
     capture: () => {},
@@ -80,7 +84,7 @@ export function makeTestApp(opts: { save?: SaveData; failWrites?: boolean } = {}
 /** ステージを始めて、開始の会話を飛ばして配置の画面にした App */
 export function placementApp(
   index = 0,
-  opts: { save?: SaveData; failWrites?: boolean } = {},
+  opts: { save?: SaveData; failWrites?: boolean; allies?: number } = {},
 ): App & { services: App['services'] & { storage: ReturnType<typeof memoryStorage> } } {
   const app = makeTestApp(opts);
   beginStage(app, index, false);

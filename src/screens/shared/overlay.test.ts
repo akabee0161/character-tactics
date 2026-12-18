@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { applySortieToggle, closeOverlay, overlayTap } from './overlay';
+import { applySortieToggle, closeOverlay, newSortieOverlay, overlayTap } from './overlay';
 import type { SortieOverlay } from './overlay';
 import { initialSortie, sortieCandidates } from '../../core/sortie';
 import type { Rect } from '../../core/types';
 import type { Overlay } from './overlay';
-import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthBtn, sortieStrengthHit } from './layout';
+import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, STAT_CARD, enemyListRow, sortieScrollMax, sortieSlot, sortieStrengthBtn, sortieStrengthHit } from './layout';
 import { enemyCard } from './stat-card';
 import { testRegistry } from '../../core/testing';
 
@@ -48,7 +48,7 @@ describe('出撃の一覧', () => {
   const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16'];
   const candidates = sortieCandidates(reg, stage, M9);
   const make = (chosen: string[], message: string | null = null): SortieOverlay =>
-    ({ kind: 'sortie', stage, candidates, chosen, message });
+    ({ ...newSortieOverlay(stage, candidates, chosen), message });
   const full = initialSortie(reg, stage, M9, []);
   const nameOf = (id: string) => reg.units.get(id)!.name;
   const center = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
@@ -115,5 +115,37 @@ describe('出撃の一覧', () => {
     const back = closeOverlay({ kind: 'card', card, back: o });
     expect(back).toBe(o);
     expect((back as SortieOverlay).chosen).toEqual(o.chosen);
+  });
+});
+
+describe('出撃の一覧の縦送りと押した場所', () => {
+  const reg = testRegistry();
+  const stage = reg.stages.find((s) => s.id === 'stage8')!;
+  const ids = Array.from({ length: 18 }, (_, i) => `u${i}`);
+  const make = (scrollY: number): SortieOverlay => ({ ...newSortieOverlay(stage, ids, []), scrollY });
+  const center = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+
+  it('送った量の分だけ枠はずれる。送った後の 16 人目の枠は toggle、「強さ」は strength', () => {
+    const max = sortieScrollMax(18);
+    const slot = sortieSlot(15, max);
+    expect(overlayTap(make(max), { x: slot.x + 10, y: slot.y + 10 })).toEqual({ type: 'toggle', id: 'u15' });
+    expect(overlayTap(make(max), center(sortieStrengthBtn(slot)))).toEqual({ type: 'strength', id: 'u15' });
+  });
+
+  it('送っていないときの 16 人目の枠の位置（見える範囲の外）は何も起きない', () => {
+    const slot = sortieSlot(15, 0);
+    expect(overlayTap(make(0), center(slot))).toEqual({ type: 'none' });
+  });
+
+  it('見える範囲より上に送り出された枠の位置を押しても何も起きない', () => {
+    const max = sortieScrollMax(18);
+    const hidden = sortieSlot(0, max);
+    expect(hidden.y).toBeLessThan(SORTIE_LIST_VIEW.y);
+    expect(overlayTap(make(max), { x: hidden.x + 10, y: SORTIE_LIST_VIEW.y - 5 })).toEqual({ type: 'none' });
+  });
+
+  it('「決める」は送りに関係なく decide', () => {
+    const o = { ...make(sortieScrollMax(18)), chosen: ['u0'] };
+    expect(overlayTap(o, center(SORTIE_DECIDE_BTN))).toEqual({ type: 'decide' });
   });
 });

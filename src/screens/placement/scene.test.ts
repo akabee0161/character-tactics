@@ -7,6 +7,9 @@ import { unitBody } from '../shared/map-pointer';
 import { openOverlay } from '../shared/overlay-layer';
 import { inside, placementApp, pointer, startButton, tap, testRegistry } from '../shared/test-app';
 import { newSave } from '../../save/save';
+import { TAP_SLOP } from '../shared/input';
+import { SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, sortieScrollMax, sortieSlot, sortieStrengthBtn } from '../shared/layout';
+import type { SortieOverlay } from '../shared/overlay';
 import { SORTIE_BTN, START_BTN } from './layout';
 
 function players(app: App): Unit[] {
@@ -97,5 +100,173 @@ describe('配置', () => {
     expect(app.session!.selected).toBe(u.uid);
     tap(app, onUnit(app, u));
     expect(app.session!.selected).toBeNull();
+  });
+});
+
+describe('出撃の一覧の縦送り（18 人）', () => {
+  /** 出撃を選べるステージの配置で、「出撃を 選ぶ」を押して一覧を開いた App */
+  function sortieApp18() {
+    const reg = testRegistry();
+    const probe = { allies: 18 };
+    const index = reg.stages.findIndex((_, i) => startButton(placementApp(i, probe)) === START_BTN);
+    expect(index).toBeGreaterThanOrEqual(0);
+    const app = placementApp(index, probe);
+    tap(app, inside(SORTIE_BTN));
+    expect(app.overlay?.kind).toBe('sortie');
+    return app;
+  }
+  const sortie = (app: App) => app.overlay as SortieOverlay;
+  const SLIDE = TAP_SLOP + 1;
+  const slide = (app: App, from: { x: number; y: number }, dy: number) => {
+    const to = { x: from.x, y: from.y + dy };
+    pointer(app, 'down', from);
+    pointer(app, 'move', to);
+    pointer(app, 'up', to);
+  };
+  const inList = (dx: number, dy: number) => inside(SORTIE_LIST_VIEW, dx, dy);
+
+  it('候補は 18 人で、送れる量は 0 より大きい。開いた直後は送っていない', () => {
+    const app = sortieApp18();
+    expect(sortie(app).candidates).toHaveLength(18);
+    expect(sortieScrollMax(18)).toBeGreaterThan(0);
+    expect(sortie(app).scrollY).toBe(0);
+    expect(sortie(app).drag).toBeNull();
+  });
+
+  it('枠の並びを TAP_SLOP + 1 以上動かして離すと、入れ外しはされず、送りの量が変わる', () => {
+    const app = sortieApp18();
+    const before = [...sortie(app).chosen];
+    slide(app, inside(sortieSlot(4, 0)), -SLIDE);
+    expect(sortie(app).chosen).toEqual(before);
+    expect(sortie(app).message).toBeNull();
+    expect(sortie(app).scrollY).toBe(SLIDE);
+    expect(sortie(app).drag).toBeNull();
+  });
+
+  it('送れる量より先へは送れない', () => {
+    const app = sortieApp18();
+    slide(app, inList(100, 380), -380);
+    expect(sortie(app).scrollY).toBe(sortieScrollMax(18));
+  });
+
+  it('送った後に 17 人目の枠を押すと、その仲間が入る', () => {
+    const app = sortieApp18();
+    slide(app, inList(100, 380), -380);
+    app.overlay = { ...sortie(app), chosen: [] };
+    const max = sortie(app).scrollY;
+    const id = sortie(app).candidates[16]!;
+    tap(app, inside(sortieSlot(16, max), 20, 20));
+    expect(sortie(app).chosen).toEqual([id]);
+  });
+
+  it('送った後に 17 人目の「強さ」を押すと、その仲間のカードが開き、閉じると送った位置の一覧へ戻る', () => {
+    const app = sortieApp18();
+    slide(app, inList(100, 380), -380);
+    const max = sortie(app).scrollY;
+    tap(app, inside(sortieStrengthBtn(sortieSlot(16, max))));
+    expect(app.overlay?.kind).toBe('card');
+    tap(app, { x: 5, y: 5 });
+    expect(app.overlay?.kind).toBe('sortie');
+    expect(sortie(app).scrollY).toBe(max);
+  });
+
+  it('送った後に見える範囲の外（見出しの所に隠れた 1 人目の枠の位置）を押しても何も起きない', () => {
+    const app = sortieApp18();
+    slide(app, inList(100, 380), -380);
+    const before = [...sortie(app).chosen];
+    const hidden = sortieSlot(0, sortie(app).scrollY);
+    expect(hidden.y).toBeLessThan(SORTIE_LIST_VIEW.y);
+    tap(app, { x: hidden.x + 20, y: SORTIE_LIST_VIEW.y - 10 });
+    expect(sortie(app).chosen).toEqual(before);
+    expect(sortie(app).message).toBeNull();
+  });
+
+  it('「決める」は送った位置に関係なく押せる', () => {
+    const app = sortieApp18();
+    slide(app, inList(100, 380), -380);
+    tap(app, inside(SORTIE_DECIDE_BTN));
+    expect(app.overlay).toBeNull();
+  });
+
+  it('枠の並びを送っている間に 2 本目の指で枠を押しても、送りは続き、入れ外しは起きない', () => {
+    const app = sortieApp18();
+    const before = [...sortie(app).chosen];
+    const from = inList(100, 200);
+    pointer(app, 'down', from, 1);
+    tap(app, inside(sortieSlot(4, 0)), 2);
+    expect(sortie(app).chosen).toEqual(before);
+    expect(sortie(app).drag?.pointerId).toBe(1);
+    pointer(app, 'move', { x: from.x, y: from.y - 30 }, 1);
+    expect(sortie(app).scrollY).toBe(30);
+  });
+
+  it('送っている途中の指が取り消されたら、送りを終える（送った量は残る）', () => {
+    const app = sortieApp18();
+    const from = inList(100, 200);
+    pointer(app, 'down', from);
+    pointer(app, 'move', { x: from.x, y: from.y - 30 });
+    pointer(app, 'cancel', { x: from.x, y: from.y - 30 });
+    expect(sortie(app).drag).toBeNull();
+    expect(sortie(app).scrollY).toBe(30);
+  });
+
+  it('送っている途中に 2 本目の指で「決める」を押して閉じても、あとで 1 本目の指が離れて動いても壊れない', () => {
+    const app = sortieApp18();
+    const from = inList(100, 200);
+    pointer(app, 'down', from, 1);
+    tap(app, inside(SORTIE_DECIDE_BTN), 2);
+    expect(app.overlay).toBeNull();
+    pointer(app, 'move', { x: from.x, y: from.y - 30 }, 1);
+    pointer(app, 'up', { x: from.x, y: from.y - 30 }, 1);
+    expect(app.overlay).toBeNull();
+    expect(app.scene).toBe('placement');
+  });
+
+  it('15 人のときは送れず、動かして離しても送りの量は 0 のまま', () => {
+    const reg = testRegistry();
+    const save = { ...newSave(reg), members: [...reg.units.keys()] };
+    const index = reg.stages.findIndex((_, i) => startButton(placementApp(i, { save })) === START_BTN);
+    const app = placementApp(index, { save });
+    tap(app, inside(SORTIE_BTN));
+    slide(app, inList(100, 200), -50);
+    expect(sortie(app).scrollY).toBe(0);
+  });
+});
+
+describe('出撃の一覧: 横に大きく動かしたときは入れ外しにならない', () => {
+  it('枠を押して、横に隣の枠まで動かして離しても、どちらの枠も切り替わらない', () => {
+    const reg = testRegistry();
+    const probe = { allies: 18 };
+    const index = reg.stages.findIndex((_, i) => startButton(placementApp(i, probe)) === START_BTN);
+    const app = placementApp(index, probe);
+    tap(app, inside(SORTIE_BTN));
+    const o = () => app.overlay as SortieOverlay;
+    const before = [...o().chosen];
+    const a = inside(sortieSlot(4, 0), 10, 10);
+    const b = inside(sortieSlot(5, 0), 10, 10);
+    pointer(app, 'down', a);
+    pointer(app, 'move', b);
+    pointer(app, 'up', b);
+    expect(o().chosen).toEqual(before);
+    expect(o().message).toBeNull();
+  });
+});
+
+describe('出撃の一覧: 一度 TAP_SLOP を超えて動かしたら、開始点へ戻して離してもタップにしない', () => {
+  it('枠を押して、送ってから開始点へ戻して離しても、入れ外しにならない', () => {
+    const reg = testRegistry();
+    const probe = { allies: 18 };
+    const index = reg.stages.findIndex((_, i) => startButton(placementApp(i, probe)) === START_BTN);
+    const app = placementApp(index, probe);
+    tap(app, inside(SORTIE_BTN));
+    const o = () => app.overlay as SortieOverlay;
+    const before = [...o().chosen];
+    const from = inside(sortieSlot(4, 0), 10, 10);
+    pointer(app, 'down', from);
+    pointer(app, 'move', { x: from.x, y: from.y - 40 });
+    pointer(app, 'move', from);
+    pointer(app, 'up', from);
+    expect(o().chosen).toEqual(before);
+    expect(o().message).toBeNull();
   });
 });

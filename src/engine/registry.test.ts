@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { testRegistry } from '../core/testing';
-import { MAX_MEMBERS, MAX_PARTY } from './limits';
+import { MAX_PARTY } from './limits';
 import { buildRegistry, lookupDef, lookupSpeaker, skillParam } from './registry';
 
 const UNIT = {
@@ -465,8 +465,9 @@ describe('実アセットのステージ', () => {
 describe('実アセットの仲間', () => {
   const reg = testRegistry();
 
-  it('仲間は 15 人', () => {
-    expect(reg.units.size).toBe(MAX_MEMBERS);
+  it('仲間の定義が読み込めて、どの仲間もキーの id が定義の id と同じ（人数は固定しない。仲間は JSON を足すだけで増やせる）', () => {
+    expect(reg.units.size).toBeGreaterThan(0);
+    for (const [id, def] of reg.units) expect(def.id, `units のキー ${id}`).toBe(id);
   });
 
   it('どの仲間も、伸びが 0.5 以上の能力を 1 つ以上持つ（育てても強くならない仲間を作らない）', () => {
@@ -596,12 +597,13 @@ describe('buildRegistry: joins / persuasions / villages', () => {
     return base({ joins }, extra);
   };
 
-  it('roster と加入しうる仲間の合計が 15 人を超えるとエラー', () => {
-    const r = withJoins(MAX_MEMBERS);
-    expect(reasons(r).some((s) => s.includes(`${MAX_MEMBERS} 人を こえている`))).toBe(true);
+  it('roster と加入しうる仲間の合計が 16 人以上でも、人数の上限のエラーにならない', () => {
+    for (const n of [15, 16, 30]) {
+      expect(reasons(withJoins(n)).some((s) => s.includes('人を こえている')), `${n} 人の加入`).toBe(false);
+    }
   });
 
-  it('合計が 8 人を超えても 15 人以内ならエラーにならない', () => {
+  it('合計が 8 人を超えてもエラーにならない', () => {
     const r = withJoins(MAX_PARTY);
     expect(reasons(r).some((s) => s.includes('人を こえている'))).toBe(false);
   });

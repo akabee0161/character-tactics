@@ -21,6 +21,8 @@ npm run hits -- <stageId> # そのステージの敵を、想定レベルの仲�
 npm run balance:report -- <json>... # balance の --json の結果を集計して表を出す
 # GitHub Actions の balance は手で始めたときだけ流れる（Actions の画面の Run workflow。ステージごと・通しの束ごとに並べて動かし、表を job summary に出す）
 npm run unit-view # ユニットの絵をゲームの描画で描き、シートと画素で照らし合わせる（CHROME が要る。README「ユニットの絵を確かめる」）
+npm run shots   # 全画面の撮影（`?shot`。CHROME が要る。`-- --out <dir>` で出力先。台本は tools/shots-scenario.ts。README「全画面の撮影と画素の比べ」）
+npm run shots:compare -- <a> <b> # 撮った 2 つのフォルダを画素で比べる（終了コード 0 = 全画面で一致）
 ```
 
 ## テスト方針

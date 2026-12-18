@@ -6,7 +6,7 @@ import { FACE_PX } from '../../render/sprites';
 import { LOGICAL_H, LOGICAL_W, MAP_ORIGIN } from '../../render/viewport';
 import {
   BOTTOM_PANEL_Y, CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, MESSAGE_BAR, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y,
-  SORTIE_SHEET, STAT_CARD, TALK_WINDOW, enemyListRow, hpBarIn, portraitSlot, roleBadgeIn, sortieSlot, sortieStrengthBtn,
+  SORTIE_LIST_VIEW, SORTIE_SHEET, STAT_CARD, TALK_WINDOW, enemyListRow, hpBarIn, portraitSlot, roleBadgeIn, sortieScrollMax, sortieSlot, sortieStrengthBtn,
 } from './layout';
 
 
@@ -138,5 +138,34 @@ describe('出撃の一覧のレイアウト', () => {
     const slotsBottom = Math.max(...slots.map((s) => s.y + s.h));
     expect(SORTIE_MESSAGE_Y).toBeGreaterThan(slotsBottom);
     expect(SORTIE_MESSAGE_Y).toBeLessThan(SORTIE_DECIDE_BTN.y);
+  });
+});
+
+describe('出撃の一覧の縦送り', () => {
+  it('15 人までは送れない。枠の位置は送りのない今の式と同じ', () => {
+    expect(sortieScrollMax(0)).toBe(0);
+    expect(sortieScrollMax(15)).toBe(0);
+    for (let i = 0; i < 15; i++) {
+      expect(sortieSlot(i, 0)).toEqual({ x: 20 + (i % 3) * 168, y: 210 + Math.floor(i / 3) * 80, w: 160, h: 74 });
+    }
+  });
+
+  it('見える範囲はシートの中にあり、断りの文の行・「決める」にかからない', () => {
+    expect(rectInside(SORTIE_LIST_VIEW, SORTIE_SHEET)).toBe(true);
+    expect(SORTIE_LIST_VIEW.y + SORTIE_LIST_VIEW.h).toBeLessThanOrEqual(SORTIE_MESSAGE_Y);
+    expect(SORTIE_LIST_VIEW.y + SORTIE_LIST_VIEW.h).toBeLessThanOrEqual(SORTIE_DECIDE_BTN.y);
+    expect(rectsOverlap(SORTIE_LIST_VIEW, SORTIE_DECIDE_BTN)).toBe(false);
+  });
+
+  it('15 枠は見える範囲に全部収まる', () => {
+    for (let i = 0; i < 15; i++) expect(rectInside(sortieSlot(i, 0), SORTIE_LIST_VIEW)).toBe(true);
+  });
+
+  it('16 人以上は送れる。いちばん下まで送ると最後の枠が見える範囲に入る', () => {
+    for (const n of [16, 18, 30]) {
+      const max = sortieScrollMax(n);
+      expect(max, `${n} 人`).toBeGreaterThan(0);
+      expect(rectInside(sortieSlot(n - 1, max), SORTIE_LIST_VIEW), `${n} 人の最後の枠`).toBe(true);
+    }
   });
 });

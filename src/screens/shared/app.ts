@@ -38,10 +38,19 @@ export type App = {
   /** 札や敵の一覧・出撃の一覧を重ねているとき。重ねている間は、下の画面に入力が届かない */
   overlay: Overlay | null;
   /**
-   * ステージ選択の縦スクロール。盤面のドラッグ（session.pointerStart / dragMap）とは
-   * 別系統で持つ。1 つに混ぜると、画面ごとに意味の違う値が同じ変数に入って読めなくなる
+   * ステージ選択の縦スクロール。ステージの一覧（scrollY）と下の仲間の一覧（rosterScroll）を別々に送る。
+   * drag は今送っている指と、どちらの一覧を送っているか（target）。
+   * 盤面のドラッグ（session.pointerStart / dragMap）とは別系統で持つ。1 つに混ぜると、画面ごとに意味の違う値が同じ変数に入って読めなくなる
    */
-  select: { scrollY: number; drag: { pointerId: number; startY: number; startScrollY: number } | null };
+  select: {
+    scrollY: number;
+    rosterScroll: number;
+    drag: {
+      target: 'stages' | 'roster'; pointerId: number; startX: number; startY: number; startScrollY: number;
+      /** 一度でも TAP_SLOP を超えて動かしたか。超えたら、開始点へ戻して離してもタップにしない */
+      moved: boolean;
+    } | null;
+  };
   /** 勝った後の結果の画面に出す物 */
   result: { gains: XpGain[]; clear: ClearRecord } | null;
   /** 「始める」を押したときの出撃と置き場所。負けて挑み直すとき、同じ出撃・同じ置き場所で始める */
@@ -57,7 +66,7 @@ export function createApp(reg: Registry, loaded: SaveData | null, services: Serv
     scene: 'title',
     session: null,
     overlay: null,
-    select: { scrollY: 0, drag: null },
+    select: { scrollY: 0, rosterScroll: 0, drag: null },
     result: null,
     retryStart: null,
     services,

@@ -3,9 +3,10 @@ import { lookupDef } from '../../engine/registry';
 import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace, drawRoleBadge } from '../../render/sprites';
 import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
-import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y, SORTIE_SHEET, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthBtn } from './layout';
+import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, SORTIE_MESSAGE_Y, SORTIE_SHEET, STAT_CARD, enemyListRow, sortieScrollMax, sortieSlot, sortieStrengthBtn } from './layout';
 import { lockedIds, sortieLimit } from '../../core/sortie';
 import type { Overlay, SortieOverlay } from './overlay';
+import { drawMoreChevrons, drawScrollBar } from './scroll-hint';
 import { INK, button, panel } from './widgets';
 import {
   KIND_COLOR, KIND_LABEL, STAT_ORDER, barRatio, statGains, statLabel,
@@ -177,8 +178,13 @@ export function drawSortieList(
   ctx.fillText('押すと 入れる・外す。「強さ」で カード', left, SORTIE_SHEET.y + 68, SORTIE_SHEET.w - 32);
 
   const locked = lockedIds(o.stage);
+  // 16 人目からは枠の並びだけを縦に送る。見える範囲の外にはみ出す分は切る
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(SORTIE_LIST_VIEW.x, SORTIE_LIST_VIEW.y, SORTIE_LIST_VIEW.w, SORTIE_LIST_VIEW.h);
+  ctx.clip();
   o.candidates.forEach((id, i) => {
-    const r = sortieSlot(i);
+    const r = sortieSlot(i, o.scrollY);
     const on = o.chosen.includes(id);
     ctx.fillStyle = on ? '#2b2a1f' : '#18222c';
     ctx.fillRect(r.x, r.y, r.w, r.h);
@@ -211,6 +217,10 @@ export function drawSortieList(
     ctx.fillText('強さ', sb.x + sb.w / 2, sb.y + 18);
     ctx.textAlign = 'left';
   });
+  ctx.restore();
+  const max = sortieScrollMax(o.candidates.length);
+  drawScrollBar(ctx, SORTIE_LIST_VIEW, max + SORTIE_LIST_VIEW.h, o.scrollY);
+  drawMoreChevrons(ctx, SORTIE_LIST_VIEW, max, o.scrollY);
 
   if (o.message !== null) {
     ctx.fillStyle = '#e8a07a';
