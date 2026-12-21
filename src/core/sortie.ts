@@ -37,7 +37,7 @@ function startJoinIds(stage: StageDef, members: readonly string[]): string[] {
 }
 
 /**
- * そのステージで場に出られる全員。並びは roster → 加わった順（members） → 開始時の加入。
+ * そのステージで場に出られる全員。並びは roster → 加わった順（members） → 開始時の加入。stage.barred の仲間は入れない。
  * 8 人を超えてよい（切るのは出撃を決めるところ）
  */
 export function sortieCandidates(reg: Registry, stage: StageDef, members: readonly string[]): string[] {
@@ -48,7 +48,7 @@ export function sortieCandidates(reg: Registry, stage: StageDef, members: readon
   for (const id of stage.roster) add(id);
   for (const id of partyIds(reg, members)) if (members.includes(id)) add(id);
   for (const id of startJoinIds(stage, members)) add(id);
-  return out;
+  return out.filter((id) => !stage.barred.includes(id));
 }
 
 /** 候補の進行。開始時の加入は加わるときのレベル、それ以外はセーブの値（なければ Lv1） */

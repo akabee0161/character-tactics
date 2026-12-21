@@ -216,6 +216,14 @@ export function buildRegistry(
         reason: `expectedLevel が growth.json の maxLevel（${reg.growth.maxLevel}）を こえている: ${stage.expectedLevel}`,
       });
     }
+    const joinIds = new Set(stage.joins.map((j) => j.unitId));
+    stage.barred.forEach((defId, i) => {
+      if (!reg.units.has(defId)) {
+        errors.push({ file, path: `barred[${i}]`, reason: `units に ない id: ${defId}` });
+      } else if (roster.has(defId) || joinIds.has(defId)) {
+        errors.push({ file, path: `barred[${i}]`, reason: `出撃する 仲間は barred に かけない: ${defId}` });
+      }
+    });
     stage.roster.forEach((defId, i) => {
       if (!reg.units.has(defId)) {
         errors.push({ file, path: `roster[${i}]`, reason: `units に ない id: ${defId}` });

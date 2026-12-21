@@ -742,3 +742,28 @@ describe('村人の予約 id', () => {
     expect(r.errors.some((e) => e.file === 'assets/npcs/visitor.json' && e.path === 'id')).toBe(true);
   });
 });
+
+describe('buildRegistry: barred', () => {
+  const ALLY5 = { ...INES, id: 'ally05', name: 'ごにん' };
+  const build = (extra: Record<string, unknown>) => {
+    const r = buildRegistry(files({
+      'assets/units/ally05.json': ALLY5,
+      'assets/stages/stage1.json': { ...STAGE, ...extra },
+    }), KNOWN_SKILLS);
+    return r.ok ? [] : r.errors.map((e) => `${e.path}: ${e.reason}`);
+  };
+
+  it('units にある、出撃しない仲間は書ける', () => {
+    expect(build({ barred: ['ally05'] })).toEqual([]);
+  });
+
+  it('units にない id はエラー', () => {
+    expect(build({ barred: ['nobody'] })).toContain('barred[0]: units に ない id: nobody');
+  });
+
+  it('roster か joins にいる仲間はエラー', () => {
+    expect(build({ barred: ['roran'] })).toContain('barred[0]: 出撃する 仲間は barred に かけない: roran');
+    const joins = [{ unitId: 'ally05', level: 1, talk: [{ text: 'x' }] }];
+    expect(build({ joins, barred: ['ally05'] })).toContain('barred[0]: 出撃する 仲間は barred に かけない: ally05');
+  });
+});
