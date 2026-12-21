@@ -224,7 +224,8 @@ describe('出撃の一覧の縦送り（18 人）', () => {
 
   it('15 人のときは送れず、動かして離しても送りの量は 0 のまま', () => {
     const reg = testRegistry();
-    const save = { ...newSave(reg), members: [...reg.units.keys()] };
+    // roster 4 人 + 加わる仲間 11 人 = 15 人（ガルムを入れると 16 人になって送れる）
+    const save = { ...newSave(reg), members: [...reg.units.keys()].filter((id) => id !== 'ally17') };
     const index = reg.stages.findIndex((_, i) => startButton(placementApp(i, { save })) === START_BTN);
     const app = placementApp(index, { save });
     tap(app, inside(SORTIE_BTN));

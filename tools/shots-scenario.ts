@@ -35,10 +35,10 @@ export const SAVES: Record<string, object | null> = {
     members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16'],
     units: {},
   },
-  /** 仲間が 18 人（15 人に、写した 3 人を足す）。ステージ 2 に入れる。仲間の一覧・出撃の一覧が縦に送れる */
+  /** 仲間が 18 人（16 人に、写した 2 人を足す）。ステージ 2 に入れる。仲間の一覧・出撃の一覧が縦に送れる */
   full18: {
     ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1'],
-    members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'shot-ally16', 'shot-ally17', 'shot-ally18'],
+    members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17', 'shot-ally17', 'shot-ally18'],
     units: {},
   },
   /** 全員 Lv1 のままステージ 3 へ。負ける */
@@ -135,7 +135,7 @@ export const SCENARIO: ShotStep[] = [
   { step: 1 },
   { shot: 'sortie' },
 
-  // 仲間が 18 人のとき（写した 3 人を足す）。仲間の一覧と出撃の一覧が縦に送れる
+  // 仲間が 18 人のとき（写した 2 人を足す）。仲間の一覧と出撃の一覧が縦に送れる
   { save: 'full18', allies: 18 },
   CONTINUE,
   { step: 1 },

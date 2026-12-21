@@ -47,7 +47,7 @@ describe('加わったときのレベル', () => {
         count++;
       }
     }
-    expect(count).toBe(11);
+    expect(count).toBe(12);
   });
 });
 

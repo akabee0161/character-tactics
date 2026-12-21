@@ -446,8 +446,8 @@ describe('本文の {id} の置き換え', () => {
 });
 
 describe('実アセットのステージ', () => {
-  it('10本ある', () => {
-    expect(testRegistry().stages.length).toBe(10);
+  it('11本ある', () => {
+    expect(testRegistry().stages.length).toBe(11);
   });
 
   it('order は昇順で 重複しない', () => {
@@ -456,9 +456,9 @@ describe('実アセットのステージ', () => {
     expect(new Set(orders).size).toBe(orders.length);
   });
 
-  it('ガルム戦が いちばん最後', () => {
+  it('ガルム戦は 10 番目', () => {
     const stages = testRegistry().stages;
-    expect(stages[stages.length - 1]!.id).toBe('stage10');
+    expect(stages[9]!.id).toBe('stage10');
   });
 });
 
@@ -765,5 +765,25 @@ describe('buildRegistry: barred', () => {
     expect(build({ barred: ['roran'] })).toContain('barred[0]: 出撃する 仲間は barred に かけない: roran');
     const joins = [{ unitId: 'ally05', level: 1, talk: [{ text: 'x' }] }];
     expect(build({ joins, barred: ['ally05'] })).toContain('barred[0]: 出撃する 仲間は barred に かけない: ally05');
+  });
+});
+
+describe('仲間のガルム（ally17）', () => {
+  const reg = testRegistry();
+
+  it('48px の絵を敵のガルムと共有し、ステージ 10 には出撃できない', () => {
+    const ally = reg.units.get('ally17')!;
+    const foe = reg.enemies.get('garum')!;
+    expect(ally.sprites.map).toEqual(foe.sprites.map);
+    expect(ally.sprites.map!.frame).toBe(48);
+    expect(ally.skillId).toBe('tatakiwari');
+    expect(reg.stages.find((s) => s.id === 'stage10')!.barred).toEqual(['ally17']);
+  });
+
+  it('ステージ 11 の開始時に、想定レベルで加わり、会話がある', () => {
+    const stage = reg.stages.find((s) => s.id === 'stage11')!;
+    const j = stage.joins.find((x) => x.unitId === 'ally17')!;
+    expect(j.level).toBe(stage.expectedLevel);
+    expect(j.talk.length).toBeGreaterThanOrEqual(1);
   });
 });

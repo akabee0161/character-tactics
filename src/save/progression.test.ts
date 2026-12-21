@@ -362,3 +362,12 @@ describe('applyStageClear: xpRate', () => {
     expect(r.save.units.gau).toEqual(applyXp({ level: 1, xp: 0 }, 7, reg.growth));
   });
 });
+
+describe('ステージ 10 をクリア済みのセーブ', () => {
+  it('ステージ 11 が開いている', () => {
+    const reg = testRegistry();
+    const cleared = Array.from({ length: 10 }, (_, i) => `stage${i + 1}`);
+    expect(reg.stages[10]?.id).toBe('stage11');
+    expect(isStageUnlocked(reg, { ...newSave(reg), clearedStageIds: cleared }, 10)).toBe(true);
+  });
+});

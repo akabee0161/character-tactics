@@ -22,7 +22,7 @@ export function parseShotMode(search: string): ShotMode | null {
   return { seed: raw === '' ? 1 : Number(raw), allies };
 }
 
-/** 写して足す仲間の id。reg の仲間が total 人になるまで、shot-ally16 のように通し番号で付ける。足りていれば空 */
+/** 写して足す仲間の id。reg の仲間が total 人になるまで、shot-ally17 のように通し番号で付ける。足りていれば空 */
 export function shotAllyIds(reg: Registry, total: number): string[] {
   const ids: string[] = [];
   for (let n = reg.units.size + 1; n <= total; n++) ids.push(`shot-ally${n}`);
