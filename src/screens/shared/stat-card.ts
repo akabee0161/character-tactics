@@ -23,8 +23,8 @@ export function statLabel(key: StatKey, attack: AttackKind): string {
   if (key === 'power' && attack === 'heal') return '回復力';
   return STAT_LABEL[key];
 }
-/** 棒の長さの上限。仲間と敵で共通（同じ物差しで比べられるように）。レベル 30 の仲間と、各ステージの敵が収まる値 */
-export const BAR_MAX: Record<StatKey, number> = { maxHp: 120, power: 40, guard: 36, resist: 36, speed: 100 };
+/** 棒の長さの上限。仲間と敵で共通（同じ物差しで比べられるように）。上限レベル（growth.json の maxLevel）の仲間と、各ステージの敵が収まる値 */
+export const BAR_MAX: Record<StatKey, number> = { maxHp: 190, power: 70, guard: 70, resist: 60, speed: 100 };
 export const KIND_LABEL: Record<AttackKind, string> = { melee: '近接', bow: '弓', magic: '魔法', heal: '回復' };
 /** 攻撃の種類の色（札と、ステージ選択の仲間一覧の印で共通） */
 export const KIND_COLOR: Record<AttackKind, string> = { melee: '#e8c48a', bow: '#9fd38a', magic: '#c8a2ff', heal: '#6fd6c0' };
