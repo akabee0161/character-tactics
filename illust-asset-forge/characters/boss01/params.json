@@ -1,0 +1,48 @@
+{
+  "face.png": {
+    "adopted_from_sha256": "2f90fff43e29392be92830d70b5c6d7e55929ca5a4b486459d397a172049c676",
+    "character": "boss01",
+    "commit": "25ba7e4d+dirty",
+    "diffusers": "0.42.1",
+    "expression": "normal",
+    "flipped": false,
+    "gpu": "Tesla T4",
+    "guidance_scale": 5,
+    "height": 1024,
+    "model": "cagliostrolab/animagine-xl-4.0",
+    "negative_prompt": "monochrome, greyscale, sketch, lowres, bad anatomy, bad hands, text, error, missing finger, extra digits, fewer digits, cropped, worst quality, low quality, low score, bad score, average score, signature, watermark, username, blurry, 3d, realistic, messy hair, shiny hair, multicolored hair, streaked hair, detailed hair, colorful, vivid colors, saturated, full body, cowboy shot, from behind, profile, head out of frame, cropped head",
+    "num_inference_steps": 28,
+    "overrides": {},
+    "prompt": "1boy, solo, old man, (long white beard:1.3), white mustache, (glowing red eyes:1.2), shaded face, wrinkles, (dark purple wizard hat:1.3), pointy hat, wide brim, gold hat band, (dark purple robe:1.3), gold trim, wide sleeves, upper body, looking to the side, simple background, white background, evil, menacing, glaring, closed mouth, thick outlines, flat color, limited palette, bold lineart, simple shading, masterpiece, high score, great score, absurdres",
+    "run_id": "20261222_044108",
+    "sampler": "Euler a",
+    "seed": 2277189670,
+    "style": "thick-line-flat",
+    "template": "face",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.2",
+    "width": 1024
+  },
+  "face_crop": {
+    "clear_colors": [],
+    "large": [
+      122,
+      0,
+      922,
+      800
+    ],
+    "matte": true,
+    "matte_sha256": {
+      "face.png": "a32f9bc3dcd756c15a85868b945cefedd36427748c82295381609db38cb0b9ff"
+    },
+    "small": [
+      295,
+      70,
+      755,
+      530
+    ],
+    "source_sha256": {
+      "face.png": "110d051e5484d5c5c0ec51ac50b6374936b07b221fe49a36c71ec8a1a726b6ca"
+    }
+  }
+}
