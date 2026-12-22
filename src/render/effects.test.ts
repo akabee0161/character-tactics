@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BOND_PULSE_DURATION, DAMAGE_TEXT_DURATION, DEFEAT_DURATION, HEAL_BEAM_DURATION,
   HEAL_RING_DURATION, HEAL_TEXT_DURATION, HIT_EFFECT_DURATION, HP_BAR_CATCHUP_RATE,
-  FALLEN_BLINK_DURATION, READY_GLOW_PERIOD, cancelDash, displayPos, isBlinkVisible, readyGlowAlpha,
+  FALLEN_BLINK_DURATION, READY_GLOW_PERIOD, SPELL_BLAST_DURATION, cancelDash, displayPos, isBlinkVisible, readyGlowAlpha,
   makeEffectState, resetEffects, spawnEffects, syncDisplayedHp, tickEffects,
 } from './effects';
 import type { EffectState } from './effects';
@@ -368,5 +368,14 @@ describe('倒れた仲間の点滅', () => {
     spawnEffects(state, [{ type: 'unitRetired', uid: 'p1', defId: 'roran' }]);
     resetEffects(state);
     expect(state.fallen.size).toBe(0);
+  });
+});
+
+describe('大魔法の着弾', () => {
+  it('spellLanded から、同じ場所と大きさの spellBlast が 1 つ増える', () => {
+    const state = makeEffectState();
+    spawnEffects(state, [{ type: 'spellLanded', pos: { x: 10, y: 20 }, radius: 48 }]);
+    expect(SPELL_BLAST_DURATION).toBe(0.5);
+    expect(state.items).toEqual([{ kind: 'spellBlast', pos: { x: 10, y: 20 }, radius: 48, ttl: SPELL_BLAST_DURATION }]);
   });
 });

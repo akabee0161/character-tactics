@@ -4,7 +4,7 @@ import { mapToLogical } from '../viewport';
 import {
   BOND_PULSE_DURATION, DAMAGE_TEXT_DURATION, DEFEAT_DURATION,
   HEAL_BEAM_DURATION, HEAL_RING_DURATION, HEAL_TEXT_DURATION, HIT_EFFECT_DURATION,
-  SPAWN_DURATION,
+  SPAWN_DURATION, SPELL_BLAST_DURATION,
 } from '../effects';
 import type { EffectState } from '../effects';
 import { SKILL_FX, drawSpark } from '../skill-fx';
@@ -160,6 +160,17 @@ export function drawEffects(ctx: CanvasRenderingContext2D, effects: EffectState)
         ctx.beginPath();
         ctx.arc(p.x, p.y, EFFECT_R + ratio * 24, 0, Math.PI * 2);
         ctx.stroke();
+        break;
+      }
+      case 'spellBlast': {
+        // 丸は足元の当たり判定なので、絵の中心へは持ち上げない。白く光って赤く薄れる
+        const p = mapToLogical(e.pos);
+        const ratio = Math.max(0, e.ttl / SPELL_BLAST_DURATION);
+        const rest = Math.round(255 * ratio * ratio);
+        ctx.fillStyle = `rgba(255, ${rest}, ${rest}, ${ratio})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, e.radius, 0, Math.PI * 2);
+        ctx.fill();
         break;
       }
       default: {
