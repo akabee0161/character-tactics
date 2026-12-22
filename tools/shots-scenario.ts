@@ -29,6 +29,12 @@ export const SAVES: Record<string, object | null> = {
     ...base, clearedStageIds: ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7'], readIntroStageIds: ['stage8'], members: ['ally14'],
     units: { roran: lv(20), ines: lv(20), mist: lv(20), gau: lv(20) },
   },
+  /** ステージ 11（ガルムが加わる）の手前。全員 Lv20 */
+  garum11: {
+    ...base, clearedStageIds: ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10'],
+    readIntroStageIds: ['stage11'], members: ['ally14'],
+    units: { roran: lv(20), ines: lv(20), mist: lv(20), gau: lv(20) },
+  },
   /** 仲間が 11 人加わっていて、出撃を選べる。ステージ 2 に入れる */
   full: {
     ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1'],
@@ -125,6 +131,19 @@ export const SCENARIO: ShotStep[] = [
   { drag: { from: { x: 254, y: 628 }, to: { x: 254, y: 470 } } },
   { step: 300 },
   { shot: 'recruit' },
+
+  // ガルムが加わるステージ 11 の戦闘（48px の仲間が場にいる）。一覧を送ってから選ぶ
+  { save: 'garum11' },
+  CONTINUE,
+  { drag: { from: { x: 270, y: 600 }, to: { x: 270, y: 160 } } },
+  { step: 1 },
+  tap(140, 450),
+  { step: 1 },
+  ...readTalk(6), // 始まりの会話 2 行とガルムの加入の会話 4 行
+  { step: 1 },
+  START,
+  { step: 120 },
+  { shot: 'battle-garum' },
 
   // 出撃の一覧（仲間が 15 人いて、ステージ 2 は出撃を選べる）
   { save: 'full' },
