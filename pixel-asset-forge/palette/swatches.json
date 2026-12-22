@@ -1122,5 +1122,65 @@
   "rowan_shadow": {
     "hex": "#5e3a20",
     "note": "杖の木（暗）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "dusk_violet_hi": {
+    "hex": "#664a8c",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_violet_base": {
+    "hex": "#44306a",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_violet_shadow": {
+    "hex": "#2c1b44",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_skin_hi": {
+    "hex": "#b08470",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_skin_base": {
+    "hex": "#8c6656",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_skin_shadow": {
+    "hex": "#62473f",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "silver_beard_hi": {
+    "hex": "#f4f0fc",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "silver_beard_base": {
+    "hex": "#cfc8e4",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "silver_beard_shadow": {
+    "hex": "#9b92bd",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "ember_eye_hi": {
+    "hex": "#ff5a45",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "ember_eye_base": {
+    "hex": "#a02c30",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "blood_orb_glow": {
+    "hex": "#ffe0d0",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "blood_orb_hi": {
+    "hex": "#f58a86",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "blood_orb_base": {
+    "hex": "#d03440",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "blood_orb_shadow": {
+    "hex": "#8a2036",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
   }
 }

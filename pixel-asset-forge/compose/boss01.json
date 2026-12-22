@@ -1,0 +1,549 @@
+{
+  "unit": "boss01",
+  "frames": {
+    "down_base": {
+      "body": "assets/part/body/boss01/core_down_base.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_down_base.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/free_hand_down_base.txt",
+          "hand": true,
+          "z": "front"
+        }
+      ]
+    },
+    "up_base": {
+      "body": "assets/part/body/boss01/core_up_base.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/free_hand_up_base.txt",
+          "hand": true,
+          "z": "back"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_up_base.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_up_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_up_base.txt",
+          "z": "front"
+        }
+      ]
+    },
+    "left_base": {
+      "body": "assets/part/body/boss01/core_left_base.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/staff_hand_left_base.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_left_base.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/free_hand_left_base.txt",
+          "hand": true,
+          "z": "front"
+        }
+      ]
+    },
+    "right_base": {
+      "body": "assets/part/body/boss01/core_right_base.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/free_hand_right_base.txt",
+          "hand": true,
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_right_base.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "front"
+        }
+      ]
+    },
+    "down_idle2": {
+      "body": "assets/part/body/boss01/core_down_idle2.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_down_idle2.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_down_idle2.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/free_hand_down_idle2.txt",
+          "hand": true,
+          "z": "front"
+        }
+      ]
+    },
+    "up_idle2": {
+      "body": "assets/part/body/boss01/core_up_idle2.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/free_hand_up_idle2.txt",
+          "hand": true,
+          "z": "back"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_up_idle2.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_up_idle2.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_up_base.txt",
+          "z": "front"
+        }
+      ]
+    },
+    "left_idle2": {
+      "body": "assets/part/body/boss01/core_left_idle2.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/staff_hand_left_idle2.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_left_idle2.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/free_hand_left_idle2.txt",
+          "hand": true,
+          "z": "front"
+        }
+      ]
+    },
+    "right_idle2": {
+      "body": "assets/part/body/boss01/core_right_idle2.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/free_hand_right_idle2.txt",
+          "hand": true,
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_right_idle2.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_right_idle2.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "front"
+        }
+      ]
+    },
+    "down_atk_wind": {
+      "body": "assets/part/body/boss01/core_down_atk_wind.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_down_atk_wind.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_down_atk_wind.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/free_hand_down_atk_wind.txt",
+          "hand": true,
+          "z": "front"
+        }
+      ]
+    },
+    "up_atk_wind": {
+      "body": "assets/part/body/boss01/core_up_atk_wind.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/free_hand_up_atk_wind.txt",
+          "hand": true,
+          "z": "back"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_up_atk_wind.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_up_atk_wind.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_up_base.txt",
+          "z": "front"
+        }
+      ]
+    },
+    "left_atk_wind": {
+      "body": "assets/part/body/boss01/core_left_atk_wind.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/staff_hand_left_atk_wind.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_left_atk_wind.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/free_hand_left_atk_wind.txt",
+          "hand": true,
+          "z": "front"
+        }
+      ]
+    },
+    "right_atk_wind": {
+      "body": "assets/part/body/boss01/core_right_atk_wind.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/free_hand_right_atk_wind.txt",
+          "hand": true,
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_right_atk_wind.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_right_atk_wind.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "front"
+        }
+      ]
+    },
+    "down_atk_hit": {
+      "body": "assets/part/body/boss01/core_down_atk_hit.txt",
+      "layers": [
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_down_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_down_atk_hit.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_down_atk_hit.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/free_hand_down_atk_hit.txt",
+          "hand": true,
+          "z": "front"
+        }
+      ]
+    },
+    "up_atk_hit": {
+      "body": "assets/part/body/boss01/core_up_atk_hit.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/free_hand_up_atk_hit.txt",
+          "hand": true,
+          "z": "back"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_up_atk_hit.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_up_atk_hit.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_up_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_up_base.txt",
+          "z": "front"
+        }
+      ]
+    },
+    "left_atk_hit": {
+      "body": "assets/part/body/boss01/core_left_atk_hit.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/staff_hand_left_atk_hit.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "back"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_left_atk_hit.txt",
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_left_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/free_hand_left_atk_hit.txt",
+          "hand": true,
+          "z": "front"
+        }
+      ]
+    },
+    "right_atk_hit": {
+      "body": "assets/part/body/boss01/core_right_atk_hit.txt",
+      "layers": [
+        {
+          "part": "assets/part/fist/boss01/free_hand_right_atk_hit.txt",
+          "hand": true,
+          "z": "back"
+        },
+        {
+          "part": "assets/part/cloth/boss01/cloth_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/hair/boss01/hair_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/head/boss01/head_boss01_right_base.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/equip/staff_boss01/staff_boss01_right_atk_hit.txt",
+          "z": "front"
+        },
+        {
+          "part": "assets/part/fist/boss01/staff_hand_right_atk_hit.txt",
+          "hand": true,
+          "keep": [
+            "weapon"
+          ],
+          "z": "front"
+        }
+      ]
+    }
+  }
+}

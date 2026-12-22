@@ -1583,5 +1583,150 @@
     "swatch": "gunmetal_shadow",
     "kind": "weapon",
     "note": "ガルムの大剣の握り・鍔（暗）"
+  },
+  "hat_dusk_hi": {
+    "swatch": "dusk_violet_hi",
+    "kind": "headgear",
+    "note": "boss01 の暗い紫の帽子（明）"
+  },
+  "hat_gilded_hi": {
+    "swatch": "gold_hi",
+    "kind": "headgear",
+    "note": "boss01 の帽子の金の帯とつばの縁（明）"
+  },
+  "robe_dusk_hi": {
+    "swatch": "dusk_violet_hi",
+    "kind": "cloth",
+    "note": "boss01 の暗い紫のローブ（明）"
+  },
+  "robe_gilded_hi": {
+    "swatch": "gold_hi",
+    "kind": "cloth",
+    "note": "boss01 のローブの金の襟と裾（明）"
+  },
+  "skin_dusk_hi": {
+    "swatch": "dusk_skin_hi",
+    "kind": "skin",
+    "note": "boss01 の影になった褐色の肌・拳（明）"
+  },
+  "hair_silver_hi": {
+    "swatch": "silver_beard_hi",
+    "kind": "hair",
+    "note": "boss01 の白いひげと髪（明）"
+  },
+  "staff_orb_hi": {
+    "swatch": "blood_orb_hi",
+    "kind": "weapon",
+    "note": "boss01 の杖の赤い玉（明）"
+  },
+  "staff_gilded_hi": {
+    "swatch": "gold_hi",
+    "kind": "weapon",
+    "note": "boss01 の杖の玉の金の台（明）"
+  },
+  "hat_dusk_base": {
+    "swatch": "dusk_violet_base",
+    "kind": "headgear",
+    "note": "boss01 の暗い紫の帽子（中）"
+  },
+  "hat_gilded_base": {
+    "swatch": "gold_base",
+    "kind": "headgear",
+    "note": "boss01 の帽子の金の帯とつばの縁（中）"
+  },
+  "robe_dusk_base": {
+    "swatch": "dusk_violet_base",
+    "kind": "cloth",
+    "note": "boss01 の暗い紫のローブ（中）"
+  },
+  "robe_gilded_base": {
+    "swatch": "gold_base",
+    "kind": "cloth",
+    "note": "boss01 のローブの金の襟と裾（中）"
+  },
+  "skin_dusk_base": {
+    "swatch": "dusk_skin_base",
+    "kind": "skin",
+    "note": "boss01 の影になった褐色の肌・拳（中）"
+  },
+  "hair_silver_base": {
+    "swatch": "silver_beard_base",
+    "kind": "hair",
+    "note": "boss01 の白いひげと髪（中）"
+  },
+  "staff_orb_base": {
+    "swatch": "blood_orb_base",
+    "kind": "weapon",
+    "note": "boss01 の杖の赤い玉（中）"
+  },
+  "staff_gilded_base": {
+    "swatch": "gold_base",
+    "kind": "weapon",
+    "note": "boss01 の杖の玉の金の台（中）"
+  },
+  "hat_dusk_shadow": {
+    "swatch": "dusk_violet_shadow",
+    "kind": "headgear",
+    "note": "boss01 の暗い紫の帽子（暗）"
+  },
+  "hat_gilded_shadow": {
+    "swatch": "gold_shadow",
+    "kind": "headgear",
+    "note": "boss01 の帽子の金の帯とつばの縁（暗）"
+  },
+  "robe_dusk_shadow": {
+    "swatch": "dusk_violet_shadow",
+    "kind": "cloth",
+    "note": "boss01 の暗い紫のローブ（暗）"
+  },
+  "robe_gilded_shadow": {
+    "swatch": "gold_shadow",
+    "kind": "cloth",
+    "note": "boss01 のローブの金の襟と裾（暗）"
+  },
+  "skin_dusk_shadow": {
+    "swatch": "dusk_skin_shadow",
+    "kind": "skin",
+    "note": "boss01 の影になった褐色の肌・拳（暗）"
+  },
+  "hair_silver_shadow": {
+    "swatch": "silver_beard_shadow",
+    "kind": "hair",
+    "note": "boss01 の白いひげと髪（暗）"
+  },
+  "staff_orb_shadow": {
+    "swatch": "blood_orb_shadow",
+    "kind": "weapon",
+    "note": "boss01 の杖の赤い玉（暗）"
+  },
+  "staff_gilded_shadow": {
+    "swatch": "gold_shadow",
+    "kind": "weapon",
+    "note": "boss01 の杖の玉の金の台（暗）"
+  },
+  "staff_orb_glow": {
+    "swatch": "blood_orb_glow",
+    "kind": "weapon",
+    "note": "boss01 の杖の玉の光（攻撃のコマ）"
+  },
+  "staff_dusk_hi": {
+    "swatch": "rowan_hi",
+    "kind": "weapon",
+    "note": "boss01 の杖の柄（明）"
+  },
+  "staff_dusk_base": {
+    "swatch": "rowan_base",
+    "kind": "weapon",
+    "note": "boss01 の杖の柄（中）"
+  },
+  "eye_ember_hi": {
+    "swatch": "ember_eye_hi",
+    "kind": "eye",
+    "note": "boss01 の赤く光る目（明）"
+  },
+  "eye_ember_base": {
+    "swatch": "ember_eye_base",
+    "kind": "eye",
+    "note": "boss01 の赤く光る目（暗い端）"
   }
 }

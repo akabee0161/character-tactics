@@ -1,0 +1,79 @@
+{
+  "unit": "boss01",
+  "compose": "compose/boss01.json",
+  "body": "male",
+  "head_chars": "",
+  "items": "ghijklemn",
+  "parts": {
+    "staff_boss01": {
+      "moves": true
+    },
+    "staff_hand": {
+      "fist": true,
+      "grips": "staff_boss01",
+      "fist_sizes": [
+        "4x3"
+      ],
+      "moves": true
+    },
+    "free_hand": {
+      "fist": true,
+      "fist_sizes": [
+        "4x3"
+      ]
+    },
+    "head_boss01": {
+      "head": true
+    },
+    "hair_boss01": {
+      "head": true
+    },
+    "cloth_boss01": {}
+  },
+  "orders": {
+    "down": [
+      "CORE",
+      "cloth_boss01",
+      "hair_boss01",
+      "head_boss01",
+      "staff_boss01",
+      "staff_hand",
+      "free_hand"
+    ],
+    "up": [
+      "staff_boss01",
+      "staff_hand",
+      "free_hand",
+      "CORE",
+      "cloth_boss01",
+      "hair_boss01",
+      "head_boss01"
+    ],
+    "left": [
+      "staff_boss01",
+      "staff_hand",
+      "CORE",
+      "cloth_boss01",
+      "hair_boss01",
+      "head_boss01",
+      "free_hand"
+    ],
+    "right": [
+      "free_hand",
+      "CORE",
+      "cloth_boss01",
+      "hair_boss01",
+      "head_boss01",
+      "staff_boss01",
+      "staff_hand"
+    ]
+  },
+  "eyes": {
+    "down": null,
+    "up": null,
+    "left": null,
+    "right": null
+  },
+  "weapon_check": null,
+  "exceptions": []
+}
