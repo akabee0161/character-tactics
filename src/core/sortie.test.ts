@@ -91,4 +91,11 @@ describe('barred（出撃できない仲間）', () => {
     expect(got).not.toContain('ally06');
     expect(got).toHaveLength(MAX_PARTY);
   });
+  it('実際のステージ 10 は、前回の出撃に ガルムが いても 外して 8 人に する', () => {
+    const members = [...M9, 'ally17'];
+    const prev = ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally17'];
+    const got = initialSortie(reg, stage('stage10'), members, prev);
+    expect(got).not.toContain('ally17');
+    expect(got).toHaveLength(MAX_PARTY);
+  });
 });

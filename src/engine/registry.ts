@@ -216,7 +216,11 @@ export function buildRegistry(
         reason: `expectedLevel が growth.json の maxLevel（${reg.growth.maxLevel}）を こえている: ${stage.expectedLevel}`,
       });
     }
-    const joinIds = new Set(stage.joins.map((j) => j.unitId));
+    const joinIds = new Set([
+      ...stage.joins.map((j) => j.unitId),
+      ...stage.persuasions.map((p) => p.unitId),
+      ...stage.villages.flatMap((v) => (v.effect.type === 'recruit' ? [v.effect.recruit.unitId] : [])),
+    ]);
     stage.barred.forEach((defId, i) => {
       if (!reg.units.has(defId)) {
         errors.push({ file, path: `barred[${i}]`, reason: `units に ない id: ${defId}` });

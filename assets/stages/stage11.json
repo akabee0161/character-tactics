@@ -78,7 +78,7 @@
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
     {"text":"砦の 裏に、 細い 道が つづいて いた。"},
-    {"speaker":"gau","text":"この道、 ザルバの 塔の 方へ\nつづいて いるぞ。"}
+    {"speaker":"gau","text":"この道、 ずっと 奥まで\nつづいて いるぞ。"}
   ],
   "outro": [
     {"speaker":"roran","text":"ザルバの 手下が こんなに……。\n急ごう！"}

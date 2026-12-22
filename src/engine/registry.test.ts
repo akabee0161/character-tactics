@@ -766,6 +766,15 @@ describe('buildRegistry: barred', () => {
     const joins = [{ unitId: 'ally05', level: 1, talk: [{ text: 'x' }] }];
     expect(build({ joins, barred: ['ally05'] })).toContain('barred[0]: 出撃する 仲間は barred に かけない: ally05');
   });
+
+  it('説得・村の加入で 加わる仲間も エラー', () => {
+    const recruit = { unitId: 'ally05', level: 1, talk: [{ text: 'x' }] };
+    const persuasions = [{ ...recruit, foeId: 'nofoe', pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' }, persuader: 'roran' }];
+    const villages = [{ id: 'v1', col: 0, row: 0, effect: { type: 'recruit', ...recruit } }];
+    const want = 'barred[0]: 出撃する 仲間は barred に かけない: ally05';
+    expect(build({ persuasions, barred: ['ally05'] })).toContain(want);
+    expect(build({ villages, barred: ['ally05'] })).toContain(want);
+  });
 });
 
 describe('仲間のガルム（ally17）', () => {

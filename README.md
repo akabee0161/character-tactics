@@ -106,7 +106,7 @@ npm run shots:compare -- <a> <b>   # 撮った 2 つのフォルダを画素で�
 
 ### 難易度を測る
 
-ボットに、想定レベルのセーブから、ランダムな編成でステージを遊ばせ、1 回目の結果を表にする。帯の数字は、バランスの作り直し（`docs/superpowers/specs/2026-12-12-balance-overhaul-design.md`）の工程 4 で置いた値。ただし戦闘の形は、戦闘のテンポの作り直し（`docs/superpowers/specs/2026-12-13-combat-tempo-design.md`）の工程 1 で作り直した。最大 HP の倍率 `hpScale` を 1 に戻した（旧い形では、敵の通常の攻撃だけ倍率が掛からず、敵が仲間をほとんど倒せなかった。工程 4 の結果 `docs/superpowers/specs/2026-12-12-xp-curve-results.md`）ため、ステージ 4〜10 は 1 戦が短くなった。工程 3（`docs/superpowers/specs/2026-12-13-combat-tempo-step3-results.md`）でステージ 2〜10 の敵のレベルと波を作り直し、ステージ 2〜9 が帯に入る（例外が 2 つある。ステージ 1 はチュートリアルで、勝率と時間切れだけを見る（`TUTORIAL_STAGE_IDS`）。ステージ 10 はガルム戦で、帯に入っておらず、`--check` は終了コード 1 になる。依頼者が遊んで決める。ステージ 2 の倒れたも、80 シードでは上端をわずかに超える）。ステージを作る目安: 勝ちの条件は reach・survive・annihilate をステージごとに交互に使い、波は 3〜7 秒おきに 1〜3 体の小さな波を途切れなく出す（波が大きく間が空くと「敵なし」が増える）。敵のレベルは `npm run hits -- <stageId> [レベル]` で、想定レベルの仲間が通常の攻撃で 2〜4 回で倒せる値にし、遊ぶ順に下げない。`parTimes` は、reach・annihilate は測ったクリア(秒) の中央値の約 0.95 倍を金、約 1.08 倍を銀、約 1.3 倍を銅にし、survive は制限時間に固定されるので目安の値のまま。
+ボットに、想定レベルのセーブから、ランダムな編成でステージを遊ばせ、1 回目の結果を表にする。帯の数字は、バランスの作り直し（`docs/superpowers/specs/2026-12-12-balance-overhaul-design.md`）の工程 4 で置いた値。ただし戦闘の形は、戦闘のテンポの作り直し（`docs/superpowers/specs/2026-12-13-combat-tempo-design.md`）の工程 1 で作り直した。最大 HP の倍率 `hpScale` を 1 に戻した（旧い形では、敵の通常の攻撃だけ倍率が掛からず、敵が仲間をほとんど倒せなかった。工程 4 の結果 `docs/superpowers/specs/2026-12-12-xp-curve-results.md`）ため、ステージ 4〜10 は 1 戦が短くなった。工程 3（`docs/superpowers/specs/2026-12-13-combat-tempo-step3-results.md`）でステージ 2〜10 の敵のレベルと波を作り直し、ステージ 2〜9 が帯に入る（例外が 2 つある。ステージ 1 はチュートリアルで、勝率と時間切れだけを見る（`TUTORIAL_STAGE_IDS`）。ステージ 10 はガルム戦で、帯に入っておらず、`--check` は終了コード 1 になる。依頼者が遊んで決める。ステージ 2 の倒れたも、80 シードでは上端をわずかに超える）。ステージ 11・12・14 は敵なしが帯（5%）を少し超えるが、ほかの項目が全部帯の中なら 6% 前後まで認めている（2026-12-22。このため `--check` は終了コード 1）。ステージを作る目安: 勝ちの条件は reach・survive・annihilate をステージごとに交互に使い、波は 3〜7 秒おきに 1〜3 体の小さな波を途切れなく出す（波が大きく間が空くと「敵なし」が増える）。敵のレベルは `npm run hits -- <stageId> [レベル]` で、想定レベルの仲間が通常の攻撃で 2〜4 回で倒せる値にし、遊ぶ順に下げない。`parTimes` は、reach・annihilate は測ったクリア(秒) の中央値の約 0.95 倍を金、約 1.08 倍を銀、約 1.3 倍を銅にし、survive は制限時間に固定されるので目安の値のまま。
 
 ```bash
 npm run balance -- [--stages <id,id,...>] [--seeds <N>] [--seed-from <N>] [--no-stages] [--through] [--json <path>] [--check]
@@ -129,6 +129,7 @@ npm run balance:report -- <json>... [--check]
 - 工程 2（最大 HP の倍率 `hpScale`）の測定は `docs/superpowers/specs/2026-12-12-hp-scale-results.md`
 - 工程 3（回復専門の仲間）の測定は `docs/superpowers/specs/2026-12-12-healer-ally-results.md`
 - 工程 4（必要経験値と想定レベル・`parTimes`）の測定は `docs/superpowers/specs/2026-12-12-xp-curve-results.md`
+- ステージ 11〜15 の測定は `docs/superpowers/specs/2026-12-21-stages-11-15-results.md`
 
 ### 描画と入力をブラウザで確認する
 
@@ -405,7 +406,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 
 ##### 敵のレベルと想定レベル
 
-- **`enemyLevel`（1 以上の整数、必須）** は、そのステージの敵（配置・波・説得の相手）のレベルで、敵の能力はこの値で決まる（始まりの道が 1、ガルムの最後が 20。遊ぶ順に下がらない（テストが見る））。
+- **`enemyLevel`（1 以上の整数、必須）** は、そのステージの敵（配置・波・説得の相手）のレベルで、敵の能力はこの値で決まる（始まりの道が 1、くずれた 石橋が 16。遊ぶ順に下がらない（テストが見る））。
 - **`expectedLevel`（1 以上の整数、必須）** は、そのステージに挑むときの、出撃する仲間の平均レベルの目安で、バランステストがここから測る（遊ぶ順に下がらない（テストが見る）。今の値は工程 4 で、通しでボットがそのステージに着いたときの平均レベルの小数を切り捨てて決めた。必要経験値（`xpPerLevel`）を変えたら決め直す）。
 
 ##### マスの文字（`legend`）
