@@ -41,7 +41,7 @@
   "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
   "enemyLevel": 10,
   "expectedLevel": 15,
-  "parTimes": {"gold":91,"silver":103,"bronze":125},
+  "parTimes": {"gold":96,"silver":103,"bronze":125},
   "roster": ["roran","ines","mist","gau"],
   "enemies": [
     {"defId":"narazumono","pos":{"x":112,"y":208},"ai":{"kind":"guard","post":{"x":112,"y":208},"leash":2,"sightRange":140}},

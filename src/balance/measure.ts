@@ -403,7 +403,7 @@ export function summarizeLosses(runs: ThroughRun[][]): LossStat {
 /** 帯の外になった項目の名前（空なら帯の中） */
 export function lossVerdict(s: LossStat): string[] {
   const out: string[] = [];
-  if (s.medianTotal > LOSS_MAX + EPS) out.push('負けの合計');
+  if (s.medianTotal > LOSS_MAX + EPS) out.push('前半の負け');
   if (s.medianEarly > EPS) out.push('序盤の負け');
   if (s.medianSecond > LOSS_MAX + EPS) out.push('後半の負け');
   return out;
@@ -413,7 +413,7 @@ export function lossVerdict(s: LossStat): string[] {
 export function formatLossTable(s: LossStat): string {
   const verdict = lossVerdict(s);
   return [
-    '| 通し | 負けの合計(中央値) | 序盤（ステージ 2〜5）の負け(中央値) | 後半（ステージ 11〜）の負け(中央値) | 判定 |',
+    '| 通し | 前半（ステージ 2〜10）の負け(中央値) | 序盤（ステージ 2〜5）の負け(中央値) | 後半（ステージ 11〜）の負け(中央値) | 判定 |',
     '|---|---|---|---|---|',
     `| ${s.runs} | ${s.medianTotal.toFixed(1)} | ${s.medianEarly.toFixed(1)} | ${s.medianSecond.toFixed(1)} | ${verdict.length === 0 ? '' : `帯の外(${verdict.join('・')})`} |`,
   ].join('\n');

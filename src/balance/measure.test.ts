@@ -496,17 +496,17 @@ describe('通しの負けの合計', () => {
     expect(LOSS_MAX).toBe(4);
     expect(lossVerdict({ runs: 10, medianTotal: 4, medianEarly: 0, medianSecond: 0 })).toEqual([]);
     expect(lossVerdict({ runs: 10, medianTotal: 0, medianEarly: 0, medianSecond: 0 })).toEqual([]);
-    expect(lossVerdict({ runs: 10, medianTotal: 5, medianEarly: 0, medianSecond: 0 })).toEqual(['負けの合計']);
+    expect(lossVerdict({ runs: 10, medianTotal: 5, medianEarly: 0, medianSecond: 0 })).toEqual(['前半の負け']);
     expect(lossVerdict({ runs: 10, medianTotal: 2, medianEarly: 1, medianSecond: 0 })).toEqual(['序盤の負け']);
-    expect(lossVerdict({ runs: 10, medianTotal: 6, medianEarly: 1, medianSecond: 0 })).toEqual(['負けの合計', '序盤の負け']);
+    expect(lossVerdict({ runs: 10, medianTotal: 6, medianEarly: 1, medianSecond: 0 })).toEqual(['前半の負け', '序盤の負け']);
   });
 
   it('formatLossTable: 中央値と判定が出る', () => {
     const lines = formatLossTable({ runs: 10, medianTotal: 5, medianEarly: 0, medianSecond: 0 }).split('\n');
-    expect(lines[0]).toContain('負けの合計');
+    expect(lines[0]).toContain('前半（ステージ 2〜10）の負け(中央値)');
     expect(lines[0]).toContain('後半（ステージ 11〜）の負け');
     expect(lines[2]).toContain('| 10 | 5.0 | 0.0 | 0.0 |');
-    expect(lines[2]).toContain('帯の外(負けの合計)');
+    expect(lines[2]).toContain('帯の外(前半の負け)');
   });
 
   it('anyOutOfBand: 負けの表だけが外でも true', () => {

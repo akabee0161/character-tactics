@@ -37,7 +37,7 @@
   "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
   "enemyLevel": 16,
   "expectedLevel": 18,
-  "parTimes": {"gold":94,"silver":107,"bronze":128},
+  "parTimes": {"gold":99,"silver":107,"bronze":128},
   "roster": ["roran","ines","mist","gau"],
   "enemies": [
     {"defId":"tatemochi","pos":{"x":208,"y":336},"ai":{"kind":"guard","post":{"x":208,"y":336},"leash":2,"sightRange":140}},
