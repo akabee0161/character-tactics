@@ -1,11 +1,12 @@
 import { SKILL_EFFECT_IDS } from './core/skills';
 import type { Vec2 } from './core/types';
 import { parseShotMode, shotStorage, withShotAllies } from './dev/shot-mode';
+import { trialSave } from './dev/trial';
 import { imageUrls, loadRegistry } from './engine/loader';
 import { setClock } from './render/clock';
 import { allLoaded, makeImageCache } from './render/images';
 import { computeViewport, fitCanvas, screenToLogical } from './render/viewport';
-import { loadSave } from './save/save';
+import { loadSave, writeSave } from './save/save';
 import { createApp } from './screens/shared/app';
 import { FIXED_DT } from './screens/shared/scene';
 import type { PointerIn } from './screens/shared/scene';
@@ -74,8 +75,12 @@ if (debugMode) {
   });
 }
 
-// &allies=N のときは、写した仲間の記録が通常のセーブに残らないよう、書き込みを元の保存先へ届かせない
-const storage = shotMode?.allies != null ? shotStorage(window.localStorage) : window.localStorage;
+/** ?trial=<ステージ> のとき（試遊）。そのステージの手前まで進めたセーブで始める */
+const trial = trialSave(registry, window.location.search);
+// &allies=N と ?trial のときは、通常のセーブを書き換えないよう、書き込みを元の保存先へ届かせない
+const storage = shotMode?.allies != null || trial !== null ? shotStorage(window.localStorage) : window.localStorage;
+// 読み直しても本物のセーブが出ないよう、手元の保存先に試遊のセーブを入れてから読む
+if (trial !== null) writeSave(storage, trial);
 const app = createApp(registry, loadSave(storage, registry), {
   storage,
   // 会話の文字幅測定。ctx を閉じ込めるので会話の処理は Canvas を知らない

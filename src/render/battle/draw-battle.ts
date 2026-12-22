@@ -12,6 +12,7 @@ import { drawBonds, drawUnits } from './units';
 import { drawAlertMarks, drawEscortMarks, drawGoalMarkers, drawPersuasionMarks, drawVictoryMarker } from './marks';
 import { drawEffects, drawProjectiles } from './fx-draw';
 import { drawTopBar, drawWaveWarnings } from './top-bar';
+import { drawSpellCircle } from './spell-circle';
 
 export function drawBattle(
   ctx: CanvasRenderingContext2D,
@@ -34,6 +35,7 @@ export function drawBattle(
   drawTerrain(ctx, state, images);
   drawVisitedVillages(ctx, state);
   if (state.stage.darkness === undefined) {
+    drawSpellCircle(ctx, state);
     drawVictoryMarker(ctx, state.stage);
     drawGoalMarkers(ctx, reg, state, selected);
     drawBonds(ctx, state);
@@ -42,6 +44,7 @@ export function drawBattle(
     // 暗いステージ: 地形とユニットの体に膜をかけ、印・つなぐ線・HPバー・選択の輪は膜の上に描く
     drawUnits(ctx, reg, state, selected, effects, images, anim, 'bodies');
     drawLighting(ctx, state, nowMs());
+    drawSpellCircle(ctx, state);
     drawVictoryMarker(ctx, state.stage);
     drawGoalMarkers(ctx, reg, state, selected);
     drawBonds(ctx, state);

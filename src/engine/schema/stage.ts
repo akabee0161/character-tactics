@@ -155,6 +155,22 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     fail(ctx, 'victory', 'annihilate には 最初の 敵か 波が ひつよう（さいしょから 勝ってしまう）');
   }
 
+  // 相手が読めなかった（defId が無い）ときのエラーは readVictory が積んでいる
+  if (stage.victory.type === 'boss' && stage.victory.defId !== '') {
+    const { defId } = stage.victory;
+    if (stage.enemies.filter((e) => e.defId === defId).length !== 1) {
+      fail(ctx, 'victory.defId', `最初の 敵に ${defId} が ちょうど 1 体 ひつよう`);
+    }
+    // 波にも同じ defId がいると、最初の 1 体を倒しても勝ちにならない
+    if (stage.waves.some((w) => w.enemies.some((e) => e.defId === defId))) {
+      fail(ctx, 'victory.defId', `波の 敵に ${defId} は かけない`);
+    }
+    // 説得の相手は戦闘の開始時に敵として足されるので、同じく 2 体になる
+    if (stage.persuasions.some((s) => s.foeId === defId)) {
+      fail(ctx, 'victory.defId', `説得の 相手に ${defId} は かけない`);
+    }
+  }
+
   if (legend !== undefined) stage.legend = legend;
 
   if (o.darkness !== undefined) {

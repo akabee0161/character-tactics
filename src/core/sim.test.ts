@@ -1186,3 +1186,33 @@ describe('波の出る場所に味方がいる', () => {
     expect(distance(a!, b!)).toBeGreaterThan(MELEE_RANGE);
   });
 });
+
+describe('動かない敵（static）', () => {
+  function withStatic(): { s: BattleState; foe: Unit; tank: Unit } {
+    const { state: s } = fresh(AI_STAGE);
+    const tank = unitOf(s, 'roran');
+    const foe = spawnEnemy(s, 'narazumono', { x: 320, y: 200 });
+    foe.ai!.def = { kind: 'static' };
+    return { s, foe, tank };
+  }
+
+  it('引きつけられても動かない', () => {
+    const { s, foe, tank } = withStatic();
+    tank.pos = { x: 280, y: 200 };
+    tank.tauntUntil = 100;
+    for (let i = 0; i < 120; i++) step(s, [], 1 / 60);
+    expect(foe.pos).toEqual({ x: 320, y: 200 });
+    expect(foe.goalPos).toBeNull();
+  });
+
+  it('射程内の仲間は攻撃する', () => {
+    const { s, foe, tank } = withStatic();
+    tank.pos = { x: 320 - foe.range, y: 200 };
+    let attacked = false;
+    for (let i = 0; i < 300 && !attacked; i++) {
+      step(s, [], 1 / 60);
+      attacked = s.events.some((e) => e.type === 'attack' && e.uid === foe.uid);
+    }
+    expect(attacked).toBe(true);
+  });
+});

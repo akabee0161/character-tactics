@@ -16,13 +16,14 @@ function fillPill(ctx: CanvasRenderingContext2D, x: number, w: number, fill: str
   ctx.stroke();
 }
 
-/** 上の帯の右上の札（戦闘の始まりは勝ちの条件、戦闘中は残り）。right は右端の x */
-function drawBarPill(ctx: CanvasRenderingContext2D, text: string, right: number, color: string, border: string): void {
+/** 上の帯の右上の札（戦闘の始まりは勝ちの条件、戦闘中は残り）。right は右端の x。札の左端の x を返す */
+function drawBarPill(ctx: CanvasRenderingContext2D, text: string, right: number, color: string, border: string): number {
   ctx.font = '20px sans-serif';
   const w = ctx.measureText(text).width + 28;
   fillPill(ctx, right - w, w, '#1d2c3a', border);
   ctx.fillStyle = color;
   ctx.fillText(text, right - w + 14, MAP_ORIGIN.y / 2);
+  return right - w;
 }
 
 export function drawTopBar(ctx: CanvasRenderingContext2D, state: BattleState): void {
@@ -41,7 +42,7 @@ export function drawTopBar(ctx: CanvasRenderingContext2D, state: BattleState): v
     return;
   }
   const progress = victoryProgress(state);
-  if (progress !== null) drawBarPill(ctx, progress, LOGICAL_W - 14, COLORS.text, '#3a566e');
+  const progressLeft = progress === null ? LOGICAL_W : drawBarPill(ctx, progress, LOGICAL_W - 14, COLORS.text, '#3a566e');
   if (cond.type === 'survive') {
     // 進みの線。残り時間の色は変えない（時間が迫るほど勝ちに近いので、危険な色にしない）
     ctx.fillStyle = '#2a3744';
@@ -53,9 +54,11 @@ export function drawTopBar(ctx: CanvasRenderingContext2D, state: BattleState): v
     ctx.font = 'bold 20px sans-serif';
     const text = '増援が 来る！';
     const w = ctx.measureText(text).width + 28;
-    fillPill(ctx, (LOGICAL_W - w) / 2, w, '#4a1c1c', COLORS.alert);
+    // 中央に出す。「ボスの 体力」のように右の札が長いときは、重ならないように左へ寄せる
+    const x = Math.min((LOGICAL_W - w) / 2, progressLeft - 8 - w);
+    fillPill(ctx, x, w, '#4a1c1c', COLORS.alert);
     ctx.fillStyle = '#ffb3b3';
-    ctx.fillText(text, (LOGICAL_W - w) / 2 + 14, MAP_ORIGIN.y / 2);
+    ctx.fillText(text, x + 14, MAP_ORIGIN.y / 2);
   }
 }
 

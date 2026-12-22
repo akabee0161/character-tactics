@@ -8,6 +8,7 @@ export function victoryLabel(cond: VictoryCond): string {
     case 'reach': return 'ゴールに 着けば 勝ち';
     case 'survive': return `${formatClearTime(cond.seconds)} 守り切れば 勝ち`;
     case 'annihilate': return '敵を 全部 倒せば 勝ち';
+    case 'boss': return 'ボスを 倒せば 勝ち';
   }
 }
 
@@ -21,6 +22,11 @@ export function victoryProgress(state: BattleState): string | null {
       const alive = state.units.filter((u) => u.side === 'enemy' && !u.retired && u.hp > 0).length;
       return `残りの 敵 ${alive + wavesLeft(state)}`;
     }
+    case 'boss': {
+      const boss = state.units.find((u) => u.side === 'enemy' && u.defId === cond.defId);
+      const ratio = boss === undefined || boss.retired ? 0 : Math.max(0, boss.hp) / boss.maxHp;
+      return `ボスの 体力 ${Math.ceil(ratio * 100)}%`;
+    }
   }
 }
 
@@ -30,5 +36,6 @@ export function victoryHeading(cond: VictoryCond): string {
     case 'reach': return '敵の 本拠地に 到達！';
     case 'survive': return '守り切った！';
     case 'annihilate': return '敵を 全部 倒した！';
+    case 'boss': return 'ボスを 倒した！';
   }
 }

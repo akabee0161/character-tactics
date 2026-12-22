@@ -156,6 +156,7 @@ export type SimEvent =
   | { type: 'bondSupport'; targetUid: string; targetDefId: string; supporterUids: string[]; pos: Vec2 }
   | { type: 'levelUp'; uid: string; defId: string; level: number; fromLevel: number; before: UnitStats; after: UnitStats }
   | { type: 'enemySpawned'; uid: string; defId: string; pos: Vec2 }
+  | { type: 'spellLanded'; pos: Vec2; radius: number }
   | { type: 'villageVisited'; uid: string; defId: string; villageId: string; text: string; fresh: boolean };
 
 /** 攻撃を出した時点で固定される攻撃側の値。近接も飛翔体も同じものを通す */
@@ -189,6 +190,17 @@ export type Projectile = {
   pos: Vec2;
 };
 
+/** 予告中の大魔法。丸は出した場所から動かない */
+export type PendingSpell = {
+  casterUid: string;
+  pos: Vec2;
+  radius: number;
+  power: number;
+  /** 予告を出したシム時刻と、落ちるシム時刻 */
+  startedAt: number;
+  landsAt: number;
+};
+
 export type BattleState = {
   reg: Registry;
   stage: StageDef;
@@ -205,6 +217,10 @@ export type BattleState = {
   wavesSpawned: number;
   projectiles: Projectile[];
   nextProjectileId: number;
+  /** 予告中の大魔法。無ければ null */
+  spell: PendingSpell | null;
+  /** 次の予告を出すシム時刻。使い手が現れるまで null */
+  nextSpellAt: number | null;
   /** このステージで加わった仲間の ID（クリアしたときだけセーブに残る） */
   joined: string[];
   /** 戦闘の途中で加わったが、場が埋まっていて出なかった仲間（クリアで units に加わったときのレベルを残す） */

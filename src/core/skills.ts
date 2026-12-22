@@ -5,7 +5,7 @@ import { hostilesOf, playerUnits } from './sim';
 import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import { clampToMap, distance, distanceToSegment, fitInCell, hasClearPath } from './field';
-import type { BattleState, Unit, Vec2 } from './types';
+import type { BattleState, Unit, Vec2, Grid } from './types';
 
 /** skills.json に値がなかったときのふぉーるばっく。JSON が正なのでふつうは使われない */
 export const FUNBARU_DURATION = 5;
@@ -64,6 +64,15 @@ export function skillAmount(
   return skillParam(reg, skillId, key, fallback) + (key === 'heal' ? Math.round(power * reg.growth.hpScale) : power);
 }
 
+/** 使い手が動く必殺技の着地点（届く距離と地形で寄せた後）。動かない技と、降りる場所が無いときは null */
+export function skillLanding(reg: Registry, grid: Grid, skillId: string, from: Vec2, dest: Vec2): Vec2 | null {
+  if (skillId !== 'kakenukeru' && skillId !== 'kyuukouka') return null;
+  const maxCells = skillParam(reg, skillId, 'maxCells', 0);
+  const to = maxCells > 0 ? limitReach(from, dest, maxCells * grid.cell) : dest;
+  // 駆け抜けるは足元が壁にかからない位置へ寄せる。急降下は飛んで降りるので、マップの内側へ寄せるだけ
+  return skillId === 'kakenukeru' ? fitInCell(grid, to) : clampToMap(grid, to);
+}
+
 export const SKILL_EFFECTS: Record<string, SkillEffect> = {
   funbaru: ({ state, self }) => {
     self.funbaruUntil = state.time + skillParam(state.reg, 'funbaru', 'duration', FUNBARU_DURATION);
@@ -117,9 +126,7 @@ export const SKILL_EFFECTS: Record<string, SkillEffect> = {
 
   kakenukeru: ({ state, self, dest, out }) => {
     if (!dest) return null;
-    // 壁の脇を指しても、足元の箱が壁にかからない位置へ寄せる
-    const maxCells = skillParam(state.reg, 'kakenukeru', 'maxCells', 0);
-    const to = fitInCell(state.grid, maxCells > 0 ? limitReach(self.pos, dest, maxCells * state.grid.cell) : dest);
+    const to = skillLanding(state.reg, state.grid, 'kakenukeru', self.pos, dest);
     if (!to) return null;
     const from = { ...self.pos };
     // 移動と同じ基準。点をまばらに調べると、点と点のあいだで箱が壁の角をかすめる経路を通してしまう
@@ -217,9 +224,9 @@ export const SKILL_EFFECTS: Record<string, SkillEffect> = {
     if (!dest) return null;
     const radius = skillParam(state.reg, 'kyuukouka', 'radius', KYUUKOUKA_RADIUS);
     const damage = skillAmount(state.reg, 'kyuukouka', 'damage', KYUUKOUKA_DAMAGE, self.power);
-    // 飛んで降りるので、壁の向こうでも行ける。マップの外だけは内側へ寄せる
-    const maxCells = skillParam(state.reg, 'kyuukouka', 'maxCells', 0);
-    const to = clampToMap(state.grid, maxCells > 0 ? limitReach(self.pos, dest, maxCells * state.grid.cell) : dest);
+    // 飛んで降りるので、壁の向こうでも行ける
+    const to = skillLanding(state.reg, state.grid, 'kyuukouka', self.pos, dest);
+    if (!to) return null;
     const from = { ...self.pos };
     let hits = 0;
     for (const enemy of hostilesOf(state, self)) {

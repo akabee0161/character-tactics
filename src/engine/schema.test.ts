@@ -1361,3 +1361,75 @@ describe('validateStageDef: barred', () => {
     if (!r.ok) expect(r.errors[0]?.path).toBe('barred');
   });
 });
+
+describe('validateStageDef: static と boss', () => {
+  const boss = (over: Record<string, unknown> = {}) => ({ ...VALID_STAGE, victory: { type: 'boss', defId: 'narazumono' }, ...over });
+
+  it('ai: static を読む', () => {
+    const r = validateStageDef('stages/x.json', {
+      ...VALID_STAGE, enemies: [{ defId: 'narazumono', pos: { x: 80, y: 48 }, ai: { kind: 'static' } }],
+    });
+    expect(r.ok && r.value.enemies[0]!.ai).toEqual({ kind: 'static' });
+  });
+
+  it('victory: boss を読む', () => {
+    const r = validateStageDef('stages/x.json', boss());
+    expect(r.ok && r.value.victory).toEqual({ type: 'boss', defId: 'narazumono' });
+  });
+
+  it('boss の相手を説得の相手にも書くとエラー', () => {
+    const r = validateStageDef('stages/x.json', boss({
+      persuasions: [{
+        unitId: 'ally06', level: 3, talk: [{ speaker: 'roran', text: 'よろしく' }], foeId: 'narazumono',
+        pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' }, persuader: 'mist',
+      }],
+    }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.map((e) => e.path)).toEqual(['victory.defId']);
+  });
+
+  it('boss の相手が最初の敵にいない・2 体いる・defId が無いとエラー', () => {
+    const enemy = VALID_STAGE.enemies[0]!;
+    const cases: [Record<string, unknown>, string][] = [
+      [boss({ victory: { type: 'boss', defId: 'garum' } }), 'victory.defId'],
+      [boss({ enemies: [enemy, enemy] }), 'victory.defId'],
+      [boss({ victory: { type: 'boss' } }), 'victory.defId'],
+      // 波にも同じ defId がいると、最初の 1 体を倒しても勝ちにならない
+      [boss({ waves: [{ at: 20, enemies: [{ defId: 'narazumono', pos: { x: 48, y: 48 } }] }] }), 'victory.defId'],
+    ];
+    for (const [raw, path] of cases) {
+      const r = validateStageDef('stages/x.json', raw);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.map((e) => e.path)).toContain(path);
+    }
+  });
+});
+
+describe('validateEnemyDef: spell（大魔法）', () => {
+  const spell = { radius: 48, interval: 8, warn: 3, power: 20 };
+
+  it('4 つの数字を読む', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, spell });
+    expect(r.ok && r.value.spell).toEqual(spell);
+  });
+
+  it('warn が interval 以上ならエラー（丸が 2 つ重なる）', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, spell: { ...spell, warn: 8 } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.map((e) => e.path)).toContain('spell.warn');
+  });
+
+  it('0 以下の数字はエラー', () => {
+    for (const key of ['radius', 'interval', 'warn', 'power'] as const) {
+      const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, spell: { ...spell, [key]: 0 } });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.map((e) => e.path)).toContain(`spell.${key}`);
+    }
+  });
+
+  it('仲間の定義には書けない', () => {
+    const r = validateUnitDef('units/x.json', { ...VALID_UNIT, spell });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.map((e) => e.path)).toContain('spell');
+  });
+});

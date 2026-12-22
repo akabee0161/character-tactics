@@ -197,3 +197,35 @@ describe('isVictorious: annihilate', () => {
     expect(s.phase).toBe('battle');
   });
 });
+
+describe('isVictorious: boss', () => {
+  const cond = { type: 'boss' as const, defId: 'testboss' };
+  const wave = { at: 30, enemies: [{ defId: 'narazumono', pos: { x: 48, y: 48 } }] };
+  function withBoss(): { s: BattleState; boss: Unit } {
+    const s = fresh();
+    s.stage = { ...s.stage, victory: cond, waves: [wave], defeat: [{ type: 'unitLost', defIds: ['roran'] }] };
+    const boss = s.units.find((u) => u.side === 'enemy')!;
+    boss.defId = 'testboss';
+    return { s, boss };
+  }
+
+  it('相手が生きていれば勝ちにならない', () => {
+    const { s } = withBoss();
+    expect(isVictorious(s, cond)).toBe(false);
+  });
+
+  it('相手を倒せば、手下と出ていない波が残っていても勝ち', () => {
+    const { s, boss } = withBoss();
+    boss.retired = true;
+    expect(s.units.some((u) => u.side === 'enemy' && !u.retired)).toBe(true);
+    expect(isVictorious(s, cond)).toBe(true);
+  });
+
+  it('同じ tick でロランとボスが倒れたら負け', () => {
+    const { s, boss } = withBoss();
+    boss.retired = true;
+    playerOf(s, 'roran').retired = true;
+    updateObjectives(s);
+    expect(s.phase).toBe('defeat');
+  });
+});

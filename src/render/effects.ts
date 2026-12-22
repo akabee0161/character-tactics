@@ -9,6 +9,8 @@ export const HEAL_BEAM_DURATION = 0.3;
 export const DEFEAT_DURATION = 0.5;
 export const BOND_PULSE_DURATION = 0.3;
 export const SPAWN_DURATION = 0.5;
+/** 大魔法の着弾の光 */
+export const SPELL_BLAST_DURATION = 0.5;
 /** 倒れた仲間が消えるまでの点滅（画面の時間の秒） */
 export const FALLEN_BLINK_DURATION = 2.5;
 const BLINK_STEP = 0.15;
@@ -46,7 +48,8 @@ type EffectBody =
   }
   | { kind: 'defeat'; pos: Vec2; ttl: number }
   | { kind: 'bondPulse'; pos: Vec2; ttl: number }
-  | { kind: 'spawn'; pos: Vec2; ttl: number };
+  | { kind: 'spawn'; pos: Vec2; ttl: number }
+  | { kind: 'spellBlast'; pos: Vec2; radius: number; ttl: number };
 
 /** 滑っている最中のユニットの見た目の位置。計算の位置は先に行き先に着いている */
 export type Dash = { from: Vec2; to: Vec2; elapsed: number; duration: number; lift: number };
@@ -176,6 +179,8 @@ export function spawnEffects(state: EffectState, events: SimEvent[]): void {
       state.items.push({ kind: 'bondPulse', pos: { ...ev.pos }, ttl: BOND_PULSE_DURATION });
     } else if (ev.type === 'enemySpawned') {
       state.items.push({ kind: 'spawn', pos: { ...ev.pos }, ttl: SPAWN_DURATION });
+    } else if (ev.type === 'spellLanded') {
+      state.items.push({ kind: 'spellBlast', pos: { ...ev.pos }, radius: ev.radius, ttl: SPELL_BLAST_DURATION });
     }
   }
 }

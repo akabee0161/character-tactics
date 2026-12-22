@@ -58,3 +58,25 @@ describe('victoryHeading（結果の画面の見出し）', () => {
     expect(victoryHeading({ type: 'annihilate' })).toBe('敵を 全部 倒した！');
   });
 });
+
+describe('ボスを倒す条件の文言', () => {
+  const cond = { type: 'boss' as const, defId: 'testboss' };
+
+  it('条件と見出し', () => {
+    expect(victoryLabel(cond)).toBe('ボスを 倒せば 勝ち');
+    expect(victoryHeading(cond)).toBe('ボスを 倒した！');
+  });
+
+  it('残りはボスの体力（切り上げ。倒れたら 0%）', () => {
+    const s = stateWith(cond);
+    const boss = s.units.find((u) => u.side === 'enemy')!;
+    boss.defId = 'testboss';
+    boss.maxHp = 900;
+    boss.hp = 397;
+    expect(victoryProgress(s)).toBe('ボスの 体力 45%');
+    boss.hp = 0;
+    expect(victoryProgress(s)).toBe('ボスの 体力 0%');
+    boss.retired = true;
+    expect(victoryProgress(s)).toBe('ボスの 体力 0%');
+  });
+});

@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { testRegistry } from '../core/testing';
+import { trialSave } from './trial';
+
+const reg = testRegistry();
+
+describe('trialSave', () => {
+  it('指定のステージより前が全部クリア済みで、仲間は想定レベルの ±1', () => {
+    const save = trialSave(reg, '?trial=stage20')!;
+    const stage = reg.stages.find((s) => s.id === 'stage20')!;
+    const before = reg.stages.slice(0, reg.stages.indexOf(stage)).map((s) => s.id);
+    expect(save.clearedStageIds).toEqual(before);
+    expect(save.members).toContain('ally17');
+    for (const id of ['roran', 'ines', 'mist', 'gau', ...save.members]) {
+      expect(Math.abs(save.units[id]!.level - stage.expectedLevel), id).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('毎回同じセーブになる', () => {
+    expect(trialSave(reg, '?trial=stage20')).toEqual(trialSave(reg, '?trial=stage20'));
+  });
+
+  it('知らないステージ・空・指定なしは null', () => {
+    for (const search of ['?trial=nashi', '?trial=', '', '?shot']) expect(trialSave(reg, search), search).toBeNull();
+  });
+});

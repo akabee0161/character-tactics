@@ -528,6 +528,7 @@ describe('ステージ 11 以降の帯', () => {
     expect(STAGE_TARGETS.stage13).toEqual({ fallen: 1.6, below: 51 });
     expect(STAGE_TARGETS.stage14).toEqual({ fallen: 1.8, below: 48 });
     expect(STAGE_TARGETS.stage15).toEqual({ fallen: 2.0, below: 45 });
+    expect(STAGE_TARGETS.stage20).toEqual({ fallen: 2.0, below: 45 });
   });
 
   it('負けは 2〜10 と 11 以降を別々に数える', () => {

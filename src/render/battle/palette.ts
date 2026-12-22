@@ -11,4 +11,7 @@ export const COLORS = {
   goal: '#ffd479',
   alert: '#ff5a5a',
   escort: '#ffd479',
+  spellArea: 'rgba(230, 40, 40, 0.2)',
+  spellCharge: 'rgba(200, 20, 20, 0.35)',
+  spellEdge: '#e82828',
 };
