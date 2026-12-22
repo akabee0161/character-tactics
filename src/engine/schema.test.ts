@@ -1383,6 +1383,8 @@ describe('validateStageDef: static と boss', () => {
       [boss({ victory: { type: 'boss', defId: 'garum' } }), 'victory.defId'],
       [boss({ enemies: [enemy, enemy] }), 'victory.defId'],
       [boss({ victory: { type: 'boss' } }), 'victory.defId'],
+      // 波にも同じ defId がいると、最初の 1 体を倒しても勝ちにならない
+      [boss({ waves: [{ at: 20, enemies: [{ defId: 'narazumono', pos: { x: 48, y: 48 } }] }] }), 'victory.defId'],
     ];
     for (const [raw, path] of cases) {
       const r = validateStageDef('stages/x.json', raw);

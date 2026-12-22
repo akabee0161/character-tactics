@@ -11,7 +11,7 @@ export type AiDef =
 
 export const AI_KINDS: readonly AiDef['kind'][] = ['sentry', 'aggressive', 'guard', 'static'];
 
-/** 着く。目標地点を小さくし、その前に強い敵を置けば、実質的に「ボスを倒したら勝ち」になる */
+/** 着く。ボスを倒して勝つステージは boss を使う */
 export type ReachCond = {
   type: 'reach';
   pos: Vec2;

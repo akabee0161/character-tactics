@@ -155,11 +155,15 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     fail(ctx, 'victory', 'annihilate には 最初の 敵か 波が ひつよう（さいしょから 勝ってしまう）');
   }
 
-  // 相手が読めなかった（defId が無い）ときのエラーは readVictory が積んでいる。波の敵は数えない
+  // 相手が読めなかった（defId が無い）ときのエラーは readVictory が積んでいる
   if (stage.victory.type === 'boss' && stage.victory.defId !== '') {
     const { defId } = stage.victory;
     if (stage.enemies.filter((e) => e.defId === defId).length !== 1) {
       fail(ctx, 'victory.defId', `最初の 敵に ${defId} が ちょうど 1 体 ひつよう`);
+    }
+    // 波にも同じ defId がいると、最初の 1 体を倒しても勝ちにならない
+    if (stage.waves.some((w) => w.enemies.some((e) => e.defId === defId))) {
+      fail(ctx, 'victory.defId', `波の 敵に ${defId} は かけない`);
     }
   }
 
