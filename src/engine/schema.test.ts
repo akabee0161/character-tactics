@@ -1391,3 +1391,32 @@ describe('validateStageDef: static と boss', () => {
     }
   });
 });
+
+describe('validateEnemyDef: spell（大魔法）', () => {
+  const spell = { radius: 48, interval: 8, warn: 3, power: 20 };
+
+  it('4 つの数字を読む', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, spell });
+    expect(r.ok && r.value.spell).toEqual(spell);
+  });
+
+  it('warn が interval 以上ならエラー（丸が 2 つ重なる）', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, spell: { ...spell, warn: 8 } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.map((e) => e.path)).toContain('spell.warn');
+  });
+
+  it('0 以下の数字はエラー', () => {
+    for (const key of ['radius', 'interval', 'warn', 'power'] as const) {
+      const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, spell: { ...spell, [key]: 0 } });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.map((e) => e.path)).toContain(`spell.${key}`);
+    }
+  });
+
+  it('仲間の定義には書けない', () => {
+    const r = validateUnitDef('units/x.json', { ...VALID_UNIT, spell });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.map((e) => e.path)).toContain('spell');
+  });
+});

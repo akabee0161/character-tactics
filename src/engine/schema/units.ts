@@ -41,7 +41,12 @@ export type UnitDef = {
   sprites: Sprites;
 };
 
+/** ボスの大魔法。radius は丸の半径、interval は予告の間隔、warn は予告から落ちるまでの秒、power は威力 */
+export type SpellDef = { radius: number; interval: number; warn: number; power: number };
+
 export type EnemyDef = UnitDef & {
+  /** 予告してから落ちる大魔法。持たない敵は書かない */
+  spell?: SpellDef;
   /** 撃破時に、とどめを刺したユニットへ与える経験値 */
   xpReward: number;
   /** 弓によるダメージの上限。null なら上限なし */
@@ -59,6 +64,20 @@ function readStatGrowth(ctx: Ctx, v: unknown): StatGrowth {
   for (const key of STAT_GROWTH_KEYS) {
     out[key] = requireNumber(ctx, `growth.${key}`, o[key], { min: 0 }) ?? 0;
   }
+  return out;
+}
+
+function readSpell(ctx: Ctx, v: unknown): SpellDef {
+  const out: SpellDef = { radius: 1, interval: 2, warn: 1, power: 1 };
+  const o = requireObject(ctx, 'spell', v);
+  if (!o) return out;
+  for (const key of ['radius', 'interval', 'warn', 'power'] as const) {
+    const n = requireNumber(ctx, `spell.${key}`, o[key]);
+    if (n !== null && n <= 0) fail(ctx, `spell.${key}`, '0 より 大きい かずが ひつよう');
+    else if (n !== null) out[key] = n;
+  }
+  // 同じ長さ以上だと、前の丸が落ちる前に次の予告の時刻が来る
+  if (out.warn >= out.interval) fail(ctx, 'spell.warn', 'interval より 小さい 秒が ひつよう');
   return out;
 }
 
@@ -96,6 +115,7 @@ export function validateUnitDef(file: string, raw: unknown): Validated<UnitDef> 
   const ctx = makeCtx(file);
   const o = requireObject(ctx, '', raw);
   if (!o) return { ok: false, errors: ctx.errors };
+  if (o.spell !== undefined) fail(ctx, 'spell', '仲間には かけない（敵だけの項目）');
   return finish(ctx, readUnitFields(ctx, o));
 }
 
@@ -113,6 +133,7 @@ export function validateEnemyDef(file: string, raw: unknown): Validated<EnemyDef
     bowDamageCap: requireNumberOrNull(ctx, 'bowDamageCap', o.bowDamageCap, { min: 1 }),
     fleeAtHpRatio: requireNumberOrNull(ctx, 'fleeAtHpRatio', o.fleeAtHpRatio, { min: 0, max: 1 }),
   };
+  if (o.spell !== undefined) def.spell = readSpell(ctx, o.spell);
   if (o.kind !== undefined) {
     const kind = requireString(ctx, 'kind', o.kind);
     if (kind !== null) def.kind = kind;

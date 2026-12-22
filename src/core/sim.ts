@@ -14,6 +14,7 @@ import { cleanupRetired } from './retire';
 import { awardXpForEvents } from './growth';
 import { updateObjectives } from './objectives';
 import { spawnProjectile, updateProjectiles } from './projectiles';
+import { inSpell, updateSpell } from './spell';
 import { separatedStep } from './separation';
 import { skillParam } from '../engine/registry';
 import { HIKITSUKERU_RANGE, useSkill } from './skills';
@@ -117,6 +118,7 @@ export function step(state: BattleState, commands: SimCommand[], dt: number): vo
   // 至近距離で撃ったときに飛翔体が1フレームも描画されないままダメージが入る
   updateProjectiles(state, dt);
   resolveAttacks(state, dt);
+  updateSpell(state);
   resolveRemoval(state);
   updatePersuasions(state);
   updateVillages(state);
@@ -305,10 +307,13 @@ function closeIn(state: BattleState, u: Unit, dt: number): void {
   const d = distance(u.pos, target.pos);
   if (d === 0) return;
   const stepLen = Math.min(u.speed * speedMultiplier(state, u) * dt, d);
+  const before = u.pos;
   stepTo(state, u, {
     x: u.pos.x + ((target.pos.x - u.pos.x) / d) * stepLen,
     y: u.pos.y + ((target.pos.y - u.pos.y) / d) * stepLen,
   });
+  // 逃がした仲間が、詰め寄りで予告の丸へ自分から戻らないようにする
+  if (state.spell !== null && !inSpell(state.spell, before) && inSpell(state.spell, u.pos)) u.pos = before;
 }
 
 function moveUnits(state: BattleState, dt: number): void {
