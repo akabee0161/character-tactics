@@ -155,6 +155,14 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     fail(ctx, 'victory', 'annihilate には 最初の 敵か 波が ひつよう（さいしょから 勝ってしまう）');
   }
 
+  // 相手が読めなかった（defId が無い）ときのエラーは readVictory が積んでいる。波の敵は数えない
+  if (stage.victory.type === 'boss' && stage.victory.defId !== '') {
+    const { defId } = stage.victory;
+    if (stage.enemies.filter((e) => e.defId === defId).length !== 1) {
+      fail(ctx, 'victory.defId', `最初の 敵に ${defId} が ちょうど 1 体 ひつよう`);
+    }
+  }
+
   if (legend !== undefined) stage.legend = legend;
 
   if (o.darkness !== undefined) {

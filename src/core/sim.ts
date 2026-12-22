@@ -70,6 +70,7 @@ function applyTaunts(state: BattleState): void {
   if (taunters.length === 0) return;
   for (const u of state.units) {
     if (u.retired || u.hp <= 0 || u.side !== 'enemy' || u.controller !== 'ai' || u.ai === null) continue;
+    if (u.ai.def.kind === 'static') continue;
     const target = nearestWithin(u.pos, taunters, range);
     if (!target) continue;
     if (u.ai.mode !== 'chase') u.ai.spottedAt = state.time;

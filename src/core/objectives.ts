@@ -25,6 +25,8 @@ export function isVictorious(state: BattleState, cond: VictoryCond): boolean {
       return state.time >= cond.seconds;
     case 'annihilate':
       return livingEnemies(state).length === 0 && wavesLeft(state) === 0;
+    case 'boss':
+      return !livingEnemies(state).some((u) => u.defId === cond.defId);
   }
 }
 

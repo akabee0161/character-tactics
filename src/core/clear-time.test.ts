@@ -40,6 +40,7 @@ describe('hasTimeRank（時間で評価を出すか）', () => {
     expect(hasTimeRank({ type: 'survive', seconds: 240 })).toBe(false);
     expect(hasTimeRank({ type: 'reach', pos: { x: 0, y: 0 }, radius: 10, by: 'any' })).toBe(true);
     expect(hasTimeRank({ type: 'annihilate' })).toBe(true);
+    expect(hasTimeRank({ type: 'boss', defId: 'boss01' })).toBe(true);
   });
 });
 

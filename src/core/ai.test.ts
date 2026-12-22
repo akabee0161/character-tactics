@@ -262,3 +262,20 @@ describe('飛行の仲間（歩けないマスの上）は追わない', () => {
     expect(run('sentry', self, [flyer]).mode).toBe('idle');
   });
 });
+
+describe('static', () => {
+  const def: AiDef = { kind: 'static' };
+  const idle = { mode: 'idle', targetUid: null, goal: null };
+
+  it('目の前に仲間がいても動かない', () => {
+    const self = unit('e1', 64, 64, def);
+    expect(run('static', self, [unit('p1', 96, 64, null)])).toEqual(idle);
+  });
+
+  it('攻撃された後でも動かない', () => {
+    const self = unit('e1', 64, 64, def);
+    self.damagedBy = ['p1'];
+    self.lastHitBy = 'p1';
+    expect(run('static', self, [unit('p1', 96, 64, null)])).toEqual(idle);
+  });
+});

@@ -65,6 +65,9 @@ function settleAt(self: Unit, goal: Vec2): AiDecision {
 }
 
 export const AI_BEHAVIORS: Record<AiDef['kind'], AiBehavior> = {
+  // 持ち場から動かない。攻撃は交戦（射程内の相手）がそのまま行う
+  static: () => IDLE,
+
   sentry: (ctx) => {
     const def = ctx.self.ai?.def;
     if (def?.kind !== 'sentry') return IDLE;

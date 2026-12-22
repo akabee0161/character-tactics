@@ -1361,3 +1361,33 @@ describe('validateStageDef: barred', () => {
     if (!r.ok) expect(r.errors[0]?.path).toBe('barred');
   });
 });
+
+describe('validateStageDef: static と boss', () => {
+  const boss = (over: Record<string, unknown> = {}) => ({ ...VALID_STAGE, victory: { type: 'boss', defId: 'narazumono' }, ...over });
+
+  it('ai: static を読む', () => {
+    const r = validateStageDef('stages/x.json', {
+      ...VALID_STAGE, enemies: [{ defId: 'narazumono', pos: { x: 80, y: 48 }, ai: { kind: 'static' } }],
+    });
+    expect(r.ok && r.value.enemies[0]!.ai).toEqual({ kind: 'static' });
+  });
+
+  it('victory: boss を読む', () => {
+    const r = validateStageDef('stages/x.json', boss());
+    expect(r.ok && r.value.victory).toEqual({ type: 'boss', defId: 'narazumono' });
+  });
+
+  it('boss の相手が最初の敵にいない・2 体いる・defId が無いとエラー', () => {
+    const enemy = VALID_STAGE.enemies[0]!;
+    const cases: [Record<string, unknown>, string][] = [
+      [boss({ victory: { type: 'boss', defId: 'garum' } }), 'victory.defId'],
+      [boss({ enemies: [enemy, enemy] }), 'victory.defId'],
+      [boss({ victory: { type: 'boss' } }), 'victory.defId'],
+    ];
+    for (const [raw, path] of cases) {
+      const r = validateStageDef('stages/x.json', raw);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.map((e) => e.path)).toContain(path);
+    }
+  });
+});

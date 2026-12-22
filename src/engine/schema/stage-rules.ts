@@ -5,9 +5,11 @@ import type { Ctx } from './validate';
 export type AiDef =
   | { kind: 'sentry'; sightRange: number }
   | { kind: 'aggressive' }
+  /** 持ち場から動かない。射程に入った相手は攻撃する（ボス） */
+  | { kind: 'static' }
   | { kind: 'guard'; post: Vec2; leash: number; sightRange: number };
 
-export const AI_KINDS: readonly AiDef['kind'][] = ['sentry', 'aggressive', 'guard'];
+export const AI_KINDS: readonly AiDef['kind'][] = ['sentry', 'aggressive', 'guard', 'static'];
 
 /** 着く。目標地点を小さくし、その前に強い敵を置けば、実質的に「ボスを倒したら勝ち」になる */
 export type ReachCond = {
@@ -23,11 +25,13 @@ export type ReachCond = {
  * - reach: 目標地点に着けば勝ち
  * - survive: 戦闘の時間が seconds に達した時点で、負けの条件に当たっていなければ勝ち
  * - annihilate: 生きている敵が 0 体で、出ていない波も無ければ勝ち
+ * - boss: 敵の側の defId が倒れたら勝ち。手下と出ていない波が残っていてもよい
  */
 export type VictoryCond =
   | ReachCond
   | { type: 'survive'; seconds: number }
-  | { type: 'annihilate' };
+  | { type: 'annihilate' }
+  | { type: 'boss'; defId: string };
 
 export type DefeatCond =
   | { type: 'unitLost'; defIds: string[] }
@@ -57,6 +61,8 @@ export function readAiDef(ctx: Ctx, path: string, v: unknown): AiDef {
   if (!o) return { kind: 'aggressive' };
   const kind = requireEnum(ctx, `${path}.kind`, o.kind, AI_KINDS);
   switch (kind) {
+    case 'static':
+      return { kind: 'static' };
     case 'sentry':
       return {
         kind: 'sentry',
@@ -79,9 +85,10 @@ export function readVictory(ctx: Ctx, v: unknown): VictoryCond {
   const fallback: ReachCond = { type: 'reach', pos: { x: 0, y: 0 }, radius: 1, by: 'any' };
   const o = requireObject(ctx, 'victory', v);
   if (!o) return fallback;
-  const type = requireEnum(ctx, 'victory.type', o.type, ['reach', 'survive', 'annihilate'] as const);
+  const type = requireEnum(ctx, 'victory.type', o.type, ['reach', 'survive', 'annihilate', 'boss'] as const);
   if (type === null) return fallback;
   if (type === 'annihilate') return { type: 'annihilate' };
+  if (type === 'boss') return { type: 'boss', defId: requireString(ctx, 'victory.defId', o.defId) ?? '' };
   if (type === 'survive') {
     return { type: 'survive', seconds: requireNumber(ctx, 'victory.seconds', o.seconds, { min: 1 }) ?? 1 };
   }
