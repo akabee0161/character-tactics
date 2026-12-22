@@ -1377,6 +1377,17 @@ describe('validateStageDef: static と boss', () => {
     expect(r.ok && r.value.victory).toEqual({ type: 'boss', defId: 'narazumono' });
   });
 
+  it('boss の相手を説得の相手にも書くとエラー', () => {
+    const r = validateStageDef('stages/x.json', boss({
+      persuasions: [{
+        unitId: 'ally06', level: 3, talk: [{ speaker: 'roran', text: 'よろしく' }], foeId: 'narazumono',
+        pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' }, persuader: 'mist',
+      }],
+    }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.map((e) => e.path)).toEqual(['victory.defId']);
+  });
+
   it('boss の相手が最初の敵にいない・2 体いる・defId が無いとエラー', () => {
     const enemy = VALID_STAGE.enemies[0]!;
     const cases: [Record<string, unknown>, string][] = [

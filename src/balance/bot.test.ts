@@ -639,6 +639,52 @@ describe('botCommands: 大魔法とボス', () => {
     expect(skills()).toHaveLength(0);
   });
 
+  // 丸は仲間とボスを結ぶ線の途中にある（仲間もボスも丸の外）
+  const BETWEEN = { x: 540, y: 240 };
+
+  it('移動の線が丸を横切るなら move を出さず、移動中なら止める', () => {
+    const { s, roran, boss } = arena();
+    s.spell = spellAt(BETWEEN);
+    expect(movesOf(botCommands(s, 0)).find((m) => m.uid === roran.uid)).toBeUndefined();
+    roran.goalPos = { ...boss.pos };
+    expect(movesOf(botCommands(s, 0)).find((m) => m.uid === roran.uid)).toEqual({ uid: roran.uid, dest: roran.pos });
+  });
+
+  it('止めた仲間には、丸が消えた次の tick で move を出し直す', () => {
+    const { s, roran, boss } = arena();
+    const mem = new Map();
+    botCommands(s, 0, mem);
+    s.spell = spellAt(BETWEEN);
+    roran.goalPos = { ...boss.pos };
+    botCommands(s, 1, mem);
+    s.spell = null;
+    roran.goalPos = null;
+    expect(movesOf(botCommands(s, 2, mem)).find((m) => m.uid === roran.uid)).toEqual({ uid: roran.uid, dest: boss.pos });
+  });
+
+  it('交戦中でも、移動中の線が丸にかかるなら止める。かからなければ何も出さない', () => {
+    const { s, roran, boss, minion } = arena();
+    roran.engagedWith = minion.uid;
+    roran.goalPos = { ...boss.pos };
+    s.spell = spellAt({ x: 200, y: 100 });
+    expect(movesOf(botCommands(s, 0)).find((m) => m.uid === roran.uid)).toBeUndefined();
+    s.spell = spellAt(BETWEEN);
+    expect(movesOf(botCommands(s, 0)).find((m) => m.uid === roran.uid)).toEqual({ uid: roran.uid, dest: roran.pos });
+  });
+
+  it.each(['kakenukeru', 'kyuukouka'])('%s は、敵が丸の外でも着地点が丸の中なら出さない', (skillId) => {
+    const { s, roran, minion } = arena();
+    roran.skillId = skillId;
+    roran.skillCooldownUntil = 0;
+    roran.pos = { x: 240, y: 400 };
+    minion.pos = { x: 256, y: 176 };
+    const skills = () => botCommands(s, 0).filter((c) => c.type === 'skill');
+    expect(skills()).toHaveLength(1);
+    // 4 マス（128px）先の着地点は丸の中。敵は丸の外
+    s.spell = spellAt({ x: 240, y: 304 });
+    expect(skills()).toHaveLength(0);
+  });
+
   it('ボスを倒す条件では、近くに手下がいてもボスへ向かう。ほかの条件では最寄りの敵', () => {
     const boss = arena();
     const toBoss = movesOf(botCommands(boss.s, 0)).find((m) => m.uid === boss.roran.uid)!;

@@ -62,7 +62,11 @@ export function updateSpell(state: BattleState): void {
   }
 
   const caster = findCaster(state);
-  if (caster === null) return;
+  if (caster === null) {
+    // 次に現れる使い手は、現れてから数え直す（古い時刻を残すと、予告が続けて出る）
+    state.nextSpellAt = null;
+    return;
+  }
   const { unit, spell } = caster;
   state.nextSpellAt ??= state.time + spell.interval;
   if (state.time < state.nextSpellAt) return;

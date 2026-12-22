@@ -165,6 +165,10 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     if (stage.waves.some((w) => w.enemies.some((e) => e.defId === defId))) {
       fail(ctx, 'victory.defId', `波の 敵に ${defId} は かけない`);
     }
+    // 説得の相手は戦闘の開始時に敵として足されるので、同じく 2 体になる
+    if (stage.persuasions.some((s) => s.foeId === defId)) {
+      fail(ctx, 'victory.defId', `説得の 相手に ${defId} は かけない`);
+    }
   }
 
   if (legend !== undefined) stage.legend = legend;

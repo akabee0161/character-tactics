@@ -149,6 +149,22 @@ describe('時刻', () => {
   });
 });
 
+describe('使い手の交代', () => {
+  it('使い手がいなくなったら次の時刻を捨て、次の使い手は現れてから interval 秒後に予告する', () => {
+    const { s, caster } = fresh();
+    s.stage = { ...s.stage, victory: { type: 'survive', seconds: 999 } };
+    run(s, 9);
+    caster.hp = 0;
+    run(s, 30);
+    expect(s.nextSpellAt).toBeNull();
+    s.units.push({ ...caster, uid: 'e99', hp: caster.maxHp, retired: false });
+    run(s, 7.9);
+    expect(s.spell).toBeNull();
+    run(s, 0.3);
+    expect(s.spell?.casterUid).toBe('e99');
+  });
+});
+
 describe('着弾', () => {
   it('丸は動かず、外へ出た仲間は無傷、中に残った仲間と飛んでいる仲間に当たる', () => {
     const { s, caster, of } = fresh();

@@ -21,8 +21,8 @@
  * - 回復専門の仲間（attack が heal）は敵へ向かわない（敵と交戦せず、詰めると倒れるため）。HP の割合が一番低い生きている味方
  *   （自分を除く。全員満タンなら一番近い味方）に付いて歩く。ほかに味方がいなければ上の動きに任せる。
  * - 大魔法の予告の丸（state.spell）の中にいる味方は、交戦中でも、歩いて一番近い丸の外のマス（escapePoint）へ move する。
- *   ほかの move より先に出す（遅れの制限は同じ）。丸の外の味方には、向かう先が丸の中なら move を出さず（移動中なら止める）、
- *   行き先の要る必殺技も出さない。
+ *   ほかの move より先に出す（遅れの制限は同じ）。丸の外の味方には、向かう線が丸にかかる move を出さず
+ *   （移動中の線がかかるなら、交戦中でも止める）、行き先が丸の中の必殺技と、着地点が丸の中の必殺技も出さない。
  * - 勝ちの条件が boss のときは、敵への move の目標をボスにする（説得と回復の扱いは上のまま）。
  * - 必殺技は canUseSkill が真のとき即座に出す。needsDest が 1 のものは、最寄りの生きている敵
  *   （距離が同じなら先に並んだ方）の位置を dest にする。敵がいなければ needsDest のものは出さない。
@@ -47,7 +47,7 @@ import { cellCenter, cellIndexAt, computeFlowField, distance, distanceToSegment,
 import { makeRng, nextFloat } from '../core/rng';
 import { step } from '../core/sim';
 import type { SimCommand } from '../core/sim';
-import { canUseSkill } from '../core/skills';
+import { canUseSkill, skillLanding } from '../core/skills';
 import { inSpell } from '../core/spell';
 import { wavesLeft } from '../core/spawns';
 import { beginBattle, createBattleState, placeUnit } from '../core/state';
@@ -330,6 +330,17 @@ export function botCommands(
     return { key: 'goal', pos: goal.pos, dest: () => ({ ...goal.pos }) };
   };
 
+  // 予告の丸を横切る（または丸の中で終わる）直線の移動か
+  const entersSpell = (from: Vec2, to: Vec2): boolean => (
+    spell !== null && distanceToSegment(spell.pos, from, to) <= spell.radius
+  );
+
+  const landsInSpell = (u: Unit, dest: Vec2): boolean => {
+    if (spell === null || u.skillId === null) return false;
+    const to = skillLanding(state.reg, state.grid, u.skillId, u.pos, dest);
+    return to !== null && inSpell(spell, to);
+  };
+
   for (const u of state.units) {
     if (u.side !== 'player' || !alive(u)) continue;
     const fleeing = spell !== null && inSpell(spell, u.pos);
@@ -348,11 +359,18 @@ export function botCommands(
       }
     }
     let t = fleeing || state.time < (delays.get(u.uid) ?? 0) ? null : targetFor(u);
-    if (t && spell !== null && inSpell(spell, t.pos)) t = null;
+    if (t && spell !== null && (inSpell(spell, t.pos) || entersSpell(u.pos, t.dest()))) {
+      t = null;
+      // 丸が消えたら、60 tick を待たずに出し直す
+      memory.delete(u.uid);
+    }
+    // 移動中の線が丸にかかる。指示した移動は交戦より優先されるので、交戦中でも対処する
+    const heading = !fleeing && u.goalPos !== null && entersSpell(u.pos, u.goalPos);
     // 交戦中に move を出すと交戦が解け、再び成立するたびに攻撃のクールダウンが振り出しに戻って攻撃できなくなる。
     // 交戦中は出さない（相手が倒れて交戦が解けたら、次の tick で新しい目標へ出す）
     // 目標が無い（survive・annihilate で敵が 0 体）のに移動中なら、今の位置で止める。goalPos が旧い敵の位置に残ったままだと歩き続ける
-    if (!t && !fleeing && u.goalPos !== null && u.engagedWith === null && state.time >= (delays.get(u.uid) ?? 0)) {
+    const stopping = heading ? !t || u.engagedWith !== null : !t && u.engagedWith === null;
+    if (stopping && !fleeing && u.goalPos !== null && state.time >= (delays.get(u.uid) ?? 0)) {
       const stop: SimCommand = { type: 'move', uid: u.uid, dest: { ...u.pos } };
       if (moveLag) wanted.push({ prio: 0, age: Infinity, cmd: stop, remember: null });
       else cmds.push(stop);
@@ -361,12 +379,12 @@ export function botCommands(
       const mem = memory.get(u.uid);
       const nearGoal = goal !== null && t.key !== 'goal' && distance(u.pos, goal.pos) < goal.radius + GOAL_ALERT_MARGIN;
       const keyChanged = !mem || mem.key !== t.key;
-      const changed = keyChanged || nearGoal;
+      const changed = keyChanged || nearGoal || heading;
       if (changed || tick - mem.tick >= MOVE_REISSUE_TICKS) {
         const key = t.key;
         const cmd: SimCommand = { type: 'move', uid: u.uid, dest: t.dest() };
         const remember = (): void => { memory.set(u.uid, { key, tick }); };
-        if (moveLag) wanted.push({ prio: keyChanged ? 0 : 1, age: mem ? tick - mem.tick : Infinity, cmd, remember });
+        if (moveLag) wanted.push({ prio: keyChanged || heading ? 0 : 1, age: mem ? tick - mem.tick : Infinity, cmd, remember });
         else { cmds.push(cmd); remember(); }
       }
     }
@@ -381,10 +399,10 @@ export function botCommands(
           // 途中で円を通る向きのときは出さない（敵が残ったままゴールに入って勝つのを防ぐ）
           if (goal) {
             const dest = walkableSafeDest(state.grid, { ...target.pos }, goal);
-            if (distanceToSegment(goal.pos, u.pos, dest) >= goal.radius + GOAL_KEEP_OUT_MARGIN) {
+            if (distanceToSegment(goal.pos, u.pos, dest) >= goal.radius + GOAL_KEEP_OUT_MARGIN && !landsInSpell(u, dest)) {
               cmds.push({ type: 'skill', uid: u.uid, dest });
             }
-          } else {
+          } else if (!landsInSpell(u, target.pos)) {
             cmds.push({ type: 'skill', uid: u.uid, dest: { ...target.pos } });
           }
         }
