@@ -19,7 +19,7 @@ import type { SaveData } from '../save/save';
  * 帯は片側（2026-12-17 依頼者の合意）: 易しすぎ（上端）は判定しない。厳しすぎ・壊れ（下端）だけを判定する。
  * 値は仮で、工程 5 の測定で依頼者に示して直す。
  */
-/** 想定レベルの 1 回目の勝率（％）の下限。ステージ 2〜5 は 90（レベル上げなしで進める）、6〜10 は 60（工夫すれば勝て、勝てなければレベル上げ）。それ以外（ステージ 1 ほか）は 80 */
+/** 想定レベルの 1 回目の勝率（％）の下限。ステージ 2〜5 は 90（レベル上げなしで進める）、6〜20 は 60（工夫すれば勝て、勝てなければレベル上げ）。それ以外（ステージ 1 ほか）は 80 */
 export const WIN_FLOOR = 80;
 export const WIN_FLOOR_EARLY = 90;
 export const WIN_FLOOR_LATE = 60;
@@ -43,6 +43,12 @@ export const STAGE_TARGETS: Readonly<Record<string, { fallen: number; below: num
   stage8: { fallen: 1.6, below: 51 },
   stage9: { fallen: 1.8, below: 48 },
   stage10: { fallen: 2.0, below: 45 },
+  // ステージ 11 以降は 11 でいったんやさしくして、また難しくする（2026-12-21 設計）
+  stage11: { fallen: 1.2, below: 55 },
+  stage12: { fallen: 1.4, below: 53 },
+  stage13: { fallen: 1.6, below: 51 },
+  stage14: { fallen: 1.8, below: 48 },
+  stage15: { fallen: 2.0, below: 45 },
 };
 /** 勝率と時間切れだけ見るステージ（倒れた・ピンチ・敵なしなどの帯は見ない） */
 export const TUTORIAL_STAGE_IDS: readonly string[] = ['stage1'];
@@ -55,8 +61,10 @@ export function belowBandOf(stageId: string): [number, number] {
   const t = STAGE_TARGETS[stageId];
   return t === undefined ? BELOW_BAND : [t.below - 10, Infinity];
 }
+/** 後半のステージ（11〜20）。勝率の下限は 6〜10 と同じで、通しの負けは 2〜10 と別に数える */
+export const SECOND_STAGE_IDS: readonly string[] = Array.from({ length: 10 }, (_, i) => `stage${i + 11}`);
 const EARLY_STAGES_FOR_WIN: readonly string[] = ['stage2', 'stage3', 'stage4', 'stage5'];
-const LATE_STAGES_FOR_WIN: readonly string[] = ['stage6', 'stage7', 'stage8', 'stage9', 'stage10'];
+const LATE_STAGES_FOR_WIN: readonly string[] = ['stage6', 'stage7', 'stage8', 'stage9', 'stage10', ...SECOND_STAGE_IDS];
 /** 想定レベルの 1 回目の勝率の下限（％） */
 export function winFloorOf(stageId: string): number {
   if (EARLY_STAGES_FOR_WIN.includes(stageId)) return WIN_FLOOR_EARLY;
@@ -376,17 +384,20 @@ export function lossesOf(run: ThroughRun): number {
 export type LossStat = {
   /** 通しの数 */
   runs: number;
-  /** 通しごとの負けの合計（ステージ 2 以降。ステージ 1 のチュートリアルは数えない）の中央値 */
+  /** 通しごとの負けの合計（ステージ 2〜10。ステージ 1 のチュートリアルは数えない）の中央値 */
   medianTotal: number;
   /** 通しごとのステージ 2〜5 の負けの合計の中央値 */
   medianEarly: number;
+  /** 通しごとのステージ 11 以降の負けの合計の中央値 */
+  medianSecond: number;
 };
 
 /** runs は通し（シード）ごとの結果 */
 export function summarizeLosses(runs: ThroughRun[][]): LossStat {
-  const total = runs.map((r) => r.filter((x) => !TUTORIAL_STAGE_IDS.includes(x.stageId)).reduce((a, x) => a + lossesOf(x), 0));
+  const total = runs.map((r) => r.filter((x) => !TUTORIAL_STAGE_IDS.includes(x.stageId) && !SECOND_STAGE_IDS.includes(x.stageId)).reduce((a, x) => a + lossesOf(x), 0));
+  const second = runs.map((r) => r.filter((x) => SECOND_STAGE_IDS.includes(x.stageId)).reduce((a, x) => a + lossesOf(x), 0));
   const early = runs.map((r) => r.filter((x) => EARLY_STAGE_IDS.includes(x.stageId)).reduce((a, x) => a + lossesOf(x), 0));
-  return { runs: runs.length, medianTotal: median(total), medianEarly: median(early) };
+  return { runs: runs.length, medianTotal: median(total), medianEarly: median(early), medianSecond: median(second) };
 }
 
 /** 帯の外になった項目の名前（空なら帯の中） */
@@ -394,6 +405,7 @@ export function lossVerdict(s: LossStat): string[] {
   const out: string[] = [];
   if (s.medianTotal > LOSS_MAX + EPS) out.push('負けの合計');
   if (s.medianEarly > EPS) out.push('序盤の負け');
+  if (s.medianSecond > LOSS_MAX + EPS) out.push('後半の負け');
   return out;
 }
 
@@ -401,9 +413,9 @@ export function lossVerdict(s: LossStat): string[] {
 export function formatLossTable(s: LossStat): string {
   const verdict = lossVerdict(s);
   return [
-    '| 通し | 負けの合計(中央値) | 序盤（ステージ 2〜5）の負け(中央値) | 判定 |',
-    '|---|---|---|---|',
-    `| ${s.runs} | ${s.medianTotal.toFixed(1)} | ${s.medianEarly.toFixed(1)} | ${verdict.length === 0 ? '' : `帯の外(${verdict.join('・')})`} |`,
+    '| 通し | 負けの合計(中央値) | 序盤（ステージ 2〜5）の負け(中央値) | 後半（ステージ 11〜）の負け(中央値) | 判定 |',
+    '|---|---|---|---|---|',
+    `| ${s.runs} | ${s.medianTotal.toFixed(1)} | ${s.medianEarly.toFixed(1)} | ${s.medianSecond.toFixed(1)} | ${verdict.length === 0 ? '' : `帯の外(${verdict.join('・')})`} |`,
   ].join('\n');
 }
 

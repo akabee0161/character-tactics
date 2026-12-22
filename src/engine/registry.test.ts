@@ -446,8 +446,8 @@ describe('本文の {id} の置き換え', () => {
 });
 
 describe('実アセットのステージ', () => {
-  it('11本ある', () => {
-    expect(testRegistry().stages.length).toBe(11);
+  it('15本ある', () => {
+    expect(testRegistry().stages.length).toBe(15);
   });
 
   it('order は昇順で 重複しない', () => {

@@ -1,0 +1,83 @@
+{
+  "id": "stage15",
+  "order": 150,
+  "name": "くずれた 石橋",
+  "cell": 32,
+  "mapRows": [
+    "WWWWWWWWWWWWWWWW",
+    "W..............W",
+    "W..P........P..W",
+    "W..............W",
+    "W..............W",
+    "~~~~~......~~~~~",
+    "~~~~~~....~~~~~~",
+    "~~~~~~....~~~~~~",
+    "~~~~~~....~~~~~~",
+    "~.............~~",
+    "~.P..........P.~",
+    "~~.............~",
+    "~~~~~~....~~~~~~",
+    "~~~~~~....~~~~~~",
+    "~~~~~~....~~~~~~",
+    "~~~~~......~~~~~",
+    "W..............W",
+    "W..............W",
+    "W..............W",
+    "W..............W",
+    "W..............W",
+    "W..............W",
+    "WWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    ".": {"tile":"tile-floor-stone.png","walkable":true},
+    "P": {"tile":"tile-pillar.png","walkable":false},
+    "~": {"tile":"tile-water.png","walkable":false},
+    "W": {"tile":"tile-wall-top.png","walkable":false}
+  },
+  "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
+  "enemyLevel": 16,
+  "expectedLevel": 21,
+  "parTimes": {"gold":90,"silver":110,"bronze":130},
+  "roster": ["roran","ines","mist","gau"],
+  "enemies": [
+    {"defId":"tatemochi","pos":{"x":208,"y":336},"ai":{"kind":"guard","post":{"x":208,"y":336},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi-2","pos":{"x":272,"y":336},"ai":{"kind":"guard","post":{"x":272,"y":336},"leash":2,"sightRange":140}},
+    {"defId":"narazumono","pos":{"x":240,"y":272},"ai":{"kind":"guard","post":{"x":240,"y":272},"leash":2,"sightRange":140}},
+    {"defId":"majinaishi","pos":{"x":240,"y":208},"ai":{"kind":"guard","post":{"x":240,"y":208},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-2","pos":{"x":144,"y":144},"ai":{"kind":"guard","post":{"x":144,"y":144},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi","pos":{"x":208,"y":144},"ai":{"kind":"guard","post":{"x":208,"y":144},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-3","pos":{"x":336,"y":144},"ai":{"kind":"guard","post":{"x":336,"y":144},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi-2","pos":{"x":272,"y":144},"ai":{"kind":"guard","post":{"x":272,"y":144},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-4","pos":{"x":144,"y":80},"ai":{"kind":"guard","post":{"x":144,"y":80},"leash":2,"sightRange":140}},
+    {"defId":"majinaishi-2","pos":{"x":240,"y":80},"ai":{"kind":"guard","post":{"x":240,"y":80},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-5","pos":{"x":336,"y":80},"ai":{"kind":"guard","post":{"x":336,"y":80},"leash":2,"sightRange":140}}
+  ],
+  "waves": [
+    {"at":15,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":20,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":25,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":30,"enemies":[{"defId":"tatemochi","pos":{"x":240,"y":48}},{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":35,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}},{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":40,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}},{"defId":"majinaishi","pos":{"x":240,"y":48}}]},
+    {"at":45,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}},{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":50,"enemies":[{"defId":"tatemochi","pos":{"x":240,"y":48}},{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":55,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":60,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":65,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":70,"enemies":[{"defId":"tatemochi","pos":{"x":240,"y":48}},{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":75,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}},{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":80,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}},{"defId":"majinaishi","pos":{"x":240,"y":48}}]},
+    {"at":85,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":48}},{"defId":"narazumono","pos":{"x":240,"y":48}}]},
+    {"at":90,"enemies":[{"defId":"tatemochi","pos":{"x":240,"y":48}},{"defId":"narazumono","pos":{"x":240,"y":48}}]}
+  ],
+  "victory": {"type":"annihilate"},
+  "defeat": [{"type":"unitLost","defIds":["roran"]}],
+  "intro": [
+    {"text":"古い 石橋が くずれかけて いる。"},
+    {"speaker":"ines","text":"橋は せまいわ。\n前に 立つ 人が 大事よ。"}
+  ],
+  "outro": [
+    {"speaker":"ines","text":"見えたわ。 あれが ザルバの 塔ね。"},
+    {"text":"つづく……"}
+  ]
+}
