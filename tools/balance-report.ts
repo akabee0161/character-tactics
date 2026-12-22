@@ -50,7 +50,7 @@ const throughStats = merged.value.throughRuns.length > 0 ? summarizeThrough(r.va
 if (stats.length > 0) console.log(formatStageTable(stats));
 if (merged.value.throughRuns.length > 0) {
   console.log(`${stats.length > 0 ? '\n' : ''}${formatThroughTable(throughStats)}`);
-  console.log(`\n通しの負け（ステージ 2 以降。クリアまでの負け・打ち切りは試行の全部）\n${formatLossTable(loss!)}`);
+  console.log(`\n通しの負け（ステージ 2 以降を前半と後半に分ける。クリアまでの負け・打ち切りは試行の全部）\n${formatLossTable(loss!)}`);
   const ml = summarizeMemberLevels(r.value, merged.value.throughRuns);
   console.log(`\n仲間ごとのレベル（${ml.stageId} に着いたとき）\n${formatMemberLevelTable(r.value, ml)}`);
 }

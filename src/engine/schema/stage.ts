@@ -28,6 +28,8 @@ export type StageDef = {
   darkness?: number;
   placement: PlacementDef;
   roster: string[];
+  /** このステージでは出撃できない仲間（候補に出さない）。roster・joins の仲間は書けない。省略時は [] */
+  barred: string[];
   /** このステージの敵（配置・時間湧き・説得の相手）のレベル。1 以上の整数。必須 */
   enemyLevel: number;
   /** そのステージに挑むときの、出撃する仲間の平均レベルの目安（バランステストが、ここから測る）。1 以上の整数。必須 */
@@ -136,6 +138,7 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     mapRows,
     placement: { minY: placement.minY, starts: placement.starts },
     roster: readStringArray(ctx, 'roster', o.roster, 1),
+    barred: o.barred === undefined ? [] : readStringArray(ctx, 'barred', o.barred, 0),
     enemyLevel: requireNumber(ctx, 'enemyLevel', o.enemyLevel, { min: 1, int: true }) ?? 1,
     expectedLevel: requireNumber(ctx, 'expectedLevel', o.expectedLevel, { min: 1, int: true }) ?? 1,
     parTimes: readParTimes(ctx, o.parTimes),

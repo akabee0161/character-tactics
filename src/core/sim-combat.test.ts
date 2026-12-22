@@ -15,6 +15,7 @@ const STAGE: StageDef = {
   mapRows: ['..........', '..........', '..........'],
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
+  barred: [],
   enemyLevel: 1,
   expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },

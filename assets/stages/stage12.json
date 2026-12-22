@@ -1,0 +1,91 @@
+{
+  "id": "stage12",
+  "order": 120,
+  "name": "霧の 川",
+  "cell": 32,
+  "mapRows": [
+    "TTTTTTTTTTTTTTTT",
+    "T..............T",
+    "T....RR..RR....T",
+    "T..............T",
+    "T..............T",
+    "TppppppppppppppT",
+    "TPPPPPPPPPPPPPPT",
+    "~~ss~~~~~~~~ss~~",
+    "~~ss~~~~~~~~ss~~",
+    "TPPPPPPPPPPPPPPT",
+    "Tpppppp..ppppppT",
+    "T......RR......T",
+    "T......RR......T",
+    "T..V...........T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "T..............T",
+    "TTTTTTTTTTTTTTTT"
+  ],
+  "legend": {
+    ".": {"tile":"tile-plain.png","walkable":true},
+    "p": {"tile":"tile-gravel.png","walkable":true},
+    "P": {"tile":"tile-gravel-wet.png","walkable":true},
+    "s": {"tile":"tile-ford.png","walkable":true},
+    "~": {"tile":"tile-water.png","walkable":false},
+    "R": {"tile":"tile-rock.png","walkable":false},
+    "T": {"tile":"tile-tree.png","walkable":false},
+    "V": {"tile":"tile-village.png","walkable":false}
+  },
+  "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
+  "enemyLevel": 10,
+  "expectedLevel": 15,
+  "parTimes": {"gold":96,"silver":103,"bronze":125},
+  "roster": ["roran","ines","mist","gau"],
+  "enemies": [
+    {"defId":"narazumono","pos":{"x":112,"y":208},"ai":{"kind":"guard","post":{"x":112,"y":208},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi","pos":{"x":80,"y":176},"ai":{"kind":"guard","post":{"x":80,"y":176},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-2","pos":{"x":400,"y":208},"ai":{"kind":"guard","post":{"x":400,"y":208},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi-2","pos":{"x":432,"y":176},"ai":{"kind":"guard","post":{"x":432,"y":176},"leash":2,"sightRange":140}},
+    {"defId":"yumihei","pos":{"x":144,"y":112},"ai":{"kind":"guard","post":{"x":144,"y":112},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-3","pos":{"x":240,"y":144},"ai":{"kind":"guard","post":{"x":240,"y":144},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi","pos":{"x":240,"y":208},"ai":{"kind":"guard","post":{"x":240,"y":208},"leash":2,"sightRange":140}},
+    {"defId":"yumihei-2","pos":{"x":368,"y":112},"ai":{"kind":"guard","post":{"x":368,"y":112},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-4","pos":{"x":80,"y":112},"ai":{"kind":"guard","post":{"x":80,"y":112},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-5","pos":{"x":432,"y":112},"ai":{"kind":"guard","post":{"x":432,"y":112},"leash":2,"sightRange":140}}
+  ],
+  "waves": [
+    {"at":10,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]},
+    {"at":14.5,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":48}}]},
+    {"at":19,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]},
+    {"at":23.5,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":48}}]},
+    {"at":28,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]},
+    {"at":32.5,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":48}}]},
+    {"at":37,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]},
+    {"at":41.5,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":48}}]},
+    {"at":46,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]},
+    {"at":50.5,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":48}}]},
+    {"at":55,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]},
+    {"at":59.5,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":48}}]},
+    {"at":64,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]},
+    {"at":68.5,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":48}}]},
+    {"at":73,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]},
+    {"at":77.5,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":48}}]},
+    {"at":82,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]},
+    {"at":86.5,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":48}}]},
+    {"at":91,"enemies":[{"defId":"narazumono","pos":{"x":80,"y":48}}]}
+  ],
+  "victory": {"type":"annihilate"},
+  "defeat": [{"type":"unitLost","defIds":["roran"]}],
+  "intro": [
+    {"text":"白い 霧が 川を かくして いる。"},
+    {"speaker":"ines","text":"渡れる 所は 右と 左の 二つね。\n分かれるか、 固まるか……。"}
+  ],
+  "outro": [
+    {"speaker":"mist","text":"霧が うすく なりました。\n先へ 進みましょう。"}
+  ],
+  "villages": [
+    {"id":"v1","col":3,"row":13,"text":"{visitor}は 戦い方を 教わり、 経験値が 入った！","npc":"npc05","talk":[{"speaker":"npc05","text":"霧の 中では、 あわてず 固まって\n進むんじゃよ。"},{"speaker":"$visitor","text":"勉強に なります！"}],"effect":{"type":"xp","amount":20}}
+  ]
+}

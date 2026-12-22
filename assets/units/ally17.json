@@ -1,0 +1,29 @@
+{
+  "id": "ally17",
+  "name": "ガルム",
+  "role": "剣",
+  "combat": true,
+  "maxHp": 34,
+  "power": 8,
+  "guard": 4,
+  "resist": 2,
+  "attack": "melee",
+  "range": 24,
+  "attackInterval": 2.0,
+  "speed": 42,
+  "growth": { "maxHp": 2.4, "power": 0.9, "guard": 0.6, "resist": 0.2, "speed": 0 },
+  "skillId": "tatakiwari",
+  "color": "#b03a3a",
+  "sprites": {
+    "role": "role-warlord.png",
+    "face": "garum-face.png",
+    "faceSmall": "garum-face-small.png",
+    "map": {
+      "sheet": "garum-map.png",
+      "frame": 48,
+      "idle": { "frames": 2, "fps": 4 },
+      "walk": { "frames": 4, "fps": 8 },
+      "attack": { "frames": 3, "fps": 6 }
+    }
+  }
+}

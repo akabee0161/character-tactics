@@ -253,7 +253,7 @@ describe('lookupDef', () => {
 describe('growth', () => {
   it('assets/growth.json を読んで registry に入れる', () => {
     const reg = testRegistry();
-    expect(reg.growth.maxLevel).toBe(30);
+    expect(reg.growth.maxLevel).toBe(60);
     expect(reg.growth.xpPerLevel).toBe(8);
     expect(reg.growth.assistRatio).toBe(0.5);
   });
@@ -446,8 +446,8 @@ describe('本文の {id} の置き換え', () => {
 });
 
 describe('実アセットのステージ', () => {
-  it('10本ある', () => {
-    expect(testRegistry().stages.length).toBe(10);
+  it('15本ある', () => {
+    expect(testRegistry().stages.length).toBe(15);
   });
 
   it('order は昇順で 重複しない', () => {
@@ -456,9 +456,9 @@ describe('実アセットのステージ', () => {
     expect(new Set(orders).size).toBe(orders.length);
   });
 
-  it('ガルム戦が いちばん最後', () => {
+  it('ガルム戦は 10 番目', () => {
     const stages = testRegistry().stages;
-    expect(stages[stages.length - 1]!.id).toBe('stage10');
+    expect(stages[9]!.id).toBe('stage10');
   });
 });
 
@@ -740,5 +740,59 @@ describe('村人の予約 id', () => {
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.errors.some((e) => e.file === 'assets/npcs/visitor.json' && e.path === 'id')).toBe(true);
+  });
+});
+
+describe('buildRegistry: barred', () => {
+  const ALLY5 = { ...INES, id: 'ally05', name: 'ごにん' };
+  const build = (extra: Record<string, unknown>) => {
+    const r = buildRegistry(files({
+      'assets/units/ally05.json': ALLY5,
+      'assets/stages/stage1.json': { ...STAGE, ...extra },
+    }), KNOWN_SKILLS);
+    return r.ok ? [] : r.errors.map((e) => `${e.path}: ${e.reason}`);
+  };
+
+  it('units にある、出撃しない仲間は書ける', () => {
+    expect(build({ barred: ['ally05'] })).toEqual([]);
+  });
+
+  it('units にない id はエラー', () => {
+    expect(build({ barred: ['nobody'] })).toContain('barred[0]: units に ない id: nobody');
+  });
+
+  it('roster か joins にいる仲間はエラー', () => {
+    expect(build({ barred: ['roran'] })).toContain('barred[0]: 出撃する 仲間は barred に かけない: roran');
+    const joins = [{ unitId: 'ally05', level: 1, talk: [{ text: 'x' }] }];
+    expect(build({ joins, barred: ['ally05'] })).toContain('barred[0]: 出撃する 仲間は barred に かけない: ally05');
+  });
+
+  it('説得・村の加入で 加わる仲間も エラー', () => {
+    const recruit = { unitId: 'ally05', level: 1, talk: [{ text: 'x' }] };
+    const persuasions = [{ ...recruit, foeId: 'nofoe', pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' }, persuader: 'roran' }];
+    const villages = [{ id: 'v1', col: 0, row: 0, effect: { type: 'recruit', ...recruit } }];
+    const want = 'barred[0]: 出撃する 仲間は barred に かけない: ally05';
+    expect(build({ persuasions, barred: ['ally05'] })).toContain(want);
+    expect(build({ villages, barred: ['ally05'] })).toContain(want);
+  });
+});
+
+describe('仲間のガルム（ally17）', () => {
+  const reg = testRegistry();
+
+  it('48px の絵を敵のガルムと共有し、ステージ 10 には出撃できない', () => {
+    const ally = reg.units.get('ally17')!;
+    const foe = reg.enemies.get('garum')!;
+    expect(ally.sprites.map).toEqual(foe.sprites.map);
+    expect(ally.sprites.map!.frame).toBe(48);
+    expect(ally.skillId).toBe('tatakiwari');
+    expect(reg.stages.find((s) => s.id === 'stage10')!.barred).toEqual(['ally17']);
+  });
+
+  it('ステージ 11 の開始時に、想定レベルで加わり、会話がある', () => {
+    const stage = reg.stages.find((s) => s.id === 'stage11')!;
+    const j = stage.joins.find((x) => x.unitId === 'ally17')!;
+    expect(j.level).toBe(stage.expectedLevel);
+    expect(j.talk.length).toBeGreaterThanOrEqual(1);
   });
 });

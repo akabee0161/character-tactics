@@ -42,5 +42,9 @@
   "skill:ally16": "みんな、\nもう少し がんばって！",
   "levelup:ally16": "手当てが 上手に なってきた！",
   "pinch:ally16": "わたしも 危ない……\nだれか 来て！",
-  "retire:ally16": "ごめんね……\nもう 手当てが できない"
+  "retire:ally16": "ごめんね……\nもう 手当てが できない",
+  "skill:ally17": "この 剣で\n叩き割る！",
+  "levelup:ally17": "まだまだ 強く なれるぞ",
+  "pinch:ally17": "ぐっ……\nまだ 倒れん！",
+  "retire:ally17": "すまん……\n先に 休む"
 }

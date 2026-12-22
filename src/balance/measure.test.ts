@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARRIVAL_BAND, EMPTY_SHARE_BAND, LONGEST_EMPTY_BAND, STAGE_TARGETS, belowBandOf, fallenBandOf, FALLEN_BAND, BELOW_BAND, PINCH_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, winFloorOf,
+  SECOND_STAGE_IDS, ARRIVAL_BAND, EMPTY_SHARE_BAND, LONGEST_EMPTY_BAND, STAGE_TARGETS, belowBandOf, fallenBandOf, FALLEN_BAND, BELOW_BAND, PINCH_BAND, REPLAY_CAP, REPLAY_MAX, SECONDS_BAND, TIMEOUT_BAND, winFloorOf,
   LOSS_MAX, EARLY_STAGE_IDS, lossesOf, summarizeLosses, lossVerdict, formatLossTable,
   MAX_SEED, countReplays, formatMemberLevelTable, formatStageTable, formatThroughTable, mergeResults, summarizeMemberLevels, stageVerdict, statsFromTrials, summarizeStage, summarizeThrough, throughVerdict, trialStage, anyOutOfBand,
 } from './measure';
@@ -485,31 +485,59 @@ describe('通しの負けの合計', () => {
       [run('stage1', 1), run('stage3', 2), run('stage7', 2)], // 合計 0 + 1 + 1 = 2、early 1
       [run('stage1', 1), run('stage2', 1), run('stage8', 5, false)], // 合計 0 + 0 + 5 = 5、early 0
     ];
-    expect(summarizeLosses(runs)).toEqual({ runs: 3, medianTotal: 3, medianEarly: 0 });
+    expect(summarizeLosses(runs)).toEqual({ runs: 3, medianTotal: 3, medianEarly: 0, medianSecond: 0 });
   });
 
   it('summarizeLosses: 通しが 0 本なら全部 0', () => {
-    expect(summarizeLosses([])).toEqual({ runs: 0, medianTotal: 0, medianEarly: 0 });
+    expect(summarizeLosses([])).toEqual({ runs: 0, medianTotal: 0, medianEarly: 0, medianSecond: 0 });
   });
 
   it('lossVerdict: 合計の中央値 4 は帯の中、5 は帯の外。序盤 0 は中、1 は外', () => {
     expect(LOSS_MAX).toBe(4);
-    expect(lossVerdict({ runs: 10, medianTotal: 4, medianEarly: 0 })).toEqual([]);
-    expect(lossVerdict({ runs: 10, medianTotal: 0, medianEarly: 0 })).toEqual([]);
-    expect(lossVerdict({ runs: 10, medianTotal: 5, medianEarly: 0 })).toEqual(['負けの合計']);
-    expect(lossVerdict({ runs: 10, medianTotal: 2, medianEarly: 1 })).toEqual(['序盤の負け']);
-    expect(lossVerdict({ runs: 10, medianTotal: 6, medianEarly: 1 })).toEqual(['負けの合計', '序盤の負け']);
+    expect(lossVerdict({ runs: 10, medianTotal: 4, medianEarly: 0, medianSecond: 0 })).toEqual([]);
+    expect(lossVerdict({ runs: 10, medianTotal: 0, medianEarly: 0, medianSecond: 0 })).toEqual([]);
+    expect(lossVerdict({ runs: 10, medianTotal: 5, medianEarly: 0, medianSecond: 0 })).toEqual(['前半の負け']);
+    expect(lossVerdict({ runs: 10, medianTotal: 2, medianEarly: 1, medianSecond: 0 })).toEqual(['序盤の負け']);
+    expect(lossVerdict({ runs: 10, medianTotal: 6, medianEarly: 1, medianSecond: 0 })).toEqual(['前半の負け', '序盤の負け']);
   });
 
   it('formatLossTable: 中央値と判定が出る', () => {
-    const lines = formatLossTable({ runs: 10, medianTotal: 5, medianEarly: 0 }).split('\n');
-    expect(lines[0]).toContain('負けの合計');
-    expect(lines[2]).toContain('| 10 | 5.0 | 0.0 |');
-    expect(lines[2]).toContain('帯の外(負けの合計)');
+    const lines = formatLossTable({ runs: 10, medianTotal: 5, medianEarly: 0, medianSecond: 0 }).split('\n');
+    expect(lines[0]).toContain('前半（ステージ 2〜10）の負け(中央値)');
+    expect(lines[0]).toContain('後半（ステージ 11〜）の負け');
+    expect(lines[2]).toContain('| 10 | 5.0 | 0.0 | 0.0 |');
+    expect(lines[2]).toContain('帯の外(前半の負け)');
   });
 
   it('anyOutOfBand: 負けの表だけが外でも true', () => {
-    expect(anyOutOfBand([OK], [OK_THROUGH_FOR_LOSS], { runs: 10, medianTotal: 9, medianEarly: 0 })).toBe(true);
-    expect(anyOutOfBand([OK], [OK_THROUGH_FOR_LOSS], { runs: 10, medianTotal: 3, medianEarly: 0 })).toBe(false);
+    expect(anyOutOfBand([OK], [OK_THROUGH_FOR_LOSS], { runs: 10, medianTotal: 9, medianEarly: 0, medianSecond: 0 })).toBe(true);
+    expect(anyOutOfBand([OK], [OK_THROUGH_FOR_LOSS], { runs: 10, medianTotal: 3, medianEarly: 0, medianSecond: 0 })).toBe(false);
+  });
+});
+
+describe('ステージ 11 以降の帯', () => {
+  const ids = ['stage11', 'stage12', 'stage13', 'stage14', 'stage15'];
+  const run = (stageId: string, attempts: number): ThroughRun => ({
+    stageId, cleared: true, attempts, avgLevelOnArrival: 17, levelsOnArrival: { roran: 17 }, replays: null,
+  });
+
+  it('勝率の下限は 60、倒れた・想定−2 は 11 からやさしく始めて 15 へ難しくする', () => {
+    for (const id of ids) expect(winFloorOf(id)).toBe(60);
+    expect(STAGE_TARGETS.stage11).toEqual({ fallen: 1.2, below: 55 });
+    expect(STAGE_TARGETS.stage12).toEqual({ fallen: 1.4, below: 53 });
+    expect(STAGE_TARGETS.stage13).toEqual({ fallen: 1.6, below: 51 });
+    expect(STAGE_TARGETS.stage14).toEqual({ fallen: 1.8, below: 48 });
+    expect(STAGE_TARGETS.stage15).toEqual({ fallen: 2.0, below: 45 });
+  });
+
+  it('負けは 2〜10 と 11 以降を別々に数える', () => {
+    expect(SECOND_STAGE_IDS).toEqual(Array.from({ length: 10 }, (_, i) => `stage${i + 11}`));
+    expect(summarizeLosses([[run('stage6', 2), run('stage12', 3)]]))
+      .toEqual({ runs: 1, medianTotal: 1, medianEarly: 0, medianSecond: 2 });
+  });
+
+  it('後半の負けは中央値 4 は帯の中、5 は帯の外', () => {
+    expect(lossVerdict({ runs: 10, medianTotal: 0, medianEarly: 0, medianSecond: 4 })).toEqual([]);
+    expect(lossVerdict({ runs: 10, medianTotal: 0, medianEarly: 0, medianSecond: 5 })).toEqual(['後半の負け']);
   });
 });

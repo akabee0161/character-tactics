@@ -159,3 +159,14 @@ describe('expectedSave', () => {
     expect(save.clearedStageIds).toEqual([]);
   });
 });
+
+describe('randomSortie と barred', () => {
+  it('barred の仲間を選ばない', () => {
+    const s = { ...stage('stage10'), barred: ['ally06'] };
+    const members = membersBefore(reg, stage('stage10'));
+    expect(members).toContain('ally06');
+    for (let seed = 1; seed <= 40; seed++) {
+      expect(randomSortie(reg, s, members, seed)).not.toContain('ally06');
+    }
+  });
+});

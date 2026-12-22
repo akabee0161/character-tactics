@@ -30,7 +30,7 @@ describe('技の基本量は hpScale に比例する', () => {
 });
 
 describe('BAR_MAX.maxHp は hpScale に合う（README の決まり）', () => {
-  it('120 × hpScale を 10 の倍数に切り上げた値', () => {
-    expect(BAR_MAX.maxHp).toBe(Math.ceil((120 * testRegistry().growth.hpScale) / 10) * 10);
+  it('190 × hpScale を 10 の倍数に切り上げた値', () => {
+    expect(BAR_MAX.maxHp).toBe(Math.ceil((190 * testRegistry().growth.hpScale) / 10) * 10);
   });
 });

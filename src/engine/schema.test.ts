@@ -1346,3 +1346,18 @@ describe('敵の定義に仲間だけの項目を書いたとき', () => {
     expect(!r.ok && r.errors.some((e) => e.path === 'attack')).toBe(true);
   });
 });
+
+describe('validateStageDef: barred', () => {
+  it('省略時は []、書けば読める', () => {
+    const none = validateStageDef('stages/x.json', VALID_STAGE);
+    expect(none.ok && none.value.barred).toEqual([]);
+    const one = validateStageDef('stages/x.json', { ...VALID_STAGE, barred: ['ally06'] });
+    expect(one.ok && one.value.barred).toEqual(['ally06']);
+  });
+
+  it('配列でなければ弾く', () => {
+    const r = validateStageDef('stages/x.json', { ...VALID_STAGE, barred: 'ally06' });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[0]?.path).toBe('barred');
+  });
+});

@@ -47,7 +47,7 @@ describe('加わったときのレベル', () => {
         count++;
       }
     }
-    expect(count).toBe(11);
+    expect(count).toBe(12);
   });
 });
 
@@ -108,6 +108,15 @@ describe('遠距離の敵（弓兵 yumihei・まじない師 majinaishi）', () 
         expect(d.power, `${d.id}.power`).toBe(defs[0]!.power);
         expect(d.growth.power, `${d.id}.growth.power`).toBe(defs[0]!.growth.power);
       }
+    }
+  });
+});
+
+describe('クリアの時間の目安（parTimes）', () => {
+  it('全部倒すステージの金は、最後の波が出るより後（波が残る間は勝てない）', () => {
+    for (const s of testRegistry().stages.filter((x) => x.victory.type === 'annihilate')) {
+      const last = Math.max(0, ...s.waves.map((w) => w.at));
+      expect(s.parTimes.gold, s.id).toBeGreaterThan(last);
     }
   });
 });
