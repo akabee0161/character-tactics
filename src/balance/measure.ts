@@ -49,6 +49,7 @@ export const STAGE_TARGETS: Readonly<Record<string, { fallen: number; below: num
   stage13: { fallen: 1.6, below: 51 },
   stage14: { fallen: 1.8, below: 48 },
   stage15: { fallen: 2.0, below: 45 },
+  stage20: { fallen: 2.0, below: 45 },
 };
 /** 勝率と時間切れだけ見るステージ（倒れた・ピンチ・敵なしなどの帯は見ない） */
 export const TUTORIAL_STAGE_IDS: readonly string[] = ['stage1'];

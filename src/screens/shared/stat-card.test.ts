@@ -198,8 +198,8 @@ describe('BAR_MAX（棒の長さの上限）', () => {
     for (const d of reg.units.values()) check(`${d.id} Lv${reg.growth.maxLevel}`, statsForLevel(d, reg.growth.maxLevel, reg.growth.hpScale));
     for (const st of reg.stages) {
       const ids = new Set([...st.enemies.map((e) => e.defId), ...st.waves.flatMap((w) => w.enemies.map((e) => e.defId)), ...st.persuasions.map((p) => p.foeId)]);
-      // ガルムは「なかなか倒れない」ボスで、HP が棒の上限を超える（barRatio が 1 に収めるので、棒は満タンに見える）。HP 以外は見る
-      for (const id of ids) check(`${id} @${st.id}`, id === 'garum' ? { ...statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale), maxHp: 0 } : statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale));
+      // ガルムとザルバ（boss01）は「なかなか倒れない」ボスで、HP が棒の上限を超える（barRatio が 1 に収めるので、棒は満タンに見える）。HP 以外は見る
+      for (const id of ids) check(`${id} @${st.id}`, id === 'garum' || id === 'boss01' ? { ...statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale), maxHp: 0 } : statsForLevel(reg.enemies.get(id)!, st.enemyLevel, reg.growth.hpScale));
     }
   });
 });

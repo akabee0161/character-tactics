@@ -22,8 +22,8 @@ describe('loadRegistry', () => {
       throw new Error(r.errors.map((e) => `${e.file} ${e.path}: ${e.reason}`).join('\n'));
     }
     expect(r.value.units.size).toBeGreaterThan(0); // 仲間の人数は固定しない
-    expect(r.value.enemies.size).toBe(25);
-    expect(r.value.stages.length).toBe(15);
+    expect(r.value.enemies.size).toBe(26);
+    expect(r.value.stages.length).toBe(16);
     expect(r.value.skills.size).toBe(12);
     expect(r.value.bonds.length).toBe(3);
   });
@@ -75,8 +75,8 @@ describe('ステージの せっけい', () => {
     return r.value;
   })();
 
-  it('15の ステージが ある', () => {
-    expect(reg.stages.map((s) => s.id)).toEqual(['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10', 'stage11', 'stage12', 'stage13', 'stage14', 'stage15']);
+  it('16の ステージが ある', () => {
+    expect(reg.stages.map((s) => s.id)).toEqual(['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10', 'stage11', 'stage12', 'stage13', 'stage14', 'stage15', 'stage20']);
   });
 
   it('どの ステージにも 敵が 1たい いじょう いる', () => {

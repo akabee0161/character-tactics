@@ -35,6 +35,15 @@ export const SAVES: Record<string, object | null> = {
     readIntroStageIds: ['stage11'], members: ['ally14'],
     units: { roran: lv(20), ines: lv(20), mist: lv(20), gau: lv(20) },
   },
+  /** ステージ 20（ボス戦）の手前。仲間は全員 Lv23 */
+  boss20: {
+    ...base, clearedStageIds: Array.from({ length: 15 }, (_, i) => `stage${i + 1}`), readIntroStageIds: ['stage20'],
+    members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17'],
+    units: Object.fromEntries(
+      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17']
+        .map((id) => [id, lv(23)]),
+    ),
+  },
   /** 仲間が 11 人加わっていて、出撃を選べる。ステージ 2 に入れる */
   full: {
     ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1'],
@@ -144,6 +153,22 @@ export const SCENARIO: ShotStep[] = [
   START,
   { step: 120 },
   { shot: 'battle-garum' },
+
+  // ボス戦（ステージ 20）。一覧を一番下まで送ってから選ぶ。10 秒の所で、大魔法の予告の丸と波の警告が出ている
+  { save: 'boss20' },
+  CONTINUE,
+  { drag: { from: { x: 270, y: 600 }, to: { x: 270, y: 150 } } },
+  { drag: { from: { x: 270, y: 600 }, to: { x: 270, y: 150 } } },
+  { step: 1 },
+  tap(400, 530),
+  { step: 120 },
+  { shot: 'talk-boss' },
+  SKIP,
+  { step: 1 },
+  { shot: 'placement-boss' },
+  START,
+  { step: 600 },
+  { shot: 'battle-boss' },
 
   // 出撃の一覧（仲間が 15 人いて、ステージ 2 は出撃を選べる）
   { save: 'full' },

@@ -1,0 +1,79 @@
+{
+  "id": "stage20",
+  "order": 200,
+  "name": "大魔法使いの 間",
+  "cell": 32,
+  "mapRows": [
+    "tttttttttttttttt",
+    "twwwwwwwwwwwwwwt",
+    "t.C...aaaa...C.t",
+    "t.....bbbb.....t",
+    "t......cc......t",
+    "t..M...cc...M..t",
+    "t......cc......t",
+    "t......cc......t",
+    "t.P....cc....P.t",
+    "t......cc......t",
+    "t......cc......t",
+    "t..M...cc...M..t",
+    "t......cc......t",
+    "t.P....cc....P.t",
+    "t......cc......t",
+    "t......cc......t",
+    "t......cc......t",
+    "t......cc......t",
+    "t......cc......t",
+    "t......cc......t",
+    "t......cc......t",
+    "t......cc......t",
+    "tttttttttttttttt"
+  ],
+  "legend": {
+
+    ".": {"tile":"tile-floor-stone.png","walkable":true},
+    "c": {"tile":"tile-carpet.png","walkable":true},
+    "M": {"tile":"tile-magic-circle.png","walkable":true},
+    "C": {"tile":"tile-candelabra.png","walkable":false},
+    "P": {"tile":"tile-pillar.png","walkable":false},
+    "a": {"tile":"tile-altar-top.png","walkable":false},
+    "b": {"tile":"tile-altar-front.png","walkable":false},
+    "t": {"tile":"tile-wall-top.png","walkable":false},
+    "w": {"tile":"tile-wall-face.png","walkable":false}
+  },
+  "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
+  "enemyLevel": 21,
+  "expectedLevel": 23,
+  "parTimes": {"gold":90,"silver":102,"bronze":123},
+  "roster": ["roran","ines","mist","gau"],
+  "enemies": [
+    {"defId":"boss01","pos":{"x":256,"y":176},"ai":{"kind":"static"}},
+    {"defId":"tatemochi","pos":{"x":208,"y":272},"ai":{"kind":"guard","post":{"x":208,"y":272},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi-2","pos":{"x":304,"y":272},"ai":{"kind":"guard","post":{"x":304,"y":272},"leash":2,"sightRange":140}},
+    {"defId":"narazumono","pos":{"x":112,"y":304},"ai":{"kind":"guard","post":{"x":112,"y":304},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-2","pos":{"x":400,"y":304},"ai":{"kind":"guard","post":{"x":400,"y":304},"leash":2,"sightRange":140}}
+  ],
+  "waves": [
+    {"at":12,"enemies":[{"defId":"narazumono","pos":{"x":112,"y":176}}]},
+    {"at":36,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":176}}]},
+    {"at":60,"enemies":[{"defId":"narazumono","pos":{"x":112,"y":368}}]},
+    {"at":84,"enemies":[{"defId":"majinaishi","pos":{"x":400,"y":368}}]},
+    {"at":108,"enemies":[{"defId":"narazumono","pos":{"x":112,"y":176}}]},
+    {"at":132,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":176}}]},
+    {"at":156,"enemies":[{"defId":"narazumono","pos":{"x":112,"y":368}}]},
+    {"at":180,"enemies":[{"defId":"tatemochi","pos":{"x":400,"y":368}}]},
+    {"at":204,"enemies":[{"defId":"narazumono","pos":{"x":112,"y":176}}]}
+  ],
+  "victory": {"type":"boss","defId":"boss01"},
+  "defeat": [{"type":"unitLost","defIds":["roran"]}],
+  "intro": [
+    {"speaker":"boss01","text":"よくぞ ここまで 来たな。"},
+    {"speaker":"ally17","text":"おれを 操った 礼を しに 来た！"},
+    {"speaker":"mist","text":"床に 赤い 丸が 出たら、\n外へ 逃げて ください！"}
+  ],
+  "outro": [
+    {"speaker":"boss01","text":"ばかな……。 この わしが……。"},
+    {"text":"黒い 霧が 晴れて、 空が 青く なった。"},
+    {"speaker":"roran","text":"終わった……。 みんな、 帰ろう！"},
+    {"text":"ゲームクリア！\nおめでとう！"}
+  ]
+}

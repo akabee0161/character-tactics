@@ -1,0 +1,24 @@
+{
+  "id": "boss01", "name": "ザルバ", "role": "敵",
+  "combat": true,
+  "maxHp": 3600, "power": 10, "guard": 4,
+  "resist": 6,
+  "attack": "magic", "range": 170,
+  "attackInterval": 2.2, "speed": 0,
+  "growth": { "maxHp": 0, "power": 0, "guard": 0, "resist": 0, "speed": 0 },
+  "skillId": null,
+  "color": "#5a3a7a",
+  "sprites": {
+    "role": "role-magic.png",
+    "face": "boss01-face.png",
+    "faceSmall": "boss01-face-small.png",
+    "map": {
+      "sheet": "boss01-map.png", "frame": 48,
+      "idle": { "frames": 2, "fps": 4 },
+      "walk": { "frames": 4, "fps": 8 },
+      "attack": { "frames": 3, "fps": 6 }
+    }
+  },
+  "xpReward": 40, "bowDamageCap": null, "fleeAtHpRatio": null,
+  "spell": { "radius": 48, "interval": 8, "warn": 3, "power": 28 }
+}
