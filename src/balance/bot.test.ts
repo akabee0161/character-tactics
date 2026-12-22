@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { newSave } from '../save/save';
 import {
   BATTLE_DT, BATTLE_TIME_LIMIT, HUMAN_LAG, NO_LAG, botCommands, runBattle,
-  goalSafeDest, pinchedCount, routeAvoidingGoal, walkableSafeDest,
+  escapePoint, goalSafeDest, pinchedCount, routeAvoidingGoal, walkableSafeDest,
 } from './bot';
 import { cellCenter, cellIndexAt, distanceToSegment, isWalkableAt, makeGrid } from '../core/field';
 import { step } from '../core/sim';
 import { canUseSkill } from '../core/skills';
 import { beginBattle, createBattleState } from '../core/state';
-import type { BattleState } from '../core/types';
+import type { BattleState, PendingSpell, StageDef, Unit, Vec2 } from '../core/types';
 import { reachOf, testRegistry } from '../core/testing';
 
 const reg = testRegistry();
@@ -537,5 +537,114 @@ describe('操作の遅れ', () => {
     const state = battle();
     const ms = moves(botCommands(state, 0, new Map(), new Map(), NO_LAG));
     expect(ms.length).toBe(players(state).length);
+  });
+});
+
+const spellAt = (pos: Vec2, radius = 48): PendingSpell => (
+  { casterUid: 'e1', pos, radius, power: 20, startedAt: 0, landsAt: 3 }
+);
+
+describe('escapePoint', () => {
+  // 真ん中の壁の右側のマスは、まっすぐは近いが、歩くと下を回るので遠い
+  const grid = makeGrid(32, [
+    '##########',
+    '#....#...#',
+    '#....#...#',
+    '#....#...#',
+    '#....#...#',
+    '#........#',
+    '##########',
+  ]);
+
+  it('歩けるマスの中心で、丸の中心から radius + 8 以上離れた、歩いて近いマスを返す', () => {
+    const center = { x: 112, y: 48 };
+    const p = escapePoint(grid, { x: 144, y: 48 }, spellAt(center), false)!;
+    expect(isWalkableAt(grid, p)).toBe(true);
+    expect(cellCenter(grid, cellIndexAt(grid, p))).toEqual(p);
+    expect(Math.hypot(p.x - center.x, p.y - center.y)).toBeGreaterThanOrEqual(56);
+    expect(p.x).toBeLessThan(160);
+  });
+
+  it('どこにも出られなければ null', () => {
+    expect(escapePoint(grid, { x: 144, y: 48 }, spellAt({ x: 112, y: 48 }, 1000), false)).toBeNull();
+    expect(escapePoint(grid, { x: 144, y: 48 }, spellAt({ x: 112, y: 48 }, 1000), true)).toBeNull();
+  });
+});
+
+describe('botCommands: 大魔法とボス', () => {
+  const ARENA: StageDef = {
+    ...reg.stages[0]!,
+    id: 'spell-bot', cell: 32, legend: undefined, darkness: undefined,
+    mapRows: Array.from({ length: 15 }, () => '.'.repeat(30)),
+    placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
+    roster: ['roran', 'ines'],
+    enemies: [
+      { defId: 'narazumono', pos: { x: 848, y: 48 }, ai: { kind: 'static' } },
+      { defId: 'yumihei', pos: { x: 560, y: 240 }, ai: { kind: 'static' } },
+    ],
+    waves: [], joins: [], persuasions: [], villages: [],
+    victory: { type: 'boss', defId: 'narazumono' },
+    defeat: [{ type: 'allPlayerUnitsLost' }],
+  };
+
+  function arena(over: Partial<StageDef> = {}): { s: BattleState; roran: Unit; ines: Unit; boss: Unit; minion: Unit } {
+    const s = createBattleState(reg, { ...ARENA, ...over }, { units: {}, members: [], claimed: [] }, 1);
+    beginBattle(s);
+    const of = (id: string): Unit => s.units.find((u) => u.defId === id)!;
+    const roran = of('roran');
+    const ines = of('ines');
+    for (const u of [roran, ines]) u.skillId = null;
+    roran.pos = { x: 480, y: 240 };
+    ines.pos = { x: 200, y: 400 };
+    return { s, roran, ines, boss: of('narazumono'), minion: of('yumihei') };
+  }
+
+  const movesOf = (cmds: ReturnType<typeof botCommands>) =>
+    cmds.flatMap((c) => (c.type === 'move' ? [{ uid: c.uid, dest: c.dest }] : []));
+  const gap = (a: Vec2, b: Vec2): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+  it('丸の中の仲間は、交戦中でも丸の外へ move する', () => {
+    const { s, roran, minion } = arena();
+    roran.engagedWith = minion.uid;
+    s.spell = spellAt({ ...roran.pos });
+    const move = movesOf(botCommands(s, 0)).find((m) => m.uid === roran.uid)!;
+    expect(gap(move.dest, s.spell.pos)).toBeGreaterThan(48);
+  });
+
+  it('遅れがあるときは、丸の中の仲間を先にし、0.5 秒に 1 回の制限は守る', () => {
+    const { s, ines } = arena();
+    s.spell = spellAt({ ...ines.pos });
+    const clock = { nextMoveAt: 0, nextSkillAt: 0 };
+    const mem = new Map();
+    const first = movesOf(botCommands(s, 0, mem, new Map(), HUMAN_LAG, clock));
+    expect(first.map((m) => m.uid)).toEqual([ines.uid]);
+    expect(movesOf(botCommands(s, 1, mem, new Map(), HUMAN_LAG, clock))).toEqual([]);
+  });
+
+  it('向かう敵が丸の中にいる仲間には move を出さず、移動中なら止める', () => {
+    const { s, roran, boss } = arena();
+    s.spell = spellAt({ ...boss.pos });
+    expect(movesOf(botCommands(s, 0)).find((m) => m.uid === roran.uid)).toBeUndefined();
+    roran.goalPos = { ...boss.pos };
+    expect(movesOf(botCommands(s, 0)).find((m) => m.uid === roran.uid)).toEqual({ uid: roran.uid, dest: roran.pos });
+  });
+
+  it('行き先の要る技は、行き先が丸の中なら出さない', () => {
+    const { s, roran, minion } = arena();
+    roran.skillId = 'kakenukeru';
+    roran.skillCooldownUntil = 0;
+    const skills = () => botCommands(s, 0).filter((c) => c.type === 'skill');
+    expect(skills()).toHaveLength(1);
+    s.spell = spellAt({ ...minion.pos });
+    expect(skills()).toHaveLength(0);
+  });
+
+  it('ボスを倒す条件では、近くに手下がいてもボスへ向かう。ほかの条件では最寄りの敵', () => {
+    const boss = arena();
+    const toBoss = movesOf(botCommands(boss.s, 0)).find((m) => m.uid === boss.roran.uid)!;
+    expect(toBoss.dest).toEqual(boss.boss.pos);
+    const other = arena({ victory: { type: 'annihilate' } });
+    const toMinion = movesOf(botCommands(other.s, 0)).find((m) => m.uid === other.roran.uid)!;
+    expect(toMinion.dest).toEqual(other.minion.pos);
   });
 });
