@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { testRegistry } from '../core/testing';
 import { MAX_PARTY } from './limits';
+import type { IntroLine } from './schema/stage-events';
 import { buildRegistry, lookupDef, lookupSpeaker, skillParam } from './registry';
 
 const UNIT = {
@@ -457,8 +458,10 @@ describe('実アセットのステージ', () => {
   });
 
   it('話の終わりは ステージ 20 だけに あり、「つづく」は どこにも 無い', () => {
-    const stages = testRegistry().stages;
-    const outroHas = (word: string) => stages.filter((s) => (s.outro ?? []).some((l) => l.text?.includes(word))).map((s) => s.id);
+    const reg = testRegistry();
+    // 画面に出る文を見る。text が無い行は、lineId の指す文を出す
+    const shown = (l: IntroLine) => l.text ?? (l.lineId === null ? '' : (reg.lines.get(l.lineId) ?? ''));
+    const outroHas = (word: string) => reg.stages.filter((s) => (s.outro ?? []).some((l) => shown(l).includes(word))).map((s) => s.id);
     expect(outroHas('つづく')).toEqual([]);
     expect(outroHas('ゲームクリア')).toEqual(['stage20']);
   });
