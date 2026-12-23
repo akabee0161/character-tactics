@@ -528,6 +528,10 @@ describe('ステージ 11 以降の帯', () => {
     expect(STAGE_TARGETS.stage13).toEqual({ fallen: 1.6, below: 51 });
     expect(STAGE_TARGETS.stage14).toEqual({ fallen: 1.8, below: 48 });
     expect(STAGE_TARGETS.stage15).toEqual({ fallen: 2.0, below: 45 });
+    expect(STAGE_TARGETS.stage16).toEqual({ fallen: 1.6, below: 52 });
+    expect(STAGE_TARGETS.stage17).toEqual({ fallen: 1.7, below: 50 });
+    expect(STAGE_TARGETS.stage18).toEqual({ fallen: 1.8, below: 48 });
+    expect(STAGE_TARGETS.stage19).toEqual({ fallen: 1.9, below: 46 });
     expect(STAGE_TARGETS.stage20).toEqual({ fallen: 2.0, below: 45 });
   });
 

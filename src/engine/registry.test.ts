@@ -446,14 +446,46 @@ describe('本文の {id} の置き換え', () => {
 });
 
 describe('実アセットのステージ', () => {
-  it('16本ある', () => {
-    expect(testRegistry().stages.length).toBe(16);
+  it('20本ある', () => {
+    expect(testRegistry().stages.length).toBe(20);
   });
 
   it('order は昇順で 重複しない', () => {
     const orders = testRegistry().stages.map((s) => s.order);
     expect(orders).toEqual([...orders].sort((a, b) => a - b));
     expect(new Set(orders).size).toBe(orders.length);
+  });
+
+  it('話の終わりは ステージ 20 だけに あり、「つづく」は どこにも 無い', () => {
+    const stages = testRegistry().stages;
+    const outroHas = (word: string) => stages.filter((s) => (s.outro ?? []).some((l) => l.text?.includes(word))).map((s) => s.id);
+    expect(outroHas('つづく')).toEqual([]);
+    expect(outroHas('ゲームクリア')).toEqual(['stage20']);
+  });
+
+  it('ステージ 11 以降は、敵の数と種類の決まりを守る', () => {
+    const late = testRegistry().stages.filter((s) => s.order >= 110);
+    let prev = { enemyLevel: 0, expectedLevel: 0 };
+    for (const s of late) {
+      expect(s.enemies.length, s.id).toBeLessThanOrEqual(16);
+      for (const w of s.waves) {
+        expect(w.enemies.length, s.id).toBeLessThanOrEqual(8);
+        for (const e of w.enemies) expect(e.defId, s.id).not.toMatch(/-\d+$/);
+      }
+      const ids = [...s.enemies, ...s.waves.flatMap((w) => w.enemies)].map((e) => e.defId);
+      const bow = ids.some((id) => id.startsWith('yumihei'));
+      const mage = ids.some((id) => id.startsWith('majinaishi'));
+      expect(bow && mage, `${s.id} は 弓兵と まじない師を 混ぜない`).toBe(false);
+      const first = s.enemies.map((e) => e.defId);
+      for (const kind of new Set(first.map((id) => id.replace(/-\d+$/, '')))) {
+        const looks = first.filter((id) => id.replace(/-\d+$/, '') === kind);
+        if (looks.length >= 2) expect(new Set(looks).size, `${s.id} の ${kind} の 見た目`).toBeGreaterThanOrEqual(2);
+      }
+      first.forEach((id, i) => expect(id, `${s.id} の 同じ 見た目が 続く`).not.toBe(first[i + 1]));
+      expect(s.enemyLevel, s.id).toBeGreaterThanOrEqual(prev.enemyLevel);
+      expect(s.expectedLevel, s.id).toBeGreaterThanOrEqual(prev.expectedLevel);
+      prev = s;
+    }
   });
 
   it('ガルム戦は 10 番目', () => {
