@@ -22,3 +22,23 @@ Final: Ruling: 敗北画面に予告の丸が残ることがある — 見た目
 Final: Ruling: boss-stage.test が balance/bot を読む — 計画の指定どおり
 Final: Ruling: ボスに王冠の印が無い — 計画に無い。絵とサイズで見分けられる — 足すなら描画の追加
 Final: Ruling: README のステージ 1 の文の重複 — この差分より前からある
+
+## 第 2 部 (Task 7-10、2026-12-23)
+Pre-flight: T7→T9 stage16〜19.json・STAGE_TARGETS（一致）; T7→T8 ?trial と配置の画面（一致）; T9→T10 結果 doc・expectedLevel（一致）。衝突なし
+Task 7: complete (commits 76768369..3fe1fea4, tests: npm test 1818/1818, build ok)
+Task 7: Ruling: ステージ 11 以降の敵の数・見た目・弓とまじない師・レベルの順を見るテストを足した（計画に無い） — Task 9 の調整で決まりを壊さないため — 違うならテスト 1 件を消すだけ
+Task 7: Ruling: 最初の敵の座標は計画に無い分を自分で選んだ（19 は折り返しごとに 3 体） — 配置の画面を依頼者が見て OK — 違うなら座標の直しだけ
+Task 8: complete（配置の画面を Artifact で見せ、依頼者が OK）
+Task 9: complete (commits 3fe1fea4..ad043e16, tests: npm run test:full 1821/1821, build ok)
+Task 9: Ruling: 16〜19 の波と最初の敵を帯に入るまで変えた（値は結果の文書） — 依頼者が任せた — 試遊で直す
+Task 9: Ruling: ステージ 20 の expectedLevel を 23→24、parTimes を 91/104/125 — 通しの平均 24.7 の切り捨て。23 との差は 2 未満 — 違うなら 2 つの値だけ
+Task 9: Ruling: 想定レベルのボルグとガンツは 17・19 で 1 ダメージしか受けないが enemyLevel を変えない — 32 まで上げても変わらず、ほかの仲間が倒れるだけ — 試遊で易しすぎれば盾役の守備か敵の攻撃力を見直す
+Task 9: Ruling: レベルの上限は 60 のまま — 20 に着いた時点の最高 44 — 違うなら growth.json の 1 値
+Task 10: Ruling: 撮影の台本の boss20 を 19 本クリア済み・Lv24 にし、一覧の末尾の 1 枚を足した — 20 本になり 20 が開かなくなるため — 台本だけ
+Final review: 上位モデル（fable）は月の利用額の上限で起動できず、このセッションと同じモデルの新しいエージェントで 1 回受けた
+Final: fixed (Important) ピコを移動させるだけでステージ 19 に約 8 秒で勝てる — stage19-rush.test.ts RED→GREEN, suite 1823/1823
+Final: fixed (Minor) ステージ 19 の盾持ち (112,448) が配置の線から 80px — (112,368) へ移し、測り直した
+Final: Ruling: 抜け道は半円の壁でなく stage19 の barred（ピコ）で塞いだ — 半円は急降下で越えられ、クリアの秒も帯の外になる — 依頼者がピコを使わせたいなら barred を外して別の手を考える
+Final: Ruling: ピコを外した後、19 は enemyLevel 21・波 4.5 秒 28 回・parTimes 91/104/125 に合わせ直した — 顔ぶれが変わりクリアが 85 秒になったため — 数値だけ
+Final: Ruling: ステージ 1〜18 の飛行の直行・急降下での直行は今回直さない — 今回の差分ではない（11・14 は移動だけでは勝てないことをレビューで確認、急降下は未確認） — 穴があれば別の作業
+Final: Ruling: 17 の盾の壁は左右の端から回り込める — 地形は計画の指定どおりで、全部倒す勝ち方なので結局戦う — 地形の直しのみ
