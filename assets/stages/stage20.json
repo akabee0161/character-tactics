@@ -42,8 +42,8 @@
   },
   "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
   "enemyLevel": 21,
-  "expectedLevel": 23,
-  "parTimes": {"gold":90,"silver":102,"bronze":123},
+  "expectedLevel": 24,
+  "parTimes": {"gold":91,"silver":104,"bronze":125},
   "roster": ["roran","ines","mist","gau"],
   "enemies": [
     {"defId":"boss01","pos":{"x":256,"y":176},"ai":{"kind":"static"}},
