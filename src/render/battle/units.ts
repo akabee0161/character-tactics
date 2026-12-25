@@ -89,71 +89,70 @@ function drawFallenUnit(
   drawMapUnit(ctx, p, UNIT_R, def, images, frame);
 }
 
-export function drawUnits(
+/** 体は奥から順に（物と混ぜて）、印はあとでまとめて描くので、呼び出し側が 1 体ずつ呼ぶ */
+export function drawUnit(
   ctx: CanvasRenderingContext2D,
   reg: Registry,
   state: BattleState,
+  unit: Unit,
   selected: string | null,
   effects: EffectState,
   images: ImageCache,
   anim: AnimStore,
-  phase: 'all' | 'bodies' | 'marks',
+  phase: 'bodies' | 'marks',
 ): void {
-  for (const unit of state.units) {
-    if (unit.retired && !effects.lingering.has(unit.uid)) {
-      // 倒れた仲間は、その場で点滅してから消える（HP バー・旗・印は描かない）
-      // 暗いステージは体を膜の下（'bodies'）で描く。膜の上の回（'marks'）には描かない
-      if (phase === 'marks') continue;
-      const blink = effects.fallen.get(unit.uid);
-      if (blink === undefined || !isBlinkVisible(blink)) continue;
-      drawFallenUnit(ctx, reg, unit, effects, images, anim, state.time);
-      continue;
-    }
-    const isAlly = unit.side === 'player';
-    const kb = effects.knockback.get(unit.uid);
-    const kbOffset = kb
-      ? { x: kb.dir.x * (kb.ttl / KNOCKBACK_DURATION) * 6, y: kb.dir.y * (kb.ttl / KNOCKBACK_DURATION) * 6 }
-      : { x: 0, y: 0 };
-    const def = defOrFallback(reg, unit.defId);
-    const radius = isAlly ? UNIT_R : enemyRadius(unscaledMaxHp(reg, unit));
-    // unit.pos は足元。絵と、絵に付いて回る HPバー・旗・リングは絵の中心を基準に置く
-    const shown = displayPos(effects, unit.uid, unit.pos);
-    const foot = mapToLogical({ x: shown.x + kbOffset.x, y: shown.y + kbOffset.y });
-    const p = bodyCenter(foot, def, radius);
-    const lift = displayLift(effects, unit.uid);
-    if (lift > 0) {
-      // 飛んでいる間は足元に影を落とし、絵と HPバーなどを持ち上げる
-      if (phase !== 'marks') {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-        ctx.beginPath();
-        ctx.ellipse(foot.x, foot.y, radius * 0.8, radius * 0.35, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      p.y -= lift;
-    }
-    if (unit.flying) {
-      // 飛んでいる印。足元に影を落とし、絵を少し持ち上げる（HPバーなども絵に付いて上がる）
-      if (phase !== 'marks') {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-        ctx.beginPath();
-        ctx.ellipse(foot.x, foot.y, radius * 0.8, radius * 0.35, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      p.y -= FLYING_LIFT;
-    }
-    const sheet = def.sprites.map;
-    const frame = sheet === null ? STILL : frameFor(anim, unit.uid, sheet, state.time);
-    const displayedHp = effects.displayedHp.get(unit.uid) ?? unit.hp;
-    drawUnitFigure(ctx, def, p, radius, images, frame, {
-      isAlly,
-      selected: unit.uid === selected,
-      funbaru: isFunbaruActive(unit, state.time),
-      neraiuchi: unit.neraiuchiArmed,
-      bowCap: unit.bowDamageCap !== null,
-      buffs: activeBuffs(unit, state.time),
-      hpRatio: displayedHp / unit.maxHp,
-    }, phase);
+  if (unit.retired && !effects.lingering.has(unit.uid)) {
+    // 倒れた仲間は、その場で点滅してから消える（HP バー・旗・印は描かない）
+    if (phase === 'marks') return;
+    const blink = effects.fallen.get(unit.uid);
+    if (blink === undefined || !isBlinkVisible(blink)) return;
+    drawFallenUnit(ctx, reg, unit, effects, images, anim, state.time);
+    return;
   }
+  const isAlly = unit.side === 'player';
+  const kb = effects.knockback.get(unit.uid);
+  const kbOffset = kb
+    ? { x: kb.dir.x * (kb.ttl / KNOCKBACK_DURATION) * 6, y: kb.dir.y * (kb.ttl / KNOCKBACK_DURATION) * 6 }
+    : { x: 0, y: 0 };
+  const def = defOrFallback(reg, unit.defId);
+  const radius = isAlly ? UNIT_R : enemyRadius(unscaledMaxHp(reg, unit));
+  // unit.pos は足元。絵と、絵に付いて回る HPバー・旗・リングは絵の中心を基準に置く
+  const shown = displayPos(effects, unit.uid, unit.pos);
+  const foot = mapToLogical({ x: shown.x + kbOffset.x, y: shown.y + kbOffset.y });
+  const p = bodyCenter(foot, def, radius);
+  const lift = displayLift(effects, unit.uid);
+  if (lift > 0) {
+    // 飛んでいる間は足元に影を落とし、絵と HPバーなどを持ち上げる
+    if (phase !== 'marks') {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      ctx.beginPath();
+      ctx.ellipse(foot.x, foot.y, radius * 0.8, radius * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    p.y -= lift;
+  }
+  if (unit.flying) {
+    // 飛んでいる印。足元に影を落とし、絵を少し持ち上げる（HPバーなども絵に付いて上がる）
+    if (phase !== 'marks') {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      ctx.beginPath();
+      ctx.ellipse(foot.x, foot.y, radius * 0.8, radius * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    p.y -= FLYING_LIFT;
+  }
+  const sheet = def.sprites.map;
+  const frame = sheet === null ? STILL : frameFor(anim, unit.uid, sheet, state.time);
+  const displayedHp = effects.displayedHp.get(unit.uid) ?? unit.hp;
+  drawUnitFigure(ctx, def, p, radius, images, frame, {
+    isAlly,
+    selected: unit.uid === selected,
+    funbaru: isFunbaruActive(unit, state.time),
+    neraiuchi: unit.neraiuchiArmed,
+    bowCap: unit.bowDamageCap !== null,
+    buffs: activeBuffs(unit, state.time),
+    hpRatio: displayedHp / unit.maxHp,
+  }, phase);
 }
 
 /** 絵に付いて回る印の有無。Unit と BattleState を丸ごと渡さずに 1 体ぶんを描くための入力 */
@@ -170,7 +169,7 @@ export type FigureMarks = {
 
 /**
  * 1 体ぶんの、絵と、絵に付いて回る印（弓の印・旗・選択の輪・踏ん張り・狙い撃ち・強化・HPバー）を描く。
- * p は（持ち上げ済みの）絵の中心。足元の影・跳ぶ技や飛行の持ち上げはここに入れない（絵ではなく地面の印なので drawUnits が持つ）。
+ * p は（持ち上げ済みの）絵の中心。足元の影・跳ぶ技や飛行の持ち上げはここに入れない（絵ではなく地面の印なので drawUnit が持つ）。
  * phase は暗いステージの 'bodies'（体だけ）/ 'marks'（印だけ）の分け方と同じ。unit-view のページもこれで描く
  */
 export function drawUnitFigure(

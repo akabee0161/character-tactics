@@ -7,12 +7,20 @@ import { nowMs } from '../clock';
 import { LOGICAL_H, LOGICAL_W } from '../viewport';
 import { shakeOffset } from '../skill-fx';
 import { COLORS } from './palette';
-import { drawTerrain, drawVisitedVillages, drawLighting } from './terrain';
-import { drawBonds, drawUnits } from './units';
+import { drawTerrain, drawVisitedVillages, drawLighting, drawStand } from './terrain';
+import { drawBonds, drawUnit } from './units';
+import { displayPos } from '../effects';
+import { drawOrder } from '../terrain/draw-order';
+import { standsOf } from '../terrain/stand-art';
+import type { Stand } from '../terrain/stand-art';
+import type { StageDef } from '../../engine/schema/stage';
 import { drawAlertMarks, drawEscortMarks, drawGoalMarkers, drawPersuasionMarks, drawVictoryMarker } from './marks';
 import { drawEffects, drawProjectiles } from './fx-draw';
 import { drawTopBar, drawWaveWarnings } from './top-bar';
 import { drawSpellCircle } from './spell-circle';
+
+// 立っている物はステージの地図だけで決まるので、1 度だけ選ぶ
+const standCache = new WeakMap<StageDef, Stand[]>();
 
 export function drawBattle(
   ctx: CanvasRenderingContext2D,
@@ -34,22 +42,34 @@ export function drawBattle(
   ctx.translate(shake.x, shake.y);
   drawTerrain(ctx, state, images);
   drawVisitedVillages(ctx, state);
-  if (state.stage.darkness === undefined) {
+  const dark = state.stage.darkness !== undefined;
+  const drawGroundMarks = (): void => {
     drawSpellCircle(ctx, state);
-    drawVictoryMarker(ctx, state.stage);
     drawGoalMarkers(ctx, reg, state, selected);
     drawBonds(ctx, state);
-    drawUnits(ctx, reg, state, selected, effects, images, anim, 'all');
-  } else {
-    // 暗いステージ: 地形とユニットの体に膜をかけ、印・つなぐ線・HPバー・選択の輪は膜の上に描く
-    drawUnits(ctx, reg, state, selected, effects, images, anim, 'bodies');
-    drawLighting(ctx, state, nowMs());
-    drawSpellCircle(ctx, state);
-    drawVictoryMarker(ctx, state.stage);
-    drawGoalMarkers(ctx, reg, state, selected);
-    drawBonds(ctx, state);
-    drawUnits(ctx, reg, state, selected, effects, images, anim, 'marks');
+  };
+  if (!dark) drawGroundMarks();
+  // 立っている物とユニットの体は、足もとが奥の物から描く
+  let stands = standCache.get(state.stage);
+  if (stands === undefined) {
+    stands = standsOf(state.stage);
+    standCache.set(state.stage, stands);
   }
+  const map = { w: state.grid.cols * state.grid.cell, h: state.grid.rows * state.grid.cell };
+  const units = state.units.map((unit) => ({ unit, footY: displayPos(effects, unit.uid, unit.pos).y }));
+  for (const d of drawOrder(stands, units)) {
+    if (d.kind === 'stand') drawStand(ctx, d.stand, images, map);
+    else drawUnit(ctx, reg, state, d.unit, selected, effects, images, anim, 'bodies');
+  }
+  // 暗いステージ: 地形・物・ユニットの体に膜をかけ、印・つなぐ線は膜の上に描く
+  if (dark) {
+    drawLighting(ctx, state, nowMs());
+    drawGroundMarks();
+  }
+  // ゴールの輪と旗は、地図の上の端の木の葉に隠れないよう、物より後に描く
+  drawVictoryMarker(ctx, state.stage);
+  // HPバー・旗・選択の輪は、必ず物より上
+  for (const unit of state.units) drawUnit(ctx, reg, state, unit, selected, effects, images, anim, 'marks');
   drawAlertMarks(ctx, reg, state);
   drawPersuasionMarks(ctx, reg, state);
   drawProjectiles(ctx, state);

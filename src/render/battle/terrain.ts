@@ -6,6 +6,7 @@ import { allLoaded, imageFor } from '../images';
 import { SUB } from '../terrain/field';
 import { groundLayers } from '../terrain/ground-art';
 import { hasNewArt } from '../terrain/stand-art';
+import type { Stand } from '../terrain/stand-art';
 import { flicker, lightSources } from '../lighting';
 import type { LightSource } from '../lighting';
 import { tileSide } from '../sprites';
@@ -106,6 +107,21 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
     fill();
   }
   for (const d of deco) ctx.drawImage(d.image, d.x, d.y);
+}
+
+/** 立っている物（木・茂み・岩）を描く。左右の余白へ葉を出さないよう、マップ（map の大きさ）の外は切り落とす */
+export function drawStand(ctx: CanvasRenderingContext2D, stand: Stand, images: ImageCache, map: { w: number; h: number }): void {
+  const image = imageFor(images, `${stand.art}.png`) as HTMLImageElement | null;
+  if (image === null) return;
+  const left = stand.x - image.naturalWidth / 2;
+  const top = stand.bottom - image.naturalHeight;
+  const x0 = Math.max(0, left);
+  const y0 = Math.max(0, top);
+  const w = Math.min(map.w, left + image.naturalWidth) - x0;
+  const h = Math.min(map.h, stand.bottom) - y0;
+  if (w <= 0 || h <= 0) return;
+  const origin = mapToLogical({ x: x0, y: y0 });
+  ctx.drawImage(image, x0 - left, y0 - top, w, h, origin.x, origin.y, w, h);
 }
 
 /** 訪れた村のマスを暗くして、もう用が済んだと分かるようにする */
