@@ -7,7 +7,7 @@ import type { Terrain } from '../../engine/schema/terrain';
 /** 小マスの大きさ（px）。1 マス（32px）は 2×2 小マス */
 export const SUB = 16;
 
-export type Ground = 'grass' | 'dirt' | 'gravel' | 'gravel-wet' | 'water' | 'ford' | 'undergrowth';
+export type Ground = 'grass' | 'dirt' | 'gravel' | 'gravel-wet' | 'water' | 'ford' | 'undergrowth' | 'floor';
 export type EdgeShape = 'open' | 'h' | 'v' | 'outer' | 'inner';
 export type Quarter = 'nw' | 'ne' | 'sw' | 'se';
 
@@ -42,7 +42,18 @@ export function canStand(stage: StageDef, cx: number, cy: number): boolean {
 const GROUND: Partial<Record<Terrain, Ground>> = {
   plain: 'grass', tree: 'grass', rock: 'grass', forest: 'undergrowth',
   dirt: 'dirt', gravel: 'gravel', 'gravel-wet': 'gravel-wet', water: 'water', ford: 'ford',
+  'floor-stone': 'floor', pillar: 'floor', candelabra: 'floor', carpet: 'floor', 'magic-circle': 'floor',
+  'altar-top': 'floor', 'altar-front': 'floor',
 };
+
+/** 壁のなかま。地面は持たず（null）、wall-art.ts がまわりのマスから上の面と正面に分ける */
+const WALL: ReadonlySet<Terrain> = new Set<Terrain>([
+  'wall-top', 'wall-face', 'gate-door', 'gate-door-l', 'gate-door-r', 'tower-top', 'tower-front', 'throne-hall',
+]);
+
+export function isWall(t: Terrain | null): boolean {
+  return t !== null && WALL.has(t);
+}
 
 export function groundOf(terrain: Terrain): Ground | null {
   return GROUND[terrain] ?? null;
@@ -67,4 +78,14 @@ export function edgeShape(q: Quarter, isOutside: (dx: number, dy: number) => boo
   if (v) return 'h';
   if (h) return 'v';
   return isOutside(dx, dy) ? 'inner' : 'open';
+}
+
+const QUARTERS: Quarter[] = ['nw', 'ne', 'sw', 'se'];
+
+/** 下の地面にかぶさるふち（草・岸・縁石）。外に接する角だけ */
+export function fringeLayers(name: string, isOutside: (dx: number, dy: number) => boolean): { art: string; quarter: Quarter }[] {
+  return QUARTERS.flatMap((q) => {
+    const shape = edgeShape(q, isOutside);
+    return shape === 'open' ? [] : [{ art: `ground-${name}_${shape}`, quarter: q }];
+  });
 }

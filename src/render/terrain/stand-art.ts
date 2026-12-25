@@ -1,7 +1,7 @@
 // マスからはみ出して立つ物（木・茂み・岩）を、地図とマスの番号から選ぶ（純粋な関数）。絵の名前は assets/images/<名前>.png
 import type { StageDef } from '../../engine/schema/stage';
 import type { Terrain } from '../../engine/schema/terrain';
-import { canStand, groundOf, hash, terrainAt } from './field';
+import { canStand, groundOf, hash, isWall, terrainAt } from './field';
 
 /** x = 絵の真ん中、bottom = 絵の下の端、foot = 並べる順の足もと（どれもマップの px） */
 export type Stand = { art: string; x: number; bottom: number; foot: number };
@@ -12,7 +12,7 @@ const BELOW_FOOT = 4;
 
 /** 今の絵の代わりに、新しい地面と物で描ける地形か。false なら今の絵を敷く */
 export function hasNewArt(t: Terrain): boolean {
-  return groundOf(t) !== null;
+  return groundOf(t) !== null || isWall(t);
 }
 
 /** 高い木を置くマス: 北に人が立てず村でもなく、いちばん北の行か、1 マスおき。村は訪ねる目的地なので隠さない */

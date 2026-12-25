@@ -39,7 +39,7 @@ describe('地面の 重ね方', () => {
   it('新しい 地面の 無い マスの 隣に ふちを 作らない', () => {
     const wall = stageOf(['#r#']);
     expect(has(groundLayers(wall, 2, 0), 'fringe')).toBe(false);
-    expect(groundLayers(wall, 0, 0)).toEqual([]);
+    expect(has(groundLayers(wall, 0, 0), 'fringe')).toBe(false);
   });
 
   it('村は 草の地の 今の絵なので、となりの 道は 草の ふちを 重ねる', () => {
