@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 土の地面。dirt の粒の位置を変えた物
+# map: d=ground_dirt_base h=ground_dirt_hi k=ground_dirt_shadow
+dddddddddddddddd
+dddhdddddddddddd
+dddhdddddddddddd
+ddddddkkdddddddd
+ddhhdddddddddddd
+dddddddhhddddddd
+ddddddddddkkdddd
+ddddkkdddddddddd
+ddhhdddddddddddd
+dddddddddddddddd
+dddddddddddddddd
+dddkkddddddddddd
+dddddddddddkkddd
+dddddkkddddddddd
+dddddddddddhhddd
+dddddddddddddddd

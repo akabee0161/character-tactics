@@ -1182,5 +1182,69 @@
   "blood_orb_shadow": {
     "hex": "#8a2036",
     "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "grasslt_hi": {
+    "hex": "#67a544",
+    "note": "草の葉（明）"
+  },
+  "grasslt_base": {
+    "hex": "#569539",
+    "note": "明るい草"
+  },
+  "grasslt_shadow": {
+    "hex": "#427a30",
+    "note": "明るい草の葉（陰）"
+  },
+  "mud_base": {
+    "hex": "#7e7060",
+    "note": "干潟の泥（中）"
+  },
+  "mudlt_base": {
+    "hex": "#6d6256",
+    "note": "濡れて暗い泥"
+  },
+  "mud_shadow": {
+    "hex": "#5e5246",
+    "note": "干潟の泥（暗）"
+  },
+  "fw_shore_shadow": {
+    "hex": "#58b0cc",
+    "note": "淡水の浅瀬の水（暗）"
+  },
+  "fw_shore_hi": {
+    "hex": "#c4f0f4",
+    "note": "淡水の浅瀬の水（明）"
+  },
+  "blossom_pink": {
+    "hex": "#e8a0b8",
+    "note": "桃色の花"
+  },
+  "broadleaf_ink": {
+    "hex": "#0f3024",
+    "note": "広葉樹の葉の縁"
+  },
+  "broadleaf_lit": {
+    "hex": "#58a85c",
+    "note": "広葉樹の葉（日の当たる所）"
+  },
+  "broadleaf_dark": {
+    "hex": "#17493a",
+    "note": "広葉樹の葉（陰）"
+  },
+  "cliff_shadow": {
+    "hex": "#51495c",
+    "note": "崖（暗）"
+  },
+  "undergrowth_base": {
+    "hex": "#2e6336",
+    "note": "ステージの遅くなる森の下草（地形の見た目 工程 1）。probe_colors.py で草・葉・輪郭と測った（HARD・WARN 0 件、2026-12-25）"
+  },
+  "undergrowth_hi": {
+    "hex": "#428448",
+    "note": "ステージの遅くなる森の下草（地形の見た目 工程 1）。probe_colors.py で草・葉・輪郭と測った（HARD・WARN 0 件、2026-12-25）"
+  },
+  "undergrowth_shadow": {
+    "hex": "#21492a",
+    "note": "ステージの遅くなる森の下草（地形の見た目 工程 1）。probe_colors.py で草・葉・輪郭と測った（HARD・WARN 0 件、2026-12-25）"
   }
 }

@@ -37,6 +37,8 @@ forge 本体も並行して開発が続く。forge の改善をこちらへ取�
   - `tools/frame_io.py`（コマの読み書き。`enemy_build.py` から入れる道具が使う分だけ）・`tools/compose_page.py`・`tools/reorder.py`・`tools/unit_scale.py`・女性の素体（`types/unit/base/female_*`。forge には男性だけだった）・`validate.py` の部品と素体の色の決まり・unit の SPEC の部品の規約（PR #12）
 - 記録に無く、forge に戻さないと決めたもの（forge の `docs/2026-12-09-backport-from-character-tactics-spec.md`「入れないもの」）: `anim_compare.py`・`ground_check.py`・`layers.py`・`cut_layers.py`・`parts_export.py`・`gen/`、ロラン以外のユニットと部品・`sheets/`・`compose/`・`checks/`、`docs/palette-migration.json`
 
+- 屋外の地形（地形の見た目 工程 1、2026-12-25）: `stand` 型（`types/stand/SPEC.md`・`palette/uses/stand.json`・`tools/palette.py` の `TYPES`）、`assets/stand/{tree,bush,boulder}_*`、`assets/tile/` の地面とふち（`grass*`・`dirt_*`・`gravel_*`・`gravel_wet_*`・`water_*`・`ford_*`・`undergrowth_*`・`fringe_grass_*`・`shore_mud_fresh_*`・`deco_grass_*`）、`layouts/outdoor.txt`。草・明るい草・草のふち・飾り・川岸・木・茂みの文字グリッドと使っている色は big-fish-journey の `pixel-asset-forge/`（コミット `99ee5f9`）から写した
+
 ## forge から持ってきたもの
 
 コピーした後に forge で直され、手でこちらへ持ってきたもの。ゲームの開発が終わって差分を見るとき、ここにあるものはゲーム側の改善ではない。

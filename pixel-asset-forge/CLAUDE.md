@@ -107,7 +107,7 @@
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
 ```
 
-`tilemap.py --layout layouts/{example,field,castle_interior,objects}.txt` でマップを組む。
+`tilemap.py --layout layouts/{example,field,castle_interior,objects,outdoor}.txt` でマップを組む。
 新しいセットを作ったら、その全点を置いたレイアウトを `layouts/` に足すこと。`tilemap.py --unplaced` で確かめる。
 
 初回のみ（Python 3.14 を uv で。uv が無ければ先に[インストール手順](https://docs.astral.sh/uv/getting-started/installation/)どおりに入れる）: `uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt`
