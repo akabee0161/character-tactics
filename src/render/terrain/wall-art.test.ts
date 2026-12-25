@@ -99,10 +99,22 @@ describe('壁', () => {
     expect(Math.max(...sizes.values())).toBe(2);
   });
 
-  it('明かりを 弱める 上の面の 範囲は、16px の 小マスの 左上', () => {
+  it('明かりを 弱める 上の面の 範囲は、つながる 小マスを まとめた 長方形', () => {
     const s = stageOf(['...', '.#.', '...']);
-    expect(wallTops(s)).toEqual([{ x: 32, y: 32 }, { x: 48, y: 32 }]);
+    expect(wallTops(s)).toEqual([{ x: 32, y: 32, w: 32, h: 16 }]);
     expect(wallTops(stageOf(['.#'], null))).toEqual([]);
+  });
+
+  it('明かりを 弱める 範囲は、上の面の 小マスを もれなく 重ならずに おおう', () => {
+    const s = stageOf(['####', '#..#', '#.##', '####']);
+    const rects = wallTops(s);
+    for (let sy = 0; sy < 8; sy++) {
+      for (let sx = 0; sx < 8; sx++) {
+        const over = rects.filter((r) => r.x <= sx * 16 && sx * 16 < r.x + r.w && r.y <= sy * 16 && sy * 16 < r.y + r.h);
+        expect(over.length, `${sx},${sy}`).toBe(wallPart(s, sx, sy) === 'top' ? 1 : 0);
+      }
+    }
+    expect(rects.some((r) => r.h > 16)).toBe(true);
   });
 
   it('legend の 無い ステージに 壁は 無い', () => {

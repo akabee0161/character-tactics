@@ -133,17 +133,20 @@ export function wallShade(stage: StageDef, sx: number, sy: number): { n: boolean
   return { n, w, corner };
 }
 
-const wallTopCache = new WeakMap<StageDef, { x: number; y: number }[]>();
-
-/** 上の面の小マスの左上（マップ座標 px、1 辺 16px）。暗いステージで、ここだけ明かりを弱める */
-export function wallTops(stage: StageDef): { x: number; y: number }[] {
-  const cached = wallTopCache.get(stage);
-  if (cached !== undefined) return cached;
-  const out: { x: number; y: number }[] = [];
-  wallTopCache.set(stage, out);
+/** 上の面の範囲（マップ座標 px）。重ならない長方形で、同じ幅で縦に続く所は 1 つにまとめる。暗いステージで、ここだけ明かりを弱める */
+export function wallTops(stage: StageDef): { x: number; y: number; w: number; h: number }[] {
+  const out: { x: number; y: number; w: number; h: number }[] = [];
   for (let sy = 0; sy < stage.mapRows.length * 2; sy++) {
-    for (let sx = 0; sx < stage.mapRows[0]!.length * 2; sx++) {
-      if (wallPart(stage, sx, sy) === 'top') out.push({ x: sx * 16, y: sy * 16 });
+    const cols = stage.mapRows[0]!.length * 2;
+    for (let sx = 0; sx < cols; sx++) {
+      if (wallPart(stage, sx, sy) !== 'top') continue;
+      const from = sx;
+      while (sx + 1 < cols && wallPart(stage, sx + 1, sy) === 'top') sx++;
+      const x = from * 16;
+      const w = (sx - from + 1) * 16;
+      const above = out.find((r) => r.x === x && r.w === w && r.y + r.h === sy * 16);
+      if (above) above.h += 16;
+      else out.push({ x, y: sy * 16, w, h: 16 });
     }
   }
   return out;

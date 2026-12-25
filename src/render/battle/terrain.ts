@@ -65,6 +65,8 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
       for (let n = 0; n < per * per; n++) {
         const sx = cx * per + (n % per);
         const sy = cy * per + Math.floor(n / per);
+        // 一部の絵だけが読めないときに透けないよう、先に単色を敷く
+        solid(sx * SUB, sy * SUB, SUB);
         let drawn = false;
         for (const layer of groundLayers(stage, sx, sy)) {
           const image = imageFor(images, `${layer.art}.png`);
@@ -87,7 +89,6 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
             ctx.drawImage(image, qx, qy, SUB / 2, SUB / 2, lx + qx, ly + qy, SUB / 2, SUB / 2);
           }
         }
-        if (!drawn) solid(sx * SUB, sy * SUB, SUB);
       }
       continue;
     }
@@ -174,13 +175,25 @@ const lightCache = new WeakMap<StageDef, LightSource[]>();
 /** 壁の上の面に当てる明かりの強さ。床と同じ強さだと、明るい笠石が白く光って見える */
 const WALL_TOP_LIGHT = 0.4;
 
-/** 明かりを、壁の上の面の外は 1、上の面は弱い強さで描く。(x, y, w, h) はマップの範囲 */
-function litByPart(ctx: CanvasRenderingContext2D, stage: StageDef, x: number, y: number, w: number, h: number,
-  paint: (strength: number) => void): void {
+/** 壁の上の面（tops）と、それ以外（rest。evenodd で使う）の形。毎フレーム作り直さない */
+const partCache = new WeakMap<StageDef, { tops: Path2D; rest: Path2D }>();
+
+function litParts(stage: StageDef, w: number, h: number): { tops: Path2D; rest: Path2D } {
+  const cached = partCache.get(stage);
+  if (cached !== undefined) return cached;
   const tops = new Path2D();
-  for (const t of wallTops(stage)) tops.rect(x + t.x, y + t.y, SUB, SUB);
+  for (const t of wallTops(stage)) tops.rect(t.x, t.y, t.w, t.h);
   const rest = new Path2D(tops);
-  rest.rect(x, y, w, h);
+  rest.rect(0, 0, w, h);
+  const parts = { tops, rest };
+  partCache.set(stage, parts);
+  return parts;
+}
+
+/** 明かりを、壁の上の面の外は 1、上の面は弱い強さで描く。ctx の原点はマップの左上、(w, h) はマップの大きさ */
+function litByPart(ctx: CanvasRenderingContext2D, stage: StageDef, w: number, h: number,
+  paint: (strength: number) => void): void {
+  const { tops, rest } = litParts(stage, w, h);
   ctx.save();
   ctx.clip(rest, 'evenodd');
   paint(1);
@@ -219,7 +232,7 @@ export function drawLighting(ctx: CanvasRenderingContext2D, state: BattleState, 
   vctx.fillRect(0, 0, w, h);
   vctx.globalCompositeOperation = 'destination-out';
   const flickers = lights.map((l) => flicker(l.radius, nowMs, Math.floor(l.y / grid.cell) * grid.cols + Math.floor(l.x / grid.cell)));
-  litByPart(vctx, stage, 0, 0, w, h, (strength) => {
+  litByPart(vctx, stage, w, h, (strength) => {
     lights.forEach((l, i) => {
       const f = flickers[i]!;
       const alpha = f.alpha * strength;
@@ -241,16 +254,15 @@ export function drawLighting(ctx: CanvasRenderingContext2D, state: BattleState, 
   ctx.drawImage(veil, origin.x, origin.y);
   // 明かりに暖色をうっすら足す
   ctx.globalCompositeOperation = 'lighter';
-  litByPart(ctx, stage, origin.x, origin.y, w, h, (strength) => {
+  ctx.translate(origin.x, origin.y);
+  litByPart(ctx, stage, w, h, (strength) => {
     lights.forEach((l, i) => {
       const f = flickers[i]!;
-      const cx = origin.x + l.x;
-      const cy = origin.y + l.y;
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, f.radius);
+      const g = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, f.radius);
       g.addColorStop(0, `rgba(255, 170, 70, ${0.16 * f.alpha * strength})`);
       g.addColorStop(1, 'rgba(255, 170, 70, 0)');
       ctx.fillStyle = g;
-      ctx.fillRect(cx - f.radius, cy - f.radius, f.radius * 2, f.radius * 2);
+      ctx.fillRect(l.x - f.radius, l.y - f.radius, f.radius * 2, f.radius * 2);
     });
   });
   ctx.restore();
