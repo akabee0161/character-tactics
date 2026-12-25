@@ -29,12 +29,12 @@
     "tttttttttttttttt"
   ],
   "legend": {
-    "t": { "tile": "tile-wall-top.png", "walkable": false },
-    "w": { "tile": "tile-wall-face.png", "walkable": false },
-    ".": { "tile": "tile-floor-stone.png", "walkable": true },
-    "c": { "tile": "tile-carpet.png", "walkable": true },
-    "P": { "tile": "tile-pillar.png", "walkable": false },
-    "S": { "tile": "tile-throne-hall.png", "walkable": false }
+    "t": { "terrain": "wall-top", "walkable": false },
+    "w": { "terrain": "wall-face", "walkable": false },
+    ".": { "terrain": "floor-stone", "walkable": true },
+    "c": { "terrain": "carpet", "walkable": true },
+    "P": { "terrain": "pillar", "walkable": false },
+    "S": { "terrain": "throne-hall", "walkable": false }
   },
   "placement": {
     "minY": 528,

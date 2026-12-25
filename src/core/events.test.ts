@@ -24,7 +24,7 @@ function fresh(villages: VillageDef[], claimedBefore: string[] = [], members: st
   const stage: StageDef = {
     ...base,
     mapRows,
-    legend: { ...DEFAULT_LEGEND, V: { tile: null, walkable: false } },
+    legend: { ...DEFAULT_LEGEND, V: { terrain: null, walkable: false } },
     villages,
   };
   const progress: Record<string, { level: number; xp: number }> = {};

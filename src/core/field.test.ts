@@ -41,9 +41,9 @@ describe('makeGrid', () => {
 
   it('legend を渡すと、その walkable で歩行可否を決める', () => {
     const g = makeGrid(32, ['.T', 'V.'], {
-      '.': { tile: null, walkable: true },
-      T: { tile: null, walkable: false },
-      V: { tile: null, walkable: false },
+      '.': { terrain: null, walkable: true },
+      T: { terrain: null, walkable: false },
+      V: { terrain: null, walkable: false },
     });
     expect(g.walkable).toEqual([true, false, false, true]);
   });
@@ -55,9 +55,9 @@ describe('makeGrid', () => {
 
   it('legend の speed を マスに入れる。省略した項目は 1', () => {
     const g = makeGrid(32, ['.F', 'T.'], {
-      '.': { tile: null, walkable: true },
-      F: { tile: null, walkable: true, speed: 0.5 },
-      T: { tile: null, walkable: false },
+      '.': { terrain: null, walkable: true },
+      F: { terrain: null, walkable: true, speed: 0.5 },
+      T: { terrain: null, walkable: false },
     });
     expect(g.speed).toEqual([1, 0.5, 1, 1]);
   });
@@ -98,8 +98,8 @@ describe('isWalkableAt', () => {
 
 describe('speedAt', () => {
   const g = makeGrid(32, ['.F', '..'], {
-    '.': { tile: null, walkable: true },
-    F: { tile: null, walkable: true, speed: 0.5 },
+    '.': { terrain: null, walkable: true },
+    F: { terrain: null, walkable: true, speed: 0.5 },
   });
 
   it('足元の点のマスの倍率を返す', () => {
@@ -153,8 +153,8 @@ describe('computeFlowField', () => {
   });
 
   const FOREST = {
-    '.': { tile: null, walkable: true },
-    F: { tile: null, walkable: true, speed: 0.5 },
+    '.': { terrain: null, walkable: true },
+    F: { terrain: null, walkable: true, speed: 0.5 },
   };
 
   it('森に入るマスと森の中のマスはコストが上がる', () => {
@@ -298,8 +298,8 @@ describe('hasLineOfSight', () => {
 
 describe('isFullSpeedLine', () => {
   const g = makeGrid(32, ['.....', '..F..', '.....'], {
-    '.': { tile: null, walkable: true },
-    F: { tile: null, walkable: true, speed: 0.5 },
+    '.': { terrain: null, walkable: true },
+    F: { terrain: null, walkable: true, speed: 0.5 },
   });
 
   it('森を通らない線は true', () => {
@@ -318,8 +318,8 @@ describe('isFullSpeedLine', () => {
     // (16,16)→(48,48) は格子点 (32,32) を通る。端点の (0,0)・(1,1) は草だが、
     // 斜めに移る瞬間に両隣 (1,0)・(0,1) も見るので、(1,0) の森で false になる
     const g2 = makeGrid(32, ['.F', '..'], {
-      '.': { tile: null, walkable: true },
-      F: { tile: null, walkable: true, speed: 0.5 },
+      '.': { terrain: null, walkable: true },
+      F: { terrain: null, walkable: true, speed: 0.5 },
     });
     expect(isFullSpeedLine(g2, { x: 16, y: 16 }, { x: 48, y: 48 })).toBe(false);
   });

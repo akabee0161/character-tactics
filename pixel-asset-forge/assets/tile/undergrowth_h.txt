@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 草の上に重ねる下草のふち
+# map: a=ground_undergrowth_base b=ground_undergrowth_hi c=ground_undergrowth_shadow
+................
+................
+...a.b.....a.a..
+..b.b.a...aaa.a.
+.a.cca.a.aaaaa.a
+aaacc.aaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaabaaabaa
+aaaaaaaaaababaaa
+.aaaaaaaaa.ccaaa
+aaaaaaa.a.a.caa.
+.a.aaa...a.aaa..
+..a.a.....a.a...
+................
+................

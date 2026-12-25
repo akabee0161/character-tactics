@@ -107,7 +107,7 @@
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
 ```
 
-`tilemap.py --layout layouts/{example,field,castle_interior,objects}.txt` でマップを組む。
+`tilemap.py --layout layouts/{example,field,castle_interior,objects,outdoor}.txt` でマップを組む。
 新しいセットを作ったら、その全点を置いたレイアウトを `layouts/` に足すこと。`tilemap.py --unplaced` で確かめる。
 
 初回のみ（Python 3.14 を uv で。uv が無ければ先に[インストール手順](https://docs.astral.sh/uv/getting-started/installation/)どおりに入れる）: `uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt`
@@ -209,12 +209,12 @@ README は「リポジトリの使い方」を書く場所なので、課題を�
 `docs/HANDOFF.md` の「3. 未確定のこと」を参照。
 
 **確定済み:** 解像度は `face` = 32x32、`item` = 16x16（ゲームの役割アイコンだけ 32x32。`types/item/SPEC.md`）、`tile` = 16x16、`unit` = 32x32（`garum` と `boss01` だけ 48x48。2026-11-06・2026-12-22）。
-`tile` はシームレス（全周に輪郭を回さない）。
+`tile` はシームレス（全周に輪郭を回さない）。`stand` は寸法自由で幅は偶数（`types/stand/SPEC.md`）。
 `unit` は足元 y=30・左右中央・背丈24〜26px（48px は足元 y=46・背丈36〜39px。`types/unit/SPEC.md`「48px のコマの比率」）で、シート定義は `sheets/` に置く
 （`assets/` の下に置くと `validate.py` / `render.py` がグリッドとして読んで落ちる）。
 
 **未確定:** 目指す絵柄、アセットあたりの色数上限（`# max_colors:` は実装済みだが
 どのアセットでも未使用）、色見本の具体的な色、
-`face` / `item` / `tile` / `unit` 以外の型の一覧、未定義の型の解像度、
+`face` / `item` / `tile` / `stand` / `unit` 以外の型の一覧、未定義の型の解像度、
 `tile` をゲームへどう渡すか。必要になったら確認を取る。
 `unit` の最小の線幅は決めない（縮小を理由に絵を変えない。倍率はゲーム側で直す。2026-11-05 依頼者）。

@@ -29,15 +29,15 @@
     "TTTTTTTTTTTTTTTT"
   ],
   "legend": {
-    ".": {"tile":"tile-plain.png","walkable":true},
-    "r": {"tile":"tile-dirt.png","walkable":true},
-    "f": {"tile":"tile-fence-post.png","walkable":false},
-    "H": {"tile":"tile-house-roof.png","walkable":false},
-    "w": {"tile":"tile-house-wall.png","walkable":false},
-    "d": {"tile":"tile-house-door.png","walkable":false},
-    "s": {"tile":"tile-house-window.png","walkable":false},
-    "T": {"tile":"tile-tree.png","walkable":false},
-    "V": {"tile":"tile-village.png","walkable":false}
+    ".": {"terrain":"plain","walkable":true},
+    "r": {"terrain":"dirt","walkable":true},
+    "f": {"terrain":"fence-post","walkable":false},
+    "H": {"terrain":"house-roof","walkable":false},
+    "w": {"terrain":"house-wall","walkable":false},
+    "d": {"terrain":"house-door","walkable":false},
+    "s": {"terrain":"house-window","walkable":false},
+    "T": {"terrain":"tree","walkable":false},
+    "V": {"terrain":"village","walkable":false}
   },
   "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
   "enemyLevel": 12,

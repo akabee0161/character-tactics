@@ -29,10 +29,10 @@
     "TTTTTTTTTTTTTTTT"
   ],
   "legend": {
-    ".": { "tile": "tile-plain.png", "walkable": true },
-    "r": { "tile": "tile-dirt.png", "walkable": true },
-    "T": { "tile": "tile-tree.png", "walkable": false },
-    "V": { "tile": "tile-village.png", "walkable": false }
+    ".": { "terrain": "plain", "walkable": true },
+    "r": { "terrain": "dirt", "walkable": true },
+    "T": { "terrain": "tree", "walkable": false },
+    "V": { "terrain": "village", "walkable": false }
   },
   "placement": {
     "minY": 528,

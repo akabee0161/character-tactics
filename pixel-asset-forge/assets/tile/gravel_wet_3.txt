@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 濡れた砂利。gravel_wet の石の位置を変えた物
+# map: d=ground_dirt_base k=ground_dirt_shadow r=rock_base q=rock_shadow
+dddddddkdddddddd
+dddddddddddddddd
+ddddddrrdddddddd
+rrdddddqdkdrrddd
+dqddddddddddqddd
+ddkddddddddddkdd
+ddrrdddddddddddd
+ddrqddrrdddddddd
+dddddddqdrrddddd
+drrddddddrqdrrdk
+drqddddddddddqdd
+ddddkddddddddddd
+dddddddddddddddd
+kddddddddddddddd
+dddddddddddddddd
+dddddddddddddddd

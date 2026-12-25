@@ -29,10 +29,10 @@
     "WWWWWWWWWWWWWWWW"
   ],
   "legend": {
-    ".": {"tile":"tile-floor-stone.png","walkable":true},
-    "P": {"tile":"tile-pillar.png","walkable":false},
-    "~": {"tile":"tile-water.png","walkable":false},
-    "W": {"tile":"tile-wall-top.png","walkable":false}
+    ".": {"terrain":"floor-stone","walkable":true},
+    "P": {"terrain":"pillar","walkable":false},
+    "~": {"terrain":"water","walkable":false},
+    "W": {"terrain":"wall-top","walkable":false}
   },
   "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
   "enemyLevel": 16,

@@ -970,7 +970,7 @@ describe('飛行', () => {
   it('森のマスでも速さが落ちない（ロランは 60px/秒）', () => {
     const forest: StageDef = {
       ...STAGE, mapRows: ['FFFFFFFFFF', 'FFFFFFFFFF', 'FFFFFFFFFF'], enemies: [],
-      legend: { '.': { tile: null, walkable: true }, F: { tile: null, walkable: true, speed: 0.5 } },
+      legend: { '.': { terrain: null, walkable: true }, F: { terrain: null, walkable: true, speed: 0.5 } },
     };
     const { state: s } = fresh(forest);
     const u = fly(s);
@@ -991,8 +991,8 @@ describe('飛行', () => {
 
 describe('森', () => {
   const FOREST_LEGEND = {
-    '.': { tile: null, walkable: true },
-    F: { tile: null, walkable: true, speed: 0.5 },
+    '.': { terrain: null, walkable: true },
+    F: { terrain: null, walkable: true, speed: 0.5 },
   };
   const ALL_FOREST: StageDef = {
     ...STAGE, mapRows: ['FFFFFFFFFF', 'FFFFFFFFFF', 'FFFFFFFFFF'], legend: FOREST_LEGEND,

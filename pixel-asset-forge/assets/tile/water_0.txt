@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 深い水。water の波の位置を変えた物
+# map: w=water_surface_base W=water_surface_hi x=water_surface_shadow
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwxxww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwWWwwwwwww
+wwwwwwwwwwwwwwww
+wwwwWWwwWWwwwwww
+wwwwwwwwwwwwwxxw
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwWWwwwwwwww
+wwwwwwwwwwwwWWww
+wwwwwwwwwxxwwwww

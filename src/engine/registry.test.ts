@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { newArtImages } from './schema/terrain';
 import { testRegistry } from '../core/testing';
 import { MAX_PARTY } from './limits';
 import type { IntroLine } from './schema/stage-events';
@@ -361,18 +362,26 @@ describe('legend の タイルの そんざい', () => {
     'assets/stages/stage1.json': {
       ...STAGE,
       mapRows: ['TTTT', 'T..T', 'T..T', 'TTTT'],
-      legend: { '.': { tile: null, walkable: true }, T: { tile: 'tile-tree.png', walkable: false } },
+      legend: { '.': { terrain: null, walkable: true }, T: { terrain: 'tree', walkable: false } },
     },
   });
 
   it('assets/images に ない タイルを弾く', () => {
     const r = buildRegistry(withLegend(), KNOWN_SKILLS, []);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors[0]?.path).toBe('legend.T.tile');
+    if (!r.ok) expect(r.errors[0]?.path).toBe('legend.T.terrain');
+  });
+
+  it('屋外の 地形は、地面と 立つ物の 絵が 欠けていたら 弾く', () => {
+    const r = buildRegistry(withLegend(), KNOWN_SKILLS, ['tile-tree.png', ...newArtImages('tree').filter((n) => n !== 'stand-tree_0.png')]);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors[0]?.path).toBe('legend.T.terrain');
+    expect(r.errors[0]?.reason).toContain('stand-tree_0.png');
   });
 
   it('ある タイルなら通る', () => {
-    const r = buildRegistry(withLegend(), KNOWN_SKILLS, ['tile-tree.png']);
+    const r = buildRegistry(withLegend(), KNOWN_SKILLS, ['tile-tree.png', ...newArtImages('tree')]);
     expect(r.ok).toBe(true);
   });
 });

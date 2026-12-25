@@ -1,0 +1,67 @@
+{
+  "stand_broadleaf_ink": {
+    "swatch": "broadleaf_ink",
+    "kind": "plant",
+    "note": "広葉樹の葉の縁"
+  },
+  "stand_broadleaf_lit": {
+    "swatch": "broadleaf_lit",
+    "kind": "plant",
+    "note": "広葉樹の葉（日の当たる所）"
+  },
+  "stand_leaf_hi": {
+    "swatch": "leaf_hi",
+    "kind": "plant",
+    "note": "深い緑の明"
+  },
+  "stand_leaf_base": {
+    "swatch": "leaf_base",
+    "kind": "plant",
+    "note": "深い緑の中"
+  },
+  "stand_broadleaf_dark": {
+    "swatch": "broadleaf_dark",
+    "kind": "plant",
+    "note": "広葉樹の葉（陰）"
+  },
+  "stand_wood_shadow": {
+    "swatch": "wood_shadow",
+    "kind": "object",
+    "note": "木の茶の暗"
+  },
+  "stand_wood_dark": {
+    "swatch": "wood_dark",
+    "kind": "object",
+    "note": "木の茶の最暗"
+  },
+  "stand_wood_base": {
+    "swatch": "wood_base",
+    "kind": "object",
+    "note": "木の茶の中"
+  },
+  "stand_grass_shadow": {
+    "swatch": "grass_shadow",
+    "kind": "object",
+    "note": "草の緑の暗"
+  },
+  "stand_stone_dark": {
+    "swatch": "stone_dark",
+    "kind": "building",
+    "note": "冷たい灰の最暗"
+  },
+  "stand_stone_hi": {
+    "swatch": "stone_hi",
+    "kind": "building",
+    "note": "冷たい灰の明"
+  },
+  "stand_stone_base": {
+    "swatch": "stone_base",
+    "kind": "building",
+    "note": "冷たい灰の中"
+  },
+  "stand_stone_shadow": {
+    "swatch": "stone_shadow",
+    "kind": "building",
+    "note": "冷たい灰の暗"
+  }
+}

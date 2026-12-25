@@ -1,36 +1,124 @@
 import type { StageDef } from '../../engine/schema/stage';
+import { oldTileImage } from '../../engine/schema/terrain';
 import type { ImageCache } from '../images';
 import type { BattleState } from '../../core/types';
-import { imageFor } from '../images';
+import { allLoaded, imageFor } from '../images';
+import { SUB } from '../terrain/field';
+import { groundLayers } from '../terrain/ground-art';
+import { hasNewArt } from '../terrain/stand-art';
+import type { Stand } from '../terrain/stand-art';
 import { flicker, lightSources } from '../lighting';
 import type { LightSource } from '../lighting';
 import { tileSide } from '../sprites';
 import { mapToLogical } from '../viewport';
 import { COLORS } from './palette';
 
+// 地面はステージごとに 1 枚に描きためて使い回す（小マスごとに何枚も重ねるので、毎フレームは描かない）
+const groundCache = new WeakMap<StageDef, HTMLCanvasElement>();
+
 export function drawTerrain(ctx: CanvasRenderingContext2D, state: BattleState, images: ImageCache): void {
+  const origin = mapToLogical({ x: 0, y: 0 });
+  let ground = groundCache.get(state.stage);
+  // 画像が読み終わる前に描きためると、欠けた地面が残る。それまでは毎回描く
+  if (ground === undefined && allLoaded(images)) {
+    ground = document.createElement('canvas');
+    ground.width = state.grid.cols * state.grid.cell;
+    ground.height = state.grid.rows * state.grid.cell;
+    const gctx = ground.getContext('2d');
+    if (gctx === null) ground = undefined;
+    else {
+      paintGround(gctx, state, images);
+      groundCache.set(state.stage, ground);
+    }
+  }
+  if (ground !== undefined) {
+    ctx.drawImage(ground, origin.x, origin.y);
+    return;
+  }
+  ctx.save();
+  ctx.translate(origin.x, origin.y);
+  paintGround(ctx, state, images);
+  ctx.restore();
+}
+
+/** 地面をマップの座標（左上が 0,0）で描く */
+function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: ImageCache): void {
   const { grid, stage } = state;
+  // 飾りは、となりの小マスの地面に上書きされないよう、地面を描き終えてから置く
+  const deco: { image: CanvasImageSource; x: number; y: number }[] = [];
   for (let i = 0; i < grid.walkable.length; i++) {
     const cx = i % grid.cols;
     const cy = Math.floor(i / grid.cols);
-    const p = mapToLogical({ x: cx * grid.cell, y: cy * grid.cell });
+    const x = cx * grid.cell;
+    const y = cy * grid.cell;
     const ch = stage.mapRows[cy]?.[cx];
-    const tile = ch === undefined ? null : imageFor(images, stage.legend?.[ch]?.tile ?? null);
+    const terrain = ch === undefined ? null : (stage.legend?.[ch]?.terrain ?? null);
+    // legend の無いステージと、絵の読み込み前は単色
+    const solid = (left: number, top: number, side: number): void => {
+      ctx.fillStyle = grid.walkable[i] ? COLORS.ground : COLORS.rock;
+      ctx.fillRect(left, top, side, side);
+    };
+
+    if (terrain !== null && hasNewArt(terrain)) {
+      const per = grid.cell / SUB;
+      for (let n = 0; n < per * per; n++) {
+        const sx = cx * per + (n % per);
+        const sy = cy * per + Math.floor(n / per);
+        let drawn = false;
+        for (const layer of groundLayers(stage, sx, sy)) {
+          const image = imageFor(images, `${layer.art}.png`);
+          if (image === null) continue;
+          const lx = sx * SUB;
+          const ly = sy * SUB;
+          if (layer.deco) {
+            deco.push({ image, x: lx + (layer.dx ?? 0), y: ly + (layer.dy ?? 0) });
+            continue;
+          }
+          if (!drawn && layer.quarter !== undefined) continue; // 下の地面が描けないときは、ふちも描かない
+          drawn = true;
+          if (layer.quarter === undefined) ctx.drawImage(image, lx, ly);
+          else {
+            const qx = layer.quarter.endsWith('e') ? SUB / 2 : 0;
+            const qy = layer.quarter.startsWith('s') ? SUB / 2 : 0;
+            ctx.drawImage(image, qx, qy, SUB / 2, SUB / 2, lx + qx, ly + qy, SUB / 2, SUB / 2);
+          }
+        }
+        if (!drawn) solid(sx * SUB, sy * SUB, SUB);
+      }
+      continue;
+    }
+
+    // 新しい絵がまだ無い地形は、今の絵を敷く
+    const tile = terrain === null ? null : imageFor(images, oldTileImage(terrain));
     const side = tile === null ? 0 : tileSide(tile);
     if (tile !== null && side > 0 && grid.cell % side === 0) {
       // タイルは拡大せず元の大きさで、1マスに per × per 枚並べる。キャラの絵（等倍）と画素の細かさをそろえるため
       const per = grid.cell / side;
       for (let ty = 0; ty < per; ty++) {
         for (let tx = 0; tx < per; tx++) {
-          ctx.drawImage(tile, p.x + tx * side, p.y + ty * side, side, side);
+          ctx.drawImage(tile, x + tx * side, y + ty * side, side, side);
         }
       }
       continue;
     }
-    // legend の無いステージと、タイルの読み込み前は単色
-    ctx.fillStyle = grid.walkable[i] ? COLORS.ground : COLORS.rock;
-    ctx.fillRect(p.x, p.y, grid.cell, grid.cell);
+    solid(x, y, grid.cell);
   }
+  for (const d of deco) ctx.drawImage(d.image, d.x, d.y);
+}
+
+/** 立っている物（木・茂み・岩）を描く。左右の余白へ葉を出さないよう、マップ（map の大きさ）の外は切り落とす */
+export function drawStand(ctx: CanvasRenderingContext2D, stand: Stand, images: ImageCache, map: { w: number; h: number }): void {
+  const image = imageFor(images, `${stand.art}.png`) as HTMLImageElement | null;
+  if (image === null) return;
+  const left = stand.x - image.naturalWidth / 2;
+  const top = stand.bottom - image.naturalHeight;
+  const x0 = Math.max(0, left);
+  const y0 = Math.max(0, top);
+  const w = Math.min(map.w, left + image.naturalWidth) - x0;
+  const h = Math.min(map.h, stand.bottom) - y0;
+  if (w <= 0 || h <= 0) return;
+  const origin = mapToLogical({ x: x0, y: y0 });
+  ctx.drawImage(image, x0 - left, y0 - top, w, h, origin.x, origin.y, w, h);
 }
 
 /** 訪れた村のマスを暗くして、もう用が済んだと分かるようにする */
