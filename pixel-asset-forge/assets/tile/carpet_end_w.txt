@@ -1,0 +1,22 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# じゅうたんの南の端の金の線と房
+# map: D=fabric_red_shadow G=fabric_trim_base H=fabric_red_hi R=fabric_red_base
+# map: Y=fabric_trim_hi
+..DRRGYGRRHRRRRR
+..DRRGYGRRHRRRRR
+..DRRGYGRRHRRRRR
+..DRRGYGRRHRRRRR
+..DRRGYGRRHRRRRR
+..DRRGYGRRHRRRRR
+..DRRGYGRRHRRRRR
+..DRRGYGRRHRRRRR
+..GGGGGGGGGGGGGG
+..YYYYYYYYYYYYYY
+..GGGGGGGGGGGGGG
+..DRRGYGRRHRRRRR
+..DDDDDDDDDDDDDD
+..G.G.G.G.G.G.G.
+..G.G.G.G.G.G.G.
+..G.G.G.G.G.G.G.

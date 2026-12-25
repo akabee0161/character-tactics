@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 敷石の面（小マス 1 段ぶん）。縦の目地は floor_joint_* を重ねる
+# map: f=ground_floor_base g=ground_floor_gap r=ground_floor_rise
+rrrrrrrrrrrrrrrr
+ffffffffffffffff
+ffffffffffffffff
+fffffffffffgffff
+ffffffffffffffff
+ffffffffffffffff
+ffffffffffffffff
+ffffffffffffffff
+ffffggffffffffff
+ffffffffffffffff
+ffffffffffffffff
+fffffffffgffffff
+ffffffffffffffff
+ffffffffffffffff
+ffffffffffffffff
+gggggggggggggggg

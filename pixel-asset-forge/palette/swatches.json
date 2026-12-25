@@ -1246,5 +1246,65 @@
   "undergrowth_shadow": {
     "hex": "#21492a",
     "note": "ステージの遅くなる森の下草（地形の見た目 工程 1）。probe_colors.py で草・葉・輪郭と測った（HARD・WARN 0 件、2026-12-25）"
+  },
+  "floor_gap": {
+    "hex": "#786e60",
+    "note": "敷石の目地"
+  },
+  "floor_low": {
+    "hex": "#8a7f70",
+    "note": "敷石（暗い石）"
+  },
+  "floor_mid": {
+    "hex": "#9e9384",
+    "note": "敷石（明るい石）"
+  },
+  "floor_rise": {
+    "hex": "#ada08d",
+    "note": "敷石の明るい線"
+  },
+  "floor_glint": {
+    "hex": "#b4a794",
+    "note": "明るい石の明るい線"
+  },
+  "stone_black": {
+    "hex": "#2c303b",
+    "note": "冷たい灰の最も暗い線"
+  },
+  "stone_deep": {
+    "hex": "#565d6a",
+    "note": "冷たい灰（暗と最暗の間）"
+  },
+  "stone_mid": {
+    "hex": "#858d9a",
+    "note": "冷たい灰（中と暗の間）"
+  },
+  "stone_dim": {
+    "hex": "#959eab",
+    "note": "冷たい灰（中のやや暗）"
+  },
+  "stone_pale": {
+    "hex": "#a9b2bd",
+    "note": "冷たい灰（中のやや明）"
+  },
+  "stone_light": {
+    "hex": "#c0c7d0",
+    "note": "冷たい灰（明と中の間）"
+  },
+  "carpet_deep": {
+    "hex": "#6e1a2a",
+    "note": "深紅（中と暗の間）"
+  },
+  "candle_hi": {
+    "hex": "#f6eedb",
+    "note": "ろうそくの明"
+  },
+  "candle_shadow": {
+    "hex": "#cbbd9d",
+    "note": "ろうそくの暗"
+  },
+  "orchid_glint": {
+    "hex": "#ffd8fa",
+    "note": "紫の最も明るい光"
   }
 }

@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 床が石でない地面に接する左右の縁石
+# map: d=ground_floor_dark f=ground_floor_base s=ground_floor_shadow t=ground_floor_glint
+dtfs........sftd
+dtfs........sftd
+dtfs........sftd
+dss..........ssd
+dtf..........ftd
+dtfs........sftd
+dtfs........sftd
+dtf..........ftd
+dtfs........sftd
+dtfs........sftd
+dtfs........sftd
+dss..........ssd
+dtf..........ftd
+dtfs........sftd
+dtfs........sftd
+dtf..........ftd
