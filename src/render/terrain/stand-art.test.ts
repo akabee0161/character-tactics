@@ -3,10 +3,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { canStand, terrainAt } from './field';
 import { groundLayers } from './ground-art';
-import { groundShades, hasNewArt, standImage, standsOf } from './stand-art';
+import { groundShades, standImage, standsOf } from './stand-art';
 import type { Stand } from './stand-art';
 import { realStages, stageOf } from './test-stages';
-import { newArtImages } from '../../engine/schema/terrain';
+import { terrainImages } from '../../engine/schema/terrain';
 import type { Terrain } from '../../engine/schema/terrain';
 
 /** PNG の IHDR の幅と高さ */
@@ -108,7 +108,7 @@ describe('立っている物', () => {
   it('起動時に 確かめる 絵の一覧に、使う絵が 全部 入っている', () => {
     for (const stage of stages) {
       const terrains = new Set(Object.values(stage.legend ?? {}).flatMap((e) => (e.terrain === null ? [] : [e.terrain])));
-      const listed = new Set([...terrains].flatMap(newArtImages));
+      const listed = new Set([...terrains].flatMap(terrainImages));
       const used = standsOf(stage).flatMap((s) => [`${s.art}.png`, `${standImage(s, stage.villages.map((v) => v.id))}.png`]);
       for (let sy = 0; sy < stage.mapRows.length * 2; sy++) {
         for (let sx = 0; sx < stage.mapRows[0]!.length * 2; sx++) used.push(...groundLayers(stage, sx, sy).map((l) => `${l.art}.png`));
@@ -182,12 +182,6 @@ describe('立っている物', () => {
         expect(standsOf(stage).filter((s) => inCell(s, cx, cy)).map((s) => s.art), `${stage.id} (${cx},${cy})`).toEqual([`stand-${t}`]);
       }
     }
-  });
-
-  it('新しい 絵の ある 地形', () => {
-    expect((['plain', 'tree', 'rock', 'forest', 'dirt', 'gravel', 'gravel-wet', 'water', 'ford'] as const).every(hasNewArt)).toBe(true);
-    expect((['wall-top', 'wall-face', 'gate-door', 'tower-front', 'throne-hall', 'floor-stone', 'pillar', 'candelabra', 'carpet', 'magic-circle', 'altar-top'] as const).every(hasNewArt)).toBe(true);
-    expect((['village', 'house-door', 'tent', 'fence-post', 'palisade', 'stone-block', 'campfire', 'lamp'] as const).every(hasNewArt)).toBe(true);
   });
 
   const byId = (id: string) => stages.find((s) => s.id === id)!;

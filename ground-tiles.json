@@ -1,6 +1,5 @@
 {
   "tiles": [
-    "tile/plain.png",
     "tile/grass_0.png",
     "tile/grass_1.png",
     "tile/grass_2.png",
@@ -57,14 +56,6 @@
     "tile/gravel_wet_v.png",
     "tile/gravel_wet_inner.png",
     "tile/gravel_wet_outer.png",
-    "tile/dirt.png",
-    "tile/gravel.png",
-    "tile/gravel_wet.png",
-    "tile/ford.png",
-    "tile/forest.png",
-    "tile/floor_stone.png",
-    "sets/carpet.png",
-    "sets/magic_circle.png",
     "tile/floor_0_0.png",
     "tile/floor_0_1.png",
     "tile/floor_1_0.png",

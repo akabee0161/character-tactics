@@ -1,6 +1,5 @@
 /**
- * legend の terrain に書ける地形の名前。絵の選び方は描画の側（src/render/terrain/）が決める。
- * 新しい絵がまだ無い地形は、今の画像（oldTileImage）を敷く
+ * legend の terrain に書ける地形の名前。絵の選び方は描画の側（src/render/terrain/）が決める
  */
 export const TERRAINS = [
   'plain', 'dirt', 'gravel', 'gravel-wet', 'water', 'ford', 'forest', 'tree', 'rock',
@@ -44,8 +43,8 @@ const WALL = [
   ...names('ground-wall_end', ['w', 'e']), ...names('ground-wall_pier', ['high', 'mid', 'base']),
 ];
 
-/** 新しい描き方の地形が使う地面と立つ物の画像。起動時に欠けを確かめるための一覧（選び方は src/render/terrain/） */
-const NEW_ART: Partial<Record<Terrain, readonly string[]>> = {
+/** 地形が使う地面と立つ物の画像。起動時に欠けを確かめるための一覧（選び方は src/render/terrain/） */
+const ART: Record<Terrain, readonly string[]> = {
   plain: GRASS,
   tree: [...GRASS, ...names('stand-tree', upTo(3)), ...names('stand-bush', upTo(3))],
   rock: [...GRASS, ...names('stand-boulder', upTo(5))],
@@ -85,11 +84,6 @@ const NEW_ART: Partial<Record<Terrain, readonly string[]>> = {
   'throne-hall': [...WALL, 'stand-throne.png'],
 };
 
-export function newArtImages(t: Terrain): readonly string[] {
-  return NEW_ART[t] ?? [];
-}
-
-/** 今の絵の画像名（assets/images 内のファイル名） */
-export function oldTileImage(t: Terrain): string {
-  return `tile-${t}.png`;
+export function terrainImages(t: Terrain): readonly string[] {
+  return ART[t];
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newArtImages } from './schema/terrain';
+import { terrainImages } from './schema/terrain';
 import { testRegistry } from '../core/testing';
 import { MAX_PARTY } from './limits';
 import type { IntroLine } from './schema/stage-events';
@@ -373,7 +373,7 @@ describe('legend の タイルの そんざい', () => {
   });
 
   it('屋外の 地形は、地面と 立つ物の 絵が 欠けていたら 弾く', () => {
-    const r = buildRegistry(withLegend(), KNOWN_SKILLS, ['tile-tree.png', ...newArtImages('tree').filter((n) => n !== 'stand-tree_0.png')]);
+    const r = buildRegistry(withLegend(), KNOWN_SKILLS, terrainImages('tree').filter((n) => n !== 'stand-tree_0.png'));
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.errors[0]?.path).toBe('legend.T.terrain');
@@ -381,7 +381,7 @@ describe('legend の タイルの そんざい', () => {
   });
 
   it('ある タイルなら通る', () => {
-    const r = buildRegistry(withLegend(), KNOWN_SKILLS, ['tile-tree.png', ...newArtImages('tree')]);
+    const r = buildRegistry(withLegend(), KNOWN_SKILLS, terrainImages('tree'));
     expect(r.ok).toBe(true);
   });
 });

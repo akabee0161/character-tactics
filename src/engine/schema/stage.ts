@@ -79,7 +79,7 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
 
   // walkable 検証に使うので、cell / legend / mapRows を先に読む
   // マスは 32px だけ。足元の箱（幅12px）の四隅だけで調べる判定（footCorners）は、箱より大きいマスでないと
-  // 箱の真ん中にかかる壁を見逃す。タイルの大きさ（TILE_SIDES）も 32px のマスを割り切る前提
+  // 箱の真ん中にかかる壁を見逃す。地面のタイル（16px）も 32px のマスを割り切る前提
   const cellRaw = requireNumber(ctx, 'cell', o.cell, { int: true });
   if (cellRaw !== null && cellRaw !== CELL_PX) fail(ctx, 'cell', `${CELL_PX} だけ つかえる`);
   const cell = CELL_PX;

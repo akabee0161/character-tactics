@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { edgeShape, groundAt, hash, canStand, terrainAt } from './field';
+import { edgeShape, groundAt, groundOf, hash, canStand, isWall, terrainAt } from './field';
+import { TERRAINS } from '../../engine/schema/terrain';
 import { stageOf } from './test-stages';
 
 describe('ふちの 形', () => {
@@ -60,5 +61,11 @@ describe('hash', () => {
     expect(hash(3, 4, 5)).toBe(hash(3, 4, 5));
     expect(hash(-1, -2)).toBeGreaterThanOrEqual(0);
     expect(Number.isInteger(hash(-1, -2))).toBe(true);
+  });
+});
+
+describe('地形の 描き方', () => {
+  it('どの 地形も、地面・壁・崖の どれかで 描ける', () => {
+    expect(TERRAINS.filter((t) => groundOf(t) === null && !isWall(t) && t !== 'cliff')).toEqual([]);
   });
 });

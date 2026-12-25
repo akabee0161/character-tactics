@@ -1,16 +1,14 @@
 import type { StageDef } from '../../engine/schema/stage';
-import { oldTileImage } from '../../engine/schema/terrain';
 import type { ImageCache } from '../images';
 import type { BattleState } from '../../core/types';
 import { allLoaded, imageFor } from '../images';
 import { SUB } from '../terrain/field';
 import { groundLayers } from '../terrain/ground-art';
-import { groundShades, hasNewArt } from '../terrain/stand-art';
+import { groundShades } from '../terrain/stand-art';
 import { wallShade, wallTops } from '../terrain/wall-art';
 import type { Stand } from '../terrain/stand-art';
 import { flicker, lightSources } from '../lighting';
 import type { LightSource } from '../lighting';
-import { tileSide } from '../sprites';
 import { mapToLogical } from '../viewport';
 import { COLORS } from './palette';
 
@@ -60,7 +58,7 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
       ctx.fillRect(left, top, side, side);
     };
 
-    if (terrain !== null && hasNewArt(terrain)) {
+    if (terrain !== null) {
       const per = grid.cell / SUB;
       for (let n = 0; n < per * per; n++) {
         const sx = cx * per + (n % per);
@@ -88,20 +86,6 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
             const qy = layer.quarter.startsWith('s') ? SUB / 2 : 0;
             ctx.drawImage(image, qx, qy, SUB / 2, SUB / 2, lx + qx, ly + qy, SUB / 2, SUB / 2);
           }
-        }
-      }
-      continue;
-    }
-
-    // 新しい絵がまだ無い地形は、今の絵を敷く
-    const tile = terrain === null ? null : imageFor(images, oldTileImage(terrain));
-    const side = tile === null ? 0 : tileSide(tile);
-    if (tile !== null && side > 0 && grid.cell % side === 0) {
-      // タイルは拡大せず元の大きさで、1マスに per × per 枚並べる。キャラの絵（等倍）と画素の細かさをそろえるため
-      const per = grid.cell / side;
-      for (let ty = 0; ty < per; ty++) {
-        for (let tx = 0; tx < per; tx++) {
-          ctx.drawImage(tile, x + tx * side, y + ty * side, side, side);
         }
       }
       continue;

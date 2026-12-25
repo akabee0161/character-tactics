@@ -16,11 +16,6 @@ const CELL = 32;
 /** 絵の下の端は、根元のマスの下の端よりこれだけ下（影のぶん。forge の types/stand/SPEC.md） */
 const BELOW_FOOT = 4;
 
-/** 今の絵の代わりに、新しい地面と物で描ける地形か。false なら今の絵を敷く */
-export function hasNewArt(t: Terrain): boolean {
-  return groundOf(t) !== null || isWall(t) || t === 'cliff';
-}
-
 /** 高い木を置くマス: 北に人が立てず村でもなく、いちばん北の行か、1 マスおき。村は訪ねる目的地なので隠さない */
 function isTall(stage: StageDef, cx: number, cy: number): boolean {
   if (cy < 0 || terrainAt(stage, cx, cy) !== 'tree' || canStand(stage, cx, cy - 1)) return false;
