@@ -205,9 +205,8 @@ describe('立っている物', () => {
     }
   });
 
-  it('柵は 続く 向きで 絵が 変わる', () => {
-    expect([count('stage7', 'fence_v'), count('stage7', 'fence_h')]).toEqual([12, 0]);
-    expect([count('stage13', 'fence_v'), count('stage13', 'fence_h')]).toEqual([0, 8]);
+  it('柵は 縦に 続く 所も 横に 続く 所も、1 マスに 1 つ 同じ 絵', () => {
+    expect([count('stage7', 'fence_h'), count('stage13', 'fence_h')]).toEqual([12, 8]);
   });
 
   it('外柵・石材・たき火・ランプの マスには 必ず 1 つ 立つ', () => {

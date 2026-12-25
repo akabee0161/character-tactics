@@ -87,11 +87,6 @@ const isHouseFront = (t: Terrain | null): boolean => t === 'house-wall' || t ===
 /** 家の正面の幅（マス）。屋根はこの 1 行北 */
 const HOUSE_W = 4;
 
-/** となりも fence-post か。地図の外は数えない */
-function fenced(stage: StageDef, cx: number, cy: number): boolean {
-  return stage.mapRows[cy]?.[cx] !== undefined && terrainAt(stage, cx, cy) === 'fence-post';
-}
-
 /** 建物と野営地の物。家とテントは、何マスかのかたまりに 1 つ */
 function campStands(stage: StageDef, cx: number, cy: number): Stand[] {
   const terrain = terrainAt(stage, cx, cy);
@@ -108,11 +103,9 @@ function campStands(stage: StageDef, cx: number, cy: number): Stand[] {
       const east = terrainAt(stage, cx + 2, cy) === 'house-door';
       return [rooted(east ? 'house_e' : 'house_w', cx, cy, HOUSE_W)];
     }
-    case 'fence-post': {
-      const across = fenced(stage, cx - 1, cy) || fenced(stage, cx + 1, cy);
-      const along = fenced(stage, cx, cy - 1) || fenced(stage, cx, cy + 1);
-      return [rooted(!across && along ? 'fence_v' : 'fence_h', cx, cy)];
-    }
+    case 'fence-post':
+      // 縦に続く列も同じ絵を奥へ重ねる。杭を縦 1 列に並べた絵は、鎖や棒に見える
+      return [rooted('fence_h', cx, cy)];
     case 'palisade':
       return [rooted(`palisade_${hash(cx, cy, 51) % 2}`, cx, cy)];
     case 'tent': {
@@ -177,7 +170,7 @@ export function standsOf(stage: StageDef): Stand[] {
 /** 地面に描く物の影の幅（px）。ここに無い物には影を描かない */
 const SHADE_W: Record<string, number> = {
   house_w: 132, house_e: 132, tent_0: 60, tent_1: 60, village: 40, stone_0: 32, stone_1: 32, stone_2: 32,
-  fence_h: 32, fence_v: 12, lamp: 14, palisade_0: 32, palisade_1: 32,
+  fence_h: 32, lamp: 14, palisade_0: 32, palisade_1: 32,
 };
 
 /** 横に続くと重なる物。影を 1 つにまとめる */

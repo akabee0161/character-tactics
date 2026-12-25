@@ -68,7 +68,7 @@ const ART: Record<Terrain, readonly string[]> = {
   'house-roof': GRASS,
   'house-wall': HOUSE,
   'house-window': HOUSE,
-  'fence-post': [...GRASS, 'stand-fence_h.png', 'stand-fence_v.png'],
+  'fence-post': [...GRASS, 'stand-fence_h.png'],
   palisade: [...GRASS, ...names('stand-palisade', upTo(2))],
   'stone-block': [...GRAVEL, ...names('stand-stone', upTo(3))],
   tent: [...DIRT, ...names('stand-tent', upTo(2))],

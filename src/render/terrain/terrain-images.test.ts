@@ -10,17 +10,6 @@ function load(name: string) {
   return { width, height, data, alpha };
 }
 
-describe('縦の柵の 絵', () => {
-  it('32px ずつ 南へ 重ねても、切れ目が 出ない', () => {
-    const img = load('stand-fence_v');
-    const filled = (y: number) => y >= 0 && y < img.height
-      && Array.from({ length: img.width }, (_, x) => img.alpha(x, y)).some((a) => a === 255);
-    const top = Array.from({ length: img.height }, (_, y) => y).find(filled)!;
-    const gaps = Array.from({ length: 32 }, (_, i) => top + i).filter((y) => !filled(y));
-    expect(gaps).toEqual([]);
-  });
-});
-
 describe('崖の上の面の ふちの 絵', () => {
   // ふちの 外に 地面が 大きく のぞくと、となりの 影が 崖から 離れて 見える
   it.each(['h', 'v'])('cliff_top_%s の 透明な ふちは 2px まで', (shape) => {
