@@ -13,7 +13,7 @@ import type { AnimFrame, AnimStore } from '../anim';
 import { bodyCenter, drawHalf, drawMapUnit } from '../sprites';
 import type { SpriteDef } from '../sprites';
 import { mapToLogical } from '../viewport';
-import { KNOCKBACK_DURATION, displayLift, displayPos, isBlinkVisible } from '../effects';
+import { displayFoot, displayLift, displayPos, isBlinkVisible } from '../effects';
 import type { EffectState } from '../effects';
 import { COLORS } from './palette';
 
@@ -110,15 +110,10 @@ export function drawUnit(
     return;
   }
   const isAlly = unit.side === 'player';
-  const kb = effects.knockback.get(unit.uid);
-  const kbOffset = kb
-    ? { x: kb.dir.x * (kb.ttl / KNOCKBACK_DURATION) * 6, y: kb.dir.y * (kb.ttl / KNOCKBACK_DURATION) * 6 }
-    : { x: 0, y: 0 };
   const def = defOrFallback(reg, unit.defId);
   const radius = isAlly ? UNIT_R : enemyRadius(unscaledMaxHp(reg, unit));
   // unit.pos は足元。絵と、絵に付いて回る HPバー・旗・リングは絵の中心を基準に置く
-  const shown = displayPos(effects, unit.uid, unit.pos);
-  const foot = mapToLogical({ x: shown.x + kbOffset.x, y: shown.y + kbOffset.y });
+  const foot = mapToLogical(displayFoot(effects, unit.uid, unit.pos));
   const p = bodyCenter(foot, def, radius);
   const lift = displayLift(effects, unit.uid);
   if (lift > 0) {

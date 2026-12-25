@@ -9,7 +9,7 @@ import { shakeOffset } from '../skill-fx';
 import { COLORS } from './palette';
 import { drawTerrain, drawVisitedVillages, drawLighting, drawStand } from './terrain';
 import { drawBonds, drawUnit } from './units';
-import { displayPos } from '../effects';
+import { displayFoot } from '../effects';
 import { drawOrder } from '../terrain/draw-order';
 import { standsOf } from '../terrain/stand-art';
 import type { Stand } from '../terrain/stand-art';
@@ -56,7 +56,7 @@ export function drawBattle(
     standCache.set(state.stage, stands);
   }
   const map = { w: state.grid.cols * state.grid.cell, h: state.grid.rows * state.grid.cell };
-  const units = state.units.map((unit) => ({ unit, footY: displayPos(effects, unit.uid, unit.pos).y }));
+  const units = state.units.map((unit) => ({ unit, footY: displayFoot(effects, unit.uid, unit.pos).y }));
   for (const d of drawOrder(stands, units)) {
     if (d.kind === 'stand') drawStand(ctx, d.stand, images, map);
     else drawUnit(ctx, reg, state, d.unit, selected, effects, images, anim, 'bodies');

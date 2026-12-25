@@ -83,6 +83,18 @@ export function displayPos(state: EffectState, uid: string, pos: Vec2): Vec2 {
   return { x: d.from.x + (d.to.x - d.from.x) * s, y: d.from.y + (d.to.y - d.from.y) * s };
 }
 
+/** 押された直後にずらす幅（px）。KNOCKBACK_DURATION の間に 0 へ戻る */
+const KNOCKBACK_PX = 6;
+
+/** 体を描く足もとの位置。滑る技の途中の位置に、押された直後のずれを足す。描く順もこの y で決める */
+export function displayFoot(state: EffectState, uid: string, pos: Vec2): Vec2 {
+  const p = displayPos(state, uid, pos);
+  const kb = state.knockback.get(uid);
+  if (!kb) return p;
+  const shift = (kb.ttl / KNOCKBACK_DURATION) * KNOCKBACK_PX;
+  return { x: p.x + kb.dir.x * shift, y: p.y + kb.dir.y * shift };
+}
+
 /** 飛んでいる間の持ち上げ（px。足元の影は持ち上げない） */
 export function displayLift(state: EffectState, uid: string): number {
   const d = state.dash.get(uid);
