@@ -54,9 +54,9 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
     const ch = stage.mapRows[cy]?.[cx];
     const terrain = ch === undefined ? null : (stage.legend?.[ch]?.terrain ?? null);
     // legend の無いステージと、絵の読み込み前は単色
-    const fill = (): void => {
+    const solid = (left: number, top: number, side: number): void => {
       ctx.fillStyle = grid.walkable[i] ? COLORS.ground : COLORS.rock;
-      ctx.fillRect(x, y, grid.cell, grid.cell);
+      ctx.fillRect(left, top, side, side);
     };
 
     if (terrain !== null && hasNewArt(terrain)) {
@@ -70,7 +70,7 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
           if (image === null) continue;
           const lx = sx * SUB;
           const ly = sy * SUB;
-          if (layer.art.startsWith('ground-deco_')) {
+          if (layer.deco) {
             deco.push({ image, x: lx + (layer.dx ?? 0), y: ly + (layer.dy ?? 0) });
             continue;
           }
@@ -83,10 +83,7 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
             ctx.drawImage(image, qx, qy, SUB / 2, SUB / 2, lx + qx, ly + qy, SUB / 2, SUB / 2);
           }
         }
-        if (!drawn) {
-          ctx.fillStyle = grid.walkable[i] ? COLORS.ground : COLORS.rock;
-          ctx.fillRect(sx * SUB, sy * SUB, SUB, SUB);
-        }
+        if (!drawn) solid(sx * SUB, sy * SUB, SUB);
       }
       continue;
     }
@@ -104,7 +101,7 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
       }
       continue;
     }
-    fill();
+    solid(x, y, grid.cell);
   }
   for (const d of deco) ctx.drawImage(d.image, d.x, d.y);
 }

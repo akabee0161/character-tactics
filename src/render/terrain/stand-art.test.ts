@@ -6,6 +6,7 @@ import { groundLayers } from './ground-art';
 import { hasNewArt, standsOf } from './stand-art';
 import type { Stand } from './stand-art';
 import { realStages, stageOf } from './test-stages';
+import { newArtImages } from '../../engine/schema/terrain';
 import type { Terrain } from '../../engine/schema/terrain';
 
 /** PNG の IHDR の幅と高さ */
@@ -46,6 +47,16 @@ describe('立っている物', () => {
     expect([0, 1, 2, 3].map((cx) => tall(cx, 1))).toEqual([false, true, false, true]);
   });
 
+  it('村の すぐ南には 高い木を 置かない（村は 訪ねる 目的地）', () => {
+    let checked = 0;
+    for (const { stage, cx, cy } of [...cellsOf('village'), ...cellsOf('village-gravel')]) {
+      const below = standsOf(stage).filter((s) => inCell(s, cx, cy + 1));
+      expect(below.filter((s) => s.art.startsWith('stand-tree_')), `${stage.id} (${cx},${cy})`).toEqual([]);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
   it('通れない 木と 岩の マスには 必ず 物が ある', () => {
     for (const { stage, cx, cy } of [...cellsOf('tree'), ...cellsOf('rock')]) {
       expect(standsOf(stage).some((s) => inCell(s, cx, cy))).toBe(true);
@@ -65,6 +76,18 @@ describe('立っている物', () => {
     }
     expect(used.size).toBeGreaterThan(20);
     expect([...used].filter((a) => !files.has(`${a}.png`))).toEqual([]);
+  });
+
+  it('起動時に 確かめる 絵の一覧に、使う絵が 全部 入っている', () => {
+    for (const stage of stages) {
+      const terrains = new Set(Object.values(stage.legend ?? {}).flatMap((e) => (e.terrain === null ? [] : [e.terrain])));
+      const listed = new Set([...terrains].flatMap(newArtImages));
+      const used = standsOf(stage).map((s) => `${s.art}.png`);
+      for (let sy = 0; sy < stage.mapRows.length * 2; sy++) {
+        for (let sx = 0; sx < stage.mapRows[0]!.length * 2; sx++) used.push(...groundLayers(stage, sx, sy).map((l) => `${l.art}.png`));
+      }
+      expect([...new Set(used)].filter((a) => !listed.has(a)), stage.id).toEqual([]);
+    }
   });
 
   it('北に 人が 立てる マスの 物は、上へ 16px までしか はみ出さない', () => {

@@ -15,10 +15,12 @@ export function hasNewArt(t: Terrain): boolean {
   return groundOf(t) !== null;
 }
 
-/** 高い木を置くマス: 北に人が立てず、いちばん北の行か、1 マスおき */
+/** 高い木を置くマス: 北に人が立てず村でもなく、いちばん北の行か、1 マスおき。村は訪ねる目的地なので隠さない */
 function isTall(stage: StageDef, cx: number, cy: number): boolean {
   if (cy < 0 || terrainAt(stage, cx, cy) !== 'tree' || canStand(stage, cx, cy - 1)) return false;
-  return cy === 0 || (cx + cy) % 2 === 0;
+  if (cy === 0) return true;
+  const north = terrainAt(stage, cx, cy - 1);
+  return north !== 'village' && north !== 'village-gravel' && (cx + cy) % 2 === 0;
 }
 
 /** -m..m のずれ */

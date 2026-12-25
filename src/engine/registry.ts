@@ -9,7 +9,7 @@ import type { IntroLine, RecruitDef } from './schema/stage-events';
 import { validateEnemyDef, validateNpcDef, validateUnitDef } from './schema/units';
 import type { EnemyDef, NpcDef, UnitDef } from './schema/units';
 import type { Validated, ValidationError } from './schema/validate';
-import { oldTileImage } from './schema/terrain';
+import { newArtImages, oldTileImage } from './schema/terrain';
 
 export type Registry = {
   units: Map<string, UnitDef>;
@@ -207,8 +207,8 @@ export function buildRegistry(
     const file = `assets/stages/${stage.id}.json`;
     const roster = new Set(stage.roster);
     for (const [key, entry] of Object.entries(stage.legend ?? {})) {
-      const image = entry.terrain === null ? null : oldTileImage(entry.terrain);
-      if (image !== null && !images.has(image)) {
+      const wanted = entry.terrain === null ? [] : [oldTileImage(entry.terrain), ...newArtImages(entry.terrain)];
+      for (const image of wanted.filter((n) => !images.has(n))) {
         errors.push({ file, path: `legend.${key}.terrain`, reason: `assets/images/ に ない ファイル: ${image}` });
       }
     }

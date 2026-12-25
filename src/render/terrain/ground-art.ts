@@ -7,7 +7,7 @@ import type { Ground, Quarter } from './field';
  * 重ねる 1 枚。quarter があれば、絵の中のその角（8×8）だけを、小マスの同じ角に描く。
  * dx, dy は飾りを置く位置のずれ（px）
  */
-export type Layer = { art: string; quarter?: Quarter; dx?: number; dy?: number };
+export type Layer = { art: string; quarter?: Quarter; deco?: true; dx?: number; dy?: number };
 
 const QUARTERS: Quarter[] = ['nw', 'ne', 'sw', 'se'];
 
@@ -57,13 +57,13 @@ function decoLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   const terrain = terrainAt(stage, Math.floor(sx / 2), Math.floor(sy / 2));
   if (terrain === 'plain') {
     const deco = GRASS_DECO[hash(sx, sy, 91) % 60];
-    return deco === undefined ? [] : [{ art: `ground-deco_grass_${deco}` }];
+    return deco === undefined ? [] : [{ art: `ground-deco_grass_${deco}`, deco: true }];
   }
   if (terrain !== 'forest') return [];
   // 下草: 6 のうち、シダ 2・草むら 3。列に見えないよう少しずらす
   const k = hash(sx, sy, 17) % 6;
   if (k === 5) return [];
-  return [{ art: `ground-deco_grass_${k < 2 ? 5 : 3}`, dx: (hash(sx, sy, 3) % 5) - 2, dy: (hash(sx, sy, 4) % 5) - 2 }];
+  return [{ art: `ground-deco_grass_${k < 2 ? 5 : 3}`, deco: true, dx: (hash(sx, sy, 3) % 5) - 2, dy: (hash(sx, sy, 4) % 5) - 2 }];
 }
 
 /** 小マス（sx, sy）に重ねる絵。下から順。新しい地面の無い地形は空 */
