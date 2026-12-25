@@ -36,7 +36,7 @@ describe('地面の 重ね方', () => {
     expect(has(groundLayers(stageOf(['rr', 'rr']), 0, 0), 'fringe')).toBe(false);
   });
 
-  it('新しい 地面の 無い マスの 隣に ふちを 作らない', () => {
+  it('地面を 持たない マスの 隣に ふちを 作らない', () => {
     const wall = stageOf(['#r#']);
     expect(has(groundLayers(wall, 2, 0), 'fringe')).toBe(false);
     expect(has(groundLayers(wall, 0, 0), 'fringe')).toBe(false);

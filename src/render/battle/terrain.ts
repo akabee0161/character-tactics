@@ -141,7 +141,7 @@ function paintStandShades(ctx: CanvasRenderingContext2D, stage: StageDef): void 
   }
 }
 
-/** 立っている物（木・茂み・岩）を描く。左右の余白へ葉を出さないよう、マップ（map の大きさ）の外は切り落とす */
+/** 立っている物を描く。左右の余白へ葉を出さないよう、マップ（map の大きさ）の外は切り落とす */
 export function drawStand(ctx: CanvasRenderingContext2D, stand: Stand, art: string, images: ImageCache, map: { w: number; h: number }): void {
   const image = imageFor(images, `${art}.png`) as HTMLImageElement | null;
   if (image === null) return;

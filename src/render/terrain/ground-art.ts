@@ -13,7 +13,7 @@ import type { Ground, Quarter } from './field';
  */
 export type Layer = { art: string; quarter?: Quarter; half?: 'w' | 'e'; deco?: true; dx?: number; dy?: number };
 
-/** 明るい草の小マス。壁などの、新しい地面の無いマスのまわりには作らない */
+/** 明るい草の小マス。壁などの、地面を持たないマスのまわりには作らない */
 function isLightGrass(stage: StageDef, sx: number, sy: number): boolean {
   // 地図の外は端の小マスと同じにして、端にふちを作らない
   const x = Math.max(0, Math.min(stage.mapRows[0]!.length * 2 - 1, sx));
@@ -42,7 +42,7 @@ function decoLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   return [{ art: `ground-deco_grass_${k < 2 ? 5 : 3}`, deco: true, dx: (hash(sx, sy, 3) % 5) - 2, dy: (hash(sx, sy, 4) % 5) - 2 }];
 }
 
-/** 小マス（sx, sy）に重ねる絵。下から順。壁でも崖でもなく新しい地面も無い地形は空 */
+/** 小マス（sx, sy）に重ねる絵。下から順。地面も壁も崖も無いマスは空 */
 export function groundLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   if (wallPart(stage, sx, sy) !== null) return wallLayers(stage, sx, sy);
   if (cliffPart(stage, sx, sy) !== null) return cliffLayers(stage, sx, sy);
@@ -50,7 +50,7 @@ export function groundLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   if (ground === null) return [];
   if (ground === 'floor') return floorLayers(stage, sx, sy);
   const at = (dx: number, dy: number) => groundAt(stage, sx + dx, sy + dy);
-  /** となりが、新しい地面を持つ、条件に合う小マスか。無い地形（null）の側にはふちを作らない */
+  /** となりが、地面を持つ、条件に合う小マスか。無い地形（null）の側にはふちを作らない */
   const beside = (match: (g: Ground) => boolean) => (dx: number, dy: number) => {
     const g = at(dx, dy);
     return g !== null && match(g);

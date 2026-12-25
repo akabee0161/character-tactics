@@ -39,7 +39,7 @@ export function canStand(stage: StageDef, cx: number, cy: number): boolean {
   return entryAt(stage, cx, cy)?.walkable === true;
 }
 
-/** 新しい地面の絵を持つ地形 → 地面の種類。木と岩の下は草 */
+/** 地面を持つ地形 → 地面の種類。木と岩の下は草。建物や野営地の物の下は、まわりに合わせた地面 */
 const GROUND: Partial<Record<Terrain, Ground>> = {
   plain: 'grass', tree: 'grass', rock: 'grass', forest: 'undergrowth',
   dirt: 'dirt', gravel: 'gravel', 'gravel-wet': 'gravel-wet', water: 'water', ford: 'ford',
@@ -62,7 +62,7 @@ export function groundOf(terrain: Terrain): Ground | null {
   return GROUND[terrain] ?? null;
 }
 
-/** 小マス（sx, sy）の地面。新しい地面の無い地形は null */
+/** 小マス（sx, sy）の地面。壁・崖と、地形の無いマスは null */
 export function groundAt(stage: StageDef, sx: number, sy: number): Ground | null {
   const t = terrainAt(stage, Math.floor(sx / 2), Math.floor(sy / 2));
   return t === null ? null : groundOf(t);
