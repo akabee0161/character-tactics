@@ -426,8 +426,8 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 ##### マスの文字（`legend`）
 
 - マスの文字の意味は `legend` で決められる。
-  - 形は `{ ".": { "tile": "tile-plain.png", "walkable": true }, "T": { "tile": "tile-tree.png", "walkable": false }, "F": { "tile": "tile-forest.png", "walkable": true, "speed": 0.5 } }`。
-  - キーは1文字、`tile` は `assets/images/` のファイル名か `null`。
+  - 形は `{ ".": { "terrain": "plain", "walkable": true }, "T": { "terrain": "tree", "walkable": false }, "F": { "terrain": "forest", "walkable": true, "speed": 0.5 } }`。
+  - キーは1文字、`terrain` は地形の名前（`src/engine/schema/terrain.ts` の `TERRAINS`）か `null`（単色）。
   - `speed` はそのマスでの移動の速さの倍率で、省略時は 1、0.1 以上 1 以下（これより遅いマスは事実上通れないので `walkable: false` にする）。通れないマスには書けない。
   - `light` はそのマスにある明かり（たき火・燭台など）の輪の半径 px で、8 以上 160 以下の整数。歩けないマスにも書ける。
   - `light` は、ステージの `darkness`（0 より大きく 0.9 以下。画面に重ねる暗い膜の濃さ）を書いたステージだけで使え、書かないステージに `light` があると起動時エラー。

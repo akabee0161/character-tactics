@@ -361,14 +361,14 @@ describe('legend の タイルの そんざい', () => {
     'assets/stages/stage1.json': {
       ...STAGE,
       mapRows: ['TTTT', 'T..T', 'T..T', 'TTTT'],
-      legend: { '.': { tile: null, walkable: true }, T: { tile: 'tile-tree.png', walkable: false } },
+      legend: { '.': { terrain: null, walkable: true }, T: { terrain: 'tree', walkable: false } },
     },
   });
 
   it('assets/images に ない タイルを弾く', () => {
     const r = buildRegistry(withLegend(), KNOWN_SKILLS, []);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors[0]?.path).toBe('legend.T.tile');
+    if (!r.ok) expect(r.errors[0]?.path).toBe('legend.T.terrain');
   });
 
   it('ある タイルなら通る', () => {

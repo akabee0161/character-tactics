@@ -9,9 +9,9 @@ function stage(mapRows: string[], legend: StageDef['legend'], darkness?: number)
 describe('lightSources', () => {
   it('light のある文字の マスごとに、マスの中心と半径を 返す', () => {
     const s = stage(['a.C', 'C.a'], {
-      a: { tile: null, walkable: true },
-      '.': { tile: null, walkable: true },
-      C: { tile: null, walkable: false, light: 40 },
+      a: { terrain: null, walkable: true },
+      '.': { terrain: null, walkable: true },
+      C: { terrain: null, walkable: false, light: 40 },
     }, 0.7);
     expect(lightSources(s)).toEqual([
       { x: 80, y: 16, radius: 40 },
@@ -20,7 +20,7 @@ describe('lightSources', () => {
   });
 
   it('light のある 文字が なければ 空', () => {
-    const s = stage(['..'], { '.': { tile: null, walkable: true } }, 0.7);
+    const s = stage(['..'], { '.': { terrain: null, walkable: true } }, 0.7);
     expect(lightSources(s)).toEqual([]);
   });
 

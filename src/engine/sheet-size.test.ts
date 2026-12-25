@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import type { MapSheet } from './schema/sprites';
 import { validateEnemyDef, validateUnitDef } from './schema/units';
 import { TILE_SIDES } from '../render/sprites';
+import { oldTileImage } from './schema/terrain';
+import type { Terrain } from './schema/terrain';
 
 /** PNG の IHDR は先頭24バイトに入っている。幅は 16、高さは 20 バイト目から */
 function pngSize(path: string): { w: number; h: number } {
@@ -55,9 +57,9 @@ function legendTiles(): string[] {
   for (const name of readdirSync('assets/stages')) {
     if (!name.endsWith('.json')) continue;
     const raw = JSON.parse(readFileSync(join('assets/stages', name), 'utf8')) as {
-      legend?: Record<string, { tile: string | null }>;
+      legend?: Record<string, { terrain: Terrain | null }>;
     };
-    for (const e of Object.values(raw.legend ?? {})) if (e.tile !== null) tiles.add(e.tile);
+    for (const e of Object.values(raw.legend ?? {})) if (e.terrain !== null) tiles.add(oldTileImage(e.terrain));
   }
   return [...tiles];
 }

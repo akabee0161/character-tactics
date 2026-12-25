@@ -29,13 +29,13 @@
     "tttttttttttttttt"
   ],
   "legend": {
-    "t": { "tile": "tile-wall-top.png", "walkable": false },
-    "w": { "tile": "tile-wall-face.png", "walkable": false },
-    ".": { "tile": "tile-floor-stone.png", "walkable": true },
-    "C": { "tile": "tile-candelabra.png", "walkable": false, "light": 48 },
-    "M": { "tile": "tile-magic-circle.png", "walkable": true },
-    "a": { "tile": "tile-altar-top.png", "walkable": false },
-    "b": { "tile": "tile-altar-front.png", "walkable": false }
+    "t": { "terrain": "wall-top", "walkable": false },
+    "w": { "terrain": "wall-face", "walkable": false },
+    ".": { "terrain": "floor-stone", "walkable": true },
+    "C": { "terrain": "candelabra", "walkable": false, "light": 48 },
+    "M": { "terrain": "magic-circle", "walkable": true },
+    "a": { "terrain": "altar-top", "walkable": false },
+    "b": { "terrain": "altar-front", "walkable": false }
   },
   "darkness": 0.55,
   "placement": {

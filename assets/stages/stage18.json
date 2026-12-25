@@ -29,11 +29,11 @@
     "tttttttttttttttt"
   ],
   "legend": {
-    ".": {"tile":"tile-floor-stone.png","walkable":true},
-    "M": {"tile":"tile-magic-circle.png","walkable":true},
-    "t": {"tile":"tile-wall-top.png","walkable":false},
-    "w": {"tile":"tile-wall-face.png","walkable":false},
-    "P": {"tile":"tile-pillar.png","walkable":false}
+    ".": {"terrain":"floor-stone","walkable":true},
+    "M": {"terrain":"magic-circle","walkable":true},
+    "t": {"terrain":"wall-top","walkable":false},
+    "w": {"terrain":"wall-face","walkable":false},
+    "P": {"terrain":"pillar","walkable":false}
   },
   "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
   "enemyLevel": 20,

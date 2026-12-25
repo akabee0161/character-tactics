@@ -29,12 +29,12 @@
     "......rr........"
   ],
   "legend": {
-    ".": { "tile": "tile-plain.png", "walkable": true },
-    "r": { "tile": "tile-dirt.png", "walkable": true },
-    "F": { "tile": "tile-forest.png", "walkable": true, "speed": 0.5 },
-    "T": { "tile": "tile-tree.png", "walkable": false },
-    "R": { "tile": "tile-rock.png", "walkable": false },
-    "V": { "tile": "tile-village.png", "walkable": false }
+    ".": { "terrain": "plain", "walkable": true },
+    "r": { "terrain": "dirt", "walkable": true },
+    "F": { "terrain": "forest", "walkable": true, "speed": 0.5 },
+    "T": { "terrain": "tree", "walkable": false },
+    "R": { "terrain": "rock", "walkable": false },
+    "V": { "terrain": "village", "walkable": false }
   },
   "placement": {
     "minY": 528,

@@ -1,4 +1,5 @@
 import type { StageDef } from '../../engine/schema/stage';
+import { oldTileImage } from '../../engine/schema/terrain';
 import type { ImageCache } from '../images';
 import type { BattleState } from '../../core/types';
 import { imageFor } from '../images';
@@ -15,7 +16,8 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, state: BattleState, i
     const cy = Math.floor(i / grid.cols);
     const p = mapToLogical({ x: cx * grid.cell, y: cy * grid.cell });
     const ch = stage.mapRows[cy]?.[cx];
-    const tile = ch === undefined ? null : imageFor(images, stage.legend?.[ch]?.tile ?? null);
+    const terrain = ch === undefined ? null : (stage.legend?.[ch]?.terrain ?? null);
+    const tile = terrain === null ? null : imageFor(images, oldTileImage(terrain));
     const side = tile === null ? 0 : tileSide(tile);
     if (tile !== null && side > 0 && grid.cell % side === 0) {
       // タイルは拡大せず元の大きさで、1マスに per × per 枚並べる。キャラの絵（等倍）と画素の細かさをそろえるため

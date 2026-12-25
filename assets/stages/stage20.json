@@ -30,15 +30,15 @@
   ],
   "legend": {
 
-    ".": {"tile":"tile-floor-stone.png","walkable":true},
-    "c": {"tile":"tile-carpet.png","walkable":true},
-    "M": {"tile":"tile-magic-circle.png","walkable":true},
-    "C": {"tile":"tile-candelabra.png","walkable":false},
-    "P": {"tile":"tile-pillar.png","walkable":false},
-    "a": {"tile":"tile-altar-top.png","walkable":false},
-    "b": {"tile":"tile-altar-front.png","walkable":false},
-    "t": {"tile":"tile-wall-top.png","walkable":false},
-    "w": {"tile":"tile-wall-face.png","walkable":false}
+    ".": {"terrain":"floor-stone","walkable":true},
+    "c": {"terrain":"carpet","walkable":true},
+    "M": {"terrain":"magic-circle","walkable":true},
+    "C": {"terrain":"candelabra","walkable":false},
+    "P": {"terrain":"pillar","walkable":false},
+    "a": {"terrain":"altar-top","walkable":false},
+    "b": {"terrain":"altar-front","walkable":false},
+    "t": {"terrain":"wall-top","walkable":false},
+    "w": {"terrain":"wall-face","walkable":false}
   },
   "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
   "enemyLevel": 21,

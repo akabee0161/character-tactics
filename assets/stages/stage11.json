@@ -29,12 +29,12 @@
     "WWWWWWWWWWWWWWWW"
   ],
   "legend": {
-    ".": {"tile":"tile-plain.png","walkable":true},
-    "r": {"tile":"tile-dirt.png","walkable":true},
-    "R": {"tile":"tile-rock.png","walkable":false},
-    "W": {"tile":"tile-wall-top.png","walkable":false},
-    "w": {"tile":"tile-wall-face.png","walkable":false},
-    "V": {"tile":"tile-village.png","walkable":false}
+    ".": {"terrain":"plain","walkable":true},
+    "r": {"terrain":"dirt","walkable":true},
+    "R": {"terrain":"rock","walkable":false},
+    "W": {"terrain":"wall-top","walkable":false},
+    "w": {"terrain":"wall-face","walkable":false},
+    "V": {"terrain":"village","walkable":false}
   },
   "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
   "enemyLevel": 8,

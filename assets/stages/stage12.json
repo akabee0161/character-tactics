@@ -29,14 +29,14 @@
     "TTTTTTTTTTTTTTTT"
   ],
   "legend": {
-    ".": {"tile":"tile-plain.png","walkable":true},
-    "p": {"tile":"tile-gravel.png","walkable":true},
-    "P": {"tile":"tile-gravel-wet.png","walkable":true},
-    "s": {"tile":"tile-ford.png","walkable":true},
-    "~": {"tile":"tile-water.png","walkable":false},
-    "R": {"tile":"tile-rock.png","walkable":false},
-    "T": {"tile":"tile-tree.png","walkable":false},
-    "V": {"tile":"tile-village.png","walkable":false}
+    ".": {"terrain":"plain","walkable":true},
+    "p": {"terrain":"gravel","walkable":true},
+    "P": {"terrain":"gravel-wet","walkable":true},
+    "s": {"terrain":"ford","walkable":true},
+    "~": {"terrain":"water","walkable":false},
+    "R": {"terrain":"rock","walkable":false},
+    "T": {"terrain":"tree","walkable":false},
+    "V": {"terrain":"village","walkable":false}
   },
   "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
   "enemyLevel": 10,

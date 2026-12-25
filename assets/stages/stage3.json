@@ -29,14 +29,14 @@
     "TTTTTTTTTTTTTTTT"
   ],
   "legend": {
-    ".": { "tile": "tile-plain.png", "walkable": true },
-    "T": { "tile": "tile-tree.png", "walkable": false },
-    "R": { "tile": "tile-rock.png", "walkable": false },
-    "p": { "tile": "tile-gravel.png", "walkable": true },
-    "P": { "tile": "tile-gravel-wet.png", "walkable": true },
-    "~": { "tile": "tile-water.png", "walkable": false },
-    "s": { "tile": "tile-ford.png", "walkable": true },
-    "V": { "tile": "tile-village.png", "walkable": false }
+    ".": { "terrain": "plain", "walkable": true },
+    "T": { "terrain": "tree", "walkable": false },
+    "R": { "terrain": "rock", "walkable": false },
+    "p": { "terrain": "gravel", "walkable": true },
+    "P": { "terrain": "gravel-wet", "walkable": true },
+    "~": { "terrain": "water", "walkable": false },
+    "s": { "terrain": "ford", "walkable": true },
+    "V": { "terrain": "village", "walkable": false }
   },
   "placement": {
     "minY": 528,
