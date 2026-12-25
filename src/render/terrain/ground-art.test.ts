@@ -42,6 +42,12 @@ describe('地面の 重ね方', () => {
     expect(groundLayers(wall, 0, 0)).toEqual([]);
   });
 
+  it('村は 草の地の 今の絵なので、となりの 道は 草の ふちを 重ねる', () => {
+    const village = stageOf(['Vr']);
+    expect(groundLayers(village, 2, 0)).toContainEqual({ art: 'ground-fringe_grass_v', quarter: 'nw' });
+    expect(groundLayers(village, 0, 0)).toEqual([]);
+  });
+
   it('濡れた砂利は、乾いた砂利の側が ふちに なる', () => {
     const beach = stageOf(['p', 'P', 'w']);
     const l = groundLayers(beach, 0, 2);

@@ -78,6 +78,9 @@ export function groundLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   };
   const isLand = (g: Ground) => g === 'grass' || g === 'undergrowth';
   const isWater = (g: Ground) => g === 'water' || g === 'ford';
+  /** 草のふちがかぶさる側。村は今の絵のままで、その背景が草 */
+  const grassSide = (dx: number, dy: number) =>
+    beside(isLand)(dx, dy) || terrainAt(stage, Math.floor((sx + dx) / 2), Math.floor((sy + dy) / 2)) === 'village';
   const layers: Layer[] = [];
 
   if (ground === 'grass') {
@@ -99,7 +102,7 @@ export function groundLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   }
 
   if (ground === 'dirt' || ground === 'gravel' || ground === 'gravel-wet') {
-    layers.push(...fringeLayers('fringe_grass', beside(isLand)));
+    layers.push(...fringeLayers('fringe_grass', grassSide));
   }
   if (isWater(ground)) layers.push(...fringeLayers('shore_mud_fresh', beside((g) => !isWater(g))));
   layers.push(...decoLayers(stage, sx, sy));
