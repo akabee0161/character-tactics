@@ -170,3 +170,21 @@ describe('randomSortie と barred', () => {
     }
   });
 });
+
+describe('ボットの編成にだけ入れない仲間（BOT_EXCLUDED）', () => {
+  it('ステージ 19 のピコは、ゲームでは出撃できるが、ボットは選ばない', () => {
+    const s = stage('stage19');
+    const members = membersBefore(reg, s);
+    expect(sortieCandidates(reg, s, members)).toContain('ally11');
+    for (let seed = 1; seed <= 40; seed++) {
+      expect(randomSortie(reg, s, members, seed)).not.toContain('ally11');
+    }
+  });
+
+  it('ほかのステージでは、ボットもピコを選ぶ', () => {
+    const s = stage('stage18');
+    const members = membersBefore(reg, s);
+    const picks = Array.from({ length: 40 }, (_, i) => randomSortie(reg, s, members, i + 1));
+    expect(picks.some((p) => p.includes('ally11'))).toBe(true);
+  });
+});
