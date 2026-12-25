@@ -19,6 +19,11 @@ describe('lightSources', () => {
     ]);
   });
 
+  it('燭台の 明かりは 炎の 高さ', () => {
+    const s = stage(['C'], { C: { terrain: 'candelabra', walkable: false, light: 40 } }, 0.7);
+    expect(lightSources(s)).toEqual([{ x: 16, y: -7, radius: 40 }]);
+  });
+
   it('light のある 文字が なければ 空', () => {
     const s = stage(['..'], { '.': { terrain: null, walkable: true } }, 0.7);
     expect(lightSources(s)).toEqual([]);

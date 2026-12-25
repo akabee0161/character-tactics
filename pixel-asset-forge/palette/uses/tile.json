@@ -433,5 +433,65 @@
     "swatch": "undergrowth_shadow",
     "kind": "terrain",
     "note": "下草（暗）"
+  },
+  "ground_floor_gap": {
+    "swatch": "floor_gap",
+    "kind": "terrain",
+    "note": "敷石の目地"
+  },
+  "ground_floor_low": {
+    "swatch": "floor_low",
+    "kind": "terrain",
+    "note": "敷石（暗い石）"
+  },
+  "ground_floor_mid": {
+    "swatch": "floor_mid",
+    "kind": "terrain",
+    "note": "敷石（明るい石）"
+  },
+  "ground_floor_rise": {
+    "swatch": "floor_rise",
+    "kind": "terrain",
+    "note": "敷石の明るい線"
+  },
+  "ground_floor_glint": {
+    "swatch": "floor_glint",
+    "kind": "terrain",
+    "note": "明るい石の明るい線"
+  },
+  "building_stone_black": {
+    "swatch": "stone_black",
+    "kind": "building",
+    "note": "冷たい灰の最も暗い線"
+  },
+  "building_stone_deep": {
+    "swatch": "stone_deep",
+    "kind": "building",
+    "note": "冷たい灰（暗と最暗の間）"
+  },
+  "building_stone_mid": {
+    "swatch": "stone_mid",
+    "kind": "building",
+    "note": "冷たい灰（中と暗の間）"
+  },
+  "building_stone_dim": {
+    "swatch": "stone_dim",
+    "kind": "building",
+    "note": "冷たい灰（中のやや暗）"
+  },
+  "building_stone_pale": {
+    "swatch": "stone_pale",
+    "kind": "building",
+    "note": "冷たい灰（中のやや明）"
+  },
+  "building_stone_light": {
+    "swatch": "stone_light",
+    "kind": "building",
+    "note": "冷たい灰（明と中の間）"
+  },
+  "fabric_red_deep": {
+    "swatch": "carpet_deep",
+    "kind": "object",
+    "note": "深紅（中と暗の間）"
   }
 }

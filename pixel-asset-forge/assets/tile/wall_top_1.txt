@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 壁の上の面（笠石）
+# map: 4=building_stone_mid v=building_stone_pale
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvv4vvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvv44vvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv

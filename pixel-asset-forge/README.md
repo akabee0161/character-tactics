@@ -447,8 +447,8 @@ seed/face32.py             リポジトリ化前の原型。もう使ってい�
 |---|---|---|---|
 | `face`（顔グラ） | reference 1点（`knight`） | 32x32 | [`types/face/SPEC.md`](types/face/SPEC.md) |
 | `item`（小物） | 11点（`chest`・`sword`・`bow` は 16x16。役割アイコンの `cross_staff`・`spear`・`axe`・`shield`・`flag`・`wing`・`shield_plate`・`warlord` は 32x32） | 16x16・32x32 | [`types/item/SPEC.md`](types/item/SPEC.md) |
-| `tile`（マップ） | 221点（屋外の地面・城内・建物など）。うち12点は物のセット3つ（村・岩・木）の部品 | 16x16（セットは 32x32） | [`types/tile/SPEC.md`](types/tile/SPEC.md) |
-| `stand`（マスからはみ出して立つ物） | 11点（高い木3・茂み3・岩5） | 自由（幅は偶数） | [`types/stand/SPEC.md`](types/stand/SPEC.md) |
+| `tile`（マップ） | 282点（屋外の地面・城内・建物など）。うち12点は物のセット3つ（村・岩・木）の部品 | 16x16（セットは 32x32） | [`types/tile/SPEC.md`](types/tile/SPEC.md) |
+| `stand`（マスからはみ出して立つ物） | 19点（高い木3・茂み3・岩5、柱・燭台・祭壇2・玉座・門・見張り台・旗） | 自由（幅は偶数） | [`types/stand/SPEC.md`](types/stand/SPEC.md) |
 | `unit`（マップ上のキャラ） | 4体（ロラン・ガウ・ミスト 24コマ、イネス 32コマ）＋素体 `male_*`・`female_*` 4方向ずつ。ほかに敵24体（既存 16 ＋新しい 8。24コマずつ。部品で生成し、`enemy_build.py` で色替えする）とボスのガルム（24コマ） | 32x32（ガルムだけ 48x48） | [`types/unit/SPEC.md`](types/unit/SPEC.md) |
 
 **「正」はテキストで、PNG は生成物。** 絵を変えるときに編集するのは `assets/**/*.txt` だけで、

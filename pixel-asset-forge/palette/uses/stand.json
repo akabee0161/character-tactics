@@ -63,5 +63,120 @@
     "swatch": "stone_shadow",
     "kind": "building",
     "note": "冷たい灰の暗"
+  },
+  "stand_stone_black": {
+    "swatch": "stone_black",
+    "kind": "building",
+    "note": "冷たい灰の最も暗い線"
+  },
+  "stand_stone_deep": {
+    "swatch": "stone_deep",
+    "kind": "building",
+    "note": "冷たい灰（暗と最暗の間）"
+  },
+  "stand_stone_mid": {
+    "swatch": "stone_mid",
+    "kind": "building",
+    "note": "冷たい灰（中と暗の間）"
+  },
+  "stand_stone_light": {
+    "swatch": "stone_light",
+    "kind": "building",
+    "note": "冷たい灰（明と中の間）"
+  },
+  "stand_gold_dark": {
+    "swatch": "gold_dark",
+    "kind": "object",
+    "note": "金色の最暗"
+  },
+  "stand_gold_shadow": {
+    "swatch": "gold_shadow",
+    "kind": "object",
+    "note": "金色の暗"
+  },
+  "stand_gold_base": {
+    "swatch": "gold_base",
+    "kind": "object",
+    "note": "金色の中"
+  },
+  "stand_gold_hi": {
+    "swatch": "gold_hi",
+    "kind": "object",
+    "note": "金色の明"
+  },
+  "stand_flame_base": {
+    "swatch": "flame_base",
+    "kind": "object",
+    "note": "炎の橙の中"
+  },
+  "stand_flame_hi": {
+    "swatch": "flame_hi",
+    "kind": "object",
+    "note": "炎の橙の明"
+  },
+  "stand_candle_hi": {
+    "swatch": "candle_hi",
+    "kind": "object",
+    "note": "ろうそくの明"
+  },
+  "stand_candle_shadow": {
+    "swatch": "candle_shadow",
+    "kind": "object",
+    "note": "ろうそくの暗"
+  },
+  "stand_orchid_dark": {
+    "swatch": "orchid_dark",
+    "kind": "object",
+    "note": "紫の最暗"
+  },
+  "stand_orchid_shadow": {
+    "swatch": "orchid_shadow",
+    "kind": "object",
+    "note": "紫の暗"
+  },
+  "stand_orchid_base": {
+    "swatch": "orchid_base",
+    "kind": "object",
+    "note": "紫の中"
+  },
+  "stand_orchid_hi": {
+    "swatch": "orchid_hi",
+    "kind": "object",
+    "note": "紫の明"
+  },
+  "stand_orchid_glint": {
+    "swatch": "orchid_glint",
+    "kind": "object",
+    "note": "紫の最も明るい光"
+  },
+  "stand_red_shadow": {
+    "swatch": "carpet_shadow",
+    "kind": "object",
+    "note": "深紅の暗"
+  },
+  "stand_red_deep": {
+    "swatch": "carpet_deep",
+    "kind": "object",
+    "note": "深紅（中と暗の間）"
+  },
+  "stand_red_base": {
+    "swatch": "carpet_base",
+    "kind": "object",
+    "note": "深紅の中"
+  },
+  "stand_red_hi": {
+    "swatch": "carpet_hi",
+    "kind": "object",
+    "note": "深紅の明"
+  },
+  "stand_wood_hi": {
+    "swatch": "wood_hi",
+    "kind": "object",
+    "note": "木の茶の明"
+  },
+  "stand_floor_shade": {
+    "swatch": "floor_dark",
+    "kind": "terrain",
+    "note": "暖かい灰の最暗"
   }
 }

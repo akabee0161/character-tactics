@@ -47,6 +47,21 @@ describe('立っている物', () => {
     expect([0, 1, 2, 3].map((cx) => tall(cx, 1))).toEqual([false, true, false, true]);
   });
 
+  it('祭壇と 門の かたまりは、136px の絵に 合う 4 マス幅', () => {
+    for (const [first, rest] of [['altar-front', ['altar-front']], ['gate-door-l', ['gate-door', 'gate-door-r']]] as const) {
+      let checked = 0;
+      for (const { stage, cx, cy } of cellsOf(first)) {
+        const inRun = (x: number) => (rest as readonly (string | null)[]).includes(terrainAt(stage, x, cy));
+        if (first === 'altar-front' && cx > 0 && terrainAt(stage, cx - 1, cy) === first) continue;
+        let w = 1;
+        while (cx + w < stage.mapRows[cy]!.length && inRun(cx + w)) w++;
+        expect(w, `${stage.id} (${cx},${cy})`).toBe(4);
+        checked++;
+      }
+      expect(checked, first).toBeGreaterThan(0);
+    }
+  });
+
   it('村の すぐ南には 高い木を 置かない（村は 訪ねる 目的地）', () => {
     let checked = 0;
     for (const { stage, cx, cy } of [...cellsOf('village'), ...cellsOf('village-gravel')]) {
@@ -106,7 +121,9 @@ describe('立っている物', () => {
     for (const stage of stages) {
       for (const s of standsOf(stage)) {
         const cx = Math.floor(s.x / 32);
-        const cy = Math.floor((s.foot - 1) / 32);
+        // 祭壇・門・見張り台は根元を縦に 2 マス使うので、上のマスを基準に見る
+        const tall = /^stand-(altar_high|altar_low|gate|tower)$/.test(s.art);
+        const cy = Math.floor((s.foot - 1) / 32) - (tall ? 1 : 0);
         if (!canStand(stage, cx, cy - 1)) continue;
         expect(s.bottom - pngSize(s.art).h, `${s.art} (${cx},${cy})`).toBeGreaterThanOrEqual(cy * 32 - 16);
       }
@@ -133,8 +150,41 @@ describe('立っている物', () => {
     expect(standsOf(stageOf(['.#'], null))).toEqual([]);
   });
 
+  const count = (id: string, art: string) => standsOf(stages.find((s) => s.id === id)!).filter((s) => s.art === `stand-${art}`).length;
+
+  it('門・見張り台・祭壇・玉座は、組ごとに 1 つ', () => {
+    expect(count('stage9', 'gate')).toBe(1);
+    expect(count('stage17', 'gate')).toBe(1);
+    expect(count('stage2', 'tower')).toBe(4);
+    expect(count('stage10', 'throne')).toBe(1);
+  });
+
+  it('水晶の 祭壇は 後ろが 壁の ステージ 20 だけ', () => {
+    expect([count('stage20', 'altar_high'), count('stage20', 'altar_low')]).toEqual([1, 0]);
+    expect([count('stage6', 'altar_high'), count('stage6', 'altar_low')]).toEqual([0, 1]);
+  });
+
+  it('奥の壁の 旗は 左右対称', () => {
+    for (const id of ['stage18', 'stage20']) {
+      const banners = standsOf(stages.find((s) => s.id === id)!).filter((s) => s.art === 'stand-banner');
+      expect(banners.map((s) => s.x).sort((a, b) => a - b)).toEqual([152, 360]);
+      expect(banners.map((s) => s.bottom)).toEqual([64, 64]);
+    }
+  });
+
+  it('柱と 燭台の マスには 必ず 1 つ 立つ', () => {
+    for (const t of ['pillar', 'candelabra'] as const) {
+      const cells = cellsOf(t);
+      expect(cells.length).toBeGreaterThan(0);
+      for (const { stage, cx, cy } of cells) {
+        expect(standsOf(stage).filter((s) => inCell(s, cx, cy)).map((s) => s.art), `${stage.id} (${cx},${cy})`).toEqual([`stand-${t}`]);
+      }
+    }
+  });
+
   it('新しい 絵の ある 地形', () => {
     expect((['plain', 'tree', 'rock', 'forest', 'dirt', 'gravel', 'gravel-wet', 'water', 'ford'] as const).every(hasNewArt)).toBe(true);
-    expect((['village', 'wall-top', 'house-door', 'tent', 'cliff', 'fence-post'] as const).some(hasNewArt)).toBe(false);
+    expect((['wall-top', 'wall-face', 'gate-door', 'tower-front', 'throne-hall', 'floor-stone', 'pillar', 'candelabra', 'carpet', 'magic-circle', 'altar-top'] as const).every(hasNewArt)).toBe(true);
+    expect((['village', 'house-door', 'tent', 'cliff', 'fence-post'] as const).some(hasNewArt)).toBe(false);
   });
 });

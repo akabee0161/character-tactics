@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 床の外の角の縁石
+# map: d=ground_floor_dark f=ground_floor_base s=ground_floor_shadow t=ground_floor_glint
+dddddddddddddddd
+dttstttttttssttd
+dtfsfffffffssftd
+dss..ss.sss..ssd
+dtf..........ftd
+dtfs........sftd
+dtfs........sftd
+dtf..........ftd
+dtfs........sftd
+dtfs........sftd
+dtfs........sftd
+dss..........ssd
+dss..ss.sss..ssd
+dtfsfffffffssftd
+dttstttttttssttd
+dddddddddddddddd

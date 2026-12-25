@@ -6,6 +6,7 @@ import { allLoaded, imageFor } from '../images';
 import { SUB } from '../terrain/field';
 import { groundLayers } from '../terrain/ground-art';
 import { hasNewArt } from '../terrain/stand-art';
+import { wallShade, wallTops } from '../terrain/wall-art';
 import type { Stand } from '../terrain/stand-art';
 import { flicker, lightSources } from '../lighting';
 import type { LightSource } from '../lighting';
@@ -64,6 +65,8 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
       for (let n = 0; n < per * per; n++) {
         const sx = cx * per + (n % per);
         const sy = cy * per + Math.floor(n / per);
+        // 一部の絵だけが読めないときに透けないよう、先に単色を敷く
+        solid(sx * SUB, sy * SUB, SUB);
         let drawn = false;
         for (const layer of groundLayers(stage, sx, sy)) {
           const image = imageFor(images, `${layer.art}.png`);
@@ -76,14 +79,16 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
           }
           if (!drawn && layer.quarter !== undefined) continue; // 下の地面が描けないときは、ふちも描かない
           drawn = true;
-          if (layer.quarter === undefined) ctx.drawImage(image, lx, ly);
+          if (layer.half !== undefined) {
+            const hx = layer.half === 'e' ? SUB / 2 : 0;
+            ctx.drawImage(image, hx, 0, SUB / 2, SUB, lx + hx, ly, SUB / 2, SUB);
+          } else if (layer.quarter === undefined) ctx.drawImage(image, lx, ly);
           else {
             const qx = layer.quarter.endsWith('e') ? SUB / 2 : 0;
             const qy = layer.quarter.startsWith('s') ? SUB / 2 : 0;
             ctx.drawImage(image, qx, qy, SUB / 2, SUB / 2, lx + qx, ly + qy, SUB / 2, SUB / 2);
           }
         }
-        if (!drawn) solid(sx * SUB, sy * SUB, SUB);
       }
       continue;
     }
@@ -104,6 +109,37 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
     solid(x, y, grid.cell);
   }
   for (const d of deco) ctx.drawImage(d.image, d.x, d.y);
+  paintWallShade(ctx, state);
+}
+
+/** 壁ぎわの影。今の絵のままのマス（村など）にもかかる。物とユニットはこの後に描くので、かからない */
+function paintWallShade(ctx: CanvasRenderingContext2D, state: BattleState): void {
+  const { grid, stage } = state;
+  const band = (x: number, y: number, w: number, h: number, alpha: number): void => {
+    ctx.fillStyle = `rgba(20, 14, 30, ${alpha})`;
+    ctx.fillRect(x, y, w, h);
+  };
+  for (let sy = 0; sy < (grid.rows * grid.cell) / SUB; sy++) {
+    for (let sx = 0; sx < (grid.cols * grid.cell) / SUB; sx++) {
+      const shade = wallShade(stage, sx, sy);
+      const x = sx * SUB;
+      const y = sy * SUB;
+      if (shade.n) {
+        band(x, y, SUB, 8, 0.38);
+        band(x, y + 8, SUB, 6, 0.2);
+      }
+      if (shade.w) {
+        band(x, y, 8, SUB, 0.28);
+        band(x + 8, y, 5, SUB, 0.13);
+      }
+      if (shade.corner) {
+        // 北の影（下へ 8+6px）と西の影（右へ 8+5px）をつなぐ角
+        band(x, y, 8, 8, 0.28);
+        band(x, y + 8, 8, 6, 0.2);
+        band(x + 8, y, 5, 14, 0.13);
+      }
+    }
+  }
 }
 
 /** 立っている物（木・茂み・岩）を描く。左右の余白へ葉を出さないよう、マップ（map の大きさ）の外は切り落とす */
@@ -136,6 +172,38 @@ export function drawVisitedVillages(ctx: CanvasRenderingContext2D, state: Battle
 let veil: HTMLCanvasElement | null = null;
 const lightCache = new WeakMap<StageDef, LightSource[]>();
 
+/** 壁の上の面に当てる明かりの強さ。床と同じ強さだと、明るい笠石が白く光って見える */
+const WALL_TOP_LIGHT = 0.4;
+
+/** 壁の上の面（tops）と、それ以外（rest。evenodd で使う）の形。毎フレーム作り直さない */
+const partCache = new WeakMap<StageDef, { tops: Path2D; rest: Path2D }>();
+
+function litParts(stage: StageDef, w: number, h: number): { tops: Path2D; rest: Path2D } {
+  const cached = partCache.get(stage);
+  if (cached !== undefined) return cached;
+  const tops = new Path2D();
+  for (const t of wallTops(stage)) tops.rect(t.x, t.y, t.w, t.h);
+  const rest = new Path2D(tops);
+  rest.rect(0, 0, w, h);
+  const parts = { tops, rest };
+  partCache.set(stage, parts);
+  return parts;
+}
+
+/** 明かりを、壁の上の面の外は 1、上の面は弱い強さで描く。ctx の原点はマップの左上、(w, h) はマップの大きさ */
+function litByPart(ctx: CanvasRenderingContext2D, stage: StageDef, w: number, h: number,
+  paint: (strength: number) => void): void {
+  const { tops, rest } = litParts(stage, w, h);
+  ctx.save();
+  ctx.clip(rest, 'evenodd');
+  paint(1);
+  ctx.restore();
+  ctx.save();
+  ctx.clip(tops);
+  paint(WALL_TOP_LIGHT);
+  ctx.restore();
+}
+
 /**
  * 暗いステージ（stage.darkness）の膜。マップの範囲だけを暗くし、明かりのまわりを放射状に抜く。
  * 明かりは輪の大きさと明るさだけが揺れる（絵は動かない）。揺れは戦闘の時計でなく実時間で、配置中も動く
@@ -164,14 +232,17 @@ export function drawLighting(ctx: CanvasRenderingContext2D, state: BattleState, 
   vctx.fillRect(0, 0, w, h);
   vctx.globalCompositeOperation = 'destination-out';
   const flickers = lights.map((l) => flicker(l.radius, nowMs, Math.floor(l.y / grid.cell) * grid.cols + Math.floor(l.x / grid.cell)));
-  lights.forEach((l, i) => {
-    const f = flickers[i]!;
-    const g = vctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, f.radius);
-    g.addColorStop(0, `rgba(0, 0, 0, ${f.alpha})`);
-    g.addColorStop(0.5, `rgba(0, 0, 0, ${f.alpha * 0.7})`);
-    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    vctx.fillStyle = g;
-    vctx.fillRect(l.x - f.radius, l.y - f.radius, f.radius * 2, f.radius * 2);
+  litByPart(vctx, stage, w, h, (strength) => {
+    lights.forEach((l, i) => {
+      const f = flickers[i]!;
+      const alpha = f.alpha * strength;
+      const g = vctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, f.radius);
+      g.addColorStop(0, `rgba(0, 0, 0, ${alpha})`);
+      g.addColorStop(0.5, `rgba(0, 0, 0, ${alpha * 0.7})`);
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      vctx.fillStyle = g;
+      vctx.fillRect(l.x - f.radius, l.y - f.radius, f.radius * 2, f.radius * 2);
+    });
   });
 
   const origin = mapToLogical({ x: 0, y: 0 });
@@ -183,15 +254,16 @@ export function drawLighting(ctx: CanvasRenderingContext2D, state: BattleState, 
   ctx.drawImage(veil, origin.x, origin.y);
   // 明かりに暖色をうっすら足す
   ctx.globalCompositeOperation = 'lighter';
-  lights.forEach((l, i) => {
-    const f = flickers[i]!;
-    const cx = origin.x + l.x;
-    const cy = origin.y + l.y;
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, f.radius);
-    g.addColorStop(0, `rgba(255, 170, 70, ${0.16 * f.alpha})`);
-    g.addColorStop(1, 'rgba(255, 170, 70, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(cx - f.radius, cy - f.radius, f.radius * 2, f.radius * 2);
+  ctx.translate(origin.x, origin.y);
+  litByPart(ctx, stage, w, h, (strength) => {
+    lights.forEach((l, i) => {
+      const f = flickers[i]!;
+      const g = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, f.radius);
+      g.addColorStop(0, `rgba(255, 170, 70, ${0.16 * f.alpha * strength})`);
+      g.addColorStop(1, 'rgba(255, 170, 70, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(l.x - f.radius, l.y - f.radius, f.radius * 2, f.radius * 2);
+    });
   });
   ctx.restore();
 }

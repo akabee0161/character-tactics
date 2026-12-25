@@ -20,9 +20,24 @@ const EDGES = ['h', 'v', 'outer', 'inner'] as const;
 const GRASS = [...names('ground-grass', upTo(6)), ...names('ground-grass_lt', [...upTo(6), ...EDGES]), ...names('ground-deco_grass', upTo(6))];
 const FRINGE = names('ground-fringe_grass', EDGES);
 const GRAVEL = [...names('ground-gravel', upTo(4)), ...FRINGE];
-const FORD = [...names('ground-ford', upTo(2)), ...names('ground-shore_mud_fresh', EDGES)];
+const FORD = [...names('ground-ford', upTo(2)), ...names('ground-shore_mud_fresh', EDGES), 'ground-bridge_side.png'];
+const QUARTERS = ['nw', 'ne', 'sw', 'se'] as const;
+const FLOOR = [
+  ...names('ground-floor', ['0_0', '0_1', '1_0', '1_1', '2_0', '2_1']), ...names('ground-floor_joint', [0, 8]),
+  ...names('ground-floor_edge', EDGES),
+];
+const CARPET = [
+  ...FLOOR, ...names('ground-carpet', ['w', 'e', 'm']), ...names('ground-carpet_end', ['w', 'e', 'm']),
+  ...names('ground-carpet_small', QUARTERS), ...names('ground-carpet_big', QUARTERS),
+];
+const WALL = [
+  'stand-banner.png',
+  ...names('ground-wall_top', [...upTo(3), 'joint_v', 'joint_h']), ...names('ground-wall_top_edge', EDGES),
+  ...['low', 'high', 'mid', 'base'].flatMap((k) => names(`ground-wall_${k}`, upTo(3))),
+  ...names('ground-wall_end', ['w', 'e']), ...names('ground-wall_pier', ['high', 'mid', 'base']),
+];
 
-/** 屋外の地形が使う地面と立つ物の画像。起動時に欠けを確かめるための一覧（選び方は src/render/terrain/） */
+/** 新しい描き方の地形が使う地面と立つ物の画像。起動時に欠けを確かめるための一覧（選び方は src/render/terrain/） */
 const NEW_ART: Partial<Record<Terrain, readonly string[]>> = {
   plain: GRASS,
   tree: [...GRASS, ...names('stand-tree', upTo(3)), ...names('stand-bush', upTo(3))],
@@ -33,6 +48,21 @@ const NEW_ART: Partial<Record<Terrain, readonly string[]>> = {
   'gravel-wet': [...GRAVEL, ...names('ground-gravel_wet', [...upTo(4), ...EDGES])],
   water: [...FORD, ...names('ground-water', [...upTo(2), ...EDGES])],
   ford: FORD,
+  'floor-stone': [...FLOOR, ...names('ground-deco_floor', upTo(4))],
+  pillar: [...FLOOR, 'stand-pillar.png'],
+  candelabra: [...FLOOR, 'stand-candelabra.png'],
+  carpet: CARPET,
+  'magic-circle': [...FLOOR, ...names('ground-magic_ring', QUARTERS)],
+  'altar-top': FLOOR,
+  'altar-front': [...FLOOR, 'stand-altar_high.png', 'stand-altar_low.png'],
+  'wall-top': WALL,
+  'wall-face': WALL,
+  'gate-door': WALL,
+  'gate-door-l': [...WALL, 'stand-gate.png'],
+  'gate-door-r': WALL,
+  'tower-top': WALL,
+  'tower-front': [...WALL, 'stand-tower.png'],
+  'throne-hall': [...WALL, 'stand-throne.png'],
 };
 
 export function newArtImages(t: Terrain): readonly string[] {
