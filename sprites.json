@@ -216,5 +216,13 @@
   "tile/wall_end_e.png": "ground-wall_end_e.png",
   "tile/wall_pier_high.png": "ground-wall_pier_high.png",
   "tile/wall_pier_mid.png": "ground-wall_pier_mid.png",
-  "tile/wall_pier_base.png": "ground-wall_pier_base.png"
+  "tile/wall_pier_base.png": "ground-wall_pier_base.png",
+  "stand/pillar.png": "stand-pillar.png",
+  "stand/candelabra.png": "stand-candelabra.png",
+  "stand/altar_high.png": "stand-altar_high.png",
+  "stand/altar_low.png": "stand-altar_low.png",
+  "stand/throne.png": "stand-throne.png",
+  "stand/gate.png": "stand-gate.png",
+  "stand/tower.png": "stand-tower.png",
+  "stand/banner.png": "stand-banner.png"
 }

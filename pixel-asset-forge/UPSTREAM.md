@@ -61,3 +61,4 @@ forge に戻さない、コピーだからこそ要る変更。
 差分は `git diff $(git log --format=%H --diff-filter=A -1 -- pixel-asset-forge/UPSTREAM.md) -- pixel-asset-forge/` で見られる。
 取り込むときに、そのまま採用するか、抽象化してから入れるかを1件ずつ決める。
 - `assets/tile/` に屋内の床・壁・じゅうたん・石橋の絵（`floor_{0,1,2}_*`・`floor_joint_*`・`deco_floor_*`・`floor_edge_*`・`bridge_side`・`carpet_*`・`magic_ring_*`・`wall_*`）と、`layouts/indoor.txt`・石と床の中間の色見本を足した（地形の見た目の工程 2、2026-12-25）
+- `assets/stand/` に屋内と砦の立つ物（柱・燭台・祭壇 2 通り・玉座・門・見張り台・旗）と色見本 `gold_dark` を足した（地形の見た目の工程 2、2026-12-25）

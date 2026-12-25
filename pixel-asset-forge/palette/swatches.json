@@ -1306,5 +1306,9 @@
   "orchid_glint": {
     "hex": "#ffd8fa",
     "note": "紫の最も明るい光"
+  },
+  "gold_dark": {
+    "hex": "#5a4212",
+    "note": "金色の最暗"
   }
 }
