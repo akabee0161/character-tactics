@@ -36,16 +36,16 @@ describe('地面の 重ね方', () => {
     expect(has(groundLayers(stageOf(['rr', 'rr']), 0, 0), 'fringe')).toBe(false);
   });
 
-  it('新しい 地面の 無い マスの 隣に ふちを 作らない', () => {
+  it('地面を 持たない マスの 隣に ふちを 作らない', () => {
     const wall = stageOf(['#r#']);
     expect(has(groundLayers(wall, 2, 0), 'fringe')).toBe(false);
     expect(has(groundLayers(wall, 0, 0), 'fringe')).toBe(false);
   });
 
-  it('村は 草の地の 今の絵なので、となりの 道は 草の ふちを 重ねる', () => {
+  it('村は 草の 上に 立つので、となりの 道は 草の ふちを 重ねる', () => {
     const village = stageOf(['Vr']);
     expect(groundLayers(village, 2, 0)).toContainEqual({ art: 'ground-fringe_grass_v', quarter: 'nw' });
-    expect(groundLayers(village, 0, 0)).toEqual([]);
+    expect(arts(groundLayers(village, 0, 0))[0]).toMatch(/^ground-grass_[0-5]$/);
   });
 
   it('濡れた砂利は、乾いた砂利の側が ふちに なる', () => {

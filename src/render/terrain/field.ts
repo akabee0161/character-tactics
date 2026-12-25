@@ -39,12 +39,14 @@ export function canStand(stage: StageDef, cx: number, cy: number): boolean {
   return entryAt(stage, cx, cy)?.walkable === true;
 }
 
-/** 新しい地面の絵を持つ地形 → 地面の種類。木と岩の下は草 */
+/** 地面を持つ地形 → 地面の種類。木と岩の下は草。建物や野営地の物の下は、まわりに合わせた地面 */
 const GROUND: Partial<Record<Terrain, Ground>> = {
   plain: 'grass', tree: 'grass', rock: 'grass', forest: 'undergrowth',
   dirt: 'dirt', gravel: 'gravel', 'gravel-wet': 'gravel-wet', water: 'water', ford: 'ford',
   'floor-stone': 'floor', pillar: 'floor', candelabra: 'floor', carpet: 'floor', 'magic-circle': 'floor',
   'altar-top': 'floor', 'altar-front': 'floor',
+  village: 'grass', 'village-gravel': 'gravel', 'house-door': 'grass', 'house-roof': 'grass', 'house-wall': 'grass', 'house-window': 'grass',
+  'fence-post': 'grass', palisade: 'grass', 'stone-block': 'gravel', tent: 'dirt', campfire: 'dirt', lamp: 'dirt',
 };
 
 /** 壁のなかま。地面は持たず（null）、wall-art.ts がまわりのマスから上の面と正面に分ける */
@@ -60,7 +62,7 @@ export function groundOf(terrain: Terrain): Ground | null {
   return GROUND[terrain] ?? null;
 }
 
-/** 小マス（sx, sy）の地面。新しい地面の無い地形は null */
+/** 小マス（sx, sy）の地面。壁・崖と、地形の無いマスは null */
 export function groundAt(stage: StageDef, sx: number, sy: number): Ground | null {
   const t = terrainAt(stage, Math.floor(sx / 2), Math.floor(sy / 2));
   return t === null ? null : groundOf(t);
@@ -89,4 +91,22 @@ export function fringeLayers(name: string, isOutside: (dx: number, dy: number) =
     const shape = edgeShape(q, isOutside);
     return shape === 'open' ? [] : [{ art: `ground-${name}_${shape}`, quarter: q }];
   });
+}
+
+/** 絵の種類ごとの通りの数 */
+const VARIANTS: Record<string, number> = {
+  grass: 6, grass_lt: 6, undergrowth: 4, dirt: 4, gravel: 4, gravel_wet: 4, water: 2, ford: 2, cliff_top: 4,
+};
+
+/** 同じ絵が並ばないよう、小マスの番号で通りを選ぶ */
+export function variant(name: string, sx: number, sy: number): string {
+  return `ground-${name}_${hash(sx, sy, 5) % VARIANTS[name]!}`;
+}
+
+/** 下の地面の上に name を重ねる。地の外に接する角は、ふちの絵にする */
+export function patchLayers(name: string, sx: number, sy: number, isOutside: (dx: number, dy: number) => boolean): { art: string; quarter?: Quarter }[] {
+  const full = variant(name, sx, sy);
+  const shapes = QUARTERS.map((q) => ({ q, shape: edgeShape(q, isOutside) }));
+  if (shapes.every((s) => s.shape === 'open')) return [{ art: full }];
+  return shapes.map(({ q, shape }) => ({ art: shape === 'open' ? full : `ground-${name}_${shape}`, quarter: q }));
 }

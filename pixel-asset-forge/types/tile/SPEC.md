@@ -241,3 +241,12 @@ wall_face       その下に置く壁面（正面が見える）
 - 正面は 8px の段を 2 つ持つ 16px の絵。高さ 16px は `wall_low`、32px は `wall_high` + `wall_base`、48px は `wall_high` + `wall_mid` + `wall_base`。どれも 3 通り
 - 段の高さと上の段の縦の目地（右端の列）はすべての通りで同じ。下の段の縦の目地の列だけを通りで変え、端をまたぐれんがは中の明るさにする（境目で色が変わらないように）
 - 正面の左右の端は `wall_end_w`（明）・`wall_end_e`（暗）、付け柱は `wall_pier_{high,mid,base}` を縦に 3 枚
+
+## 崖（地形の見た目の工程 3）
+
+ゲームは崖のマスを「上の面」と「切り立った面」に分けて描く（`src/render/terrain/cliff-art.ts`）。
+
+- 上の面 `cliff_top_{0..3}` と、ふち `cliff_top_{h,v,outer,inner}`。ふちは外が透明で、縁は暗い線と明るい線の 2 本。切り出し方は `grass_lt_{h,v,outer,inner}` と同じ
+- 面は高さ 32px が `cliff_high_{0..2}` + `cliff_base_{0..2}`、16px が `cliff_low_{0..2}`。上端は張り出した明るいふち、下端は小石と暗い線
+- 上の段の下端と下の段の上端の縦の割れ目の x は、すべての通りで同じ（どの組み合わせでもつながる）
+- 端の縁 `cliff_end_w`・`cliff_end_e`（透明の地に重ねる）

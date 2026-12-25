@@ -1,5 +1,6 @@
 // 壁の小マスを、まわりのマスから「上の面」と「正面」に分けて、重ねる絵を選ぶ（純粋な関数）
 import type { StageDef } from '../../engine/schema/stage';
+import { cliffPart } from './cliff-art';
 import { edgeShape, hash, isWall, terrainAt } from './field';
 import type { Quarter } from './field';
 import type { Layer } from './ground-art';
@@ -123,13 +124,13 @@ export function wallLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   return part === 'top' ? topLayers(stage, sx, sy) : faceLayers(stage, sx, sy);
 }
 
-/** 壁ぎわの影。n は正面のすぐ下、w は壁のすぐ東、corner は壁の南東の角の先。壁の小マスにはかけない */
+/** 壁ぎわの影。n は正面のすぐ下、w は壁のすぐ東、corner は壁の南東の角の先。崖も壁と同じ。壁と崖の小マスにはかけない */
 export function wallShade(stage: StageDef, sx: number, sy: number): { n: boolean; w: boolean; corner: boolean } {
-  if (wallPart(stage, sx, sy) !== null) return { n: false, w: false, corner: false };
-  const n = sy > 0 && wallPart(stage, sx, sy - 1) === 'face';
-  const w = sx > 0 && wallPart(stage, sx - 1, sy) !== null;
-  const corner = !n && !w && sx > 0 && sy > 0
-    && wallPart(stage, sx - 1, sy - 1) === 'face' && wallPart(stage, sx, sy - 1) === null;
+  const part = (x: number, y: number) => wallPart(stage, x, y) ?? cliffPart(stage, x, y);
+  if (part(sx, sy) !== null) return { n: false, w: false, corner: false };
+  const n = sy > 0 && part(sx, sy - 1) === 'face';
+  const w = sx > 0 && part(sx - 1, sy) !== null;
+  const corner = !n && !w && sx > 0 && sy > 0 && part(sx - 1, sy - 1) === 'face' && part(sx, sy - 1) === null;
   return { n, w, corner };
 }
 

@@ -1,6 +1,7 @@
 // 小マス（16px）ごとに重ねる地面の絵を選ぶ（純粋な関数）。絵の名前は assets/images/<名前>.png
 import type { StageDef } from '../../engine/schema/stage';
-import { edgeShape, fringeLayers, groundAt, hash, terrainAt } from './field';
+import { cliffLayers, cliffPart } from './cliff-art';
+import { fringeLayers, groundAt, hash, patchLayers, terrainAt, variant } from './field';
 import { floorLayers } from './floor-art';
 import { wallLayers, wallPart } from './wall-art';
 import type { Ground, Quarter } from './field';
@@ -12,27 +13,7 @@ import type { Ground, Quarter } from './field';
  */
 export type Layer = { art: string; quarter?: Quarter; half?: 'w' | 'e'; deco?: true; dx?: number; dy?: number };
 
-const QUARTERS: Quarter[] = ['nw', 'ne', 'sw', 'se'];
-
-/** 絵の種類ごとの通りの数 */
-const VARIANTS: Record<string, number> = {
-  grass: 6, grass_lt: 6, undergrowth: 4, dirt: 4, gravel: 4, gravel_wet: 4, water: 2, ford: 2,
-};
-
-/** 同じ絵が並ばないよう、小マスの番号で通りを選ぶ */
-function variant(name: string, sx: number, sy: number): string {
-  return `ground-${name}_${hash(sx, sy, 5) % VARIANTS[name]!}`;
-}
-
-/** 下の地面の上に name を重ねる。地の外に接する角は、ふちの絵にする */
-function patchLayers(name: string, sx: number, sy: number, isOutside: (dx: number, dy: number) => boolean): Layer[] {
-  const full = variant(name, sx, sy);
-  const shapes = QUARTERS.map((q) => ({ q, shape: edgeShape(q, isOutside) }));
-  if (shapes.every((s) => s.shape === 'open')) return [{ art: full }];
-  return shapes.map(({ q, shape }) => ({ art: shape === 'open' ? full : `ground-${name}_${shape}`, quarter: q }));
-}
-
-/** 明るい草の小マス。壁などの、新しい地面の無いマスのまわりには作らない */
+/** 明るい草の小マス。壁などの、地面を持たないマスのまわりには作らない */
 function isLightGrass(stage: StageDef, sx: number, sy: number): boolean {
   // 地図の外は端の小マスと同じにして、端にふちを作らない
   const x = Math.max(0, Math.min(stage.mapRows[0]!.length * 2 - 1, sx));
@@ -61,23 +42,21 @@ function decoLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   return [{ art: `ground-deco_grass_${k < 2 ? 5 : 3}`, deco: true, dx: (hash(sx, sy, 3) % 5) - 2, dy: (hash(sx, sy, 4) % 5) - 2 }];
 }
 
-/** 小マス（sx, sy）に重ねる絵。下から順。壁でもなく新しい地面も無い地形は空 */
+/** 小マス（sx, sy）に重ねる絵。下から順。地面も壁も崖も無いマスは空 */
 export function groundLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   if (wallPart(stage, sx, sy) !== null) return wallLayers(stage, sx, sy);
+  if (cliffPart(stage, sx, sy) !== null) return cliffLayers(stage, sx, sy);
   const ground = groundAt(stage, sx, sy);
   if (ground === null) return [];
   if (ground === 'floor') return floorLayers(stage, sx, sy);
   const at = (dx: number, dy: number) => groundAt(stage, sx + dx, sy + dy);
-  /** となりが、新しい地面を持つ、条件に合う小マスか。無い地形（null）の側にはふちを作らない */
+  /** となりが、地面を持つ、条件に合う小マスか。無い地形（null）の側にはふちを作らない */
   const beside = (match: (g: Ground) => boolean) => (dx: number, dy: number) => {
     const g = at(dx, dy);
     return g !== null && match(g);
   };
   const isLand = (g: Ground) => g === 'grass' || g === 'undergrowth';
   const isWater = (g: Ground) => g === 'water' || g === 'ford';
-  /** 草のふちがかぶさる側。村は今の絵のままで、その背景が草 */
-  const grassSide = (dx: number, dy: number) =>
-    beside(isLand)(dx, dy) || terrainAt(stage, Math.floor((sx + dx) / 2), Math.floor((sy + dy) / 2)) === 'village';
   const layers: Layer[] = [];
 
   if (ground === 'grass') {
@@ -99,7 +78,7 @@ export function groundLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   }
 
   if (ground === 'dirt' || ground === 'gravel' || ground === 'gravel-wet') {
-    layers.push(...fringeLayers('fringe_grass', grassSide));
+    layers.push(...fringeLayers('fringe_grass', beside(isLand)));
   }
   // 床に接する水には岸を作らず、すぐ北が床なら石橋の側面を重ねる
   if (isWater(ground)) {

@@ -5,7 +5,7 @@
     python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 
 ユニットの JSON の sprites.map（シート・1コマの大きさ・状態ごとのコマ数と fps）を読み、
-シートと地面のタイル（assets/images/tile-plain.png）を data: URI で埋め込む。
+シートと地面のタイル（assets/images/ground-grass_0.png）を data: URI で埋め込む。
 ユニットの顔グラフィック（sprites.face）と、illust-asset-forge/characters/<id>/source/fullbody.png の全身絵があれば、ページの上にも載せる。
 外のファイルを読まないので、ブラウザで開くことも、Artifact として公開することもできる。
 標準ライブラリだけで動く。
@@ -60,7 +60,7 @@ def main() -> int:
     if not sheet.is_relative_to(IMAGES.resolve()):
         print(f"{unit_path}: sprites.map.sheet {sheet_name!r} は {IMAGES}/ の中のファイルにする", file=sys.stderr)
         return 1
-    for path in (sheet, IMAGES / "tile-plain.png"):
+    for path in (sheet, IMAGES / "ground-grass_0.png"):
         if not path.is_file():
             print(f"{path} が無い（リポジトリの直下で実行する）", file=sys.stderr)
             return 1
@@ -84,7 +84,7 @@ def main() -> int:
         "states": states,
         "dirs": DIRS,
         "sheet": data_uri(sheet),
-        "grass": data_uri(IMAGES / "tile-plain.png"),
+        "grass": data_uri(IMAGES / "ground-grass_0.png"),
         "sheetName": sheet_name,
     }
     # 値に "</script>" があっても script 要素が途中で閉じないよう、"<" をエスケープして埋め込む

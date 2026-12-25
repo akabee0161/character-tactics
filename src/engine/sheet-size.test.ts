@@ -3,9 +3,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { MapSheet } from './schema/sprites';
 import { validateEnemyDef, validateUnitDef } from './schema/units';
-import { TILE_SIDES } from '../render/sprites';
-import { oldTileImage } from './schema/terrain';
-import type { Terrain } from './schema/terrain';
 
 /** PNG の IHDR は先頭24バイトに入っている。幅は 16、高さは 20 バイト目から */
 function pngSize(path: string): { w: number; h: number } {
@@ -51,31 +48,14 @@ describe('シートの じっすんと JSON', () => {
   });
 });
 
-/** stages/*.json の legend が使うタイル画像の一覧 */
-function legendTiles(): string[] {
-  const tiles = new Set<string>();
-  for (const name of readdirSync('assets/stages')) {
-    if (!name.endsWith('.json')) continue;
-    const raw = JSON.parse(readFileSync(join('assets/stages', name), 'utf8')) as {
-      legend?: Record<string, { terrain: Terrain | null }>;
-    };
-    for (const e of Object.values(raw.legend ?? {})) if (e.terrain !== null) tiles.add(oldTileImage(e.terrain));
-  }
-  return [...tiles];
-}
+describe('地面の タイルの じっすん', () => {
+  const tiles = readdirSync('assets/images').filter((n) => n.startsWith('ground-') && n.endsWith('.png'));
 
-describe('タイルの じっすん', () => {
-  const tiles = legendTiles();
-
-  it('legend が つかう タイルが 1まい いじょう ある', () => {
+  it('地面の タイルが 1まい いじょう ある', () => {
     expect(tiles.length).toBeGreaterThan(0);
   });
 
-  for (const tile of tiles) {
-    it(`${tile} は 正方形で、一辺が ${TILE_SIDES.join(' か ')}`, () => {
-      const { w, h } = pngSize(join('assets/images', tile));
-      expect(w).toBe(h);
-      expect(TILE_SIDES).toContain(w);
-    });
-  }
+  it.each(tiles)('%s は 16×16', (tile) => {
+    expect(pngSize(join('assets/images', tile))).toEqual({ w: 16, h: 16 });
+  });
 });

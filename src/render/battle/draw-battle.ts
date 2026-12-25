@@ -7,11 +7,11 @@ import { nowMs } from '../clock';
 import { LOGICAL_H, LOGICAL_W } from '../viewport';
 import { shakeOffset } from '../skill-fx';
 import { COLORS } from './palette';
-import { drawTerrain, drawVisitedVillages, drawLighting, drawStand } from './terrain';
+import { drawTerrain, drawLighting, drawStand } from './terrain';
 import { drawBonds, drawUnit } from './units';
 import { displayFoot } from '../effects';
 import { drawOrder } from '../terrain/draw-order';
-import { standsOf } from '../terrain/stand-art';
+import { standImage, standsOf } from '../terrain/stand-art';
 import type { Stand } from '../terrain/stand-art';
 import type { StageDef } from '../../engine/schema/stage';
 import { drawAlertMarks, drawEscortMarks, drawGoalMarkers, drawPersuasionMarks, drawVictoryMarker } from './marks';
@@ -41,7 +41,6 @@ export function drawBattle(
   ctx.save();
   ctx.translate(shake.x, shake.y);
   drawTerrain(ctx, state, images);
-  drawVisitedVillages(ctx, state);
   const dark = state.stage.darkness !== undefined;
   const drawGroundMarks = (): void => {
     drawSpellCircle(ctx, state);
@@ -58,7 +57,7 @@ export function drawBattle(
   const map = { w: state.grid.cols * state.grid.cell, h: state.grid.rows * state.grid.cell };
   const units = state.units.map((unit) => ({ unit, footY: displayFoot(effects, unit.uid, unit.pos).y }));
   for (const d of drawOrder(stands, units)) {
-    if (d.kind === 'stand') drawStand(ctx, d.stand, images, map);
+    if (d.kind === 'stand') drawStand(ctx, d.stand, standImage(d.stand, state.visited), images, map);
     else drawUnit(ctx, reg, state, d.unit, selected, effects, images, anim, 'bodies');
   }
   // 暗いステージ: 地形・物・ユニットの体に膜をかけ、印・つなぐ線は膜の上に描く
