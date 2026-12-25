@@ -1,0 +1,60 @@
+// マスからはみ出して立つ物（木・茂み・岩）を、地図とマスの番号から選ぶ（純粋な関数）。絵の名前は assets/images/<名前>.png
+import type { StageDef } from '../../engine/schema/stage';
+import type { Terrain } from '../../engine/schema/terrain';
+import { canStand, groundOf, hash, terrainAt } from './field';
+
+/** x = 絵の真ん中、bottom = 絵の下の端、foot = 並べる順の足もと（どれもマップの px） */
+export type Stand = { art: string; x: number; bottom: number; foot: number };
+
+const CELL = 32;
+/** 絵の下の端は、根元のマスの下の端よりこれだけ下（影のぶん。forge の types/stand/SPEC.md） */
+const BELOW_FOOT = 4;
+
+/** 今の絵の代わりに、新しい地面と物で描ける地形か。false なら今の絵を敷く */
+export function hasNewArt(t: Terrain): boolean {
+  return groundOf(t) !== null;
+}
+
+/** 高い木を置くマス: 北に人が立てず、いちばん北の行か、1 マスおき */
+function isTall(stage: StageDef, cx: number, cy: number): boolean {
+  if (cy < 0 || terrainAt(stage, cx, cy) !== 'tree' || canStand(stage, cx, cy - 1)) return false;
+  return cy === 0 || (cx + cy) % 2 === 0;
+}
+
+/** -m..m のずれ */
+function jitter(cx: number, cy: number, salt: number, m: number): number {
+  return (hash(cx, cy, salt) % (m * 2 + 1)) - m;
+}
+
+function treeStands(stage: StageDef, cx: number, cy: number): Stand[] {
+  const s = hash(cx, cy, 71);
+  const mid = cx * CELL + CELL / 2;
+  const end = (cy + 1) * CELL;
+  if (isTall(stage, cx, cy)) {
+    const dy = jitter(cx, cy, 32, 2);
+    return [{ art: `stand-tree_${(s >>> 6) % 3}`, x: mid + jitter(cx, cy, 31, 4), bottom: end + BELOW_FOOT + dy, foot: end - 2 + dy }];
+  }
+  // 北が高い木なら、幹を隠さないよう手前に 2 つ。ほかは 3 つで埋める
+  const places: [number, number][] = isTall(stage, cx, cy - 1) ? [[-7, -2], [7, -1]] : [[-7, -12], [7, -9], [0, 0]];
+  return places.map(([px, py], i) => {
+    const bottom = end + BELOW_FOOT + py + jitter(cx, cy, 33 + i * 2, 2);
+    // 茂みの絵の下 9 行は影と余白
+    return { art: `stand-bush_${(s >>> (i * 3)) % 3}`, x: mid + px + jitter(cx, cy, 34 + i * 2, 4), bottom, foot: Math.min(end, bottom - 6) };
+  });
+}
+
+/** ステージに立つ物。足もとの小さい順（奥から） */
+export function standsOf(stage: StageDef): Stand[] {
+  const out: Stand[] = [];
+  stage.mapRows.forEach((row, cy) => {
+    for (let cx = 0; cx < row.length; cx++) {
+      const terrain = terrainAt(stage, cx, cy);
+      if (terrain === 'tree') out.push(...treeStands(stage, cx, cy));
+      if (terrain === 'rock') {
+        const end = (cy + 1) * CELL;
+        out.push({ art: `stand-boulder_${hash(cx, cy, 71) % 3}`, x: cx * CELL + CELL / 2, bottom: end + BELOW_FOOT, foot: end - 2 });
+      }
+    }
+  });
+  return out.sort((a, b) => a.foot - b.foot);
+}

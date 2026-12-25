@@ -1,0 +1,70 @@
+// 地図から地面の種類とふちの形を読む規則（純粋な関数）
+import type { StageDef } from '../../engine/schema/stage';
+import { DEFAULT_LEGEND } from '../../engine/schema/stage-map';
+import type { LegendEntry } from '../../engine/schema/stage-map';
+import type { Terrain } from '../../engine/schema/terrain';
+
+/** 小マスの大きさ（px）。1 マス（32px）は 2×2 小マス */
+export const SUB = 16;
+
+export type Ground = 'grass' | 'dirt' | 'gravel' | 'gravel-wet' | 'water' | 'ford' | 'undergrowth';
+export type EdgeShape = 'open' | 'h' | 'v' | 'outer' | 'inner';
+export type Quarter = 'nw' | 'ne' | 'sw' | 'se';
+
+/** 0 以上の整数。同じ値の並びからは、いつも同じ数 */
+export function hash(...values: number[]): number {
+  let n = 2166136261;
+  for (const v of values) {
+    n = Math.imul(n ^ (v & 0xffff), 16777619) >>> 0;
+    n = (n ^ (n >>> 13)) >>> 0;
+  }
+  return n;
+}
+
+function entryAt(stage: StageDef, cx: number, cy: number): LegendEntry | undefined {
+  const ch = stage.mapRows[cy]?.[cx];
+  return ch === undefined ? undefined : (stage.legend ?? DEFAULT_LEGEND)[ch];
+}
+
+/** マスの地形。地図の外は端のマスと同じ */
+export function terrainAt(stage: StageDef, cx: number, cy: number): Terrain | null {
+  const y = Math.max(0, Math.min(stage.mapRows.length - 1, cy));
+  const x = Math.max(0, Math.min((stage.mapRows[y]?.length ?? 1) - 1, cx));
+  return entryAt(stage, x, y)?.terrain ?? null;
+}
+
+/** そのマスに人が立てるか。地図の外は立てない */
+export function canStand(stage: StageDef, cx: number, cy: number): boolean {
+  return entryAt(stage, cx, cy)?.walkable === true;
+}
+
+/** 新しい地面の絵を持つ地形 → 地面の種類。木と岩の下は草 */
+const GROUND: Partial<Record<Terrain, Ground>> = {
+  plain: 'grass', tree: 'grass', rock: 'grass', forest: 'undergrowth',
+  dirt: 'dirt', gravel: 'gravel', 'gravel-wet': 'gravel-wet', water: 'water', ford: 'ford',
+};
+
+export function groundOf(terrain: Terrain): Ground | null {
+  return GROUND[terrain] ?? null;
+}
+
+/** 小マス（sx, sy）の地面。新しい地面の無い地形は null */
+export function groundAt(stage: StageDef, sx: number, sy: number): Ground | null {
+  const t = terrainAt(stage, Math.floor(sx / 2), Math.floor(sy / 2));
+  return t === null ? null : groundOf(t);
+}
+
+/**
+ * 小マスの角 q に重ねるふちの形。isOutside(dx, dy) は、そのとなりの小マスが地の外か。
+ * 上下が外なら h、左右が外なら v、両方なら outer、斜めだけなら inner
+ */
+export function edgeShape(q: Quarter, isOutside: (dx: number, dy: number) => boolean): EdgeShape {
+  const dx = q === 'nw' || q === 'sw' ? -1 : 1;
+  const dy = q === 'nw' || q === 'ne' ? -1 : 1;
+  const v = isOutside(0, dy);
+  const h = isOutside(dx, 0);
+  if (v && h) return 'outer';
+  if (v) return 'h';
+  if (h) return 'v';
+  return isOutside(dx, dy) ? 'inner' : 'open';
+}
