@@ -11,12 +11,20 @@ import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
 
 /**
- * そのステージの出撃をシードで選ぶ。外せない仲間（lockedIds）・そのステージの説得役・victory.by で指定された仲間を
+ * 測るボットの編成にだけ入れない仲間（ゲームでは出撃できる）。
+ * ステージ 19 のピコは、折り返しの壁を飛び越えて約 8 秒でゴールに着ける。人が使うのは遊びのうちなので
+ * 塞がず（2026-12-25 依頼者）、難しさの数字が乱れないようボットだけが使わない
+ */
+export const BOT_EXCLUDED: Readonly<Record<string, readonly string[]>> = { stage19: ['ally11'] };
+
+/**
+ * そのステージの出撃をシードで選ぶ。BOT_EXCLUDED の仲間は候補から外す。外せない仲間（lockedIds）・そのステージの説得役・victory.by で指定された仲間を
  * （候補にいるときだけ。いなければ強制しない）必ず入れ（その数が 出撃の上限（sortieLimit）を超えるならエラー）、残りの候補を Fisher–Yates で並べ替えて
  * 上限まで足す。候補が上限以下なら全員。返す並びは sortieCandidates の並び
  */
 export function randomSortie(reg: Registry, stage: StageDef, members: readonly string[], seed: number): string[] {
-  const candidates = sortieCandidates(reg, stage, members);
+  const excluded = BOT_EXCLUDED[stage.id] ?? [];
+  const candidates = sortieCandidates(reg, stage, members).filter((id) => !excluded.includes(id));
   const limit = sortieLimit(stage);
   if (candidates.length <= limit) return candidates;
 

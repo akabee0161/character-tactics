@@ -41,7 +41,6 @@
   "expectedLevel": 23,
   "parTimes": {"gold":91,"silver":104,"bronze":125},
   "roster": ["roran","ines","mist","gau"],
-  "barred": ["ally11"],
   "enemies": [
     {"defId":"narazumono","pos":{"x":208,"y":368},"ai":{"kind":"guard","post":{"x":208,"y":368},"leash":2,"sightRange":140}},
     {"defId":"tatemochi","pos":{"x":112,"y":400},"ai":{"kind":"guard","post":{"x":112,"y":400},"leash":2,"sightRange":140}},
