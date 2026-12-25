@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backWalls, wallLayers, wallPart, wallShade } from './wall-art';
+import { backWalls, wallLayers, wallPart, wallShade, wallTops } from './wall-art';
 import { realStages, stageOf } from './test-stages';
 import type { StageDef } from '../../engine/schema/stage';
 
@@ -57,14 +57,57 @@ describe('壁', () => {
   });
 
   it('影は 正面の すぐ下と 壁の すぐ東', () => {
-    expect(wallShade(byId('stage20'), 2, 4)).toEqual({ n: true, w: true });
-    expect(wallShade(byId('stage20'), 10, 10)).toEqual({ n: false, w: false });
-    expect(wallShade(byId('stage20'), 0, 4)).toEqual({ n: false, w: false }); // 壁には かけない
+    expect(wallShade(byId('stage20'), 2, 4)).toEqual({ n: true, w: true, corner: false });
+    expect(wallShade(byId('stage20'), 10, 10)).toEqual({ n: false, w: false, corner: false });
+    expect(wallShade(byId('stage20'), 0, 4)).toEqual({ n: false, w: false, corner: false }); // 壁には かけない
+  });
+
+  it('壁の 南東の 角の 先の 小マスは、角の 影', () => {
+    const s = stageOf(['...', '.#.', '...']);
+    expect(wallShade(s, 4, 4)).toEqual({ n: false, w: false, corner: true });
+    expect(wallShade(s, 4, 3).corner).toBe(false); // すぐ東は 西の影
+    expect(wallShade(s, 3, 4).corner).toBe(false); // すぐ下は 北の影
+    expect(wallShade(s, 2, 4).corner).toBe(false);
+  });
+
+  it('正面が 4 小マス以上 続いても 描ける', () => {
+    const legend = { t: { terrain: 'wall-top', walkable: false }, f: { terrain: 'wall-face', walkable: false },
+      '.': { terrain: 'plain', walkable: true } } as const;
+    const s = stageOf(['.t.', '.f.', '.f.', '...'], legend);
+    const kinds = range(1, 6).map((sy) => wallLayers(s, 2, sy)[0]!.art.replace(/_\d$/, ''));
+    expect(kinds).toEqual(['high', 'mid', 'mid', 'mid', 'base'].map((k) => `ground-wall_${k}`));
+  });
+
+  it('上の面で つながる 石は 2 マスまで', () => {
+    const s = stageOf(Array.from({ length: 24 }, () => '#'.repeat(24)));
+    const group = new Map<string, string>();
+    const find = (k: string): string => (group.has(k) ? find(group.get(k)!) : k);
+    for (let cy = 0; cy < 24; cy++) {
+      for (let cx = 0; cx < 24; cx++) {
+        const has = (art: string) => wallLayers(s, cx * 2, cy * 2).some((l) => l.art === art);
+        const join = (other: string) => {
+          if (find(`${cx},${cy}`) !== find(other)) group.set(find(`${cx},${cy}`), find(other));
+        };
+        if (cx > 0 && !has('ground-wall_top_joint_v')) join(`${cx - 1},${cy}`);
+        if (cy > 0 && !has('ground-wall_top_joint_h')) join(`${cx},${cy - 1}`);
+      }
+    }
+    const sizes = new Map<string, number>();
+    for (let cy = 0; cy < 24; cy++) {
+      for (let cx = 0; cx < 24; cx++) sizes.set(find(`${cx},${cy}`), (sizes.get(find(`${cx},${cy}`)) ?? 0) + 1);
+    }
+    expect(Math.max(...sizes.values())).toBe(2);
+  });
+
+  it('明かりを 弱める 上の面の 範囲は、16px の 小マスの 左上', () => {
+    const s = stageOf(['...', '.#.', '...']);
+    expect(wallTops(s)).toEqual([{ x: 32, y: 32 }, { x: 48, y: 32 }]);
+    expect(wallTops(stageOf(['.#'], null))).toEqual([]);
   });
 
   it('legend の 無い ステージに 壁は 無い', () => {
     const s = stageOf(['.#'], null);
     expect(wallPart(s, 2, 0)).toBeNull();
-    expect(wallShade(s, 0, 0)).toEqual({ n: false, w: false });
+    expect(wallShade(s, 0, 0)).toEqual({ n: false, w: false, corner: false });
   });
 });

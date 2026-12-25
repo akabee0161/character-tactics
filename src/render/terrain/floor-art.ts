@@ -68,8 +68,9 @@ export function floorLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   if (terrain === 'magic-circle') {
     layers.push({ art: `ground-magic_ring_${sy % 2 === 0 ? 'n' : 's'}${sx % 2 === 0 ? 'w' : 'e'}` });
   }
-  if (terrain === 'floor-stone' && hash(sx, sy, 65) % 20 === 0) {
-    layers.push({ art: `ground-deco_floor_${hash(sx, sy, 66) % 4}`, deco: true });
+  const h = hash(sx, sy, 65);
+  if (terrain === 'floor-stone' && h % 20 === 0) {
+    layers.push({ art: `ground-deco_floor_${(h >>> 8) % 4}`, deco: true });
   }
   return layers;
 }

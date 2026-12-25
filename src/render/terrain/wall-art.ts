@@ -66,7 +66,9 @@ const HEIGHTS: Record<number, readonly string[]> = { 1: ['low'], 2: ['high', 'ba
 
 function faceLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   const run = faceRun(stage, sx, sy);
-  const kind = HEIGHTS[run.length]![sy - run.top]!;
+  // 今のステージは 3 小マスまで。それより高い正面の地図は、間を mid でくり返す
+  const i = sy - run.top;
+  const kind = HEIGHTS[run.length]?.[i] ?? (i === 0 ? 'high' : i === run.length - 1 ? 'base' : 'mid');
   const layers: Layer[] = [{ art: `ground-wall_${kind}_${hash(sx, sy, 81) % 3}` }];
   const open = (x: number) => inMap(stage, x, sy) && wallPart(stage, x, sy) === null;
   if (open(sx - 1)) layers.push({ art: 'ground-wall_end_w' });
@@ -91,7 +93,10 @@ function mergedWith(stage: StageDef, cx: number, cy: number): 'w' | 'n' | null {
   if (side === null) return null;
   // となりも省いていたら、3 マス以上につながるので省かない
   const [nx, ny] = side === 'w' ? [cx - 1, cy] : [cx, cy - 1];
-  return to(nx, ny) === null ? side : null;
+  if (to(nx, ny) !== null) return null;
+  // 北の石には、その東のマスも西向きにつながる。両方からつながると L 字の 3 マスになるので、西向きを残す
+  if (side === 'n' && nx + 1 < stage.mapRows[0]!.length && isTopCell(stage, nx + 1, ny) && to(nx + 1, ny) === 'w') return null;
+  return side;
 }
 
 function topLayers(stage: StageDef, sx: number, sy: number): Layer[] {
@@ -118,11 +123,28 @@ export function wallLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   return part === 'top' ? topLayers(stage, sx, sy) : faceLayers(stage, sx, sy);
 }
 
-/** 壁ぎわの影。n は正面のすぐ下、w は壁のすぐ東。壁の小マスにはかけない */
-export function wallShade(stage: StageDef, sx: number, sy: number): { n: boolean; w: boolean } {
-  if (wallPart(stage, sx, sy) !== null) return { n: false, w: false };
-  return {
-    n: sy > 0 && wallPart(stage, sx, sy - 1) === 'face',
-    w: sx > 0 && wallPart(stage, sx - 1, sy) !== null,
-  };
+/** 壁ぎわの影。n は正面のすぐ下、w は壁のすぐ東、corner は壁の南東の角の先。壁の小マスにはかけない */
+export function wallShade(stage: StageDef, sx: number, sy: number): { n: boolean; w: boolean; corner: boolean } {
+  if (wallPart(stage, sx, sy) !== null) return { n: false, w: false, corner: false };
+  const n = sy > 0 && wallPart(stage, sx, sy - 1) === 'face';
+  const w = sx > 0 && wallPart(stage, sx - 1, sy) !== null;
+  const corner = !n && !w && sx > 0 && sy > 0
+    && wallPart(stage, sx - 1, sy - 1) === 'face' && wallPart(stage, sx, sy - 1) === null;
+  return { n, w, corner };
+}
+
+const wallTopCache = new WeakMap<StageDef, { x: number; y: number }[]>();
+
+/** 上の面の小マスの左上（マップ座標 px、1 辺 16px）。暗いステージで、ここだけ明かりを弱める */
+export function wallTops(stage: StageDef): { x: number; y: number }[] {
+  const cached = wallTopCache.get(stage);
+  if (cached !== undefined) return cached;
+  const out: { x: number; y: number }[] = [];
+  wallTopCache.set(stage, out);
+  for (let sy = 0; sy < stage.mapRows.length * 2; sy++) {
+    for (let sx = 0; sx < stage.mapRows[0]!.length * 2; sx++) {
+      if (wallPart(stage, sx, sy) === 'top') out.push({ x: sx * 16, y: sy * 16 });
+    }
+  }
+  return out;
 }

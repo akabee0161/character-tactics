@@ -79,6 +79,16 @@ describe('床', () => {
     expect(n).toBeLessThan(0.09);
   });
 
+  it('飾りは 4 種とも 出て、1 種に かたよらない', () => {
+    const s = stageOf(Array.from({ length: 30 }, () => 'f'.repeat(30)), { f: { terrain: 'floor-stone', walkable: true } });
+    const found = subs(s).flatMap((c) => arts(s, c.sx, c.sy)).filter((a) => a.startsWith('ground-deco_floor_'));
+    for (let i = 0; i < 4; i++) {
+      const n = found.filter((a) => a === `ground-deco_floor_${i}`).length;
+      expect(n, `deco_floor_${i}`).toBeGreaterThan(found.length / 8);
+      expect(n, `deco_floor_${i}`).toBeLessThan(found.length / 2);
+    }
+  });
+
   it('魔法陣は 床の上に 線の絵を 4 枚', () => {
     const s = stageOf(['M'], { M: { terrain: 'magic-circle', walkable: true } });
     expect([[0, 0], [1, 0], [0, 1], [1, 1]].map(([sx, sy]) => arts(s, sx!, sy!).at(-1))).toEqual(

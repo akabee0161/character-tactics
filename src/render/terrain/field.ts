@@ -11,6 +11,7 @@ export type Ground = 'grass' | 'dirt' | 'gravel' | 'gravel-wet' | 'water' | 'for
 export type EdgeShape = 'open' | 'h' | 'v' | 'outer' | 'inner';
 export type Quarter = 'nw' | 'ne' | 'sw' | 'se';
 
+// 最後の値だけを変えた 2 回の呼び出しは下の桁が連動する。同じマスで 2 つ目を決めるときは、同じ値の上の桁を使う
 /** 0 以上の整数。同じ値の並びからは、いつも同じ数 */
 export function hash(...values: number[]): number {
   let n = 2166136261;

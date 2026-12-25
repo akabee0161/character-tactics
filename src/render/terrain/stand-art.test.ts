@@ -47,6 +47,21 @@ describe('立っている物', () => {
     expect([0, 1, 2, 3].map((cx) => tall(cx, 1))).toEqual([false, true, false, true]);
   });
 
+  it('祭壇と 門の かたまりは、136px の絵に 合う 4 マス幅', () => {
+    for (const [first, rest] of [['altar-front', ['altar-front']], ['gate-door-l', ['gate-door', 'gate-door-r']]] as const) {
+      let checked = 0;
+      for (const { stage, cx, cy } of cellsOf(first)) {
+        const inRun = (x: number) => (rest as readonly (string | null)[]).includes(terrainAt(stage, x, cy));
+        if (first === 'altar-front' && cx > 0 && terrainAt(stage, cx - 1, cy) === first) continue;
+        let w = 1;
+        while (cx + w < stage.mapRows[cy]!.length && inRun(cx + w)) w++;
+        expect(w, `${stage.id} (${cx},${cy})`).toBe(4);
+        checked++;
+      }
+      expect(checked, first).toBeGreaterThan(0);
+    }
+  });
+
   it('村の すぐ南には 高い木を 置かない（村は 訪ねる 目的地）', () => {
     let checked = 0;
     for (const { stage, cx, cy } of [...cellsOf('village'), ...cellsOf('village-gravel')]) {

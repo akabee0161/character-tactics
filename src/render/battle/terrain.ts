@@ -6,7 +6,7 @@ import { allLoaded, imageFor } from '../images';
 import { SUB } from '../terrain/field';
 import { groundLayers } from '../terrain/ground-art';
 import { hasNewArt } from '../terrain/stand-art';
-import { wallShade } from '../terrain/wall-art';
+import { wallShade, wallTops } from '../terrain/wall-art';
 import type { Stand } from '../terrain/stand-art';
 import { flicker, lightSources } from '../lighting';
 import type { LightSource } from '../lighting';
@@ -131,6 +131,12 @@ function paintWallShade(ctx: CanvasRenderingContext2D, state: BattleState): void
         band(x, y, 8, SUB, 0.28);
         band(x + 8, y, 5, SUB, 0.13);
       }
+      if (shade.corner) {
+        // 北の影（下へ 8+6px）と西の影（右へ 8+5px）をつなぐ角
+        band(x, y, 8, 8, 0.28);
+        band(x, y + 8, 8, 6, 0.2);
+        band(x + 8, y, 5, 14, 0.13);
+      }
     }
   }
 }
@@ -165,6 +171,26 @@ export function drawVisitedVillages(ctx: CanvasRenderingContext2D, state: Battle
 let veil: HTMLCanvasElement | null = null;
 const lightCache = new WeakMap<StageDef, LightSource[]>();
 
+/** 壁の上の面に当てる明かりの強さ。床と同じ強さだと、明るい笠石が白く光って見える */
+const WALL_TOP_LIGHT = 0.4;
+
+/** 明かりを、壁の上の面の外は 1、上の面は弱い強さで描く。(x, y, w, h) はマップの範囲 */
+function litByPart(ctx: CanvasRenderingContext2D, stage: StageDef, x: number, y: number, w: number, h: number,
+  paint: (strength: number) => void): void {
+  const tops = new Path2D();
+  for (const t of wallTops(stage)) tops.rect(x + t.x, y + t.y, SUB, SUB);
+  const rest = new Path2D(tops);
+  rest.rect(x, y, w, h);
+  ctx.save();
+  ctx.clip(rest, 'evenodd');
+  paint(1);
+  ctx.restore();
+  ctx.save();
+  ctx.clip(tops);
+  paint(WALL_TOP_LIGHT);
+  ctx.restore();
+}
+
 /**
  * 暗いステージ（stage.darkness）の膜。マップの範囲だけを暗くし、明かりのまわりを放射状に抜く。
  * 明かりは輪の大きさと明るさだけが揺れる（絵は動かない）。揺れは戦闘の時計でなく実時間で、配置中も動く
@@ -193,14 +219,17 @@ export function drawLighting(ctx: CanvasRenderingContext2D, state: BattleState, 
   vctx.fillRect(0, 0, w, h);
   vctx.globalCompositeOperation = 'destination-out';
   const flickers = lights.map((l) => flicker(l.radius, nowMs, Math.floor(l.y / grid.cell) * grid.cols + Math.floor(l.x / grid.cell)));
-  lights.forEach((l, i) => {
-    const f = flickers[i]!;
-    const g = vctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, f.radius);
-    g.addColorStop(0, `rgba(0, 0, 0, ${f.alpha})`);
-    g.addColorStop(0.5, `rgba(0, 0, 0, ${f.alpha * 0.7})`);
-    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    vctx.fillStyle = g;
-    vctx.fillRect(l.x - f.radius, l.y - f.radius, f.radius * 2, f.radius * 2);
+  litByPart(vctx, stage, 0, 0, w, h, (strength) => {
+    lights.forEach((l, i) => {
+      const f = flickers[i]!;
+      const alpha = f.alpha * strength;
+      const g = vctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, f.radius);
+      g.addColorStop(0, `rgba(0, 0, 0, ${alpha})`);
+      g.addColorStop(0.5, `rgba(0, 0, 0, ${alpha * 0.7})`);
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      vctx.fillStyle = g;
+      vctx.fillRect(l.x - f.radius, l.y - f.radius, f.radius * 2, f.radius * 2);
+    });
   });
 
   const origin = mapToLogical({ x: 0, y: 0 });
@@ -212,15 +241,17 @@ export function drawLighting(ctx: CanvasRenderingContext2D, state: BattleState, 
   ctx.drawImage(veil, origin.x, origin.y);
   // 明かりに暖色をうっすら足す
   ctx.globalCompositeOperation = 'lighter';
-  lights.forEach((l, i) => {
-    const f = flickers[i]!;
-    const cx = origin.x + l.x;
-    const cy = origin.y + l.y;
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, f.radius);
-    g.addColorStop(0, `rgba(255, 170, 70, ${0.16 * f.alpha})`);
-    g.addColorStop(1, 'rgba(255, 170, 70, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(cx - f.radius, cy - f.radius, f.radius * 2, f.radius * 2);
+  litByPart(ctx, stage, origin.x, origin.y, w, h, (strength) => {
+    lights.forEach((l, i) => {
+      const f = flickers[i]!;
+      const cx = origin.x + l.x;
+      const cy = origin.y + l.y;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, f.radius);
+      g.addColorStop(0, `rgba(255, 170, 70, ${0.16 * f.alpha * strength})`);
+      g.addColorStop(1, 'rgba(255, 170, 70, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - f.radius, cy - f.radius, f.radius * 2, f.radius * 2);
+    });
   });
   ctx.restore();
 }
