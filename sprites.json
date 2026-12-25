@@ -224,5 +224,20 @@
   "stand/throne.png": "stand-throne.png",
   "stand/gate.png": "stand-gate.png",
   "stand/tower.png": "stand-tower.png",
-  "stand/banner.png": "stand-banner.png"
+  "stand/banner.png": "stand-banner.png",
+  "stand/village.png": "stand-village.png",
+  "stand/village_visited.png": "stand-village_visited.png",
+  "stand/house_w.png": "stand-house_w.png",
+  "stand/house_e.png": "stand-house_e.png",
+  "stand/fence_h.png": "stand-fence_h.png",
+  "stand/fence_v.png": "stand-fence_v.png",
+  "stand/palisade_0.png": "stand-palisade_0.png",
+  "stand/palisade_1.png": "stand-palisade_1.png",
+  "stand/tent_0.png": "stand-tent_0.png",
+  "stand/tent_1.png": "stand-tent_1.png",
+  "stand/campfire.png": "stand-campfire.png",
+  "stand/lamp.png": "stand-lamp.png",
+  "stand/stone_0.png": "stand-stone_0.png",
+  "stand/stone_1.png": "stand-stone_1.png",
+  "stand/stone_2.png": "stand-stone_2.png"
 }
