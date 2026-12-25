@@ -241,7 +241,7 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 | `src/render/images.ts` | 画像の読み込みとキャッシュ |
 | `src/render/sprites.ts` | 画像とプレースホルダを1本にまとめた描画 |
 | `src/render/anim.ts` | 向き・状態・コマ番号の計算（DOM に触らない） |
-| `src/render/battle/` | 戦闘の描画。入口は `draw-battle.ts`（描く順番）。色の表は `palette.ts`。地形・明かりは `terrain.ts`、ユニット・HP バー・絆は `units.ts`、目印は `marks.ts`、飛翔体・演出は `fx-draw.ts`、上の帯・増援の警告は `top-bar.ts`、ドラッグの予告は `drag-preview.ts`、`?debug` の表示は `debug-overlay.ts` |
+| `src/render/battle/` | 戦闘の描画。入口は `draw-battle.ts`（描く順番）。色の表は `palette.ts`。地面・立つ物・明かりは `terrain.ts`、ユニット・HP バー・絆は `units.ts`、目印は `marks.ts`、飛翔体・演出は `fx-draw.ts`、上の帯・増援の警告は `top-bar.ts`、ドラッグの予告は `drag-preview.ts`、`?debug` の表示は `debug-overlay.ts` |
 | `src/engine/schema/` | JSON の決まりの確認（検証）を種類ごとに分けたもの。共通の部品は `validate.ts`、型と定数（`StatKey`・`Vec2`・`CELL_PX` など）は `base.ts`、絵の指定は `sprites.ts`、ユニット・敵・村人は `units.ts`、技・絆・セリフ・成長は `data-files.ts`、ステージはマップ（`stage-map.ts`）・勝敗・AI・配置・波（`stage-rules.ts`）・会話・加入・説得・村（`stage-events.ts`）・全体（`stage.ts`） |
 | `src/main.ts` | 入口。画面の大きさ・読み込み・入力のイベントを、今の画面（`SCENES[app.scene]`）へ渡すだけ |
 | `src/screens/` | 画面ごとのフォルダ（`title`・`select`・`placement`・`battle`・`levelup`・`talk`・`result`・`defeat`）。どの画面も `scene.ts`（入力と画面の切り替え。Canvas を使わずテストできる）と `view.ts`（描画）に分け、ボタンの位置などは `layout.ts` に置く |
@@ -255,6 +255,7 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 | `src/screens/shared/levelup.ts` | 戦闘の途中のレベルアップを 1 人 1 枚にまとめる（純ロジック） |
 | `src/screens/shared/fallen.ts` | 仲間が倒れたときの帯の順番とゆっくりの長さ（純ロジック）。描画は `screens/battle/view.ts` の `drawFallenBanner` |
 | `src/screens/battle/interrupts.ts` | 同じ tick に起きた、戦闘を止める理由の順番（村の会話 → 加入の会話 → レベルアップのカード。純ロジック） |
+| `src/render/terrain/` | 地形の見た目の決め方（DOM に触らない純関数）。`field.ts`（地形の名前から地面の種類とふちの形）、`ground-art.ts`（小マスに重ねる地面の絵）、`stand-art.ts`（木・茂み・岩の置き場所）、`draw-order.ts`（立つ物と体を奥から順に並べる） |
 | `src/render/skill-fx.ts` | 技ごとの見た目の表（`SKILL_FX`）・演出の長さ・滑る技の長さ。図形で描き、計算には触らない |
 | `assets/npcs/` | 村人（会話の話し手だけ。顔の PNG は `assets/images/npcNN-face.png`） |
 | `src/save/` | localStorage の読み書き |
@@ -306,12 +307,13 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 |---|---|---|---|
 | 1マス | ― | 32px | ― |
 | 地面タイル | 16px | 等倍。1マスに2×2で敷く | 1マス |
+| 立つ物（木・茂み・大きな岩） | 木 44×56・44×60、茂み 26×18 ほど、岩 34〜38×34〜42 | 等倍。根元のマスより上と横にはみ出してよい | 根元は1マス |
 | 物（村・岩・木・城など） | 16pxの部品を組んだセット。1マスぶんは2×2（32px） | 等倍 | 1マス以上の整数マス（城は2×2マス＝64pxなど） |
 | ユニット | コマ32px（大型は48px） | 等倍 | 足元 y=30・左右中央・背丈24〜26px |
 | 顔グラ | イラスト。大きい顔 256px・小さい顔 128px | 大きい顔を 64px の枠（会話・セリフ欄・カード）に、小さい顔を 40px 以下の枠（下のバー・仲間一覧・リザルト）に縮めて描く | ― |
 | 役割アイコン | 32px | 画面の枠（`roleBadgeIn`、16×16）に縮小して描く | ― |
 
-- 物の絵は地面（草）を背景に含めて描く
+- 物の絵は地面（草）を背景に含めて描く（立つ物は背景が透明）
 - 顔を縮小して描くときだけぼかす（`smoothFor`、`src/render/sprites.ts`）。ほかはドット絵のまま
 - 顔の枠の大きさは `FACE_PX`、役割アイコンの枠は `roleBadgeIn`（`FACE_PX` は `src/render/sprites.ts`、`roleBadgeIn` は `src/screens/shared/layout.ts`）
 - **顔グラはイラスト（ドット絵にしない）:** 仲間・主人公・敵・村人の顔（30 人分）は、illust-asset-forge（このリポジトリの `illust-asset-forge/`）で生成したイラスト（画風は thick-line-flat）を使う。顔は 2 枚あり、`<id>-face.png`（大きい顔。頭の全体と首元。256px）は 64px の枠（会話・セリフ欄・カード）に、`<id>-face-small.png`（小さい顔。顔のアップ。128px）は 40px 以下の枠（下のバー・仲間一覧・リザルト）に使う（JSON の `sprites.faceSmall`。選ぶのは `faceImageFor`）
@@ -435,10 +437,20 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
   - `darkness` を書かないステージは今までどおり暗くしない。
 - `legend` を書くと `mapRows` にはそのキーだけが使え、書かなければ `.`（歩ける）と `#`（歩けない）を単色で描く。
 
+##### 地面と立つ物の描き方
+
+屋外の地形は、地形の名前から絵を選んで描く（`src/render/terrain/`）。地図と通れる・通れないは `mapRows` と `legend` だけで決まり、絵は関わらない。
+
+- **地面**: `plain`・`tree`・`rock` は草、`forest` は暗い下草、`dirt`・`gravel`・`gravel-wet`・`water`・`ford` はそれぞれの地面。1マスを 16px の小マス 2×2 に分け、同じ絵が並ばないように通りを選ぶ。違う地面との境目には、ふちの絵（草・濡れた砂利・深い水・岸）を重ねる。草には明るい草のまだらと、花・草むら・小石の飾りが混じる
+- **立つ物**: `tree` のマスは高い木か茂み、`rock` のマスは大きな岩。絵はマスより大きく、根元のマスの下の端から 4px 下まで描く。ユニットの体とは足もとの奥の順に描くので、木の手前の人は木の上に、奥の人は木の後ろになる。飛んでいる仲間はいつも上。HP バーや目印は立つ物より上に描く
+- **描きため**: 地面はステージごとに 1 回だけ別のキャンバスに描き、毎フレームはそれを貼る
+- **上の地形ではないマス**（村・壁・家・テント・柵・崖・屋内の床など）は、下の「タイル画像」の絵をそのまま敷く
+
 ##### タイル画像
 
 - タイル画像は 16×16 か 32×32 で、拡大せず元の大きさで敷く（16px なら1マスに 2×2、32px なら1枚。ほかの大きさだと `npm test` が落ちる）。
-- タイルは `sprites.json` に書いて `tile-<名前>.png` として書き出す（「ドット絵の作りかた」）。
+- タイルは `sprites.json` に書いて `tile-<名前>.png` として書き出す（「ドット絵の作りかた」）。`terrain` の名前が `<名前>` にあたる。
+- 屋外の地面は `ground-<名前>.png`（forge の `assets/tile/`）、立つ物は `stand-<名前>.png`（`assets/stand/`。決まりは `pixel-asset-forge/types/stand/SPEC.md`）
 - 地面（16px）は `tile/<名前>.png`、物（村・岩・木など、32px）は `sets/<名前>.png` を指す（forge の `build/tile/` にも同じ名前の 16px の旧版 `village` `rock` `tree` があるが、そちらを指すと1マスに4つ並ぶ。16px も 32px も `npm test` は通るので、検査では気付けない）
 
 #### 途中で加わる仲間のレベル
