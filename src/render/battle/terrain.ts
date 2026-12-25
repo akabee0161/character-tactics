@@ -5,7 +5,7 @@ import type { BattleState } from '../../core/types';
 import { allLoaded, imageFor } from '../images';
 import { SUB } from '../terrain/field';
 import { groundLayers } from '../terrain/ground-art';
-import { hasNewArt } from '../terrain/stand-art';
+import { groundShades, hasNewArt } from '../terrain/stand-art';
 import { wallShade, wallTops } from '../terrain/wall-art';
 import type { Stand } from '../terrain/stand-art';
 import { flicker, lightSources } from '../lighting';
@@ -110,9 +110,10 @@ function paintGround(ctx: CanvasRenderingContext2D, state: BattleState, images: 
   }
   for (const d of deco) ctx.drawImage(d.image, d.x, d.y);
   paintWallShade(ctx, state);
+  paintStandShades(ctx, stage);
 }
 
-/** 壁ぎわの影。今の絵のままのマス（村など）にもかかる。物とユニットはこの後に描くので、かからない */
+/** 壁ぎわの影。物とユニットはこの後に描くので、かからない */
 function paintWallShade(ctx: CanvasRenderingContext2D, state: BattleState): void {
   const { grid, stage } = state;
   const band = (x: number, y: number, w: number, h: number, alpha: number): void => {
@@ -142,9 +143,23 @@ function paintWallShade(ctx: CanvasRenderingContext2D, state: BattleState): void
   }
 }
 
+/** 影の角を落とす。上下の 3 行を左右からこれだけ短くする（px） */
+const SHADE_CORNER = [5, 2, 1];
+
+/** 建物と野営地の物の足もとの影 */
+function paintStandShades(ctx: CanvasRenderingContext2D, stage: StageDef): void {
+  ctx.fillStyle = 'rgba(20, 14, 30, 0.3)';
+  for (const { x, y, w, h } of groundShades(stage)) {
+    for (let row = 0; row < h; row++) {
+      const inset = SHADE_CORNER[Math.min(row, h - 1 - row)] ?? 0;
+      ctx.fillRect(x + inset, y + row, w - inset * 2, 1);
+    }
+  }
+}
+
 /** 立っている物（木・茂み・岩）を描く。左右の余白へ葉を出さないよう、マップ（map の大きさ）の外は切り落とす */
-export function drawStand(ctx: CanvasRenderingContext2D, stand: Stand, images: ImageCache, map: { w: number; h: number }): void {
-  const image = imageFor(images, `${stand.art}.png`) as HTMLImageElement | null;
+export function drawStand(ctx: CanvasRenderingContext2D, stand: Stand, art: string, images: ImageCache, map: { w: number; h: number }): void {
+  const image = imageFor(images, `${art}.png`) as HTMLImageElement | null;
   if (image === null) return;
   const left = stand.x - image.naturalWidth / 2;
   const top = stand.bottom - image.naturalHeight;
@@ -155,17 +170,6 @@ export function drawStand(ctx: CanvasRenderingContext2D, stand: Stand, images: I
   if (w <= 0 || h <= 0) return;
   const origin = mapToLogical({ x: x0, y: y0 });
   ctx.drawImage(image, x0 - left, y0 - top, w, h, origin.x, origin.y, w, h);
-}
-
-/** 訪れた村のマスを暗くして、もう用が済んだと分かるようにする */
-export function drawVisitedVillages(ctx: CanvasRenderingContext2D, state: BattleState): void {
-  const { grid, stage } = state;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-  for (const v of stage.villages) {
-    if (!state.visited.includes(v.id)) continue;
-    const p = mapToLogical({ x: v.col * grid.cell, y: v.row * grid.cell });
-    ctx.fillRect(p.x, p.y, grid.cell, grid.cell);
-  }
 }
 
 // 暗い膜用のオフスクリーン。マップの大きさで1枚を使い回す（毎フレーム作り直さない）

@@ -32,8 +32,8 @@ describe('地面の 種類', () => {
     expect(groundAt(stage, 0, 4)).toBe('ford');
   });
 
-  it('新しい 地面の 無い 地形は null', () => {
-    expect(groundAt(stage, 2, 4)).toBeNull();
+  it('村の 下は 草。壁は 地面を 持たず null', () => {
+    expect(groundAt(stage, 2, 4)).toBe('grass');
     expect(groundAt(stage, 4, 4)).toBeNull();
   });
 

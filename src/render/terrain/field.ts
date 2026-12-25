@@ -45,6 +45,8 @@ const GROUND: Partial<Record<Terrain, Ground>> = {
   dirt: 'dirt', gravel: 'gravel', 'gravel-wet': 'gravel-wet', water: 'water', ford: 'ford',
   'floor-stone': 'floor', pillar: 'floor', candelabra: 'floor', carpet: 'floor', 'magic-circle': 'floor',
   'altar-top': 'floor', 'altar-front': 'floor',
+  village: 'grass', 'village-gravel': 'gravel', 'house-door': 'grass', 'house-roof': 'grass', 'house-wall': 'grass', 'house-window': 'grass',
+  'fence-post': 'grass', palisade: 'grass', 'stone-block': 'gravel', tent: 'dirt', campfire: 'dirt', lamp: 'dirt',
 };
 
 /** 壁のなかま。地面は持たず（null）、wall-art.ts がまわりのマスから上の面と正面に分ける */

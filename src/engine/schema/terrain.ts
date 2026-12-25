@@ -34,6 +34,9 @@ const CLIFF = [
   ...GRAVEL, ...names('ground-cliff_top', [...upTo(4), ...EDGES]),
   ...['low', 'high', 'base'].flatMap((k) => names(`ground-cliff_${k}`, upTo(3))), ...names('ground-cliff_end', ['w', 'e']),
 ];
+const DIRT = [...names('ground-dirt', upTo(4)), ...FRINGE];
+const VILLAGE = ['stand-village.png', 'stand-village_visited.png'];
+const HOUSE = [...GRASS, 'stand-house_w.png', 'stand-house_e.png'];
 const WALL = [
   'stand-banner.png',
   ...names('ground-wall_top', [...upTo(3), 'joint_v', 'joint_h']), ...names('ground-wall_top_edge', EDGES),
@@ -47,7 +50,7 @@ const NEW_ART: Partial<Record<Terrain, readonly string[]>> = {
   tree: [...GRASS, ...names('stand-tree', upTo(3)), ...names('stand-bush', upTo(3))],
   rock: [...GRASS, ...names('stand-boulder', upTo(5))],
   forest: [...names('ground-grass', upTo(6)), ...names('ground-undergrowth', [...upTo(4), ...EDGES]), ...names('ground-deco_grass', [3, 5])],
-  dirt: [...names('ground-dirt', upTo(4)), ...FRINGE],
+  dirt: DIRT,
   gravel: GRAVEL,
   'gravel-wet': [...GRAVEL, ...names('ground-gravel_wet', [...upTo(4), ...EDGES])],
   water: [...FORD, ...names('ground-water', [...upTo(2), ...EDGES])],
@@ -60,6 +63,18 @@ const NEW_ART: Partial<Record<Terrain, readonly string[]>> = {
   'altar-top': FLOOR,
   'altar-front': [...FLOOR, 'stand-altar_high.png', 'stand-altar_low.png'],
   cliff: CLIFF,
+  village: [...GRASS, ...VILLAGE],
+  'village-gravel': [...GRAVEL, ...VILLAGE],
+  'house-door': HOUSE,
+  'house-roof': GRASS,
+  'house-wall': HOUSE,
+  'house-window': HOUSE,
+  'fence-post': [...GRASS, 'stand-fence_h.png', 'stand-fence_v.png'],
+  palisade: [...GRASS, ...names('stand-palisade', upTo(2))],
+  'stone-block': [...GRAVEL, ...names('stand-stone', upTo(3))],
+  tent: [...DIRT, ...names('stand-tent', upTo(2))],
+  campfire: [...DIRT, 'stand-campfire.png'],
+  lamp: [...DIRT, 'stand-lamp.png'],
   'wall-top': WALL,
   'wall-face': WALL,
   'gate-door': WALL,
