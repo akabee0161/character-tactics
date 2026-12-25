@@ -185,6 +185,6 @@ describe('立っている物', () => {
   it('新しい 絵の ある 地形', () => {
     expect((['plain', 'tree', 'rock', 'forest', 'dirt', 'gravel', 'gravel-wet', 'water', 'ford'] as const).every(hasNewArt)).toBe(true);
     expect((['wall-top', 'wall-face', 'gate-door', 'tower-front', 'throne-hall', 'floor-stone', 'pillar', 'candelabra', 'carpet', 'magic-circle', 'altar-top'] as const).every(hasNewArt)).toBe(true);
-    expect((['village', 'house-door', 'tent', 'cliff', 'fence-post'] as const).some(hasNewArt)).toBe(false);
+    expect((['village', 'house-door', 'tent', 'fence-post'] as const).some(hasNewArt)).toBe(false);
   });
 });

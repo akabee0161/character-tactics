@@ -90,3 +90,21 @@ export function fringeLayers(name: string, isOutside: (dx: number, dy: number) =
     return shape === 'open' ? [] : [{ art: `ground-${name}_${shape}`, quarter: q }];
   });
 }
+
+/** 絵の種類ごとの通りの数 */
+const VARIANTS: Record<string, number> = {
+  grass: 6, grass_lt: 6, undergrowth: 4, dirt: 4, gravel: 4, gravel_wet: 4, water: 2, ford: 2, cliff_top: 4,
+};
+
+/** 同じ絵が並ばないよう、小マスの番号で通りを選ぶ */
+export function variant(name: string, sx: number, sy: number): string {
+  return `ground-${name}_${hash(sx, sy, 5) % VARIANTS[name]!}`;
+}
+
+/** 下の地面の上に name を重ねる。地の外に接する角は、ふちの絵にする */
+export function patchLayers(name: string, sx: number, sy: number, isOutside: (dx: number, dy: number) => boolean): { art: string; quarter?: Quarter }[] {
+  const full = variant(name, sx, sy);
+  const shapes = QUARTERS.map((q) => ({ q, shape: edgeShape(q, isOutside) }));
+  if (shapes.every((s) => s.shape === 'open')) return [{ art: full }];
+  return shapes.map(({ q, shape }) => ({ art: shape === 'open' ? full : `ground-${name}_${shape}`, quarter: q }));
+}

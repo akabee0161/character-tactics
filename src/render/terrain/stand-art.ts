@@ -13,7 +13,7 @@ const BELOW_FOOT = 4;
 
 /** 今の絵の代わりに、新しい地面と物で描ける地形か。false なら今の絵を敷く */
 export function hasNewArt(t: Terrain): boolean {
-  return groundOf(t) !== null || isWall(t);
+  return groundOf(t) !== null || isWall(t) || t === 'cliff';
 }
 
 /** 高い木を置くマス: 北に人が立てず村でもなく、いちばん北の行か、1 マスおき。村は訪ねる目的地なので隠さない */

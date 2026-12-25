@@ -30,6 +30,10 @@ const CARPET = [
   ...FLOOR, ...names('ground-carpet', ['w', 'e', 'm']), ...names('ground-carpet_end', ['w', 'e', 'm']),
   ...names('ground-carpet_small', QUARTERS), ...names('ground-carpet_big', QUARTERS),
 ];
+const CLIFF = [
+  ...GRAVEL, ...names('ground-cliff_top', [...upTo(4), ...EDGES]),
+  ...['low', 'high', 'base'].flatMap((k) => names(`ground-cliff_${k}`, upTo(3))), ...names('ground-cliff_end', ['w', 'e']),
+];
 const WALL = [
   'stand-banner.png',
   ...names('ground-wall_top', [...upTo(3), 'joint_v', 'joint_h']), ...names('ground-wall_top_edge', EDGES),
@@ -55,6 +59,7 @@ const NEW_ART: Partial<Record<Terrain, readonly string[]>> = {
   'magic-circle': [...FLOOR, ...names('ground-magic_ring', QUARTERS)],
   'altar-top': FLOOR,
   'altar-front': [...FLOOR, 'stand-altar_high.png', 'stand-altar_low.png'],
+  cliff: CLIFF,
   'wall-top': WALL,
   'wall-face': WALL,
   'gate-door': WALL,
