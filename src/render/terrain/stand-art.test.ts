@@ -63,6 +63,18 @@ describe('立っている物', () => {
     }
   });
 
+  it('離れた 1 マスの 岩は 大きな岩 1 つ', () => {
+    const stands = standsOf(stageOf(['...', '.R.', '...']));
+    expect(stands).toHaveLength(1);
+    expect(stands[0]!.art).toMatch(/^stand-boulder_[012]$/);
+  });
+
+  it('まとまった 岩は、大きな岩の マスと、中と小の 岩の マスが 混ざる', () => {
+    const cells = cellsOf('rock').filter(({ stage }) => stage.id === 'stage3');
+    const kinds = cells.map(({ stage, cx, cy }) => standsOf(stage).filter((s) => inCell(s, cx, cy)).length);
+    expect(new Set(kinds)).toEqual(new Set([1, 2]));
+  });
+
   it('選んだ 絵は 全部 assets/images に ある', () => {
     const files = new Set(readdirSync('assets/images'));
     const used = new Set<string>();

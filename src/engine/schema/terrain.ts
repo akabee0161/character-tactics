@@ -26,7 +26,7 @@ const FORD = [...names('ground-ford', upTo(2)), ...names('ground-shore_mud_fresh
 const NEW_ART: Partial<Record<Terrain, readonly string[]>> = {
   plain: GRASS,
   tree: [...GRASS, ...names('stand-tree', upTo(3)), ...names('stand-bush', upTo(3))],
-  rock: [...GRASS, ...names('stand-boulder', upTo(3))],
+  rock: [...GRASS, ...names('stand-boulder', upTo(5))],
   forest: [...names('ground-grass', upTo(6)), ...names('ground-undergrowth', [...upTo(4), ...EDGES]), ...names('ground-deco_grass', [3, 5])],
   dirt: [...names('ground-dirt', upTo(4)), ...FRINGE],
   gravel: GRAVEL,

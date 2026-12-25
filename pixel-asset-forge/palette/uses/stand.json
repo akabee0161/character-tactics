@@ -44,11 +44,6 @@
     "kind": "object",
     "note": "草の緑の暗"
   },
-  "stand_cliff_shadow": {
-    "swatch": "cliff_shadow",
-    "kind": "terrain",
-    "note": "崖（暗）"
-  },
   "stand_stone_dark": {
     "swatch": "stone_dark",
     "kind": "building",

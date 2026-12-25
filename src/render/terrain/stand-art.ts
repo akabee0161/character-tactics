@@ -45,6 +45,22 @@ function treeStands(stage: StageDef, cx: number, cy: number): Stand[] {
   });
 }
 
+/** 岩のマス。まとまった岩が同じ形の列に見えないよう、大きな岩 1 つか、中と小の 2 つを、少しずらして置く */
+function rockStands(stage: StageDef, cx: number, cy: number): Stand[] {
+  const s = hash(cx, cy, 71);
+  const mid = cx * CELL + CELL / 2;
+  const end = (cy + 1) * CELL;
+  const at = (art: number, dx: number, up: number): Stand =>
+    ({ art: `stand-boulder_${art}`, x: mid + dx, bottom: end + BELOW_FOOT - up, foot: end - 2 - up });
+  const isRock = (dx: number, dy: number): boolean => terrainAt(stage, cx + dx, cy + dy) === 'rock';
+  const alone = ![[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dx, dy]) => isRock(dx!, dy!));
+  // 1 マスおきに必ず大きな岩。残りも 4 つに 1 つは大きな岩にして、市松模様に見えるのを崩す
+  if (alone || (cx + cy) % 2 === 0 || (s >>> 4) % 4 === 0) return [at(s % 3, jitter(cx, cy, 41, 2), (s >>> 8) % 4)];
+  // 中の岩を奥に、小の岩を反対側の手前に
+  const side = (s >>> 12) % 2 === 0 ? 1 : -1;
+  return [at(3, -4 * side + jitter(cx, cy, 42, 1), 4 + ((s >>> 8) % 5)), at(4, 8 * side + jitter(cx, cy, 43, 1), (s >>> 16) % 3)];
+}
+
 /** ステージに立つ物。足もとの小さい順（奥から） */
 export function standsOf(stage: StageDef): Stand[] {
   const out: Stand[] = [];
@@ -52,10 +68,7 @@ export function standsOf(stage: StageDef): Stand[] {
     for (let cx = 0; cx < row.length; cx++) {
       const terrain = terrainAt(stage, cx, cy);
       if (terrain === 'tree') out.push(...treeStands(stage, cx, cy));
-      if (terrain === 'rock') {
-        const end = (cy + 1) * CELL;
-        out.push({ art: `stand-boulder_${hash(cx, cy, 71) % 3}`, x: cx * CELL + CELL / 2, bottom: end + BELOW_FOOT, foot: end - 2 });
-      }
+      if (terrain === 'rock') out.push(...rockStands(stage, cx, cy));
     }
   });
   return out.sort((a, b) => a.foot - b.foot);
