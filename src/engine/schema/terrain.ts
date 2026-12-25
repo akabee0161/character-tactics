@@ -31,6 +31,7 @@ const CARPET = [
   ...names('ground-carpet_small', QUARTERS), ...names('ground-carpet_big', QUARTERS),
 ];
 const WALL = [
+  'stand-banner.png',
   ...names('ground-wall_top', [...upTo(3), 'joint_v', 'joint_h']), ...names('ground-wall_top_edge', EDGES),
   ...['low', 'high', 'mid', 'base'].flatMap((k) => names(`ground-wall_${k}`, upTo(3))),
   ...names('ground-wall_end', ['w', 'e']), ...names('ground-wall_pier', ['high', 'mid', 'base']),
@@ -48,20 +49,20 @@ const NEW_ART: Partial<Record<Terrain, readonly string[]>> = {
   water: [...FORD, ...names('ground-water', [...upTo(2), ...EDGES])],
   ford: FORD,
   'floor-stone': [...FLOOR, ...names('ground-deco_floor', upTo(4))],
-  pillar: FLOOR,
-  candelabra: FLOOR,
+  pillar: [...FLOOR, 'stand-pillar.png'],
+  candelabra: [...FLOOR, 'stand-candelabra.png'],
   carpet: CARPET,
   'magic-circle': [...FLOOR, ...names('ground-magic_ring', QUARTERS)],
   'altar-top': FLOOR,
-  'altar-front': FLOOR,
+  'altar-front': [...FLOOR, 'stand-altar_high.png', 'stand-altar_low.png'],
   'wall-top': WALL,
   'wall-face': WALL,
   'gate-door': WALL,
-  'gate-door-l': WALL,
+  'gate-door-l': [...WALL, 'stand-gate.png'],
   'gate-door-r': WALL,
   'tower-top': WALL,
-  'tower-front': WALL,
-  'throne-hall': WALL,
+  'tower-front': [...WALL, 'stand-tower.png'],
+  'throne-hall': [...WALL, 'stand-throne.png'],
 };
 
 export function newArtImages(t: Terrain): readonly string[] {

@@ -1,18 +1,22 @@
 import type { StageDef } from '../engine/schema/stage';
 
-/** 明かり1つ。マップ座標（マスの中心）と、輪の半径 px */
+/** 明かり1つ。マップ座標と、輪の半径 px */
 export type LightSource = { x: number; y: number; radius: number };
 
-/** legend に light のある文字のマスごとに1つ、左上から走査した順に返す */
+/** 燭台の炎は、マスの真ん中よりこれだけ上（forge の stand/candelabra の絵に合わせる） */
+const CANDLE_RISE = 23;
+
+/** legend に light のある文字のマスごとに1つ、左上から走査した順に返す。中心はマスの中心で、燭台だけ炎の高さ */
 export function lightSources(stage: StageDef): LightSource[] {
   const legend = stage.legend;
   if (legend === undefined) return [];
   const out: LightSource[] = [];
   stage.mapRows.forEach((row, cy) => {
     for (let cx = 0; cx < row.length; cx++) {
-      const radius = legend[row[cx]!]?.light;
-      if (radius === undefined) continue;
-      out.push({ x: cx * stage.cell + stage.cell / 2, y: cy * stage.cell + stage.cell / 2, radius });
+      const entry = legend[row[cx]!];
+      if (entry?.light === undefined) continue;
+      const rise = entry.terrain === 'candelabra' ? CANDLE_RISE : 0;
+      out.push({ x: cx * stage.cell + stage.cell / 2, y: cy * stage.cell + stage.cell / 2 - rise, radius: entry.light });
     }
   });
   return out;

@@ -106,7 +106,9 @@ describe('立っている物', () => {
     for (const stage of stages) {
       for (const s of standsOf(stage)) {
         const cx = Math.floor(s.x / 32);
-        const cy = Math.floor((s.foot - 1) / 32);
+        // 祭壇・門・見張り台は根元を縦に 2 マス使うので、上のマスを基準に見る
+        const tall = /^stand-(altar_high|altar_low|gate|tower)$/.test(s.art);
+        const cy = Math.floor((s.foot - 1) / 32) - (tall ? 1 : 0);
         if (!canStand(stage, cx, cy - 1)) continue;
         expect(s.bottom - pngSize(s.art).h, `${s.art} (${cx},${cy})`).toBeGreaterThanOrEqual(cy * 32 - 16);
       }
@@ -131,6 +133,38 @@ describe('立っている物', () => {
 
   it('legend の 無い ステージには 何も 立たない', () => {
     expect(standsOf(stageOf(['.#'], null))).toEqual([]);
+  });
+
+  const count = (id: string, art: string) => standsOf(stages.find((s) => s.id === id)!).filter((s) => s.art === `stand-${art}`).length;
+
+  it('門・見張り台・祭壇・玉座は、組ごとに 1 つ', () => {
+    expect(count('stage9', 'gate')).toBe(1);
+    expect(count('stage17', 'gate')).toBe(1);
+    expect(count('stage2', 'tower')).toBe(4);
+    expect(count('stage10', 'throne')).toBe(1);
+  });
+
+  it('水晶の 祭壇は 後ろが 壁の ステージ 20 だけ', () => {
+    expect([count('stage20', 'altar_high'), count('stage20', 'altar_low')]).toEqual([1, 0]);
+    expect([count('stage6', 'altar_high'), count('stage6', 'altar_low')]).toEqual([0, 1]);
+  });
+
+  it('奥の壁の 旗は 左右対称', () => {
+    for (const id of ['stage18', 'stage20']) {
+      const banners = standsOf(stages.find((s) => s.id === id)!).filter((s) => s.art === 'stand-banner');
+      expect(banners.map((s) => s.x).sort((a, b) => a - b)).toEqual([152, 360]);
+      expect(banners.map((s) => s.bottom)).toEqual([64, 64]);
+    }
+  });
+
+  it('柱と 燭台の マスには 必ず 1 つ 立つ', () => {
+    for (const t of ['pillar', 'candelabra'] as const) {
+      const cells = cellsOf(t);
+      expect(cells.length).toBeGreaterThan(0);
+      for (const { stage, cx, cy } of cells) {
+        expect(standsOf(stage).filter((s) => inCell(s, cx, cy)).map((s) => s.art), `${stage.id} (${cx},${cy})`).toEqual([`stand-${t}`]);
+      }
+    }
   });
 
   it('新しい 絵の ある 地形', () => {
