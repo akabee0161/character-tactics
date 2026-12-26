@@ -1,5 +1,6 @@
 import { pickDialogue, pickRecruitTalk, pickVillageTalk } from '../../core/dialogue';
 import { step } from '../../core/sim';
+import { talkContextOf } from '../../save/progression';
 import { lookupDef, skillParam } from '../../engine/registry';
 import type { Registry } from '../../engine/registry';
 import { noteAttacks, resetAnim, updateMotion } from '../../render/anim';
@@ -45,15 +46,17 @@ function interrupt(app: App, s: BattleSession, it: Interrupt): void {
     goTo(app, 'levelup');
     return;
   }
+  // この戦闘で加わった仲間も話せる
+  const ctx = talkContextOf(reg, app.save, s.battle.joined);
   if (it.kind === 'village') {
-    startEventTalk(app, pickVillageTalk(reg, stage, it.villageId, it.visitorDefId), false);
+    startEventTalk(app, pickVillageTalk(reg, stage, it.villageId, it.visitorDefId, ctx), false);
     return;
   }
   // 村の加入は村人との会話から、説得は加入の会話だけ
   const pending = s.battle.pendingRecruit!;
   const lines = pending.village !== null
-    ? pickVillageTalk(reg, stage, pending.village.villageId, pending.village.visitorDefId)
-    : pickRecruitTalk(reg, pending.recruit);
+    ? pickVillageTalk(reg, stage, pending.village.villageId, pending.village.visitorDefId, ctx)
+    : pickRecruitTalk(reg, pending.recruit, ctx);
   startEventTalk(app, lines, true);
 }
 

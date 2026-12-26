@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { hasAllGarumItems } from './story';
+import { GARUM_ITEMS, hasAllGarumItems, matchesWhen } from './story';
+import type { TalkContext } from './story';
 
 describe('hasAllGarumItems', () => {
   it('ガルム用の 3 つがそろったときだけ true', () => {
     expect(hasAllGarumItems(['pendant', 'book'])).toBe(false);
     expect(hasAllGarumItems(['pendant', 'book', 'water'])).toBe(false);
     expect(hasAllGarumItems(['flag', 'book', 'pendant'])).toBe(true);
+  });
+});
+
+describe('matchesWhen', () => {
+  const ctx: TalkContext = { phase: 'start', members: new Set(['roran']), items: new Set() };
+
+  it('条件なしは出る。書いた条件は全部に合うときだけ出る', () => {
+    expect(matchesWhen(undefined, ctx, null)).toBe(true);
+    expect(matchesWhen({ phase: ['truth', 'end'] }, ctx, null)).toBe(false);
+    expect(matchesWhen({ member: ['roran', 'ally06'] }, ctx, null)).toBe(false);
+    expect(matchesWhen({ garumItems: 'short' }, ctx, null)).toBe(true);
+    expect(matchesWhen({ garumItems: 'all' }, { ...ctx, items: new Set(GARUM_ITEMS) }, null)).toBe(true);
+    expect(matchesWhen({ visitor: ['gau'] }, ctx, 'gau')).toBe(true);
+    expect(matchesWhen({ notVisitor: ['gau'] }, ctx, 'gau')).toBe(false);
+    expect(matchesWhen({ phase: ['start'], member: ['ally06'] }, ctx, null)).toBe(false);
   });
 });

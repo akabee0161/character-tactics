@@ -1441,3 +1441,32 @@ describe('validateEnemyDef: spell（大魔法）', () => {
     if (!r.ok) expect(r.errors.map((e) => e.path)).toContain('spell');
   });
 });
+
+describe('会話の行の when', () => {
+  const read = (extra: Record<string, unknown>) => validateStageDef('stages/x.json', { ...VALID_STAGE, ...extra });
+  const line = (when: unknown) => ({ speaker: null, text: 'あ', when });
+
+  it('書いた条件を読む。省略すると when を付けない', () => {
+    const when = { phase: ['start', 'truth'], member: ['roran'], garumItems: 'all' };
+    const r = read({ intro: [line(when), { speaker: null, text: 'い' }] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.intro![0]!.when).toEqual(when);
+    expect('when' in r.value.intro![1]!).toBe(false);
+  });
+
+  it('空・知らないキー・知らない値はエラー', () => {
+    for (const when of [{}, { foo: 1 }, { phase: ['nashi'] }, { phase: [] }, { garumItems: 'some' }, { member: [] }, 1]) {
+      expect(read({ intro: [line(when)] }).ok, JSON.stringify(when)).toBe(false);
+    }
+  });
+
+  it('visitor・notVisitor は村の talk にだけ書ける', () => {
+    for (const key of ['visitor', 'notVisitor']) {
+      const bad = [line({ [key]: ['roran'] })];
+      expect(read({ intro: bad }).ok, `intro ${key}`).toBe(false);
+      expect(read({ outro: bad }).ok, `outro ${key}`).toBe(false);
+      expect(read({ joins: [{ unitId: 'ally05', level: 1, talk: bad }] }).ok, `joins ${key}`).toBe(false);
+    }
+  });
+});

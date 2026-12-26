@@ -265,6 +265,11 @@ export function buildRegistry(
         } else if (line.speaker !== null && lookupSpeaker(reg, line.speaker) === null) {
           errors.push({ file, path: `${kind}[${i}].speaker`, reason: `しらない はなして: ${line.speaker}` });
         }
+        for (const key of ['member', 'visitor', 'notVisitor'] as const) {
+          for (const id of line.when?.[key] ?? []) {
+            if (!reg.units.has(id)) errors.push({ file, path: `${kind}[${i}].when.${key}`, reason: `units に ない id: ${id}` });
+          }
+        }
         if (line.lineId !== null && !reg.lines.has(line.lineId)) {
           errors.push({ file, path: `${kind}[${i}].lineId`, reason: `lines に ない id: ${line.lineId}` });
         }

@@ -1,10 +1,10 @@
-import { pickStageOutro } from '../../core/dialogue';
+import { pickStageOutro, talkKey } from '../../core/dialogue';
 import type { TalkLine } from '../../core/dialogue';
 import { completeRecruit } from '../../core/events';
 import { drawBattle } from '../../render/battle/draw-battle';
 import { resetAnim } from '../../render/anim';
 import { tickEffects } from '../../render/effects';
-import { applyStageClear, canSkipIntro, markIntroRead } from '../../save/progression';
+import { applyStageClear, markTalkRead, talkContextOf } from '../../save/progression';
 import { hitRect } from '../shared/hit';
 import { TALK_MAX_LINES } from '../shared/layout';
 import { SKIP_BTN } from './layout';
@@ -47,11 +47,11 @@ export function makeTalkScene(cfg: { canSkip(app: App): boolean; onDone(app: App
   };
 }
 
-/** 開始の会話。既読なら飛ばせる。読み切ったら既読を記録して配置へ */
+/** 開始の会話。同じ中身が既読なら飛ばせる。読み切ったら既読を記録して配置へ */
 export const talkScene = makeTalkScene({
-  canSkip: (app) => app.session !== null && canSkipIntro(app.save, app.session.battle.stage),
+  canSkip: (app) => app.session?.talkSkippable === true,
   onDone(app) {
-    const next = markIntroRead(app.save, app.session!.stageId);
+    const next = markTalkRead(app.save, app.session!.talkKey!);
     if (next !== app.save) {
       app.save = next;
       persist(app);
@@ -98,15 +98,15 @@ export function startEventTalk(app: App, lines: TalkLine[], recruit: boolean): v
 function finishStage(app: App): void {
   const s = app.session!;
   const r = applyStageClear(app.reg, app.save, s.stageId, s.battle);
-  app.save = r.save;
+  app.save = markTalkRead(r.save, s.talkKey!);
   persist(app);
   app.result = { gains: r.gains, clear: r.clear };
   goTo(app, 'result');
 }
 
-/** 終わりの会話。クリア済みのステージ（2 周目以降）だけ「飛ばす」を出す。読み切ったら結果へ */
+/** 終わりの会話。同じ中身を読んだことがあれば「飛ばす」を出す。読み切ったら結果へ */
 export const outroScene = makeTalkScene({
-  canSkip: (app) => app.session !== null && app.save.clearedStageIds.includes(app.session.stageId),
+  canSkip: (app) => app.session?.talkSkippable === true,
   onDone: finishStage,
 });
 
@@ -114,7 +114,11 @@ export const outroScene = makeTalkScene({
 export function startOutro(app: App): void {
   const s = app.session!;
   clearSpeech(s.speech); // 会話の邪魔になるので消す。時間は止まっている
-  s.talk = startTalk(app, pickStageOutro(app.reg, s.battle.stage));
+  // クリアを記録する前のセーブで作る（真相の回の進み具合は、まだ前のまま）
+  const ctx = talkContextOf(app.reg, app.save, s.battle.joined);
+  s.talk = startTalk(app, pickStageOutro(app.reg, s.battle.stage, ctx));
+  s.talkKey = talkKey(s.battle.stage, 'outro', ctx);
+  s.talkSkippable = app.save.readTalks.includes(s.talkKey);
   if (s.talk.done) {
     finishStage(app);
     return;

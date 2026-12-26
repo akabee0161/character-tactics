@@ -14,8 +14,8 @@ export type StorageLike = {
 export type SaveData = {
   version: number;
   clearedStageIds: string[];
-  /** 会話を最後まで読み終えたステージの id。「とばす」を出してよいかの判定に使う */
-  readIntroStageIds: string[];
+  /** 最後まで読んだ会話の鍵（core/dialogue.ts の talkKey）。「飛ばす」を出してよいかの判定に使う */
+  readTalks: string[];
   units: Record<string, CharProgress>;
   /** 後から加わった仲間の ID。加わった順 */
   members: string[];
@@ -32,6 +32,17 @@ export type SaveData = {
   /** ステージ 10 の真相の結末を見たか。ステージ 11 が開く */
   truthSeen: boolean;
 };
+
+/** 読んだ会話。旧セーブは、開始の会話の既読（readIntroStageIds）とクリア（終わりの会話を読んでいる）を引き継ぐ */
+function readTalks(raw: Record<string, unknown>, reg: Registry, cleared: string[]): string[] {
+  const known = new Set(reg.stages.map((s) => s.id));
+  const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  if (Array.isArray(raw.readTalks)) return strings(raw.readTalks).filter((key) => known.has(key.split('/')[0]!));
+  return [
+    ...strings(raw.readIntroStageIds).filter((id) => known.has(id)).map((id) => `${id}/intro`),
+    ...cleared.map((id) => `${id}/outro`),
+  ];
+}
 
 /**
  * アイテムと真相を読む。どちらの項目も無い旧セーブは、ガルムが仲間にいるか 10 より後をクリア済みなら
@@ -79,7 +90,7 @@ export function newSave(reg: Registry): SaveData {
   const units: Record<string, CharProgress> = {};
   for (const id of reg.units.keys()) units[id] = { level: 1, xp: 0 };
   return {
-    version: SAVE_VERSION, clearedStageIds: [], readIntroStageIds: [],
+    version: SAVE_VERSION, clearedStageIds: [], readTalks: [],
     units, members: [], claimed: [], sortie: [], bestTimes: {}, bestFallen: {}, items: [], truthSeen: false,
   };
 }
@@ -109,14 +120,6 @@ function reconcile(raw: Record<string, unknown>, reg: Registry): SaveData {
     );
   }
 
-  // 旧セーブにこのフィールドは無い。newSave 由来の [] がそのまま残り、全ステージが未読になる。
-  // フィールドを足すだけなら SAVE_VERSION を上げなくてよいのはこのため
-  if (Array.isArray(raw.readIntroStageIds)) {
-    const known = new Set(reg.stages.map((s) => s.id));
-    save.readIntroStageIds = raw.readIntroStageIds.filter(
-      (id): id is string => typeof id === 'string' && known.has(id),
-    );
-  }
 
   // 旧セーブにこの 3 つ（members・sortie・claimed）は無い。[] のまま残る（SAVE_VERSION は上げない）
   if (Array.isArray(raw.members)) {
@@ -155,6 +158,7 @@ function reconcile(raw: Record<string, unknown>, reg: Registry): SaveData {
     save.claimed = raw.claimed.filter((id): id is string => typeof id === 'string');
   }
 
+  save.readTalks = readTalks(raw, reg, save.clearedStageIds);
   reconcileStory(raw, reg, save);
 
   return save;

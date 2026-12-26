@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pickStageOutro } from '../../core/dialogue';
+import { talkContextOf } from '../../save/progression';
 import { inside, makeTestApp, placementApp, pointer, startButton, tap } from '../shared/test-app';
 import { mapToLogical } from '../../render/viewport';
 import { unitBody } from '../shared/map-pointer';
@@ -25,7 +26,7 @@ describe('戦闘', () => {
     const app = battleApp();
     app.session!.battle.phase = 'victory';
     update(app, 0);
-    const hasOutro = pickStageOutro(app.reg, app.session!.battle.stage).length > 0;
+    const hasOutro = pickStageOutro(app.reg, app.session!.battle.stage, talkContextOf(app.reg, app.save)).length > 0;
     expect(app.scene).toBe(hasOutro ? 'outro' : 'result');
   });
 

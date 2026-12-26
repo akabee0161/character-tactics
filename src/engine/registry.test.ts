@@ -840,3 +840,21 @@ describe('仲間のガルム（ally17）', () => {
     expect(j.talk.length).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe('会話の when の id', () => {
+  it('member・visitor・notVisitor が units に無いとエラー', () => {
+    const line = (when: unknown) => ({ speaker: null, text: 'あ', when });
+    const village = {
+      id: 'v1', col: 0, row: 0, text: '回復した', effect: { type: 'heal' },
+      talk: [line({ visitor: ['nashi'] }), line({ notVisitor: ['roran', 'nashi'] })],
+    };
+    const r = buildRegistry(files({
+      'assets/stages/stage1.json': { ...STAGE, intro: [line({ member: ['nashi'] })], villages: [village] },
+    }), KNOWN_SKILLS);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors.map((e) => e.path)).toEqual([
+      'intro[0].when.member', 'villages[0].talk[0].when.visitor', 'villages[0].talk[1].when.notVisitor',
+    ]);
+  });
+});

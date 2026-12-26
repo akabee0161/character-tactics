@@ -90,32 +90,29 @@ describe('loadSave', () => {
   });
 });
 
-describe('readIntroStageIds', () => {
+describe('readTalks', () => {
   const reg = testRegistry();
+  const load = (over: Record<string, unknown>) =>
+    loadSave(memoryStorage(JSON.stringify({ version: SAVE_VERSION, clearedStageIds: [], units: {}, ...over })), reg)!;
 
-  it('あたらしい セーブでは からの はいれつ', () => {
-    expect(newSave(reg).readIntroStageIds).toEqual([]);
+  it('新しいセーブは空', () => {
+    expect(newSave(reg).readTalks).toEqual([]);
   });
 
-  it('readIntroStageIds の ない きゅうセーブも よめる（バージョンは あげない）', () => {
-    const old = { version: 3, clearedStageIds: ['stage1'], units: {} };
-    const loaded = loadSave(memoryStorage(JSON.stringify(old)), reg);
-    expect(loaded).not.toBeNull();
-    expect(loaded!.readIntroStageIds).toEqual([]);
-    expect(loaded!.clearedStageIds).toEqual(['stage1']);
+  it('旧セーブの既読とクリアを readTalks に引き継ぐ', () => {
+    expect(load({ readIntroStageIds: ['stage1'], clearedStageIds: ['stage2'] }).readTalks)
+      .toEqual(['stage1/intro', 'stage2/outro']);
   });
 
-  it('レジストリに ない ステージ id は すてる', () => {
-    const raw = { ...newSave(reg), readIntroStageIds: ['stage1', 'nonexistent'] };
-    const loaded = loadSave(memoryStorage(JSON.stringify(raw)), reg);
-    expect(loaded!.readIntroStageIds).toEqual(['stage1']);
+  it('readTalks があれば旧項目は見ない。知らないステージの鍵は捨てる', () => {
+    expect(load({ readTalks: ['stage1/intro', 'nashi/intro', 1], readIntroStageIds: ['stage2'] }).readTalks)
+      .toEqual(['stage1/intro']);
   });
 
   it('こわれた readIntroStageIds でも ほかの フィールドは のこる', () => {
-    const raw = { ...newSave(reg), readIntroStageIds: 'こわれている', clearedStageIds: ['stage1'] };
-    const loaded = loadSave(memoryStorage(JSON.stringify(raw)), reg)!;
-    expect(loaded.readIntroStageIds).toEqual([]);
-    expect(loaded.clearedStageIds).toEqual(['stage1']);
+    const s = load({ readIntroStageIds: 'こわれている', clearedStageIds: ['stage1'] });
+    expect(s.readTalks).toEqual(['stage1/outro']);
+    expect(s.clearedStageIds).toEqual(['stage1']);
   });
 });
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { pickStageIntro, pickStageOutro } from '../../core/dialogue';
 import { newSave } from '../../save/save';
-import { canSkipIntro } from '../../save/progression';
+import { canSkipIntro, talkContextOf } from '../../save/progression';
+import { GARUM_ITEMS } from '../../core/story';
+import type { TalkWhen } from '../../engine/schema/stage-events';
 import { SKIP_BTN } from './layout';
 import type { App } from '../shared/app';
 import { beginStage } from '../shared/session';
@@ -16,8 +18,8 @@ function readThrough(app: App): void {
 }
 
 const reg = testRegistry();
-const introIndex = reg.stages.findIndex((st) => pickStageIntro(reg, st, []).length > 0);
-const outroIndex = reg.stages.findIndex((st) => pickStageOutro(reg, st).length > 0);
+const introIndex = reg.stages.findIndex((st) => pickStageIntro(reg, st, talkContextOf(reg, newSave(reg))).length > 0);
+const outroIndex = reg.stages.findIndex((st) => pickStageOutro(reg, st, talkContextOf(reg, newSave(reg))).length > 0);
 
 describe('開始の会話', () => {
   it('最後まで読むと既読を記録して配置へ', () => {
@@ -26,8 +28,8 @@ describe('開始の会話', () => {
     expect(app.scene).toBe('talk');
     readThrough(app);
     expect(app.scene).toBe('placement');
-    expect(app.save.readIntroStageIds).toContain('stage1');
-    expect(JSON.parse(app.services.storage.written()!).readIntroStageIds).toContain('stage1');
+    expect(app.save.readTalks).toContain('stage1/intro');
+    expect(JSON.parse(app.services.storage.written()!).readTalks).toContain('stage1/intro');
   });
 
   it('未読では「飛ばす」の場所を押しても 1 歩進むだけ', () => {
@@ -44,10 +46,10 @@ describe('開始の会話', () => {
     const stage = reg.stages[introIndex]!;
     const save = {
       ...newSave(reg),
-      readIntroStageIds: [stage.id],
+      readTalks: [`${stage.id}/intro`],
       members: stage.joins.map((j) => j.unitId),
     };
-    expect(canSkipIntro(save, stage)).toBe(true);
+    expect(canSkipIntro(save, stage, talkContextOf(reg, save))).toBe(true);
     const app = makeTestApp({ save });
     beginStage(app, introIndex, false);
     tap(app, inside(SKIP_BTN));
@@ -110,5 +112,45 @@ describe('村・加入の会話', () => {
     startEventTalk(app, [], false);
     expect(app.scene).toBe('battle');
     expect(app.session!.talk).toBeNull();
+  });
+});
+
+describe('条件で変わる終わりの会話', () => {
+  const line = (text: string, when?: TalkWhen) => ({ speaker: null, text, lineId: null, ...(when ? { when } : {}) });
+  /** ステージ 1 の終わりの会話を差し替えた App */
+  const appWith = (outro: ReturnType<typeof line>[]) => {
+    const app = makeTestApp();
+    const [first, ...rest] = reg.stages;
+    app.reg = { ...reg, stages: [{ ...first!, outro }, ...rest] };
+    return app;
+  };
+  const finish = (app: App): void => {
+    beginStage(app, 0, false);
+    startOutro(app);
+  };
+
+  it('アイテム不足の結末を読んだ後でも、別の結末は飛ばせない。2 回目は飛ばせる', () => {
+    const app = appWith([line('不足', { garumItems: 'short' }), line('そろった', { garumItems: 'all' })]);
+    finish(app);
+    readThrough(app);
+    expect(app.scene).toBe('result');
+
+    app.save = { ...app.save, items: [...GARUM_ITEMS] };
+    finish(app);
+    tap(app, inside(SKIP_BTN));
+    expect(app.scene).toBe('outro');
+    readThrough(app);
+
+    finish(app);
+    tap(app, inside(SKIP_BTN));
+    expect(app.scene).toBe('result');
+  });
+
+  it('この戦闘で加わった仲間は、終わりの会話で話せる', () => {
+    const app = appWith([line('共通'), line('仲間の行', { member: ['ally06'] })]);
+    beginStage(app, 0, false);
+    app.session!.battle.joined.push('ally06');
+    startOutro(app);
+    expect(app.session!.talk!.lines.map((l) => l.text)).toEqual(['共通', '仲間の行']);
   });
 });
