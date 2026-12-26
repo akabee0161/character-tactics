@@ -23,4 +23,14 @@ describe('matchesWhen', () => {
     expect(matchesWhen({ notVisitor: ['gau'] }, ctx, 'gau')).toBe(false);
     expect(matchesWhen({ phase: ['start'], member: ['ally06'] }, ctx, null)).toBe(false);
   });
+
+  it('notMember・visit は、書いた条件どおりに行を出し分ける', () => {
+    expect(matchesWhen({ notMember: ['ally06', 'ally07'] }, ctx, null)).toBe(true);
+    expect(matchesWhen({ notMember: ['ally06', 'roran'] }, ctx, null)).toBe(false);
+    // visit を省略した呼び出しは、戦いの途中と同じ
+    expect(matchesWhen({ visit: true }, ctx, 'gau')).toBe(false);
+    expect(matchesWhen({ visit: false }, ctx, 'gau')).toBe(true);
+    expect(matchesWhen({ visit: true }, ctx, 'gau', true)).toBe(true);
+    expect(matchesWhen({ visit: false }, ctx, 'gau', true)).toBe(false);
+  });
 });

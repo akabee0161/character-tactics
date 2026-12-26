@@ -5,6 +5,7 @@ import type { TalkSound } from '../../audio/web-audio';
 import { newSave, writeSave } from '../../save/save';
 import { loadSoundOn, writeSoundOn } from '../../save/sound-setting';
 import type { SaveData, StorageLike } from '../../save/save';
+import { markTalkRead } from '../../save/progression';
 import type { DebugClock } from './debug';
 import type { Overlay } from './overlay';
 import type { Measure, TalkState } from './talk-state';
@@ -96,6 +97,15 @@ export function goTo(app: App, id: SceneId): void {
 /** セーブを書く。書けたら hasSave を true にする。書けない環境（容量・禁止）でも先へ進み、hasSave は前の値を保つ */
 export function persist(app: App): void {
   app.hasSave = writeSave(app.services.storage, app.save) || app.hasSave;
+}
+
+/** 読んだ会話を覚えてセーブに書く。key が null か、もう覚えていれば何もしない */
+export function rememberTalk(app: App, key: string | null): void {
+  if (key === null) return;
+  const next = markTalkRead(app.save, key);
+  if (next === app.save) return;
+  app.save = next;
+  persist(app);
 }
 
 export function toggleSound(app: App): void {

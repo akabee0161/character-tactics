@@ -18,13 +18,15 @@ export function hasAllGarumItems(items: Iterable<string>): boolean {
 /** 会話の条件を見るための状況。セーブから作る（save/progression.ts の talkContextOf） */
 export type TalkContext = { phase: StoryPhase; members: ReadonlySet<string>; items: ReadonlySet<string> };
 
-/** 行を出すか。visitor は村を訪れた仲間（村の talk でなければ null） */
-export function matchesWhen(when: TalkWhen | undefined, ctx: TalkContext, visitor: string | null): boolean {
+/** 行を出すか。visitor は村を訪れた仲間（村の talk でなければ null）、visit は戦わずに訪ねたか */
+export function matchesWhen(when: TalkWhen | undefined, ctx: TalkContext, visitor: string | null, visit = false): boolean {
   if (when === undefined) return true;
   if (when.phase && !when.phase.includes(ctx.phase)) return false;
   if (when.member && !when.member.every((id) => ctx.members.has(id))) return false;
+  if (when.notMember && when.notMember.some((id) => ctx.members.has(id))) return false;
   if (when.garumItems && (when.garumItems === 'all') !== hasAllGarumItems(ctx.items)) return false;
   if (when.visitor && (visitor === null || !when.visitor.includes(visitor))) return false;
   if (when.notVisitor && visitor !== null && when.notVisitor.includes(visitor)) return false;
+  if (when.visit !== undefined && when.visit !== visit) return false;
   return true;
 }

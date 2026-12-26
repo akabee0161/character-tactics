@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { pickStageOutro } from '../../core/dialogue';
+import { pickStageOutro, visitKey } from '../../core/dialogue';
+import { CELL_PX } from '../../engine/schema/base';
 import { itemsOnField } from '../../core/events';
 import { talkContextOf } from '../../save/progression';
 import { inside, makeTestApp, placementApp, pointer, startButton, tap } from '../shared/test-app';
@@ -139,5 +140,27 @@ describe('?debug の一時停止', () => {
     expect(app.scene).toBe('event');
     update(app, 0.5);
     expect(app.session!.talk!.shown).toBeGreaterThan(0);
+  });
+});
+
+describe('戦いの途中の村', () => {
+  it('戦いの途中で村の会話を読んでも、その仲間の visitKey が既読になる。加入の村も同じ', () => {
+    for (const [index, village] of [[0, 'v1'], [2, 'v1']] as const) {
+      const app = placementApp(index);
+      tap(app, inside(startButton(app)));
+      expect(app.scene).toBe('battle');
+      const s = app.session!;
+      const stage = s.battle.stage;
+      const v = stage.villages.find((x) => x.id === village)!;
+      const gau = s.battle.units.find((u) => u.defId === 'gau')!;
+      s.battle.units = s.battle.units.filter((u) => u.side === 'player');
+      gau.pos = { x: (v.col + 0.5) * CELL_PX, y: (v.row + 1.4) * CELL_PX };
+      const key = visitKey(stage, village, 'gau', talkContextOf(app.reg, app.save));
+      SCENES.battle.update?.(app, 1 / 30);
+      expect(app.scene, stage.id).toBe('event');
+      expect(app.save.readTalks).not.toContain(key);
+      for (let i = 0; i < 60 && app.scene === 'event'; i++) tap(app, { x: 270, y: 800 });
+      expect(app.save.readTalks, stage.id).toContain(key);
+    }
   });
 });

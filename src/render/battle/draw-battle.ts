@@ -14,7 +14,7 @@ import { drawOrder } from '../terrain/draw-order';
 import { standImage, standsOf } from '../terrain/stand-art';
 import type { Stand } from '../terrain/stand-art';
 import type { StageDef } from '../../engine/schema/stage';
-import { drawAlertMarks, drawEscortMarks, drawGoalMarkers, drawPersuasionMarks, drawVictoryMarker } from './marks';
+import { drawAlertMarks, drawEscortMarks, drawGoalMarkers, drawPersuasionMarks, drawVictoryMarker, drawVillagerMarks } from './marks';
 import { drawItemMarks } from './item-marks';
 import { drawEffects, drawProjectiles } from './fx-draw';
 import { drawTopBar, drawWaveWarnings } from './top-bar';
@@ -73,6 +73,7 @@ export function drawBattle(
   for (const unit of state.units) drawUnit(ctx, reg, state, unit, selected, effects, images, anim, 'marks');
   drawAlertMarks(ctx, reg, state);
   drawPersuasionMarks(ctx, reg, state);
+  drawVillagerMarks(ctx, reg, state, images);
   drawProjectiles(ctx, state);
   drawEscortMarks(ctx, state, escorts);
   drawEffects(ctx, effects);

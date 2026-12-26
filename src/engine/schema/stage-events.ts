@@ -2,7 +2,7 @@ import { STAT_KEYS } from './base';
 import type { StatKey, Vec2 } from './base';
 import { readAiDef } from './stage-rules';
 import type { AiDef } from './stage-rules';
-import { fail, requireArray, requireEnum, requireNumber, requireObject, requireString, requireVec2 } from './validate';
+import { fail, requireArray, requireBoolean, requireEnum, requireNumber, requireObject, requireString, requireVec2 } from './validate';
 import type { Ctx } from './validate';
 
 /** 初め／10 をクリア（アイテム不足）／真相の後／20 をクリア。core は engine を読めるので、実体はここに置く */
@@ -17,8 +17,10 @@ export const ZARUBA_ITEMS = ['water', 'bell', 'stone'] as const;
 export const ITEM_IDS = [...GARUM_ITEMS, ...ZARUBA_ITEMS] as const;
 export type ItemId = (typeof ITEM_IDS)[number];
 
+/** 村の talk にだけ書ける条件 */
+const VILLAGE_ONLY_KEYS: readonly string[] = ['visitor', 'notVisitor', 'visit'];
 const GARUM_ITEM_STATES = ['all', 'short'] as const;
-const TALK_WHEN_KEYS = ['phase', 'member', 'garumItems', 'visitor', 'notVisitor'] as const;
+const TALK_WHEN_KEYS = ['phase', 'member', 'notMember', 'garumItems', 'visitor', 'notVisitor', 'visit'] as const;
 
 /** 会話の行を出す条件。書いた条件すべてに合う行だけを出す */
 export type TalkWhen = {
@@ -26,12 +28,16 @@ export type TalkWhen = {
   phase?: StoryPhase[];
   /** 全員が仲間にいる */
   member?: string[];
+  /** この中の誰も仲間にいない */
+  notMember?: string[];
   /** ガルム用のアイテムが 3 つそろっているか */
   garumItems?: (typeof GARUM_ITEM_STATES)[number];
   /** 村の talk だけ。訪れたのがこの中の誰か */
   visitor?: string[];
   /** 村の talk だけ。訪れたのがこの中の誰でもない */
   notVisitor?: string[];
+  /** 村の talk だけ。true = 戦わずに訪ねたとき、false = 戦いの途中 */
+  visit?: boolean;
 };
 
 export type IntroLine = {
@@ -80,7 +86,7 @@ function readWhen(ctx: Ctx, path: string, v: unknown, allowVisitor: boolean): Ta
   if (keys.length === 0) fail(ctx, path, '条件が 1 つも ない');
   for (const key of keys) {
     if (!(TALK_WHEN_KEYS as readonly string[]).includes(key)) fail(ctx, `${path}.${key}`, `しらない 条件: ${key}`);
-    else if (!allowVisitor && (key === 'visitor' || key === 'notVisitor')) {
+    else if (!allowVisitor && VILLAGE_ONLY_KEYS.includes(key)) {
       fail(ctx, `${path}.${key}`, `${key} は 村の talk にだけ かける`);
     }
   }
@@ -91,11 +97,13 @@ function readWhen(ctx: Ctx, path: string, v: unknown, allowVisitor: boolean): Ta
   const id = (p: string, item: unknown): string | null => requireString(ctx, p, item);
   if (o.phase !== undefined) out.phase = list('phase', (p, item) => requireEnum(ctx, p, item, STORY_PHASES));
   if (o.member !== undefined) out.member = list('member', id);
+  if (o.notMember !== undefined) out.notMember = list('notMember', id);
   if (o.garumItems !== undefined) {
     out.garumItems = requireEnum(ctx, `${path}.garumItems`, o.garumItems, GARUM_ITEM_STATES) ?? 'all';
   }
   if (o.visitor !== undefined) out.visitor = list('visitor', id);
   if (o.notVisitor !== undefined) out.notVisitor = list('notVisitor', id);
+  if (o.visit !== undefined) out.visit = requireBoolean(ctx, `${path}.visit`, o.visit) ?? false;
   return out;
 }
 

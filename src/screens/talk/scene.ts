@@ -10,7 +10,7 @@ import { TALK_MAX_LINES } from '../shared/layout';
 import { SKIP_BTN } from './layout';
 import { clearSpeech } from '../shared/speech';
 import type { App } from '../shared/app';
-import { goTo, persist } from '../shared/app';
+import { goTo, persist, rememberTalk } from '../shared/app';
 import type { Scene } from '../shared/scene';
 import { TALK_MAX_WIDTH, startTalk } from '../shared/session';
 import { advanceTalk, currentSpeaker, skipTalk, tickTalk } from '../shared/talk-state';
@@ -64,11 +64,7 @@ export function makeTalkScene(cfg: { canSkip(app: App): boolean; onDone(app: App
 export const talkScene = makeTalkScene({
   canSkip: (app) => app.session?.talkSkippable === true,
   onDone(app) {
-    const next = markTalkRead(app.save, app.session!.talkKey!);
-    if (next !== app.save) {
-      app.save = next;
-      persist(app);
-    }
+    rememberTalk(app, app.session!.talkKey);
     goTo(app, 'placement');
   },
 });
@@ -91,6 +87,7 @@ function endRecruitTalk(app: App): void {
 }
 
 function endEventTalk(app: App): void {
+  rememberTalk(app, app.session!.talkKey);
   if (app.session!.eventTalkIsRecruit) endRecruitTalk(app);
   else endVillageTalk(app);
 }
@@ -98,11 +95,15 @@ function endEventTalk(app: App): void {
 /** 村の会話・加入の会話。「飛ばす」は無く、タップは必ず 1 行進むだけ */
 export const eventScene = makeTalkScene({ canSkip: () => false, onDone: endEventTalk });
 
-/** 戦闘の途中に村・アイテムの会話（recruit = false）か加入の会話（true）を始める。会話が空なら、すぐに読み終えた扱い */
-export function startEventTalk(app: App, lines: TalkLine[], recruit: boolean): void {
+/**
+ * 戦闘の途中に村・アイテムの会話（recruit = false）か加入の会話（true）を始める。会話が空なら、すぐに読み終えた扱い。
+ * readKey は読み終えたら覚える鍵（村の会話。戦いの途中で聞いた話を、たずねる画面で未読にしない）
+ */
+export function startEventTalk(app: App, lines: TalkLine[], recruit: boolean, readKey: string | null = null): void {
   const s = app.session!;
   s.talk = startTalk(app, lines);
   s.eventTalkIsRecruit = recruit;
+  s.talkKey = readKey;
   if (s.talk.done) endEventTalk(app);
   else goTo(app, 'event');
 }

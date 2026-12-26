@@ -46,7 +46,12 @@ export function rosterScrollMax(count: number): number {
   return Math.max(0, last.y + last.h - (ROSTER_VIEW.y + ROSTER_VIEW.h));
 }
 
-/** ステージの枠の中の、出る敵の顔と虫めがね（押すと敵の一覧）。下の段 */
-export function enemyBtnIn(slot: Rect): Rect {
-  return { x: slot.x + 8, y: slot.y + 74, w: 196, h: 40 };
+/** ステージの枠の中の、出る敵の顔と虫めがね（押すと敵の一覧）。下の段。右に村をたずねるボタンがあれば（withVisit）細くする */
+export function enemyBtnIn(slot: Rect, withVisit: boolean): Rect {
+  return { x: slot.x + 8, y: slot.y + 74, w: withVisit ? 156 : 196, h: 40 };
+}
+
+/** ステージの枠の中の、村をたずねるボタン（家の絵）。クリア済みで村のあるステージだけに出す */
+export function visitBtnIn(slot: Rect): Rect {
+  return { x: slot.x + 170, y: slot.y + 74, w: 62, h: 40 };
 }

@@ -1,7 +1,6 @@
 import type { TalkLine } from '../../core/dialogue';
-import { markTalkRead } from '../../save/progression';
 import { drawStageSelect } from '../select/view';
-import { goTo, persist } from '../shared/app';
+import { goTo, rememberTalk } from '../shared/app';
 import type { App } from '../shared/app';
 import { TALK_MAX_LINES } from '../shared/layout';
 import type { Scene } from '../shared/scene';
@@ -13,13 +12,7 @@ import { drawTalk } from '../talk/view';
 function finish(app: App): void {
   const readKey = app.storyTalk?.readKey ?? null;
   app.storyTalk = null;
-  if (readKey !== null) {
-    const next = markTalkRead(app.save, readKey);
-    if (next !== app.save) {
-      app.save = next;
-      persist(app);
-    }
-  }
+  rememberTalk(app, readKey);
   // enterSelect は送った位置を戻すので使わない
   goTo(app, 'select');
 }

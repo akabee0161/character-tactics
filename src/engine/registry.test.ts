@@ -913,3 +913,11 @@ describe('アイテム', () => {
     expect(r.ok && r.value.stages[0]!.items[0]!.talk[0]!.text).toBe('ロランだ');
   });
 });
+
+describe('会話の条件の id', () => {
+  it('notMember に知らない id を書くと起動時エラー', () => {
+    const intro = [{ speaker: null, text: 'x', when: { notMember: ['nobody'] } }];
+    const r = buildRegistry(files({ 'assets/stages/stage1.json': { ...STAGE, intro } }), KNOWN_SKILLS, []);
+    expect(!r.ok && r.errors.some((e) => e.path === 'intro[0].when.notMember')).toBe(true);
+  });
+});

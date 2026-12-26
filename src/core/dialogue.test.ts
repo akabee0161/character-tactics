@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  pickDialogue, pickItemHints, pickRecruitTalk, pickStageIntro, pickStageOutro, pickVillageTalk, talkKey, villageStops,
+  pickDialogue, pickItemHints, pickRecruitTalk, pickStageIntro, pickStageOutro, pickVillageTalk, pickVisitTalk,
+  talkKey, villageStops, visitKey,
 } from './dialogue';
 import { GARUM_ITEMS } from './story';
 import type { TalkContext } from './story';
@@ -353,5 +354,44 @@ describe('足りないアイテムの手がかり', () => {
   it('1 つだけ選べる。持っている物を選んだら空', () => {
     expect(stagesIn(having('book'), 'flag')).toEqual(['夜の野営地']);
     expect(stagesIn(having('book'), 'book')).toEqual([]);
+  });
+});
+
+describe('村をたずねる会話', () => {
+  const reg = testRegistry();
+  const stage = (id: string): StageDef => reg.stages.find((s) => s.id === id)!;
+
+  it('訪ねた会話に、効果の文と加入の会話が続かない', () => {
+    for (const id of ['stage3', 'stage4']) {
+      const s = stage(id);
+      const lines = pickVisitTalk(reg, s, 'v1', 'gau', ctx(['gau']));
+      expect(lines.length, id).toBeGreaterThan(0);
+      expect(lines.every((l) => l.speaker !== null && l.speaker !== 'ally07'), id).toBe(true);
+      expect(lines.map((l) => l.text).join(), id).not.toContain('回復した');
+    }
+    expect(pickVisitTalk(reg, stage('stage4'), 'nothing', 'gau', ctx())).toEqual([]);
+  });
+
+  const talk = [
+    { speaker: 'npc01', text: 'a', lineId: null },
+    { speaker: 'npc01', text: 'b', lineId: null, when: { visitor: ['roran'] } },
+    { speaker: 'npc01', text: 'c', lineId: null, when: { visit: false } },
+    { speaker: 'npc01', text: 'd', lineId: null, when: { visit: true } },
+    { speaker: 'npc01', text: 'e', lineId: null, when: { phase: ['truth' as const] } },
+  ];
+  const own: StageDef = {
+    ...stage('stage1'), villages: [{ id: 'v1', col: 0, row: 0, text: 't', npc: 'npc01', talk, effect: { type: 'talk' } }],
+  };
+
+  it('visit の行は、訪ねたときと戦いの途中で入れ替わる', () => {
+    expect(pickVisitTalk(reg, own, 'v1', 'gau', ctx()).map((l) => l.text)).toEqual(['a', 'd']);
+    expect(pickVillageTalk(reg, own, 'v1', 'gau', ctx()).map((l) => l.text)).toEqual(['a', 'c', 't']);
+  });
+
+  it('同じ会話になる仲間どうしは鍵が同じで、進み具合が変わると鍵が変わる', () => {
+    expect(visitKey(own, 'v1', 'gau', ctx())).toBe('stage1/v1:0,3');
+    expect(visitKey(own, 'v1', 'ines', ctx())).toBe('stage1/v1:0,3');
+    expect(visitKey(own, 'v1', 'roran', ctx())).toBe('stage1/v1:0,1,3');
+    expect(visitKey(own, 'v1', 'gau', { ...ctx(), phase: 'truth' })).toBe('stage1/v1:0,3,4');
   });
 });

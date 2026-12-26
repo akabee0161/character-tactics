@@ -12,15 +12,18 @@ import type { InlineEnv, InlinePart } from '../../render/inline';
 import { itemIcon } from '../../render/item-icon';
 import { GOAL_ICON } from '../../render/objective';
 import { drawRoleBadge } from '../../render/sprites';
-import { isStageUnlocked, showsKeyItems, storyPhase, visibleStageCount } from '../../save/progression';
+import { canVisit, isStageUnlocked, showsKeyItems, storyPhase, visibleStageCount, visitUnread } from '../../save/progression';
 import type { SaveData } from '../../save/save';
-import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, itemSlot, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, itemSlot, rosterScrollMax, rosterSlot, stageListContentH, stageSlot, visitBtnIn } from './layout';
 import { drawMoreChevrons, drawScrollBar } from '../shared/scroll-hint';
 import { GOLD, INK, MUTED, clear, envOf, roundPanel, soundButton } from '../shared/widgets';
+import { drawUnread } from '../shared/visit-view';
 import { stageEnemies } from '../shared/stat-card';
 
 /** 枠に出す敵の顔の数。残りは押して一覧で見る */
 const FACES_MAX = 4;
+/** 村をたずねるボタンがある枠の、敵の顔の数 */
+const FACES_MAX_WITH_VISIT = 3;
 
 export function drawStageSelect(
   ctx: CanvasRenderingContext2D,
@@ -81,11 +84,17 @@ function drawStageSlot(ctx: CanvasRenderingContext2D, env: InlineEnv, save: Save
   if (cleared) drawInline(ctx, env, recordParts(save, stage), { x: r.x + 12, cy: r.y + 56 });
   else drawIcon(ctx, 'down', r.x + 12, r.y + 40 + bob(), 26, GOLD);
 
-  const b = enemyBtnIn(r);
+  const withVisit = canVisit(save, stage);
+  const b = enemyBtnIn(r, withVisit);
   roundPanel(ctx, b, '#1c3144', '#4f6b82', 1, 8);
-  const faces = stageEnemies(env.reg, stage).slice(0, FACES_MAX);
+  const faces = stageEnemies(env.reg, stage).slice(0, withVisit ? FACES_MAX_WITH_VISIT : FACES_MAX);
   drawInline(ctx, env, faces.map((e) => ({ face: e.defId, size: 32, ring: '#e06a5a' })), { x: b.x + 6, cy: b.y + b.h / 2, gap: 7 });
   drawIcon(ctx, 'lens', b.x + b.w - 30, b.y + b.h / 2 - 12, 24, INK);
+  if (!withVisit) return;
+  const h = visitBtnIn(r);
+  roundPanel(ctx, h, '#1c3144', '#4f6b82', 1, 8);
+  drawIcon(ctx, 'house', h.x + h.w / 2 - 14, h.y + h.h / 2 - 14, 28, GOLD);
+  if (stage.villages.some((v) => visitUnread(env.reg, save, stage, v.id))) drawUnread(ctx, h);
 }
 
 /** クリア済みの枠の記録。メダル（評価が無ければチェック）と、時間か、守り切るなら倒れた人数 */

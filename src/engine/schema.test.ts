@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { validateBondsFile, validateGrowthFile, validateLinesFile, validateSkillsFile } from './schema/data-files';
 import { validateStageDef } from './schema/stage';
-import { VISITOR_SPEAKER } from './schema/stage-events';
+import { VISITOR_SPEAKER, readTalk } from './schema/stage-events';
+import { makeCtx } from './schema/validate';
 import { validateEnemyDef, validateNpcDef, validateUnitDef } from './schema/units';
 
 const VALID_UNIT = {
@@ -1476,6 +1477,24 @@ describe('会話の行の when', () => {
       expect(read({ outro: bad }).ok, `outro ${key}`).toBe(false);
       expect(read({ joins: [{ unitId: 'ally05', level: 1, talk: bad }] }).ok, `joins ${key}`).toBe(false);
     }
+  });
+
+  it('visit は村の talk にだけ、true か false で書ける', () => {
+    const bad = [line({ visit: true })];
+    expect(read({ intro: bad }).ok, 'intro').toBe(false);
+    expect(read({ outro: bad }).ok, 'outro').toBe(false);
+    expect(read({ joins: [{ unitId: 'ally05', level: 1, talk: bad }] }).ok, 'joins').toBe(false);
+    expect(read({ items: [{ id: 'pendant', col: 1, row: 1, talk: bad, hint: [line({})] }] }).ok, 'items').toBe(false);
+    const errs = makeCtx('x.json');
+    expect(readTalk(errs, 'talk', [line({ visit: false })], true)[0]!.when).toEqual({ visit: false });
+    expect(errs.errors).toEqual([]);
+    readTalk(errs, 'talk', [line({ visit: 'yes' })], true);
+    expect(errs.errors.map((x) => x.path)).toEqual(['talk[0].when.visit']);
+  });
+
+  it('notMember はどの会話にも書ける', () => {
+    const r = read({ intro: [line({ notMember: ['ally06'] })] });
+    expect(r.ok && r.value.intro?.[0]?.when).toEqual({ notMember: ['ally06'] });
   });
 });
 
