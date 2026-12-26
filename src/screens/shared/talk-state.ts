@@ -43,7 +43,40 @@ function hangPunctuation(lines: string[]): string[] {
   return out;
 }
 
-/** 明示的な改行で切り、さらに maxWidth で貪欲に折り返す */
+const PARTICLES = 'はがをにでともの';
+
+/** cut の位置で切ってよいか。句読点などの後なら 'mark'、助詞の後なら 'particle' */
+function breakKind(text: string, cut: number): 'mark' | 'particle' | null {
+  const before = text[cut - 1]!;
+  const after = text[cut]!;
+  if (NO_LINE_START.includes(after) || after === '」' || after === '』') return null;
+  if (NO_LINE_START.includes(before)) return 'mark';
+  if (after === '…') return null;
+  // 「あれ……」の後は切ってよいが、文の頭の「……」は次の言葉と離さない
+  if (before === '…') return /(^|[。、！？」　])…+$/.test(text.slice(0, cut)) ? null : 'mark';
+  return PARTICLES.includes(before) && !/[ぁ-ん]/.test(after) ? 'particle' : null;
+}
+
+/**
+ * 幅いっぱいで切ると単語の途中で切れる（「さっ／き逃がしたわ」）ので、最後の 2 行を切り直す。
+ * 句読点の後、無ければ助詞の後の、真ん中に一番近い所で切る。行の数は変えない
+ */
+function recutTail(lines: string[], measure: Measure, maxWidth: number): string[] {
+  const last = lines[lines.length - 1]!;
+  if (lines.length < 2) return lines;
+  const text = lines[lines.length - 2]! + last;
+  const cuts = Array.from({ length: text.length - last.length }, (_, i) => i + 1)
+    .filter((cut) => measure(text.slice(cut)) <= maxWidth);
+  for (const kind of ['mark', 'particle']) {
+    const ok = cuts.filter((cut) => breakKind(text, cut) === kind);
+    if (ok.length === 0) continue;
+    const cut = ok.reduce((a, b) => (Math.abs(b - text.length / 2) < Math.abs(a - text.length / 2) ? b : a));
+    return [...lines.slice(0, -2), text.slice(0, cut), text.slice(cut)];
+  }
+  return lines;
+}
+
+/** 明示的な改行で切り、さらに maxWidth で貪欲に折り返す。最後の 2 行は、句読点・助詞の後で切り直す */
 export function wrapText(text: string, measure: Measure, maxWidth: number): string[] {
   const out: string[] = [];
   for (const para of text.split('\n')) {
@@ -60,7 +93,7 @@ export function wrapText(text: string, measure: Measure, maxWidth: number): stri
     }
     lines.push(line);
     // 段落ごとに ぶら下げる。段落をまたぐと \n による明示的な改行が壊れるため
-    out.push(...hangPunctuation(lines));
+    out.push(...recutTail(hangPunctuation(lines), measure, maxWidth));
   }
   return out;
 }

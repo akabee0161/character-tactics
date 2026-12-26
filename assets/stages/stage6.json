@@ -115,19 +115,82 @@
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
+  "items": [
+    {
+      "id": "book", "col": 14, "row": 6,
+      "talk": [
+        { "text": "古い本が落ちている。\n開くと、文字が光り出した。" },
+        { "speaker": "mist", "text": "呪いを解く方法が書いてありますね。\nだれの呪いかは、書いてありません。" },
+        { "speaker": "roran", "text": "本か……。小さいころ、\nガルムがよく読んでくれたな。" },
+        { "speaker": "roran", "text": "僕が眠れない夜は、いつも来てくれた。\n本は苦手だって言っていたのに。" },
+        { "text": "呪いを解く書を手に入れた！" }
+      ],
+      "hint": [
+        { "speaker": "mist", "text": "『魔導士の塔』に、\n光る本がありましたよね。" }
+      ]
+    }
+  ],
   "intro": [
-    { "text": "塔の中はうす暗く、風の音だけがする。" },
-    { "speaker": "mist", "text": "魔法の気配がする…。\n遠距離攻撃に気を付けましょう。" },
-    { "speaker": "roran", "text": "一気に近づくぞ。\n止まっていると遠くから攻撃される！" },
-    {"speaker": "mist", "text": "塔にいる魔法使いの女の子……\n昔の友だちかもしれません"}
+    { "text": "塔の中はうす暗く、\n風の音だけがする。" },
+    { "speaker": "ally12", "text": "……いる。\n窓のかげに、一人、二人……、たくさん。" },
+    { "speaker": "ines", "text": "止まると、遠くからねらわれるわ。\n足を動かして。" },
+    { "speaker": "mist", "text": "昔の友だちの{ally06}が、\nこの塔にいるかもしれません。", "when": {"notMember": ["ally06"]} },
+    { "speaker": "mist", "text": "見つけたら、私が近くで話してみますね。\nきっと、聞いてくれます。", "when": {"notMember": ["ally06"]} },
+    { "speaker": "mist", "text": "それと、右の廊下から\n古い本のにおいがしますよ。", "when": {"notItem": ["book"]} },
+    { "speaker": "gau", "text": "鼻がいいんだな……。\nパンだけじゃなかったのか。", "when": {"notItem": ["book"]} }
   ],
   "outro": [
-    { "speaker": "roran", "text": "まだ先がある！進むぞ！" }
+    { "speaker": "ally10", "text": "みなさん、足が速いですね。\n二回ほど、置いていかれました。" },
+    { "speaker": "ally10", "text": "怒ってはいませんよ。\nええ、少しも。" },
+    { "speaker": "gau", "text": "笑ってるのに、怖いぜ……。" },
+    { "speaker": "ally09", "text": "ここは天井が低くてかなわん！\n三回も頭をぶつけたぞ。" },
+    { "speaker": "ally06", "text": "{mist}、行きますわよ。\n同じ失敗は、二度としませんわ。", "when": {"member": ["ally06"]} },
+    { "speaker": "mist", "text": "{ally06}……。\n今は会えなくても、また来ますからね。", "when": {"notMember": ["ally06"]} },
+    { "speaker": "roran", "text": "出口だ。\nみんな、外の空気を吸おう。" }
   ],
   "persuasions": [
-    {"unitId": "ally06", "level": 11, "foeId": "ally06-foe", "pos": {"x": 448, "y": 496}, "ai": {"kind": "sentry", "sightRange": 150}, "persuader": "mist", "talk": [{"speaker": "mist", "text": "{ally06}、私です。{mist}です"}, {"speaker": "ally06", "text": "{mist}……？　私、だまされていたのね。\n一緒に戦わせて！"}, {"text": "{ally06}が仲間に加わった！"}]}
+    { "unitId": "ally06", "level": 11, "foeId": "ally06-foe", "pos": {"x": 448, "y": 496}, "ai": {"kind": "sentry", "sightRange": 150}, "persuader": "mist", "talk": [
+      { "speaker": "mist", "text": "{ally06}。\nまた帽子が曲がっていますよ。" },
+      { "speaker": "ally06", "text": "曲がっているのは、いつもあなたの……。\n……{mist}？" },
+      { "speaker": "mist", "text": "はい。迎えに来ました。" },
+      { "speaker": "ally06", "text": "霧の中から、声がしたのです。\n「この塔を守れ」と……。" },
+      { "speaker": "ally06", "text": "だれの声かも、分かりませんのに。\nわたくしとしたことが……。" },
+      { "speaker": "mist", "text": "私も、よく寝ぼけますよ。\nさあ、行きましょう。" },
+      { "text": "{ally06}が仲間に加わった！" }
+    ] }
+  ],
+  "villages": [
+    {
+      "id": "v1", "col": 4, "row": 12, "text": "{visitor}は話を聞いた", "npc": "npc03",
+      "talk": [
+        { "speaker": "npc03", "text": "ロランさま！　来てくれたのかい。\n森で、兵につかまってしまってねえ。", "when": {"visitor": ["roran"]} },
+        { "speaker": "npc03", "text": "お仲間さんかい。助かったよ。\n森で、兵につかまってしまってねえ。", "when": {"notVisitor": ["roran", "ally17"]} },
+        { "speaker": "npc03", "text": "ガルムさま……。\nわたしを塔に入れたのは、あんたかい？", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "おれの名で、したことだ。\n……おれのせいだと、思ってくれ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "言い訳をしないところは、昔のままだねえ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "ずっと、薬を作らされていたんだ。\n命令する人の顔は、一度も見ていないよ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "もう、変な薬を作らなくていいんだね。\n……あの声の人は、どこへ行ったんだろう。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "あの声が、ザルバだったのかい。\nガルムさまも、逆らえなかったんだねえ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
+        { "speaker": "mist", "text": "そのお薬、パンにぬれますか？", "when": {"visitor": ["mist"]} },
+        { "speaker": "npc03", "text": "ぬれないよ！\n絶対に、食べないでおくれ。", "when": {"visitor": ["mist"]} },
+        { "speaker": "ally06", "text": "わたくしも、あの声に従ってしまいましたの。\n……おつらかったでしょう。", "when": {"visitor": ["ally06"]} },
+        { "speaker": "roran", "text": "もう大丈夫だよ。\nだれにも、こんなことはさせない。", "when": {"visitor": ["roran"]} },
+        { "speaker": "$visitor", "text": "顔も見せないなんて、ずるいやつだ。", "when": {"visitor": ["gau", "ally05", "ally07", "ally09", "ally15"]} },
+        { "speaker": "$visitor", "text": "もう、怖くないからね。", "when": {"visitor": ["ines", "ally08", "ally11", "ally12", "ally16"]} },
+        { "speaker": "$visitor", "text": "ご無事で、本当によかったです。", "when": {"visitor": ["ally10", "ally14"]} }
+      ],
+      "effect": { "type": "talk" }
+    }
   ],
   "joins": [
-    {"unitId": "ally10", "level": 11, "talk": [{"speaker": "ally10", "text": "塔の魔力から皆を守る\n結界なら得意だよ。"}, {"speaker": "roran", "text": "ありがたい。よろしく、{ally10}！"}, {"text": "{ally10}が仲間に加わった！"}]}
+    { "unitId": "ally10", "level": 11, "talk": [
+      { "text": "塔の入り口で、\n若い神官が座って祈っていた。" },
+      { "speaker": "ally10", "text": "みなさんも、祈りましょう。\nそれから、逃げましょう。" },
+      { "speaker": "roran", "text": "逃げないよ。\n僕たちは、この先へ行くんだ。" },
+      { "speaker": "ally10", "text": "おや、そうですか。\nでは、結界を張りながらついていきます。" },
+      { "speaker": "ally10", "text": "大丈夫。結界が破れても、\n痛いのは一瞬です。" },
+      { "speaker": "gau", "text": "それ、大丈夫って言わないぜ！" },
+      { "text": "{ally10}が仲間に加わった！" }
+    ] }
   ]
 }

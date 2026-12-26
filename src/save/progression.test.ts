@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyStageClear, canSkipIntro, isStageUnlocked, markTalkRead, storyPhase, talkContextOf } from './progression';
+import { applyStageClear, canSkipIntro, canVisit, isStageUnlocked, markTalkRead, showsKeyItems, storyPhase, talkContextOf, visibleStageCount, visitUnread } from './progression';
+import { visitKey } from '../core/dialogue';
 import { applyXp } from '../core/progress';
 import { newSave } from './save';
 import type { SaveData } from './save';
@@ -29,7 +30,7 @@ const battleWith = (over: BattleOver = {}): BattleState => {
     retired: p!.retired ?? true,
     statBonus: { maxHp: 0, power: 0, guard: 0, speed: 0 },
   }));
-  return { units, joined: [], benchedRecruits: [], claimed: [], time: over.time ?? 30 } as unknown as BattleState;
+  return { units, joined: [], benchedRecruits: [], claimed: [], itemsFound: [], time: over.time ?? 30 } as unknown as BattleState;
 };
 
 /** クリアボーナスのテスト用に、実際の Unit(retired: false がデフォルト)を持つ BattleState を組む */
@@ -387,5 +388,70 @@ describe('アイテムと真相', () => {
     expect(storyPhase({ ...s, clearedStageIds: ['stage10'] })).toBe('falseEnd');
     expect(storyPhase({ ...s, clearedStageIds: ['stage10'], truthSeen: true })).toBe('truth');
     expect(storyPhase({ ...s, clearedStageIds: ['stage10', 'stage20'], truthSeen: true })).toBe('end');
+  });
+});
+
+describe('ステージ選択に出す数', () => {
+  it('真相を見るまで 10 個、見た後は 20 個', () => {
+    const reg = testRegistry();
+    const save = { ...newSave(reg), clearedStageIds: ['stage10'] };
+    expect(visibleStageCount(reg, save)).toBe(10);
+    expect(visibleStageCount(reg, { ...save, truthSeen: true })).toBe(20);
+  });
+});
+
+describe('拾ったアイテム', () => {
+  const reg = testRegistry();
+  const found = (...items: string[]): BattleState => ({ ...battleWith(), itemsFound: items }) as unknown as BattleState;
+
+  it('勝つと、決まった順でセーブに入り、重複しない', () => {
+    const save = { ...newSave(reg), items: ['flag' as const] };
+    expect(applyStageClear(reg, save, 'stage4', found('pendant')).save.items).toEqual(['pendant', 'flag']);
+    expect(applyStageClear(reg, save, 'stage8', found('flag')).save.items).toEqual(['flag']);
+  });
+
+  it('10 の真相は、始まる前の所持で決まる', () => {
+    const save = { ...newSave(reg), items: ['pendant' as const, 'book' as const] };
+    expect(applyStageClear(reg, save, 'stage10', found('flag')).save.truthSeen).toBe(false);
+  });
+});
+
+describe('だいじなものの枠を出すか', () => {
+  const save = newSave(testRegistry());
+  it('最初の 1 つを取るか、10 をクリアしたら出す', () => {
+    expect(showsKeyItems(save)).toBe(false);
+    expect(showsKeyItems({ ...save, items: ['book'] })).toBe(true);
+    expect(showsKeyItems({ ...save, clearedStageIds: ['stage10'] })).toBe(true);
+    expect(showsKeyItems({ ...save, clearedStageIds: ['stage9'] })).toBe(false);
+  });
+});
+
+describe('村をたずねる', () => {
+  const reg = testRegistry();
+  const stage = (id: string) => reg.stages.find((s) => s.id === id)!;
+
+  it('たずねられるのは、クリア済みで村のあるステージだけ', () => {
+    const save = { ...newSave(reg), clearedStageIds: ['stage1', 'stage10'] };
+    expect(canVisit(save, stage('stage1'))).toBe(true);
+    expect(canVisit(save, stage('stage3'))).toBe(false);
+    expect(canVisit(save, stage('stage10'))).toBe(false); // 村が無い
+  });
+
+  it('未読は、まだ読んでいない会話が残る間だけ。仲間を省略すると、今の仲間の誰かに残るか', () => {
+    const s = stage('stage1');
+    let save: SaveData = { ...newSave(reg), clearedStageIds: ['stage1'] };
+    const four = ['roran', 'ines', 'mist', 'gau'];
+    for (const id of four) {
+      expect(visitUnread(reg, save, s, 'v1', id), id).toBe(true);
+      expect(visitUnread(reg, save, s, 'v1'), id).toBe(true);
+      save = markTalkRead(save, visitKey(s, 'v1', id, talkContextOf(reg, save)));
+      expect(visitUnread(reg, save, s, 'v1', id), id).toBe(false);
+    }
+    expect(visitUnread(reg, save, s, 'v1')).toBe(false);
+  });
+
+  it('話すことが無ければ、未読にしない', () => {
+    const s = { ...stage('stage1'), villages: [{ ...stage('stage1').villages[0]!, talk: [] }] };
+    expect(visitUnread(reg, newSave(reg), s, 'v1', 'gau')).toBe(false);
   });
 });

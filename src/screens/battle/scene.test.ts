@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { pickStageOutro } from '../../core/dialogue';
+import { pickStageOutro, visitKey } from '../../core/dialogue';
+import { CELL_PX } from '../../engine/schema/base';
+import { itemsOnField } from '../../core/events';
 import { talkContextOf } from '../../save/progression';
 import { inside, makeTestApp, placementApp, pointer, startButton, tap } from '../shared/test-app';
 import { mapToLogical } from '../../render/viewport';
@@ -80,6 +82,74 @@ describe('戦闘', () => {
   });
 });
 
+describe('アイテムを拾う', () => {
+  const stage4 = () => {
+    const app = battleApp(3);
+    const s = app.session!;
+    const item = s.battle.stage.items[0]!;
+    s.battle.units.find((u) => u.side === 'player')!.pos = { x: item.col * 32 + 16, y: item.row * 32 + 16 };
+    update(app, 1 / 60);
+    return app;
+  };
+
+  it('会話が出て、読み終えると戦闘に戻る。勝つまでセーブには入らない', () => {
+    const app = stage4();
+    expect(app.scene).toBe('event');
+    expect(app.session!.talk!.lines.map((l) => l.text).join()).toContain('ペンダント');
+    for (let i = 0; i < 40 && app.scene === 'event'; i++) tap(app, { x: 270, y: 800 });
+    expect(app.scene).toBe('battle');
+    expect(app.session!.battle.itemsFound).toEqual(['pendant']);
+    expect(app.save.items).toEqual([]);
+  });
+
+  it('拾った後に同じ戦いで村へ行くと、まだ拾っていない前提の話は出ない', () => {
+    const app = stage4();
+    for (let i = 0; i < 40 && app.scene === 'event'; i++) tap(app, { x: 270, y: 800 });
+    const s = app.session!;
+    const v = s.battle.stage.villages[0]!;
+    const hints = v.talk.filter((l) => l.when?.notItem?.includes('pendant')).map((l) => l.text);
+    expect(hints.length).toBeGreaterThan(0);
+    s.battle.units = s.battle.units.filter((u) => u.side === 'player');
+    s.battle.units[0]!.pos = { x: (v.col + 0.5) * CELL_PX, y: (v.row + 1.4) * CELL_PX };
+    update(app, 1 / 30);
+    expect(app.scene).toBe('event');
+    const shown = s.talk!.lines.map((l) => l.text);
+    for (const h of hints) expect(shown).not.toContain(h);
+  });
+
+  it('村・アイテム・ゴールに同じ瞬間に着いても、拾ってから勝つ', () => {
+    const app = battleApp(3);
+    const s = app.session!;
+    const { stage } = s.battle;
+    const v = stage.villages[0]!;
+    const item = stage.items[0]!;
+    if (stage.victory.type !== 'reach') throw new Error('ステージ 4 はゴールに着けば勝ち');
+    s.battle.units = s.battle.units.filter((u) => u.side === 'player');
+    s.battle.units[0]!.pos = { x: (v.col + 0.5) * CELL_PX, y: (v.row + 1.4) * CELL_PX };
+    s.battle.units[1]!.pos = { x: (item.col + 0.5) * CELL_PX, y: (item.row + 0.5) * CELL_PX };
+    s.battle.units[2]!.pos = { ...stage.victory.pos };
+    const scene = (): string => app.scene;
+    for (let i = 0; i < 300 && scene() !== 'result'; i++) {
+      update(app, 1 / 30);
+      if (scene() === 'event' || scene() === 'outro') tap(app, { x: 270, y: 800 });
+    }
+    expect(app.scene).toBe('result');
+    expect(app.save.items).toEqual(['pendant']);
+  });
+
+  it('負けたら残らず、挑み直すとまた光っている', () => {
+    const app = stage4();
+    app.session!.battle.phase = 'defeat';
+    goTo(app, 'battle');
+    update(app, 0);
+    expect(app.scene).toBe('defeat');
+    expect(app.save.items).toEqual([]);
+    beginStage(app, 3, true);
+    expect(app.session!.battle.itemsFound).toEqual([]);
+    expect(itemsOnField(app.session!.battle)).toHaveLength(1);
+  });
+});
+
 describe('?debug の一時停止', () => {
   it('戦闘では止まり、コマ送りで 1 歩だけ進む', () => {
     const app = battleApp();
@@ -105,5 +175,27 @@ describe('?debug の一時停止', () => {
     expect(app.scene).toBe('event');
     update(app, 0.5);
     expect(app.session!.talk!.shown).toBeGreaterThan(0);
+  });
+});
+
+describe('戦いの途中の村', () => {
+  it('戦いの途中で村の会話を読んでも、その仲間の visitKey が既読になる。加入の村も同じ', () => {
+    for (const [index, village] of [[0, 'v1'], [2, 'v1']] as const) {
+      const app = placementApp(index);
+      tap(app, inside(startButton(app)));
+      expect(app.scene).toBe('battle');
+      const s = app.session!;
+      const stage = s.battle.stage;
+      const v = stage.villages.find((x) => x.id === village)!;
+      const gau = s.battle.units.find((u) => u.defId === 'gau')!;
+      s.battle.units = s.battle.units.filter((u) => u.side === 'player');
+      gau.pos = { x: (v.col + 0.5) * CELL_PX, y: (v.row + 1.4) * CELL_PX };
+      const key = visitKey(stage, village, 'gau', talkContextOf(app.reg, app.save));
+      SCENES.battle.update?.(app, 1 / 30);
+      expect(app.scene, stage.id).toBe('event');
+      expect(app.save.readTalks).not.toContain(key);
+      for (let i = 0; i < 60 && app.scene === 'event'; i++) tap(app, { x: 270, y: 800 });
+      expect(app.save.readTalks, stage.id).toContain(key);
+    }
   });
 });

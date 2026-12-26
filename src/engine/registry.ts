@@ -212,6 +212,8 @@ export function buildRegistry(
   const rosterAll = new Set<string>();
   for (const stage of reg.stages) for (const id of stage.roster) rosterAll.add(id);
   const recruitedAt = new Map<string, string>();
+  /** 1 つのアイテムがあるのは、全ステージを通して 1 か所だけ */
+  const itemsSeen = new Set<string>();
 
   for (const stage of reg.stages) {
     const file = `assets/stages/${stage.id}.json`;
@@ -275,7 +277,7 @@ export function buildRegistry(
         } else if (line.speaker !== null && lookupSpeaker(reg, line.speaker) === null) {
           errors.push({ file, path: `${kind}[${i}].speaker`, reason: `しらない はなして: ${line.speaker}` });
         }
-        for (const key of ['member', 'visitor', 'notVisitor'] as const) {
+        for (const key of ['member', 'notMember', 'visitor', 'notVisitor'] as const) {
           for (const id of line.when?.[key] ?? []) {
             if (!reg.units.has(id)) errors.push({ file, path: `${kind}[${i}].when.${key}`, reason: `units に ない id: ${id}` });
           }
@@ -287,6 +289,7 @@ export function buildRegistry(
     };
     checkLines('intro', stage.intro);
     checkLines('outro', stage.outro);
+    checkLines('returnTalk', stage.returnTalk);
 
     const checkRecruit = (path: string, r: RecruitDef): void => {
       if (!reg.units.has(r.unitId)) {
@@ -322,6 +325,12 @@ export function buildRegistry(
       }
       checkLines(`villages[${i}].talk`, v.talk, true);
     });
+    stage.items.forEach((item, i) => {
+      if (itemsSeen.has(item.id)) errors.push({ file, path: `items[${i}].id`, reason: `おなじ アイテムが 2 か所に ある: ${item.id}` });
+      itemsSeen.add(item.id);
+      checkLines(`items[${i}].talk`, item.talk);
+      checkLines(`items[${i}].hint`, item.hint);
+    });
   }
 
   reg.bonds.forEach((b, i) => {
@@ -356,8 +365,13 @@ export function buildRegistry(
     };
     fillLines('intro', stage.intro);
     fillLines('outro', stage.outro);
+    fillLines('returnTalk', stage.returnTalk);
     stage.joins.forEach((j, i) => fillLines(`joins[${i}].talk`, j.talk));
     stage.persuasions.forEach((p, i) => fillLines(`persuasions[${i}].talk`, p.talk));
+    stage.items.forEach((item, i) => {
+      fillLines(`items[${i}].talk`, item.talk);
+      fillLines(`items[${i}].hint`, item.hint);
+    });
     stage.villages.forEach((v, i) => {
       // 村の talk と text の {visitor} は、訪れた仲間が決まる実行時に置き換える
       const keep = ['visitor'];

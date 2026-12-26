@@ -4,7 +4,9 @@ import { resultSlot, NEXT_BTN } from './layout';
 import { goTo } from '../shared/app';
 import { CARD_CLOSE_BTN } from '../shared/layout';
 import { beginStage } from '../shared/session';
-import { inside, makeTestApp, tap } from '../shared/test-app';
+import { newSave } from '../../save/save';
+import type { SaveData } from '../../save/save';
+import { inside, makeTestApp, tap, testRegistry } from '../shared/test-app';
 
 const CLEAR: ClearRecord = {
   seconds: 60, best: 60, prevBest: null, isRecord: true,
@@ -48,5 +50,40 @@ describe('結果', () => {
     const app = resultApp([{ ...LEVELED, leveledUp: false }]);
     tap(app, inside(resultSlot(0)));
     expect(app.overlay).toBeNull();
+  });
+});
+
+describe('アイテムが足りずに 10 に勝った後', () => {
+  const after = (index: number, over: Partial<SaveData>) => {
+    const app = makeTestApp({ save: { ...newSave(testRegistry()), ...over } });
+    beginStage(app, index, false);
+    app.result = { gains: [], clear: CLEAR };
+    goTo(app, 'result');
+    app.select.scrollY = 120;
+    tap(app, inside(NEXT_BTN));
+    return app;
+  };
+
+  it('足りない分の手がかりが出てから、選択の一番上へ戻る', () => {
+    const app = after(9, { clearedStageIds: ['stage10'], items: ['book'] });
+    expect(app.scene).toBe('storyTalk');
+    expect(app.storyTalk!.talk.lines).toHaveLength(2);
+    for (let i = 0; i < 40 && app.scene === 'storyTalk'; i++) tap(app, { x: 270, y: 800 });
+    expect([app.scene, app.select.scrollY]).toEqual(['select', 0]);
+  });
+
+  it('不足の結末の後、アイテムのあるステージに勝って 3 つそろうと、10 へもう一度行く話が出る', () => {
+    const all = ['pendant', 'book', 'flag'] as SaveData['items'];
+    const app = after(7, { clearedStageIds: ['stage8', 'stage10'], items: all });
+    expect(app.scene).toBe('storyTalk');
+    expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『ガルムの最後』');
+    // アイテムの無いステージと、10 より前では出ない
+    expect(after(4, { clearedStageIds: ['stage5', 'stage10'], items: all }).scene).toBe('select');
+    expect(after(7, { clearedStageIds: ['stage8'], items: all }).scene).toBe('select');
+  });
+
+  it('真相を見た後と、ほかのステージでは、すぐ選択へ', () => {
+    expect(after(9, { clearedStageIds: ['stage10'], truthSeen: true, items: ['pendant', 'book', 'flag'] }).scene).toBe('select');
+    expect(after(3, { clearedStageIds: ['stage4', 'stage10'] }).scene).toBe('select');
   });
 });

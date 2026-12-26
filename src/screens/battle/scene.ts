@@ -1,4 +1,4 @@
-import { pickDialogue, pickRecruitTalk, pickVillageTalk } from '../../core/dialogue';
+import { pickDialogue, pickItemTalk, pickRecruitTalk, pickVillageTalk, visitKey } from '../../core/dialogue';
 import { step } from '../../core/sim';
 import { talkContextOf } from '../../save/progression';
 import { lookupDef, skillParam } from '../../engine/registry';
@@ -31,7 +31,7 @@ function attackDuration(reg: Registry, defId: string): number | null {
   return sheet.attack.frames / sheet.attack.fps;
 }
 
-/** 戦闘を止める出来事（レベルアップの札・村の会話・加入の会話）へ移る */
+/** 戦闘を止める出来事（レベルアップの札・村の会話・アイテムの会話・加入の会話）へ移る */
 function interrupt(app: App, s: BattleSession, it: Interrupt): void {
   // 会話・札のあとに、前のタップで構えた必殺技が勝手に出ないようにする。battle の状態は止まったまま残る
   s.accumulator = 0;
@@ -46,18 +46,25 @@ function interrupt(app: App, s: BattleSession, it: Interrupt): void {
     goTo(app, 'levelup');
     return;
   }
-  // この戦闘で加わった仲間も話せる
-  const ctx = talkContextOf(reg, app.save, s.battle.joined);
+  // この戦闘で加わった仲間も話せる。この戦闘で拾ったアイテムも持っている扱い
+  const ctx = talkContextOf(reg, app.save, s.battle.joined, s.battle.itemsFound);
   if (it.kind === 'village') {
-    startEventTalk(app, pickVillageTalk(reg, stage, it.villageId, it.visitorDefId, ctx), false);
+    startEventTalk(app, pickVillageTalk(reg, stage, it.villageId, it.visitorDefId, ctx), false, visitKey(stage, it.villageId, it.visitorDefId, ctx));
+    return;
+  }
+  if (it.kind === 'item') {
+    startEventTalk(app, pickItemTalk(reg, stage, it.itemId, ctx), false);
     return;
   }
   // 村の加入は村人との会話から、説得は加入の会話だけ
   const pending = s.battle.pendingRecruit!;
-  const lines = pending.village !== null
-    ? pickVillageTalk(reg, stage, pending.village.villageId, pending.village.visitorDefId, ctx)
-    : pickRecruitTalk(reg, pending.recruit, ctx);
-  startEventTalk(app, lines, true);
+  const at = pending.village;
+  if (at === null) startEventTalk(app, pickRecruitTalk(reg, pending.recruit, ctx), true);
+  else {
+    startEventTalk(
+      app, pickVillageTalk(reg, stage, at.villageId, at.visitorDefId, ctx), true, visitKey(stage, at.villageId, at.visitorDefId, ctx),
+    );
+  }
 }
 
 /** 戦いが終わったときの後始末。進んでいたマップの操作を捨てる（次の画面に持ち越さない） */

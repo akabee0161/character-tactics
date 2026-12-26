@@ -196,17 +196,56 @@
   "victory": { "type": "survive", "seconds": 200 },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
-    { "text": "切りかけの石が、山のように積んである。" },
-    { "speaker": "roran", "text": "正面は岩で通れない。\n回りこもう。" },
-    { "speaker": "gau", "text": "盾を持ったやつが待ち伏せしているぞ。" }
+    { "text": "切りかけの石が、\n山のように積んである。" },
+    { "speaker": "roran", "text": "縄のあとだ……。\nここで、石を運ばされていた人がいるんだ。" },
+    { "speaker": "ally05", "text": "上に見張りが一人。\n……こっちに弓を向けている。" },
+    { "speaker": "ines", "text": "岩を背にして守りましょ。\n敵が引きあげるまで、ねばるのよ。" },
+    { "speaker": "ally09", "text": "がはは！\n切りかぶみたいに、どっしり構えるんだな！" }
   ],
   "outro": [
-    { "speaker": "ines", "text": "やっと越えたわね。\n道はまだ続いているわ。" }
+    { "text": "最後の兵が、\n石の山の向こうへ逃げていった。" },
+    { "speaker": "ally12", "text": "ありがとう。\n……たぶん、聞こえてない。" },
+    { "speaker": "mist", "text": "聞こえていますよ。\nどういたしまして。" },
+    { "speaker": "ally12", "text": "……！" },
+    { "speaker": "ally07", "text": "すっげえ弓だな、{ally12}！\n今の、もう一回やって！", "when": {"member": ["ally07"]} },
+    { "speaker": "ally05", "text": "飯にするぞ。食えるときに食え。" },
+    { "speaker": "gau", "text": "食いながらでいいから、見ろよ！\nあれが、魔導士の塔だぜ。" },
+    { "speaker": "roran", "text": "……高いな。\nよし、食べたら出発しよう。" }
   ],
   "villages": [
-    {"id": "v1", "col": 3, "row": 10, "text": "{visitor}の攻撃力が上がった！", "npc": "npc04", "talk": [{"speaker": "npc04", "text": "いい武器だ。といであげよう。"}, {"speaker": "$visitor", "text": "お願いします！"}], "effect": {"type": "powerUp", "amount": 2}}
+    {
+      "id": "v1", "col": 3, "row": 10, "text": "{visitor}の攻撃力が上がった！", "npc": "npc04",
+      "talk": [
+        { "speaker": "npc04", "text": "ロランさま、よく来てくれました。\n剣の具合は、どうです？", "when": {"visitor": ["roran"]} },
+        { "speaker": "npc04", "text": "お仲間さん、いい所に来たな。\nおれの仕事場は、ここなんだ。", "when": {"notVisitor": ["roran", "ally17"]} },
+        { "speaker": "npc04", "text": "その剣……、ガルムさまだね。\n顔より先に、刃で分かったよ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "人を傷つけた剣だ。\nといでもらう資格は、ない。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "剣に罪は無いさ。\n今度は、守るために使ってやってくれ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ines", "text": "私の弓も見てくれる？\n……べ、別に、ほめてほしいわけじゃないわ。", "when": {"visitor": ["ines"]} },
+        { "speaker": "ally12", "text": "……家族は、元気？", "when": {"visitor": ["ally12"]} },
+        { "speaker": "npc04", "text": "ああ。今朝も、畑で笑っていたよ。", "when": {"visitor": ["ally12"]} },
+        { "speaker": "roran", "text": "よく切れるよ。\n……切らずにすむなら、それが一番だけどね。", "when": {"visitor": ["roran"]} },
+        { "speaker": "$visitor", "text": "さすが、いい仕事だな。", "when": {"visitor": ["gau", "ally05", "ally07", "ally09", "ally15"]} },
+        { "speaker": "$visitor", "text": "すごい、ぴかぴかだね！", "when": {"visitor": ["ally08", "ally11", "ally16"]} },
+        { "speaker": "$visitor", "text": "見事なお仕事ですね。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
+        { "speaker": "npc04", "text": "兵に、道具を持っていかれてね。\nやっと、仕事が始められたよ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "石切り場も、やっと静かになった。\n……石が夜だけ黒くくもるのは、何でだろうな。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "塔に石を運んだやつが、言っていたよ。\n右の廊下の先に、文字の光る本があるって。", "when": {"notItem": ["book"], "phase": ["start", "falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "ザルバに使われていたとはな。\nガルムさまの剣も、泣いていたろうよ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "武器を見せてくれ。\nよく切れるように、といであげよう。", "when": {"visit": false} }
+      ],
+      "effect": { "type": "powerUp", "amount": 2 }
+    }
   ],
   "joins": [
-    {"unitId": "ally12", "level": 9, "talk": [{"speaker": "ally12", "text": "石切り場の見張りだったの。\n遠くの敵なら私に任せて！"}, {"speaker": "roran", "text": "助かるよ。よろしく、{ally12}！"}, {"text": "{ally12}が仲間に加わった！"}]}
+    { "unitId": "ally12", "level": 9, "talk": [
+      { "text": "石の上の狩人が、弓を引いている。\nでも、矢は飛んでこない。" },
+      { "speaker": "ally12", "text": "……撃てと言われた。\nでも、撃たない。" },
+      { "speaker": "roran", "text": "どうして、ここに？" },
+      { "speaker": "ally12", "text": "家族が、つかまってる。\n見張りをしないと、帰してもらえない。" },
+      { "speaker": "ines", "text": "つかまっていた人たちなら、さっき逃がしたわ。\nあなたの家族も、もう村に着くころよ。" },
+      { "speaker": "ally12", "text": "……よかった。\nこの弓、あなたたちのために使う。" },
+      { "text": "{ally12}が仲間に加わった！" }
+    ] }
   ]
 }

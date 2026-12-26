@@ -10,7 +10,6 @@ import type { ImageCache } from '../../render/images';
 import { chipParts, drawBar, drawInline } from '../../render/inline';
 import type { InlinePart } from '../../render/inline';
 import { drawRoleBadge } from '../../render/sprites';
-import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
 import {
   CARD_CLOSE_BTN, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, SORTIE_SHEET, STAT_CARD,
   enemyListBox, enemyListRow, sortieScrollMax, sortieSlot, sortieStrengthBtn,
@@ -20,15 +19,10 @@ import type { Overlay, SortieOverlay } from './overlay';
 import { drawMoreChevrons, drawScrollBar } from './scroll-hint';
 import { REACH_MAX, STAT_ORDER, barRatio, reachCells, statGains, statLabel } from './stat-card';
 import type { AttackNote, StatCard, Trait } from './stat-card';
-import { GOLD, INK, MUTED, closeButton, envOf, iconButton, roundPanel } from './widgets';
+import { GOLD, INK, MUTED, closeButton, dimScreen, envOf, iconButton, roundPanel } from './widgets';
 
 const SHEET = '#16202a';
 const ALERT = '#ff5a5a';
-
-function dim(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = 'rgba(8, 12, 16, 0.72)';
-  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-}
 
 const STAT_COLOR: Record<StatKey, string> = {
   maxHp: '#ff7b7b', power: '#ffb869', guard: '#8fc3f0', resist: '#c8a2ff', speed: '#8fe0a0',
@@ -66,7 +60,7 @@ function traitParts(t: Trait): InlinePart[] {
 export function drawStatCard(
   ctx: CanvasRenderingContext2D, reg: Registry, card: StatCard, images: ImageCache, closeBtn: Rect,
 ): void {
-  dim(ctx);
+  dimScreen(ctx);
   const env = envOf(reg, images);
   const c = STAT_CARD;
   roundPanel(ctx, c, SHEET, INK, 3, 14);
@@ -153,7 +147,7 @@ function drawReach(ctx: CanvasRenderingContext2D, x: number, cy: number, cells: 
 export function drawEnemyList(
   ctx: CanvasRenderingContext2D, reg: Registry, o: Extract<Overlay, { kind: 'enemies' }>, images: ImageCache,
 ): void {
-  dim(ctx);
+  dimScreen(ctx);
   const env = envOf(reg, images);
   const box = enemyListBox(o.enemies.length);
   roundPanel(ctx, box, SHEET, INK, 3, 14);
@@ -176,7 +170,7 @@ export function drawEnemyList(
 export function drawSortieList(
   ctx: CanvasRenderingContext2D, reg: Registry, o: SortieOverlay, levelOf: (id: string) => number, images: ImageCache,
 ): void {
-  dim(ctx);
+  dimScreen(ctx);
   const env = envOf(reg, images);
   roundPanel(ctx, SORTIE_SHEET, SHEET, INK, 3, 14);
   const shake = o.refusal === null ? 0 : refusalShake(o.refusal, nowMs());

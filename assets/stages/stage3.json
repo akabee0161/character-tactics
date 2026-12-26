@@ -129,15 +129,55 @@
   "victory": { "type": "annihilate" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
-    { "text": "川の音が近づいてきた。" },
-    { "speaker": "gau", "text": "川を渡れる場所は\nひとつしかないみたいだ" },
-    { "speaker": "ines", "text": "向こう岸に弓を持った敵がいるわ。\n一気に近づいて倒しましょう。" }
+    { "speaker": "ally16", "text": "みんな、川に行く前に靴を見せて。\nぬらしたままだと、かぜをひくよ。" },
+    { "speaker": "mist", "text": "私の靴、穴が開いています。\nお魚が入ってきそうですねえ。" },
+    { "speaker": "ally05", "text": "渡れるのは、橋の所だけだ。" },
+    { "speaker": "gau", "text": "橋があるのか！　よかったぜ……。\nお、泳げないわけじゃないぞ！" },
+    { "speaker": "ines", "text": "泳げないのね。\n……向こう岸に弓がいるわ。一気に近づくわよ。" },
+    { "speaker": "roran", "text": "うん。\n川の村の人たちも、待っているはずだ。" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "みんな無事だね。" },
-    { "text": "川を越えて一行は先に進む。" }
+    { "speaker": "ally07", "text": "見てた？　今の見てた？\nオレの槍、びゅんっていったぞ！", "when": {"member": ["ally07"]} },
+    { "speaker": "ines", "text": "はいはい、見てたわ。\n前を見なさい、川に落ちるわよ。", "when": {"member": ["ally07"]} },
+    { "text": "川の村に、逃げていた人たちが\n少しずつ戻ってくる。" },
+    { "text": "「ロランさま、ありがとう！」\n子どもたちが、手をふっている。" },
+    { "speaker": "ally05", "text": "呼ばれていますよ、王子。" },
+    { "speaker": "roran", "text": "手をふり返せばいいのかな。\n……まだ、慣れないや。" },
+    { "speaker": "ally16", "text": "ふふ。顔が赤いよ、ロラン。" }
   ],
   "villages": [
-    {"id": "v1", "col": 2, "row": 9, "npc": "npc02", "talk": [{"speaker": "npc02", "text": "川の向こうの敵にこまっているんだ。"}, {"speaker": "npc02", "text": "村に槍のうまい子がいるよ。会っていくかい？"}, {"speaker": "$visitor", "text": "会ってみます。"}], "effect": {"type": "recruit", "unitId": "ally07", "level": 6, "talk": [{"speaker": "ally07", "text": "村まで来てくれてありがとう。\nこの槍で力を貸すよ"}, {"text": "{ally07}が仲間に加わった！"}]}}
+    {
+      "id": "v1", "col": 2, "row": 9, "npc": "npc02",
+      "talk": [
+        { "speaker": "npc02", "text": "ロランさま！\n川の村まで、よく来てくれました。", "when": {"visitor": ["roran"]} },
+        { "speaker": "npc02", "text": "やあ、お仲間さん。\n遠くまで、よく来てくれたな。", "when": {"notVisitor": ["roran", "ally07", "ally17"]} },
+        { "speaker": "npc02", "text": "おかえり！\n急に飛び出していくから、心配したんだぞ。", "when": {"visitor": ["ally07"]} },
+        { "speaker": "npc02", "text": "ガルムさま！？\nみんな、家に入れ！", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "……驚かせてすまん。\n水を一杯もらえたら、すぐに行く。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "……水くらい、好きなだけ飲んでいけよ。\nのどがかわくのは、だれだって同じだ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally07", "text": "ご、ごめん。\nでもオレ、ちゃんと役に立ってるからな！", "when": {"visitor": ["ally07"]} },
+        { "speaker": "roran", "text": "困ったことがあったら、いつでも呼んで。\n走ってくるから。", "when": {"visitor": ["roran"]} },
+        { "speaker": "$visitor", "text": "いい村だな。\n守りたくなるよ。", "when": {"visitor": ["gau", "ally05", "ally09", "ally15"]} },
+        { "speaker": "$visitor", "text": "水の音が、きれい……。", "when": {"visitor": ["ines", "ally08", "ally11", "ally12"]} },
+        { "speaker": "$visitor", "text": "よい村ですね。\n川の音が、心地よいです。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
+        { "speaker": "npc02", "text": "川の向こうに兵がいて、\n魚もとりに行けないんだ。", "when": {"phase": ["start"], "visit": false, "notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "川の向こうの兵がいなくなって、\nやっと魚がとれるようになったよ。", "when": {"phase": ["start"], "visit": true, "notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "川に、魚が戻ってきたんだ。\n……朝の霧だけ、前より黒い気がするけどな。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "ガルムさまも、だまされていたのか。\n……ザルバのやつ、川に落ちればいいんだ。", "when": {"phase": ["truth"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "ガルムさまも、だまされていたのか。\n……朝の霧も、もう真っ白だよ。", "when": {"phase": ["end"], "notVisitor": ["ally17"]} },
+        { "speaker": "ally16", "text": "川の水は、わかしてから飲んでね。\nおなかをこわしちゃうよ。", "when": {"visitor": ["ally16"]} },
+        { "speaker": "npc02", "text": "村に、槍のうまい子がいるんだ。\n会っていくかい？", "when": {"visit": false} },
+        { "speaker": "npc02", "text": "槍のうまいあの子なら、今は出かけているよ。\n戦いのとき、また来てくれ。", "when": {"visit": true, "notMember": ["ally07"]} }
+      ],
+      "effect": { "type": "recruit", "unitId": "ally07", "level": 6, "talk": [
+        { "speaker": "ally07", "text": "話は聞いたぞ！\nオレ、王子の一番槍になる！" },
+        { "speaker": "roran", "text": "待って、危ないよ。\n君はまだ、子どもじゃないか。" },
+        { "speaker": "ally07", "text": "王子だって、そんなに変わらないだろ！\n見てろよ……、やあっ！" },
+        { "text": "飛んできた木の葉を、\n槍の先がまっすぐにつらぬいた。" },
+        { "speaker": "roran", "text": "……すごい。\n僕からも、お願いするよ。力を貸して。" },
+        { "speaker": "ally07", "text": "やった！　任せとけ、王子！" },
+        { "text": "{ally07}が仲間に加わった！" }
+      ] }
+    }
   ]
 }

@@ -46,15 +46,36 @@ export const SAVES: Record<string, object | null> = {
   },
   /** 仲間が 11 人加わっていて、出撃を選べる。ステージ 2 に入れる */
   full: {
-    ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1'],
+    ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1', 'stage2'],
     members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16'],
     units: {},
   },
   /** 仲間が 18 人（16 人に、写した 2 人を足す）。ステージ 2 に入れる。仲間の一覧・出撃の一覧が縦に送れる */
   full18: {
-    ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1'],
+    ...base, clearedStageIds: ['stage1'], readIntroStageIds: ['stage1', 'stage2'],
     members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17', 'shot-ally17', 'shot-ally18'],
     units: {},
+  },
+  /** ステージ 4（光るペンダント）の手前。バルドの加入まで済んでいる */
+  item4: {
+    ...base, clearedStageIds: ['stage1', 'stage2', 'stage3'], readIntroStageIds: [], members: ['ally05', 'ally16', 'ally07', 'ally09'],
+    units: { roran: lv(10), ines: lv(10), mist: lv(10), gau: lv(10) },
+  },
+  /** ステージ 6（暗い塔の中の、光る本）の手前 */
+  item6: {
+    ...base, clearedStageIds: ['stage1', 'stage2', 'stage3', 'stage4', 'stage5'], readIntroStageIds: [],
+    members: ['ally05', 'ally16', 'ally07', 'ally09', 'ally12', 'ally10'], items: ['pendant'],
+    units: { roran: lv(10), ines: lv(10), mist: lv(10), gau: lv(10) },
+  },
+  /** 10 をアイテム不足でクリアした後。「だいじなもの」の枠と、村をたずねるボタンが出る */
+  falseEnd: {
+    ...base, clearedStageIds: Array.from({ length: 10 }, (_, i) => `stage${i + 1}`), readIntroStageIds: [], items: ['pendant'],
+    members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16'], units: {},
+  },
+  /** 10 をアイテム不足でクリアした後に、3 つそろえた。10 がもう一度金色になる */
+  allItems: {
+    ...base, clearedStageIds: Array.from({ length: 10 }, (_, i) => `stage${i + 1}`), readIntroStageIds: [], items: ['pendant', 'book', 'flag'],
+    members: ['ally05', 'ally07', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16'], units: {},
   },
   /** 全員 Lv1 のままステージ 3 へ。負ける */
   weak: { ...base, clearedStageIds: ['stage1', 'stage2'], readIntroStageIds: ['stage3'], units: {}, members: [] },
@@ -139,7 +160,7 @@ export const SCENARIO: ShotStep[] = [
   CONTINUE,
   STAGE8,
   { step: 1 },
-  SKIP,
+  ...readTalk(7), // ノエルがまだ仲間でないときの開始の会話 7 行（出る行で鍵が変わるので、読み済みにしない）
   { step: 1 },
   START,
   { step: 30 },
@@ -195,6 +216,8 @@ export const SCENARIO: ShotStep[] = [
   CONTINUE,
   STAGE2,
   { step: 1 },
+  SKIP,
+  { step: 1 },
   { shot: 'placement-reach' },
   tap(98, 822), // 出撃を選ぶ
   { step: 1 },
@@ -217,12 +240,52 @@ export const SCENARIO: ShotStep[] = [
   CLOSE_CARD,
   STAGE2,
   { step: 1 },
+  SKIP,
+  { step: 1 },
   tap(98, 822), // 出撃を選ぶ
   { step: 1 },
   { shot: 'sortie18' },
   { drag: { from: { x: 270, y: 560 }, to: { x: 270, y: 300 } } },
   { step: 1 },
   { shot: 'sortie18-scrolled' },
+
+  // 戦場のアイテム（明るいステージ 4・暗いステージ 6）。6 は塔の壁に村人の顔の印も出る
+  { save: 'item4' },
+  CONTINUE,
+  tap(340, 330),
+  { step: 1 },
+  ...readTalk(5), // 開始の会話 5 行
+  { step: 1 },
+  { shot: 'item-field' },
+  { save: 'item6' },
+  CONTINUE,
+  { step: 1 },
+  { shot: 'select-key-items' },
+  tap(340, 470),
+  { step: 1 },
+  ...readTalk(7), // 開始の会話 7 行
+  { step: 1 },
+  { shot: 'item-dark' },
+
+  // 10 をアイテム不足でクリアした後: 枠を押すと手がかり、家のボタンで村をたずねる
+  { save: 'falseEnd' },
+  CONTINUE,
+  { step: 1 },
+  { shot: 'select-false-end' },
+  tap(256, 70), // まだの枠（書）
+  { step: 120 },
+  { shot: 'item-hint' },
+  ...readTalk(1),
+  { step: 1 },
+  tap(221, 254), // ステージ 1 の家
+  { step: 1 },
+  { shot: 'visit-village' },
+  tap(165, 440), // 1 人目の村人
+  { step: 1 },
+  { shot: 'visit-members' },
+  tap(82, 268), // ロラン
+  { step: 120 },
+  { shot: 'visit-talk' },
 
   // 負け（全員 Lv1 でステージ 3 へ。レベルアップの札は押して閉じる）
   { save: 'weak' },
@@ -235,4 +298,14 @@ export const SCENARIO: ShotStep[] = [
   ...Array.from({ length: 5 }, () => [{ step: 600 }, tap(270, 400)] as ShotStep[]).flat(),
   { step: 600 },
   { shot: 'defeat' },
+
+  // 3 つそろった後。10 の枠が次に行く枠と同じ見た目になり、だいじなものを押すと 10 へ戻る話が出る
+  { save: 'allItems' },
+  CONTINUE,
+  { drag: { from: { x: 270, y: 600 }, to: { x: 270, y: 160 } } },
+  { step: 1 },
+  { shot: 'select-return' },
+  tap(180, 70),
+  { step: 120 },
+  { shot: 'return-talk' },
 ];

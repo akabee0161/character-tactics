@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { TAP_SLOP } from '../shared/input';
-import { SOUND_BTN, ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { SOUND_BTN, ROSTER_VIEW, STAGE_LIST_VIEW, itemSlot, visitBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { maxScroll } from '../shared/scroll';
+import { newVisitOverlay } from '../shared/overlay';
+import { visitMemberSlot, visitVillageSlot } from '../shared/layout';
 import { openOverlay } from '../shared/overlay-layer';
 import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
 import { partyIds } from '../../core/party';
@@ -38,6 +40,16 @@ describe('ステージ選択', () => {
     expect(app.scene).toBe('select');
     expect(app.session).toBeNull();
     expect(app.select.scrollY).toBe(TAP_SLOP + 1);
+  });
+
+  it('真相の前は、一番下まで送っても 10 の枠で止まる', () => {
+    const app = selectApp();
+    for (let i = 0; i < 5; i++) {
+      pointer(app, 'down', inside(STAGE_LIST_VIEW, 100, 450));
+      pointer(app, 'move', inside(STAGE_LIST_VIEW, 100, 10));
+      pointer(app, 'up', inside(STAGE_LIST_VIEW, 100, 10));
+    }
+    expect(app.select.scrollY).toBe(maxScroll(stageListContentH(10), STAGE_LIST_VIEW.h));
   });
 
   it('仲間の枠で札が開き、開いている間は一覧を押してもステージは始まらない', () => {
@@ -248,5 +260,79 @@ describe('ステージ選択の音のボタン', () => {
     openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, 'roran'), back: null });
     tap(app, inside(SOUND_BTN));
     expect(app.soundOn).toBe(true);
+  });
+});
+
+describe('だいじなものの枠', () => {
+  const withSave = (over: Partial<ReturnType<typeof newSave>>) => {
+    const app = makeTestApp({ save: { ...newSave(testRegistry()), ...over } });
+    enterSelect(app);
+    return app;
+  };
+
+  it('10 をアイテム不足でクリアした後、まだの枠を押すとその手がかりが出る', () => {
+    const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant'] });
+    tap(app, inside(itemSlot(1)));
+    expect(app.scene).toBe('storyTalk');
+    expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『魔導士の塔』');
+  });
+
+  it('持っている枠は、押しても何も起きない', () => {
+    const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant'] });
+    tap(app, inside(itemSlot(0)));
+    expect(app.scene).toBe('select');
+  });
+
+  it('不足の結末の後に 3 つそろったら、どの枠を押しても、10 へもう一度行く話が出る', () => {
+    for (const i of [0, 1, 2]) {
+      const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant', 'book', 'flag'] });
+      tap(app, inside(itemSlot(i)));
+      expect(app.scene).toBe('storyTalk');
+      expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『ガルムの最後』');
+    }
+  });
+
+  it('10 のクリア前と、真相の後は、押しても何も起きない', () => {
+    for (const over of [{}, { items: ['pendant' as const] }, { truthSeen: true, items: ['pendant' as const, 'book' as const, 'flag' as const] }]) {
+      const app = withSave(over);
+      for (const i of [0, 1, 2]) tap(app, inside(itemSlot(i)));
+      expect(app.scene).toBe('select');
+    }
+  });
+
+  it('札を重ねている間は押せない', () => {
+    const app = withSave({ clearedStageIds: ['stage10'] });
+    openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, 'roran'), back: null });
+    tap(app, inside(itemSlot(0)));
+    expect(app.scene).toBe('select');
+  });
+});
+
+describe('村をたずねる', () => {
+  const cleared = () => {
+    const app = makeTestApp({ save: { ...newSave(testRegistry()), clearedStageIds: ['stage1'] } });
+    enterSelect(app);
+    return app;
+  };
+
+  it('家のボタンを押しても戦いは始まらず、仲間を選ぶ画面が開く', () => {
+    const app = cleared();
+    tap(app, inside(visitBtnIn(stageSlot(0))));
+    expect([app.scene, app.overlay?.kind, app.session]).toEqual(['select', 'visit', null]);
+  });
+
+  it('仲間を選ぶと会話が出て、items・members・claimed・units は変わらず、readTalks だけ増える', () => {
+    const app = cleared();
+    const before = app.save;
+    openOverlay(app, newVisitOverlay(app.reg.stages[0]!, ['roran', 'gau']));
+    // 村が 2 つ以上なら、先に村を選ぶ
+    if (app.overlay?.kind === 'visit' && app.overlay.villageId === null) tap(app, inside(visitVillageSlot(0, app.reg.stages[0]!.villages.length)));
+    tap(app, inside(visitMemberSlot(1)));
+    expect(app.scene).toBe('storyTalk');
+    for (let i = 0; i < 60 && app.scene === 'storyTalk'; i++) tap(app, { x: 270, y: 800 });
+    expect(app.scene).toBe('select');
+    expect(app.save.readTalks).toHaveLength(before.readTalks.length + 1);
+    expect(app.save.readTalks.at(-1)).toMatch(/^stage1\/v1:/);
+    expect({ ...app.save, readTalks: [] }).toEqual({ ...before, readTalks: [] });
   });
 });

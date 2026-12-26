@@ -92,3 +92,22 @@ export function sortieStrengthHit(slot: Rect): Rect {
   return { x: slot.x + slot.w - w, y: slot.y + slot.h - h, w, h };
 }
 export const SORTIE_DECIDE_BTN: Rect = { x: SORTIE_SHEET.x + (SORTIE_SHEET.w - 200) / 2, y: 682, w: 200, h: 72 };
+
+/** 村をたずねる画面の箱。村を選ぶ段（picking）は低く、仲間を選ぶ段は 18 人（4 列 × 5 行）が収まる高さ */
+export function visitBox(picking: boolean): Rect {
+  return picking ? { x: 30, y: 270, w: 480, h: 290 } : { x: 12, y: 110, w: 516, h: 660 };
+}
+export function visitCloseBtn(box: Rect): Rect {
+  return { x: box.x + box.w - 68, y: box.y + 12, w: 56, h: 56 };
+}
+/** 村を選ぶ段の枠。count か所を横に並べて中央に寄せる */
+export function visitVillageSlot(index: number, count: number): Rect {
+  const box = visitBox(true);
+  const w = Math.min(190, (box.w - 40 - (count - 1) * 20) / count);
+  const left = box.x + (box.w - count * w - (count - 1) * 20) / 2;
+  return { x: left + index * (w + 20), y: box.y + 84, w, h: 176 };
+}
+/** 仲間を選ぶ段の枠。4 列 */
+export function visitMemberSlot(index: number): Rect {
+  return { x: 24 + (index % 4) * 125, y: 218 + Math.floor(index / 4) * 108, w: 117, h: 100 };
+}

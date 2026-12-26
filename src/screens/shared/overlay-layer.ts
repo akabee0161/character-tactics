@@ -10,7 +10,11 @@ import { CARD_CLOSE_BTN, SORTIE_LIST_VIEW, sortieScrollMax } from './layout';
 import { clampScroll, isTap } from './scroll';
 import type { PointerIn } from './scene';
 import { applySortieToggle, closeOverlay, overlayTap } from './overlay';
-import type { Overlay, SortieOverlay } from './overlay';
+import type { Overlay, SortieOverlay, VisitOverlay } from './overlay';
+import { drawVisit } from './visit-view';
+import { startStoryTalk } from '../story-talk/scene';
+import { pickVisitTalk, visitKey } from '../../core/dialogue';
+import { talkContextOf } from '../../save/progression';
 import { cardFromDef } from './stat-card';
 import type { StatCard } from './stat-card';
 import type { App } from './app';
@@ -54,6 +58,14 @@ export function decideSortie(app: App, o: SortieOverlay): void {
   app.overlay = null;
 }
 
+/** 選んだ仲間で村をたずねる。会話だけで、効果は起きない */
+function startVisit(app: App, o: VisitOverlay, visitorDefId: string): void {
+  if (o.villageId === null) return;
+  const ctx = talkContextOf(app.reg, app.save);
+  const lines = pickVisitTalk(app.reg, o.stage, o.villageId, visitorDefId, ctx);
+  if (lines.length > 0) startStoryTalk(app, lines, visitKey(o.stage, o.villageId, visitorDefId, ctx));
+}
+
 /** 重ねている物の上を押したときの処理 */
 export function tapOverlay(app: App, p: Vec2): void {
   const overlay = app.overlay;
@@ -61,7 +73,10 @@ export function tapOverlay(app: App, p: Vec2): void {
   const t = overlayTap(overlay, p);
   if (t.type === 'close') app.overlay = closeOverlay(overlay);
   else if (t.type === 'open') openOverlay(app, { kind: 'card', card: t.card, back: overlay });
-  else if (overlay.kind === 'sortie') {
+  else if (overlay.kind === 'visit') {
+    if (t.type === 'village') app.overlay = { ...overlay, villageId: t.id };
+    else if (t.type === 'visitor') startVisit(app, overlay, t.id);
+  } else if (overlay.kind === 'sortie') {
     if (t.type === 'toggle') app.overlay = applySortieToggle(overlay, t.id, nowMs());
     else if (t.type === 'strength') openOverlay(app, { kind: 'card', card: sortieCard(app, overlay.stage, t.id), back: overlay });
     else if (t.type === 'decide') decideSortie(app, overlay);
@@ -114,5 +129,6 @@ export function drawOverlay(app: App, ctx: CanvasRenderingContext2D, images: Ima
   else if (overlay.kind === 'sortie') {
     const stage = overlay.stage;
     drawSortieList(ctx, app.reg, overlay, (id) => sortieProgress(stage, app.save, id).level, images);
-  } else drawEnemyList(ctx, app.reg, overlay, images);
+  } else if (overlay.kind === 'visit') drawVisit(ctx, app.reg, app.save, overlay, images);
+  else drawEnemyList(ctx, app.reg, overlay, images);
 }

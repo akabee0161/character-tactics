@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { inScreen, rectInside } from '../shared/test-app';
-import { ROSTER_VIEW, STAGE_LIST_VIEW, enemyBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { inScreen, rectInside, rectsOverlap } from '../shared/test-app';
+import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, visitBtnIn, itemSlot, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 
 describe('ステージ選択のレイアウト', () => {
   it('ステージスロットは 2れつ で がめんに おさまる', () => {
@@ -17,8 +17,20 @@ describe('ステージ選択のレイアウト', () => {
     expect(STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h).toBeLessThanOrEqual(rosterSlot(0, 0).y - 24);
   });
 
+  it('だいじなものの 3 つの枠は、見出しの中で重ならない', () => {
+    const slots = [0, 1, 2].map(itemSlot);
+    slots.forEach((r, i) => {
+      expect(inScreen(r)).toBe(true);
+      expect(r.y + r.h).toBeLessThanOrEqual(STAGE_LIST_VIEW.y);
+      expect(r.x).toBeGreaterThanOrEqual(64); // 左の地図の絵
+      for (const other of [SOUND_BTN, ...slots.slice(i + 1)]) expect(rectsOverlap(r, other)).toBe(false);
+    });
+  });
+
   it('敵の顔はステージの枠の内側', () => {
-    expect(rectInside(enemyBtnIn(stageSlot(0)), stageSlot(0))).toBe(true);
+    for (const withVisit of [true, false]) expect(rectInside(enemyBtnIn(stageSlot(0), withVisit), stageSlot(0))).toBe(true);
+    expect(rectInside(visitBtnIn(stageSlot(0)), stageSlot(0))).toBe(true);
+    expect(rectsOverlap(visitBtnIn(stageSlot(0)), enemyBtnIn(stageSlot(0), true))).toBe(false);
   });
 });
 

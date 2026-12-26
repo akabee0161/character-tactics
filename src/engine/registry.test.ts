@@ -548,11 +548,12 @@ describe('実アセットの仲間', () => {
   it.each([
     ['stage4', 'ally09'], ['stage5', 'ally12'], ['stage6', 'ally10'], ['stage7', 'ally11'],
     ['stage2', 'ally16'], ['stage8', 'ally14'], ['stage9', 'ally15'],
-  ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行）', (stageId, unitId) => {
+  ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行以上あり、最後が加入の知らせ）', (stageId, unitId) => {
     const stage = reg.stages.find((x) => x.id === stageId)!;
     const j = stage.joins.find((x) => x.unitId === unitId);
     expect(Number.isInteger(j?.level) && j!.level >= 1).toBe(true);
-    expect(j!.talk.length).toBe(3);
+    expect(j!.talk.length).toBeGreaterThanOrEqual(3);
+    expect(j!.talk.at(-1)).toMatchObject({ speaker: null, text: `${reg.units.get(unitId)!.name}が仲間に加わった！` });
   });
 
   it('ally09 は守備を無視し、ally11 は飛ぶ', () => {
@@ -885,5 +886,39 @@ describe('会話の音の高さ', () => {
     expect(lookupSpeaker(reg, 'garum')?.blip).toBe('foe');
     expect(lookupSpeaker(reg, 'ally11')?.blip).toBe('child');
     expect(lookupSpeaker(reg, 'npc01')?.blip).toBe('elderWoman');
+  });
+});
+
+describe('アイテム', () => {
+  const item = (over: Record<string, unknown> = {}) => ({
+    id: 'pendant', col: Math.floor(80 / 32), row: Math.floor(48 / 32), talk: [{ text: 'x' }], hint: [{ text: 'y' }], ...over,
+  });
+  const errorsOf = (over: Record<string, unknown>) => {
+    const r = buildRegistry(files(over), KNOWN_SKILLS);
+    return r.ok ? [] : r.errors.map((x) => `${x.file} ${x.path}`);
+  };
+
+  it('同じアイテムを 2 か所に置くとエラー', () => {
+    expect(errorsOf({ 'assets/stages/stage1.json': { ...STAGE, items: [item()] } })).toEqual([]);
+    expect(errorsOf({
+      'assets/stages/stage1.json': { ...STAGE, items: [item()] },
+      'assets/stages/stage2.json': { ...STAGE, id: 'stage2', order: STAGE.order + 10, items: [item()] },
+    })).toEqual(['assets/stages/stage2.json items[0].id']);
+  });
+
+  it('会話の話し手と条件の仲間を検査し、本文の {id} を名前にする', () => {
+    expect(errorsOf({ 'assets/stages/stage1.json': { ...STAGE, items: [item({
+      talk: [{ speaker: 'nashi', text: 'x' }], hint: [{ text: 'y', when: { member: ['nashi'] } }],
+    })] } })).toEqual(['assets/stages/stage1.json items[0].talk[0].speaker', 'assets/stages/stage1.json items[0].hint[0].when.member']);
+    const r = buildRegistry(files({ 'assets/stages/stage1.json': { ...STAGE, items: [item({ talk: [{ text: '{roran}だ' }] })] } }), KNOWN_SKILLS);
+    expect(r.ok && r.value.stages[0]!.items[0]!.talk[0]!.text).toBe('ロランだ');
+  });
+});
+
+describe('会話の条件の id', () => {
+  it('notMember に知らない id を書くと起動時エラー', () => {
+    const intro = [{ speaker: null, text: 'x', when: { notMember: ['nobody'] } }];
+    const r = buildRegistry(files({ 'assets/stages/stage1.json': { ...STAGE, intro } }), KNOWN_SKILLS, []);
+    expect(!r.ok && r.errors.some((e) => e.path === 'intro[0].when.notMember')).toBe(true);
   });
 });

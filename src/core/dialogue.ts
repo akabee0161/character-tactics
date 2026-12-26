@@ -1,8 +1,8 @@
 import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import { VISITOR_SPEAKER } from '../engine/schema/stage-events';
-import type { IntroLine, RecruitDef } from '../engine/schema/stage-events';
-import { matchesWhen } from './story';
+import type { IntroLine, ItemId, RecruitDef, VillageDef } from '../engine/schema/stage-events';
+import { GARUM_ITEMS, TRUTH_STAGE, hasAllGarumItems, matchesWhen } from './story';
 import type { TalkContext } from './story';
 import type { Speaker, SimEvent, StageDef } from './types';
 
@@ -74,11 +74,11 @@ export type TalkLine = { speaker: string | null; text: string };
 
 /** 会話の共通部分。条件に合う行だけを出す。片方だけ直して食い違うことがないように1本にする */
 function pickTalk(
-  reg: Registry, lines: IntroLine[] | undefined, ctx: TalkContext, visitor: string | null = null,
+  reg: Registry, lines: IntroLine[] | undefined, ctx: TalkContext, visitor: string | null = null, visit = false,
 ): TalkLine[] {
   const out: TalkLine[] = [];
   for (const line of lines ?? []) {
-    if (!matchesWhen(line.when, ctx, visitor)) continue;
+    if (!matchesWhen(line.when, ctx, visitor, visit)) continue;
     // 検証で片方だけが埋まることは保証済み。lines に無い lineId も検証で弾かれている
     const text = line.text ?? (line.lineId === null ? undefined : reg.lines.get(line.lineId));
     if (text === undefined) continue;
@@ -90,6 +90,25 @@ function pickTalk(
 /** 加わる会話 */
 export function pickRecruitTalk(reg: Registry, recruit: RecruitDef, ctx: TalkContext): TalkLine[] {
   return pickTalk(reg, recruit.talk, ctx);
+}
+
+/** アイテムを拾ったときの会話 */
+export function pickItemTalk(reg: Registry, stage: StageDef, itemId: ItemId, ctx: TalkContext): TalkLine[] {
+  return pickTalk(reg, stage.items.find((i) => i.id === itemId)?.talk, ctx);
+}
+
+/** まだ持っていないガルム用アイテムの手がかりを、決まった順につなぐ。only を渡すとその 1 つだけ */
+export function pickItemHints(reg: Registry, ctx: TalkContext, only?: ItemId): TalkLine[] {
+  return GARUM_ITEMS
+    .filter((id) => !ctx.items.has(id) && (only === undefined || only === id))
+    .flatMap((id) => reg.stages.flatMap((s) => s.items.filter((i) => i.id === id)))
+    .flatMap((item) => pickTalk(reg, item.hint, ctx));
+}
+
+/** 10 をアイテム不足でクリアした後の話。まだの物の手がかり（only を渡すとその 1 つだけ）、そろっていれば 10 へもう一度行く話 */
+export function pickFalseEndTalk(reg: Registry, ctx: TalkContext, only?: ItemId): TalkLine[] {
+  if (!hasAllGarumItems(ctx.items)) return pickItemHints(reg, ctx, only);
+  return pickTalk(reg, reg.stages.find((s) => s.id === TRUTH_STAGE)?.returnTalk, ctx);
 }
 
 /** 村の出来事が戦闘を止める会話になるか（初めて受け取るときだけ。受け取り済み・すでに仲間の村は止めない） */
@@ -106,15 +125,42 @@ export function pickVillageTalk(
 ): TalkLine[] {
   const village = stage.villages.find((v) => v.id === villageId);
   if (!village) return [];
-  const visitorName = lookupDef(reg, visitorDefId)?.name ?? visitorDefId;
-  const fill = (text: string): string => text.replaceAll('{visitor}', () => visitorName);
-  const out: TalkLine[] = pickTalk(reg, village.talk, ctx, visitorDefId).map((l) => ({
-    speaker: l.speaker === VISITOR_SPEAKER ? visitorDefId : l.speaker,
-    text: fill(l.text),
-  }));
+  const out = villagerLines(reg, village, visitorDefId, ctx, false);
   if (village.effect.type === 'recruit') out.push(...pickRecruitTalk(reg, village.effect.recruit, ctx));
-  else if (village.text !== null) out.push({ speaker: null, text: fill(village.text) });
+  else if (village.text !== null) out.push({ speaker: null, text: fillVisitor(reg, village.text, visitorDefId) });
   return out;
+}
+
+function fillVisitor(reg: Registry, text: string, visitorDefId: string): string {
+  const name = lookupDef(reg, visitorDefId)?.name ?? visitorDefId;
+  return text.replaceAll('{visitor}', () => name);
+}
+
+/** 村人と訪れた仲間のやりとり。$visitor は訪れた仲間、{visitor} はその名前 */
+function villagerLines(reg: Registry, village: VillageDef, visitorDefId: string, ctx: TalkContext, visit: boolean): TalkLine[] {
+  return pickTalk(reg, village.talk, ctx, visitorDefId, visit).map((l) => ({
+    speaker: l.speaker === VISITOR_SPEAKER ? visitorDefId : l.speaker,
+    text: fillVisitor(reg, l.text, visitorDefId),
+  }));
+}
+
+/** 戦わずに村をたずねたときの会話。効果も加入も起きないので、何が起きたかの行と加入の会話は続けない */
+export function pickVisitTalk(
+  reg: Registry, stage: StageDef, villageId: string, visitorDefId: string, ctx: TalkContext,
+): TalkLine[] {
+  const village = stage.villages.find((v) => v.id === villageId);
+  return village ? villagerLines(reg, village, visitorDefId, ctx, true) : [];
+}
+
+/**
+ * 村をたずねた会話を覚える鍵。出る行の番号を付けるので、同じ会話になる仲間どうしは同じ鍵になる。
+ * アイテムを取ってうわさの行が減っただけでは「まだ読んでいない」に戻さないよう、持ち物は見ない
+ */
+export function visitKey(stage: StageDef, villageId: string, visitorDefId: string, ctx: TalkContext): string {
+  const lines = stage.villages.find((v) => v.id === villageId)?.talk ?? [];
+  const noItems = { ...ctx, items: new Set<ItemId>() };
+  const shown = lines.flatMap((l, i) => (matchesWhen(l.when, noItems, visitorDefId, true) ? [i] : []));
+  return `${stage.id}/${villageId}:${shown.join(',')}`;
 }
 
 /** ステージ開始時の会話。intro の後に、まだ仲間でない joins の加入の会話が続く */

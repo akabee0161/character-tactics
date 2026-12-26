@@ -1,5 +1,5 @@
 import type { IconName } from '../engine/schema/icon-names';
-import { lookupDef } from '../engine/registry';
+import { lookupSpeaker } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import type { ChipIcon } from '../engine/schema/data-files';
 import { drawIcon } from './icons';
@@ -13,7 +13,7 @@ export type InlinePart =
   /** クラスの絵（`bow` → role-bow.png） */
   | { role: string; size: number }
   | { text: string; px: number; color: string; bold?: boolean }
-  /** 顔。round は丸く切る、ring は縁の色 */
+  /** 顔（仲間・敵・村人）。round は丸く切る、ring は縁の色 */
   | { face: string; size: number; round?: boolean; ring?: string }
   /** 棒。ratio は 0〜1 */
   | { bar: number; w: number; h: number; color: string };
@@ -75,7 +75,7 @@ function drawPart(ctx: CanvasRenderingContext2D, env: InlineEnv, p: InlinePart, 
   } else if ('bar' in p) {
     drawBar(ctx, { x, y: -p.h / 2, w: p.w, h: p.h }, p.bar, p.color);
   } else {
-    const def = lookupDef(env.reg, p.face);
+    const def = lookupSpeaker(env.reg, p.face);
     if (!def) return;
     const r = p.size / 2;
     ctx.save();

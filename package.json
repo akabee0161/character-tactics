@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:full": "FULL=1 vitest run",
     "test:watch": "vitest",
+    "story:page": "vite-node tools/story-page.ts --",
     "balance": "vite-node tools/balance.ts --",
     "hits": "vite-node tools/hits.ts --",
     "balance:report": "vite-node tools/balance-report.ts --",

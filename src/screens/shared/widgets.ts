@@ -82,3 +82,9 @@ export function clear(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#101820';
   ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 }
+
+/** 重ねる物の下の画面を暗くする */
+export function dimScreen(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = 'rgba(8, 12, 16, 0.72)';
+  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+}

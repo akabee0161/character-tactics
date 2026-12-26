@@ -1,6 +1,11 @@
 import { partyIds } from '../../core/party';
+import { pickFalseEndTalk } from '../../core/dialogue';
+import { GARUM_ITEMS } from '../../core/story';
+import { storyPhase, talkContextOf, visibleStageCount } from '../../save/progression';
 import { hitRect } from '../shared/hit';
-import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
+import { newVisitOverlay } from '../shared/overlay';
+import { startStoryTalk } from '../story-talk/scene';
+import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, itemSlot, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
 import { clampScroll, isTap, maxScroll } from '../shared/scroll';
 import { stageTapTarget } from './select-tap';
 import { allyCardFromSave, enemyCard, stageEnemies } from '../shared/stat-card';
@@ -21,7 +26,7 @@ export function enterSelect(app: App): void {
 }
 
 function stageScrollMax(app: App): number {
-  return maxScroll(stageListContentH(app.reg.stages.length), STAGE_LIST_VIEW.h);
+  return maxScroll(stageListContentH(visibleStageCount(app.reg, app.save)), STAGE_LIST_VIEW.h);
 }
 
 /**
@@ -43,6 +48,13 @@ export const selectScene: Scene = {
     if (app.select.drag !== null) return;
     if (hitRect(SOUND_BTN, p)) {
       toggleSound(app);
+      return;
+    }
+    const item = GARUM_ITEMS.find((_, i) => hitRect(itemSlot(i), p));
+    if (item !== undefined) {
+      if (storyPhase(app.save) !== 'falseEnd') return;
+      const lines = pickFalseEndTalk(app.reg, talkContextOf(app.reg, app.save), item);
+      if (lines.length > 0) startStoryTalk(app, lines, null);
       return;
     }
     if (hitRect(ROSTER_VIEW, p)) {
@@ -80,6 +92,8 @@ export const selectScene: Scene = {
     const target = stageTapTarget(app.reg, app.save, { x: p.x, y: p.y + app.select.scrollY });
     if (target.type === 'stage') {
       beginStage(app, target.index, false);
+    } else if (target.type === 'visit') {
+      openOverlay(app, newVisitOverlay(app.reg.stages[target.index]!, partyIds(app.reg, app.save.members)));
     } else if (target.type === 'enemies') {
       const stage = app.reg.stages[target.index]!;
       const enemies = stageEnemies(app.reg, stage);

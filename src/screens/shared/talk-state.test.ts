@@ -30,6 +30,36 @@ describe('wrapText', () => {
   });
 });
 
+describe('wrapText の、単語の途中で切らない折り返し', () => {
+  const w = 150; // 1 行 15 文字
+
+  it('「、」「。」の後で、行の真ん中に近い所に切り直す', () => {
+    expect(wrapText('騎士団長ガルムが、王国をうらぎった。', measure, w)).toEqual(['騎士団長ガルムが、', '王国をうらぎった。']);
+    expect(wrapText('旗持ちがいるんだ。ノエルっていう。', measure, w)).toEqual(['旗持ちがいるんだ。', 'ノエルっていう。']);
+    expect(wrapText('つかまっていた人たちなら、さっき逃がしたわ。', measure, w)).toEqual(['つかまっていた人たちなら、', 'さっき逃がしたわ。']);
+    expect(wrapText('前はお願い。私は後ろからねらうわ。', measure, w)).toEqual(['前はお願い。', '私は後ろからねらうわ。']);
+  });
+
+  it('文の頭の「……」の後では切らない', () => {
+    expect(wrapText('後にしなさい！　……みんな、いい？', measure, w)).toEqual(['後にしなさい！　', '……みんな、いい？']);
+  });
+
+  it('句読点が無ければ、助詞の後（次がひらがなでない所）で切り直す', () => {
+    expect(wrapText('騎士の誓いのペンダントを手に入れた！', measure, w)).toEqual(['騎士の誓いの', 'ペンダントを手に入れた！']);
+  });
+
+  it('切る所が無ければ、幅いっぱいで切る', () => {
+    expect(wrapText('あ'.repeat(17), measure, w)).toEqual(['あ'.repeat(15), 'ああ']);
+  });
+
+  it('行の数は増えず、文字も変わらない', () => {
+    const t = 'い'.repeat(15) + 'ガルムの砦は、夜になると真っ黒なんだ。';
+    const lines = wrapText(t, measure, w);
+    expect(lines).toHaveLength(3);
+    expect(lines.join('')).toBe(t);
+  });
+});
+
 describe('wrapText の ぎょうとう きんそく', () => {
   it('ぎょうとうに くる 。 は まえの ぎょうに おしこむ', () => {
     // 5文字で折り返すと ['あいうえお', '。かきく'] になるはず → 。を前へ

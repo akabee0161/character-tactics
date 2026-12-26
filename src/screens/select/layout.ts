@@ -9,6 +9,11 @@ export const STAGE_LIST_VIEW: Rect = { x: 0, y: 140, w: 540, h: 480 };
 /** 音のあり・なし（スピーカーの絵）。右上 */
 export const SOUND_BTN: Rect = { x: 456, y: 40, w: 60, h: 60 };
 
+/** 「だいじなもの」の枠。見出しの地図の絵と音のボタンの間に 3 つ */
+export function itemSlot(i: number): Rect {
+  return { x: 150 + i * 76, y: 40, w: 60, h: 60 };
+}
+
 /** ステージ選択ボタン。2れつ×なんぎょうの グリッド */
 export function stageSlot(index: number): Rect {
   const col = index % 2;
@@ -41,7 +46,12 @@ export function rosterScrollMax(count: number): number {
   return Math.max(0, last.y + last.h - (ROSTER_VIEW.y + ROSTER_VIEW.h));
 }
 
-/** ステージの枠の中の、出る敵の顔と虫めがね（押すと敵の一覧）。下の段 */
-export function enemyBtnIn(slot: Rect): Rect {
-  return { x: slot.x + 8, y: slot.y + 74, w: 196, h: 40 };
+/** ステージの枠の中の、出る敵の顔と虫めがね（押すと敵の一覧）。下の段。右に村をたずねるボタンがあれば（withVisit）細くする */
+export function enemyBtnIn(slot: Rect, withVisit: boolean): Rect {
+  return { x: slot.x + 8, y: slot.y + 74, w: withVisit ? 156 : 196, h: 40 };
+}
+
+/** ステージの枠の中の、村をたずねるボタン（家の絵）。クリア済みで村のあるステージだけに出す */
+export function visitBtnIn(slot: Rect): Rect {
+  return { x: slot.x + 170, y: slot.y + 74, w: 62, h: 40 };
 }

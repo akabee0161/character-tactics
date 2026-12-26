@@ -3,9 +3,9 @@ import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
-import { LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
-import type { StoryPhase, TalkContext } from '../core/story';
-import { talkKey } from '../core/dialogue';
+import { ITEM_IDS, LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
+import type { ItemId, StoryPhase, TalkContext } from '../core/story';
+import { pickVisitTalk, talkKey, visitKey } from '../core/dialogue';
 import { partyIds } from '../core/party';
 import type { SaveData } from './save';
 
@@ -18,6 +18,13 @@ export function isStageUnlocked(reg: Registry, save: SaveData, index: number): b
   return prev.id !== TRUTH_STAGE || save.truthSeen;
 }
 
+/** ステージ選択に出す枠の数（先頭から）。真相を見るまでは、続きがあることを見せない */
+export function visibleStageCount(reg: Registry, save: SaveData): number {
+  if (save.truthSeen) return reg.stages.length;
+  const last = reg.stages.findIndex((s) => s.id === TRUTH_STAGE);
+  return last < 0 ? reg.stages.length : last + 1;
+}
+
 /** 物語の進み具合。会話の条件が読む */
 export function storyPhase(save: SaveData): StoryPhase {
   if (save.clearedStageIds.includes(LAST_STAGE)) return 'end';
@@ -25,12 +32,24 @@ export function storyPhase(save: SaveData): StoryPhase {
   return save.clearedStageIds.includes(TRUTH_STAGE) ? 'falseEnd' : 'start';
 }
 
-/** 会話の条件を見るための状況。joined はこの戦闘で加わった仲間（まだセーブに無い） */
-export function talkContextOf(reg: Registry, save: SaveData, joined: readonly string[] = []): TalkContext {
+/** 不足の結末の後にアイテムが 3 つそろい、10 にもう一度勝てば真相が開く所か */
+export function shouldReturnToTruth(save: SaveData): boolean {
+  return storyPhase(save) === 'falseEnd' && hasAllGarumItems(save.items);
+}
+
+/** ステージ選択に「だいじなもの」の枠を出すか。最初の 1 つを取るか、10 をクリアするまでは、集める物があることを見せない */
+export function showsKeyItems(save: SaveData): boolean {
+  return save.items.length > 0 || storyPhase(save) !== 'start';
+}
+
+/** 会話の条件を見るための状況。joined・found はこの戦闘で加わった仲間と拾ったアイテム（まだセーブに無い） */
+export function talkContextOf(
+  reg: Registry, save: SaveData, joined: readonly string[] = [], found: readonly ItemId[] = [],
+): TalkContext {
   return {
     phase: storyPhase(save),
     members: new Set(partyIds(reg, [...save.members, ...joined])),
-    items: new Set(save.items),
+    items: new Set([...save.items, ...found]),
   };
 }
 
@@ -46,6 +65,19 @@ export function canSkipIntro(save: SaveData, stage: StageDef, ctx: TalkContext):
 export function markTalkRead(save: SaveData, key: string): SaveData {
   if (save.readTalks.includes(key)) return save;
   return { ...save, readTalks: [...save.readTalks, key] };
+}
+
+/** 戦わずに村をたずねられるか（クリア済みで、村がある） */
+export function canVisit(save: SaveData, stage: StageDef): boolean {
+  return stage.villages.length > 0 && save.clearedStageIds.includes(stage.id);
+}
+
+/** 村に、まだ読んでいない会話があるか。visitorDefId を省略すると、今の仲間の誰かに残っているか */
+export function visitUnread(reg: Registry, save: SaveData, stage: StageDef, villageId: string, visitorDefId?: string): boolean {
+  const ctx = talkContextOf(reg, save);
+  const visitors = visitorDefId === undefined ? [...ctx.members] : [visitorDefId];
+  return visitors.some((id) =>
+    pickVisitTalk(reg, stage, villageId, id, ctx).length > 0 && !save.readTalks.includes(visitKey(stage, villageId, id, ctx)));
 }
 
 export type XpGain = {
@@ -132,6 +164,7 @@ export function applyStageClear(
       units,
       members: [...save.members, ...battle.joined.filter((id) => !save.members.includes(id))],
       claimed: [...save.claimed, ...battle.claimed.filter((id) => !save.claimed.includes(id))],
+      items: ITEM_IDS.filter((id) => save.items.includes(id) || battle.itemsFound.includes(id)),
       // 10 の結末は、勝った時点の所持で決まる（10 の中では手に入らない）
       truthSeen: save.truthSeen || (stageId === TRUTH_STAGE && hasAllGarumItems(save.items)),
     },

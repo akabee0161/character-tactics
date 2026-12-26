@@ -191,19 +191,80 @@
   ],
   "victory": { "type": "survive", "seconds": 200 },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
+  "items": [
+    {
+      "id": "flag", "col": 1, "row": 9,
+      "talk": [
+        { "text": "古い旗が立てかけてある。\n何度もつくろった跡がある。" },
+        { "speaker": "ines", "text": "騎士団の旗ね。\n……縫い目、へたくそだわ。" },
+        { "speaker": "roran", "text": "ガルムが自分で縫ったんだ。\n何度も指を刺しながらね。" },
+        { "speaker": "roran", "text": "「破れても、下ろさなければ負けじゃない」\nそう教えてくれたんだ。" },
+        { "text": "騎士団の古い旗を手に入れた！" }
+      ],
+      "hint": [
+        { "speaker": "ines", "text": "『夜の野営地』に、\n騎士団の旗が残っているはずよ。" }
+      ]
+    }
+  ],
   "intro": [
-    { "text": "たき火がいくつもともっている。" },
-    { "speaker": "gau", "text": "見張りだらけだ。\n一度気づかれたら全部こちらに来るぞ。" },
-    { "speaker": "mist", "text": "できるだけ見つからないように進みたいですね。"},
-    {"speaker": "gau", "text": "野営地に昔世話になったやつがいるらしい"}
+    { "text": "夜の野営地に、\nたき火がいくつもともっている。" },
+    { "speaker": "ally11", "text": "暗いよう。\nボク、夜は全然見えないんだ。" },
+    { "speaker": "ally10", "text": "朝まで守り切れば、敵は引きあげます。\n朝が来なかったら、祈りましょう。" },
+    { "speaker": "gau", "text": "なあ。ここに、昔パンをくれた\n旗持ちがいるんだ。{ally08}っていう。", "when": {"notMember": ["ally08"]} },
+    { "speaker": "gau", "text": "見つけたら、おいらが近くで話す。\nきっと、分かってくれるぜ。", "when": {"notMember": ["ally08"]} },
+    { "speaker": "gau", "text": "お、左の奥に旗が見えるぞ。\nあれ、騎士団の旗じゃないか？", "when": {"notItem": ["flag"]} },
+    { "speaker": "roran", "text": "分かった。\nみんな、明かりのそばを離れないで。" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "次はガルムの本拠地だ。" }
+    { "text": "空が明るくなり、\n敵は引きあげていった。" },
+    { "speaker": "ally14", "text": "……ガルム団長は、\n歌が下手でしてな。" },
+    { "speaker": "gau", "text": "急に何の話だよ！？" },
+    { "speaker": "ally14", "text": "夜の見張りで歌うと、\n寝ている者が全員起きるのです。" },
+    { "speaker": "ally08", "text": "すっごく下手だったよね！\nあたし、旗で耳をふさいでたもん！", "when": {"member": ["ally08"]} },
+    { "text": "みんなが、どっと笑った。\nロランも、旅に出て初めて笑った。" },
+    { "speaker": "ally05", "text": "見張りは俺が代わります。\nガンツ副団長は、寝てください。" }
   ],
   "persuasions": [
-    {"unitId": "ally08", "level": 13, "foeId": "ally08-foe", "pos": {"x": 240, "y": 368}, "ai": {"kind": "sentry", "sightRange": 90}, "persuader": "gau", "talk": [{"speaker": "gau", "text": "{ally08}！　こんなところで何してるんだ"}, {"speaker": "ally08", "text": "{gau}……！　もうガルムの手下はやめる。\n力を貸すよ！"}, {"text": "{ally08}が仲間に加わった！"}]}
+    { "unitId": "ally08", "level": 13, "foeId": "ally08-foe", "pos": {"x": 240, "y": 368}, "ai": {"kind": "sentry", "sightRange": 90}, "persuader": "gau", "talk": [
+      { "speaker": "gau", "text": "{ally08}！　ほら、パン。\n半分やるよ。" },
+      { "speaker": "ally08", "text": "……ガウ？\nガウ、ちゃんと食べてる？" },
+      { "speaker": "gau", "text": "食べてるから、分けてやれるんだぜ。\n昔のお返しだ。" },
+      { "text": "{ally08}はパンをかじって、\nぽろぽろと泣き出した。" },
+      { "speaker": "ally08", "text": "泣いてない！　泣いてないよ！\n……あたしの旗、王子のために上げる！" },
+      { "text": "{ally08}が仲間に加わった！" }
+    ] }
+  ],
+  "villages": [
+    {
+      "id": "v1", "col": 4, "row": 12, "text": "{visitor}は話を聞いた", "npc": "npc06",
+      "talk": [
+        { "speaker": "npc06", "text": "ロランさま……！\nこのテントで、旗を直していたのです。", "when": {"visitor": ["roran"]} },
+        { "speaker": "npc06", "text": "おや、お仲間さんですね。\nこのテントで、旗を直していたのです。", "when": {"notVisitor": ["roran", "ally17"]} },
+        { "speaker": "npc06", "text": "ガルムさま。\n旗なら、ちゃんと直しておきましたよ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "……覚えている。\nあの時は、礼も言えなかった。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc06", "text": "夜中に一度だけ、言ってくれましたよ。\n「大事な旗だ」と。それで十分です。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally08", "text": "それ、あたしが持ってた旗だ！\n直してくれて、ありがとう！", "when": {"visitor": ["ally08"]} },
+        { "speaker": "ally14", "text": "へたな縫い目を、残してくれましたな。\n……ガルム団長が、縫った所です。", "when": {"visitor": ["ally14"]} },
+        { "speaker": "roran", "text": "僕も、あの旗が好きなんだ。\n大事にしてくれて、ありがとう。", "when": {"visitor": ["roran"]} },
+        { "speaker": "$visitor", "text": "いい仕事だ。旗も喜んでるな。", "when": {"visitor": ["gau", "ally05", "ally07", "ally09", "ally15"]} },
+        { "speaker": "$visitor", "text": "縫い目が、とてもきれい……。", "when": {"visitor": ["ines", "ally11", "ally12", "ally16"]} },
+        { "speaker": "$visitor", "text": "ていねいなお仕事ですね。", "when": {"visitor": ["mist", "ally06", "ally10"]} },
+        { "speaker": "npc06", "text": "ガルムさまに、旗を直せと言われましてね。\n夜中に一度だけ、「大事な旗だ」と。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc06", "text": "旗を直す仕事も、これでおしまいです。\n……あの夜の悲しい顔が、忘れられません。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc06", "text": "「大事な旗だ」と言った夜だけは、\nガルムさまの本当の声だったのですね。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} }
+      ],
+      "effect": { "type": "talk" }
+    }
   ],
   "joins": [
-    {"unitId": "ally14", "level": 13, "talk": [{"speaker": "ally14", "text": "夜の野営地を守るのが俺の役目だ。\n今度は皆を守らせてくれ。"}, {"speaker": "roran", "text": "心強いよ。よろしく、{ally14}！"}, {"text": "{ally14}が仲間に加わった！"}]}
+    { "unitId": "ally14", "level": 13, "talk": [
+      { "text": "一人の騎士が、剣を地面に置き、\n王子の前にひざをついた。" },
+      { "speaker": "ally14", "text": "副団長の{ally14}です。\n自分が、ガルム団長を止めるべきでした。" },
+      { "speaker": "roran", "text": "立って、{ally14}。\n……止められなかったのは、僕も同じだよ。" },
+      { "speaker": "ally14", "text": "ガルム団長は、夜になると、\n砦の裏をじっと見張っていたのです。" },
+      { "speaker": "ally14", "text": "わけを聞いても、答えてくれませんでした。" },
+      { "speaker": "ally14", "text": "……左の奥に、騎士団の旗があります。\n置いていきたくは、ありませんな。" },
+      { "text": "{ally14}が仲間に加わった！" }
+    ] }
   ]
 }

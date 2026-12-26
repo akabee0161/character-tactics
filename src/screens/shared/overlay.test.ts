@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { REFUSAL_SHAKE_MS, applySortieToggle, closeOverlay, newSortieOverlay, overlayTap, refusalShake } from './overlay';
+import { REFUSAL_SHAKE_MS, applySortieToggle, closeOverlay, newSortieOverlay, newVisitOverlay, overlayTap, refusalShake } from './overlay';
 import type { SortieOverlay } from './overlay';
 import { initialSortie, sortieCandidates } from '../../core/sortie';
 import type { Rect } from '../../core/types';
 import type { Overlay } from './overlay';
-import { CARD_CLOSE_BTN, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, STAT_CARD, enemyListBox, enemyListRow, sortieScrollMax, sortieSlot, sortieStrengthBtn, sortieStrengthHit } from './layout';
+import { CARD_CLOSE_BTN, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, STAT_CARD, enemyListBox, enemyListRow, sortieScrollMax, sortieSlot, sortieStrengthBtn, sortieStrengthHit, visitBox, visitCloseBtn, visitMemberSlot, visitVillageSlot } from './layout';
 import { enemyCard } from './stat-card';
 import { testRegistry } from '../../core/testing';
 
@@ -151,5 +151,50 @@ describe('出撃の一覧の縦送りと押した場所', () => {
   it('「決める」は送りに関係なく decide', () => {
     const o = { ...make(sortieScrollMax(18)), chosen: ['u0'] };
     expect(overlayTap(o, center(SORTIE_DECIDE_BTN))).toEqual({ type: 'decide' });
+  });
+});
+
+describe('村をたずねる重ねる画面', () => {
+  const reg = testRegistry();
+  const one = reg.stages.find((s) => s.id === 'stage1')!;
+  const stage = { ...one, villages: [one.villages[0]!, { ...one.villages[0]!, id: 'v2' }] };
+  const center = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+  const pick = newVisitOverlay(stage, ['roran', 'gau']);
+
+  it('村が 2 つなら村を選んでから仲間、1 つならすぐ仲間。× は 1 段ずつ戻る', () => {
+    expect(pick.villageId).toBeNull();
+    expect(overlayTap(pick, center(visitVillageSlot(1, 2)))).toEqual({ type: 'village', id: 'v2' });
+    const people = { ...pick, villageId: 'v2' };
+    expect(overlayTap(people, center(visitMemberSlot(1)))).toEqual({ type: 'visitor', id: 'gau' });
+    expect(overlayTap(people, center(visitMemberSlot(2)))).toEqual({ type: 'none' });
+    expect(closeOverlay(people)).toEqual(pick);
+    expect(closeOverlay(pick)).toBeNull();
+    const only = newVisitOverlay({ ...stage, villages: [stage.villages[0]!] }, ['roran']);
+    expect(only.villageId).toBe('v1');
+    expect(closeOverlay(only)).toBeNull();
+  });
+
+  it('× と箱の外は閉じる', () => {
+    for (const o of [pick, { ...pick, villageId: 'v1' }]) {
+      const box = visitBox(o.villageId === null);
+      expect(overlayTap(o, center(visitCloseBtn(box)))).toEqual({ type: 'close' });
+      expect(overlayTap(o, { x: 270, y: box.y - 10 })).toEqual({ type: 'close' });
+    }
+  });
+
+  it('18 人の枠も村の枠も、箱の中で重ならない', () => {
+    const inBox = (r: Rect, b: Rect) => r.x >= b.x && r.y >= b.y && r.x + r.w <= b.x + b.w && r.y + r.h <= b.y + b.h;
+    const apart = (a: Rect, b: Rect) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+    const sets: [Rect[], Rect][] = [
+      [Array.from({ length: 18 }, (_, i) => visitMemberSlot(i)), visitBox(false)],
+      [[0, 1].map((i) => visitVillageSlot(i, 2)), visitBox(true)],
+    ];
+    for (const [slots, box] of sets) {
+      const all = [...slots, visitCloseBtn(box)];
+      all.forEach((r, i) => {
+        expect(inBox(r, box)).toBe(true);
+        for (const other of all.slice(i + 1)) expect(apart(r, other)).toBe(true);
+      });
+    }
   });
 });

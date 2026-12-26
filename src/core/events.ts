@@ -1,5 +1,7 @@
 import type { VillageDef } from '../engine/schema/stage-events';
-import { MAX_PARTY, PERSUADE_RANGE, VISIT_MARGIN } from './constants';
+import { itemPos } from '../engine/schema/stage-items';
+import type { StageItemDef } from '../engine/schema/stage-items';
+import { ITEM_RANGE, MAX_PARTY, PERSUADE_RANGE, VISIT_MARGIN } from './constants';
 import { distance, resolveMoveDest } from './field';
 import { retireUnit } from './retire';
 import { makeUnit } from './state';
@@ -77,7 +79,7 @@ function applyVillage(state: BattleState, u: Unit, v: VillageDef): void {
   state.events.push({ type: 'villageVisited', uid: u.uid, defId: u.defId, villageId: v.id, text, fresh });
 }
 
-/** 生きている味方を state.units の順に見て、まだ訪れていない村に着いた最初の 1 人に効果を出す */
+/** 生きている味方を state.units の順に見て、まだ訪れていない村に着いた最初の 1 人に効果を出す。1 tick に 1 つまで（重なると片方の会話が出ない） */
 export function updateVillages(state: BattleState): void {
   for (const v of state.stage.villages) {
     if (state.visited.includes(v.id)) continue;
@@ -89,7 +91,37 @@ export function updateVillages(state: BattleState): void {
     if (!visitor) continue;
     state.visited.push(v.id);
     applyVillage(state, visitor, v);
+    return;
   }
+}
+
+/** まだ戦場にあるアイテム（前から持っている物・もう拾った物は無い） */
+export function itemsOnField(state: BattleState): StageItemDef[] {
+  return state.stage.items.filter((i) => !state.itemsBefore.has(i.id) && !state.itemsFound.includes(i.id));
+}
+
+/** 仲間が触れていて、まだ拾っていないアイテムと、触れている仲間。無ければ null */
+export function itemInReach(state: BattleState): { item: StageItemDef; finder: Unit } | null {
+  for (const item of itemsOnField(state)) {
+    const at = itemPos(item, state.grid.cell);
+    const finder = state.units.find(
+      (u) => u.side === 'player' && !u.retired && u.hp > 0 && distance(u.pos, at) <= ITEM_RANGE,
+    );
+    if (finder) return { item, finder };
+  }
+  return null;
+}
+
+/**
+ * 近づいた仲間がアイテムを拾う。1 tick に 1 つまで。
+ * 村の会話・加入の会話が出る tick では拾わない（出来事は 1 tick で消えるので、重なると拾った会話が出ない）
+ */
+export function updateItems(state: BattleState): void {
+  if (state.pendingRecruit !== null || state.events.some((e) => e.type === 'villageVisited')) return;
+  const hit = itemInReach(state);
+  if (hit === null) return;
+  state.itemsFound.push(hit.item.id);
+  state.events.push({ type: 'itemFound', uid: hit.finder.uid, defId: hit.finder.defId, itemId: hit.item.id });
 }
 
 /**

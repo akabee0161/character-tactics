@@ -200,12 +200,62 @@
   ],
   "victory": { "type": "survive", "seconds": 240 },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
+  "intro": [
+    { "text": "砦に近づくと、\n鐘の音が鳴りひびいた。" },
+    { "speaker": "gau", "text": "お、おいらじゃないぜ！\n石をちょっとけっただけだ！" },
+    { "speaker": "ines", "text": "どう考えても、あんたでしょ！" },
+    { "speaker": "mist", "text": "お昼の鐘でしょうか。\nパンにします？" },
+    { "speaker": "ines", "text": "後にしなさい！　……みんな、いい？\n敵が引きあげるまで守り切れば、通れるわ。" },
+    { "speaker": "roran", "text": "分かった。\nだれも、一人にならないでね。" }
+  ],
   "outro": [
-    { "speaker": "gau", "text": "砦を抜けたぞ！" },
-    { "speaker": "ines", "text": "見張りはもういない。\n先を急ぎましょう。" }
+    { "text": "鐘がやんだ。\n見張りの一人が、ひざをつく。" },
+    { "speaker": "ally05", "text": "今、あいつがつぶやきました。\n「おれは、何をしていたんだ」と。" },
+    { "speaker": "ally16", "text": "話は後。けがをした人は並んで。\n敵の人も、ちゃんと診るからね。" },
+    { "speaker": "gau", "text": "敵まで治すのかよ！？" },
+    { "speaker": "ally16", "text": "けが人は、けが人だよ。" },
+    { "speaker": "roran", "text": "……みんな、城で見た顔だ。\n戦うのは、つらいな。" },
+    { "speaker": "ines", "text": "だから、早く終わらせるのよ。\nほら、行きましょ。" }
+  ],
+  "villages": [
+    {
+      "id": "v1", "col": 12, "row": 14, "text": "{visitor}は話を聞いた", "npc": "npc04",
+      "talk": [
+        { "speaker": "npc04", "text": "ロランさま！　こんな所で会えるとは。\nおれは、砦で剣を打たされていたんです。", "when": {"visitor": ["roran"]} },
+        { "speaker": "npc04", "text": "お仲間さんか。\nおれは、この砦で剣を打たされていたんだ。", "when": {"notVisitor": ["roran", "ally17"]} },
+        { "speaker": "npc04", "text": "ガルムさま……。\nあんたの注文で、何百本も打たされたよ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "……すまん。\nその腕を、ひどいことに使わせた。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "昔は、一本ずつほめてくれたのにな。\n……次の一本は、ちゃんと見に来てくれよ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally05", "text": "あんたに直してもらった盾だ。\nおかげで、まだへこまん。", "when": {"visitor": ["ally05"]} },
+        { "speaker": "ally15", "text": "私の槍も、あんたが打ったんだよ。\n手になじむ。いい槍だ。", "when": {"visitor": ["ally15"]} },
+        { "speaker": "roran", "text": "つらかったね。\n……好きな物を打てる国に、必ず戻すよ。", "when": {"phase": ["start", "falseEnd", "truth"], "visitor": ["roran"]} },
+        { "speaker": "roran", "text": "つらかったね。\n今は、好きな物を打ってほしいな。", "when": {"phase": ["end"], "visitor": ["roran"]} },
+        { "speaker": "$visitor", "text": "そりゃ、ひどい話だな。", "when": {"visitor": ["gau", "ally07", "ally09"]} },
+        { "speaker": "$visitor", "text": "その手、大事にしてね。", "when": {"visitor": ["ines", "ally08", "ally11", "ally12", "ally16"]} },
+        { "speaker": "$visitor", "text": "どうか、お体を大事に。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
+        { "speaker": "npc04", "text": "前の注文には、使う人の名前まであった。\nそれが急に、数だけになったんだ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "今は、なべやくわを打っているよ。\n……あの数だけの注文、だれの字だったんだろうな。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "あの注文は、ザルバの仕業だったのか。\n怒る相手を、まちがえるところだったよ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} }
+      ],
+      "effect": { "type": "talk" }
+    }
   ],
   "joins": [
-    {"unitId": "ally05", "level": 2, "talk": [{"speaker": "ally05", "text": "砦の見張りに追い出されて困っていたんだ。\n俺も連れていってくれ！"}, {"speaker": "roran", "text": "心強いよ。よろしく、{ally05}！"}, {"text": "{ally05}が仲間に加わった！"}]},
-    {"unitId": "ally16", "level": 2, "talk": [{"speaker": "ally16", "text": "けがをしている人はいない？\nわたしが手当てをするよ。"}, {"speaker": "roran", "text": "助かるよ。よろしく、{ally16}！"}, {"text": "{ally16}が仲間に加わった！"}]}
+    { "unitId": "ally05", "level": 2, "talk": [
+      { "text": "砦の外で、大きな男が一人、\n静かに盾をみがいていた。" },
+      { "speaker": "roran", "text": "{ally05}！\n城にいた、盾兵の{ally05}だよね？" },
+      { "speaker": "ally05", "text": "王子……。ご無事でしたか。" },
+      { "speaker": "ally05", "text": "砦の見張りの目が、急にうつろになった。\nおかしいと言ったら、追い出されました。" },
+      { "speaker": "ally05", "text": "王子。\nこの盾、もう一度預けます。" },
+      { "text": "{ally05}が仲間に加わった！" }
+    ] },
+    { "unitId": "ally16", "level": 2, "talk": [
+      { "speaker": "ally16", "text": "そこの君！\n腕にすり傷があるよ。" },
+      { "speaker": "gau", "text": "こんなの、なめときゃ治るぜ。" },
+      { "speaker": "ally16", "text": "はい、腕を出して。\n痛いって言わないの。" },
+      { "speaker": "gau", "text": "い、痛……くないぜ！" },
+      { "speaker": "ally16", "text": "みんな、無茶をしそうな顔だね。\nほうっておけないから、ついていくよ。" },
+      { "text": "{ally16}が仲間に加わった！" }
+    ] }
   ]
 }
