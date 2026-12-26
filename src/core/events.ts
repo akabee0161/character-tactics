@@ -7,7 +7,7 @@ import { awardXp } from './growth';
 import type { BattleState, Unit, Vec2 } from './types';
 
 /** 一度きりのごほうびをもう受け取っているときの村の文 */
-export const VILLAGE_DONE_TEXT = '村の 人が 手を ふっている';
+export const VILLAGE_DONE_TEXT = '村の人が手をふっている';
 
 /** 村のマスの四角を VISIT_MARGIN 広げた中に pos があるか */
 export function isVisiting(cell: number, pos: Vec2, v: VillageDef): boolean {

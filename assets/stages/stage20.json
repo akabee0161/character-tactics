@@ -66,14 +66,14 @@
   "victory": {"type":"boss","defId":"boss01"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"boss01","text":"よくぞ ここまで 来たな。"},
-    {"speaker":"ally17","text":"おれを 操った 礼を しに 来た！"},
-    {"speaker":"mist","text":"床に 赤い 丸が 出たら、\n外へ 逃げて ください！"}
+    {"speaker":"boss01","text":"よくぞここまで来たな。"},
+    {"speaker":"ally17","text":"おれを操った礼をしに来た！"},
+    {"speaker":"mist","text":"床に赤い丸が出たら、\n外へ逃げてください！"}
   ],
   "outro": [
-    {"speaker":"boss01","text":"ばかな……。 この わしが……。"},
-    {"text":"黒い 霧が 晴れて、 空が 青く なった。"},
-    {"speaker":"roran","text":"終わった……。 みんな、 帰ろう！"},
+    {"speaker":"boss01","text":"ばかな……。このわしが……。"},
+    {"text":"黒い霧が晴れて、空が青くなった。"},
+    {"speaker":"roran","text":"終わった……。みんな、帰ろう！"},
     {"text":"ゲームクリア！\nおめでとう！"}
   ]
 }

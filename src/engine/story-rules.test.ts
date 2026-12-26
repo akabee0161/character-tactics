@@ -113,7 +113,7 @@ describe('物語の決まり', () => {
       for (const village of stage.villages) {
         const lines = pickVillageTalk(reg, stage, village.id, 'ally17', ctx('truth', EVERYONE, 3)).map((l) => l.text);
         const at = `${stage.id} ${village.id}`;
-        expect(lines.join('\n'), at).not.toMatch(/ガルムさまは|砦に いる|砦は 北|そんな ことが あった/);
+        expect(lines.join('\n'), at).not.toMatch(/ガルムさまは|砦にいる|砦は北|そんなことがあった/);
       }
     }
   });
@@ -122,7 +122,7 @@ describe('物語の決まり', () => {
     const stage = reg.stages.find((s) => s.id === 'stage1')!;
     for (const visitor of ['ally08', 'ally14', 'ally15']) {
       const lines = pickVillageTalk(reg, stage, 'v1', visitor, ctx('truth', EVERYONE, 3)).map((l) => l.text);
-      expect(lines.join('\n'), visitor).not.toContain('そんな ことが あった');
+      expect(lines.join('\n'), visitor).not.toContain('そんなことがあった');
     }
   });
 
@@ -136,13 +136,27 @@ describe('物語の決まり', () => {
     expect(all.join()).not.toContain('ゲームクリア');
   });
 
-  it('書き終えたステージの会話の行は、3 ページ以上に分かれない', () => {
+  it('会話と戦闘中の一言に、言葉の間の空白が無い（「！」「？」の後の全角だけ）', () => {
+    const texts = [
+      ...allLines().map((w) => [w.at, textOf(w.line)]),
+      ...reg.stages.flatMap((s) => s.villages.map((v) => [`${s.id} ${v.id}`, v.text ?? ''])),
+      ...reg.lines,
+    ] as [string, string][];
+    expect(texts.filter(([, t]) => / |(?<![！？])　/.test(t)).map(([at]) => at)).toEqual([]);
+  });
+
+  it('ガルムを「師匠」や、名前の無い「団長」で呼ばない（docs/story/characters.md の呼び方）', () => {
+    const bad = allLines().filter((w) => /師匠|(?<!ガルム|副|騎士)団長/.test(textOf(w.line)));
+    expect(bad.map((w) => w.at)).toEqual([]);
+  });
+
+  it('会話の行は 1 枠に収まる', () => {
     // 文字の幅は、全角 1 文字 = 文字の大きさで見積もる
     const size = Number(/(\d+)px/.exec(TALK_FONT)![1]);
     const measure = (t: string): number => t.length * size;
-    for (const w of allLines().filter((l) => WRITTEN.includes(l.stage.id))) {
+    for (const w of allLines()) {
       const width = TALK_WINDOW.w - TALK_BODY_X - TALK_PAD;
-      expect(splitPages(textOf(w.line), measure, width, TALK_MAX_LINES).length, w.at).toBeLessThanOrEqual(2);
+      expect(splitPages(textOf(w.line), measure, width, TALK_MAX_LINES).length, w.at).toBe(1);
     }
   });
 });

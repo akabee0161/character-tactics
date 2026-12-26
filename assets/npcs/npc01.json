@@ -1,7 +1,7 @@
 {
   "id": "npc01",
-  "name": "村の 人",
+  "name": "村の人",
   "color": "#a08860",
-  "blip": "high",
+  "blip": "elderWoman",
   "sprites": { "face": "npc01-face.png", "faceSmall": "npc01-face-small.png" }
 }

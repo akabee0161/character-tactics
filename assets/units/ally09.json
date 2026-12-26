@@ -15,7 +15,7 @@
   "growth": { "maxHp": 1.8, "power": 1, "guard": 0.3, "resist": 0.1, "speed": 0 },
   "skillId": "tatakiwari",
   "color": "#a0602e",
-  "blip": "low",
+  "blip": "elderMan",
   "sprites": {
     "role": "role-axe.png",
     "face": "ally09-face.png",

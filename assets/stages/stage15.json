@@ -91,10 +91,10 @@
   "victory": {"type":"annihilate"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"text":"古い 石橋が くずれかけて いる。"},
-    {"speaker":"ines","text":"橋は せまいわ。\n前に 立つ 人が 大事よ。"}
+    {"text":"古い石橋がくずれかけている。"},
+    {"speaker":"ines","text":"橋はせまいわ。\n前に立つ人が大事よ。"}
   ],
   "outro": [
-    {"speaker":"ines","text":"見えたわ。 あれが ザルバの 塔ね。"}
+    {"speaker":"ines","text":"見えたわ。あれがザルバの塔ね。"}
   ]
 }

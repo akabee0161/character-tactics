@@ -91,9 +91,9 @@
   "victory": {"type":"reach","pos":{"x":240,"y":48},"radius":40,"by":"any"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"gau","text":"くるくる 登るのか。\n目が 回りそうだ。"}
+    {"speaker":"gau","text":"くるくる登るのか。\n目が回りそうだ。"}
   ],
   "outro": [
-    {"speaker":"ines","text":"この 扉の 向こうに\nザルバが いるわ。"}
+    {"speaker":"ines","text":"この扉の向こうに\nザルバがいるわ。"}
   ]
 }

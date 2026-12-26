@@ -5,8 +5,10 @@ import type { BlipKind } from '../engine/schema/units';
 export { BLIP_KINDS };
 export type { BlipKind };
 
-/** 高さ（Hz）。男性は低く、女性は高く、子どもは一番高い */
-export const BLIP_HZ: Record<BlipKind, number> = { deep: 150, low: 220, high: 440, child: 660 };
+/** 高さ（Hz）。低い順に、敵・年配の男性・若い男性・年配の女性・若い女性・子ども（依頼者が試聴して決めた） */
+export const BLIP_HZ: Record<BlipKind, number> = {
+  foe: 131, elderMan: 196, man: 330, elderWoman: 415, woman: 523, child: 698,
+};
 
 /** 鳴らさない文字 */
 const SILENT = ' 　、。！？…';

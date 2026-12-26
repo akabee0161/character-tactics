@@ -8,7 +8,7 @@
   "growth": { "maxHp": 0, "power": 0, "guard": 0, "resist": 0, "speed": 0 },
   "skillId": null,
   "color": "#5a3a7a",
-  "blip": "deep",
+  "blip": "foe",
   "sprites": {
     "role": "role-magic.png",
     "face": "boss01-face.png",

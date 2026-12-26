@@ -14,7 +14,7 @@
   "growth": { "maxHp": 2.4, "power": 0.9, "guard": 0.6, "resist": 0.2, "speed": 0 },
   "skillId": "tatakiwari",
   "color": "#b03a3a",
-  "blip": "low",
+  "blip": "elderMan",
   "sprites": {
     "role": "role-warlord.png",
     "face": "garum-face.png",

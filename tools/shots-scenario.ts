@@ -92,7 +92,7 @@ export const SCENARIO: ShotStep[] = [
   STAGE1,
   { step: 120 },
   { shot: 'talk' },
-  ...readTalk(10), // 始まりの会話 9 行（1 行は 2 ページ）
+  ...readTalk(9), // 始まりの会話 9 行
   { step: 1 },
   { shot: 'placement' },
   tap(36, 898), // 顔の枠の 1 人目

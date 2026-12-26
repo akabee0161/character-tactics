@@ -111,9 +111,9 @@
   "victory": {"type":"survive","seconds":200},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"mist","text":"まじない師が たくさん います。\n魔法に 強い 人を 前へ。"}
+    {"speaker":"mist","text":"まじない師がたくさんいます。\n魔法に強い人を前へ。"}
   ],
   "outro": [
-    {"speaker":"ally17","text":"この先が 塔の 門だ。"}
+    {"speaker":"ally17","text":"この先が塔の門だ。"}
   ]
 }

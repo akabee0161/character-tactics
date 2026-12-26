@@ -14,7 +14,7 @@ export type StatGrowth = { maxHp: number; power: number; guard: number; resist: 
 export const STAT_GROWTH_KEYS = ['maxHp', 'power', 'guard', 'resist', 'speed'] as const;
 
 /** 会話の文字送りの音の高さ。高さの値と鳴らし方は src/audio/ */
-export const BLIP_KINDS = ['deep', 'low', 'high', 'child'] as const;
+export const BLIP_KINDS = ['foe', 'elderMan', 'man', 'elderWoman', 'woman', 'child'] as const;
 export type BlipKind = (typeof BLIP_KINDS)[number];
 
 export type UnitDef = {

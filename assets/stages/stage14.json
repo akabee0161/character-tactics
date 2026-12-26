@@ -84,13 +84,13 @@
   "victory": {"type":"reach","pos":{"x":240,"y":48},"radius":40,"by":"any"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"gau","text":"森の 中は 近いけど 歩きにくい。\n外の 道は 遠回りだな。"},
-    {"speaker":"mist","text":"道に まよわないで くださいね。"}
+    {"speaker":"gau","text":"森の中は近いけど歩きにくい。\n外の道は遠回りだな。"},
+    {"speaker":"mist","text":"道にまよわないでくださいね。"}
   ],
   "outro": [
-    {"speaker":"gau","text":"ふう、 やっと 森を 抜けたぞ。"}
+    {"speaker":"gau","text":"ふう、やっと森を抜けたぞ。"}
   ],
   "villages": [
-    {"id":"v1","col":1,"row":13,"text":"村の 人に 手当てを してもらい、 みんなの HPが 全部 回復した！","npc":"npc03","talk":[{"speaker":"npc03","text":"森で まよったのかい。\n少し 休んで おいき。"},{"speaker":"$visitor","text":"助かります。"}],"effect":{"type":"heal"}}
+    {"id":"v1","col":1,"row":13,"text":"村の人に手当てをしてもらい、みんなのHPが全部回復した！","npc":"npc03","talk":[{"speaker":"npc03","text":"森でまよったのかい。\n少し休んでおいき。"},{"speaker":"$visitor","text":"助かります。"}],"effect":{"type":"heal"}}
   ]
 }

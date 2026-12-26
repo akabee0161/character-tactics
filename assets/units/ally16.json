@@ -9,7 +9,7 @@
   "skillId": "teate",
   "xpRate": 1,
   "color": "#8ad0a0",
-  "blip": "high",
+  "blip": "woman",
   "sprites": {
     "role": "role-heal.png",
     "face": "ally16-face.png",

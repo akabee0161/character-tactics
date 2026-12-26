@@ -91,12 +91,12 @@
   "victory": {"type":"annihilate"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"ally17","text":"黒い 門だ。\n盾の 壁を くずさないと 通れんぞ。"}
+    {"speaker":"ally17","text":"黒い門だ。\n盾の壁をくずさないと通れんぞ。"}
   ],
   "outro": [
-    {"speaker":"roran","text":"門が 開いた！ 中へ 入ろう。"}
+    {"speaker":"roran","text":"門が開いた！　中へ入ろう。"}
   ],
   "villages": [
-    {"id":"v1","col":3,"row":13,"text":"{visitor}の 魔法防御が 1 上がった！","npc":"npc06","talk":[{"speaker":"npc06","text":"塔の 魔法は 手ごわいぞ。\nこの お守りを 持って いきなさい。"},{"speaker":"$visitor","text":"ありがとうございます。"}],"effect":{"type":"stat","stat":"resist","amount":1}}
+    {"id":"v1","col":3,"row":13,"text":"{visitor}の魔法防御が1上がった！","npc":"npc06","talk":[{"speaker":"npc06","text":"塔の魔法は手ごわいぞ。\nこのお守りを持っていきなさい。"},{"speaker":"$visitor","text":"ありがとうございます。"}],"effect":{"type":"stat","stat":"resist","amount":1}}
   ]
 }
