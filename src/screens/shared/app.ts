@@ -17,6 +17,8 @@ import type { BattleSession } from './session';
  */
 export type Services = {
   storage: StorageLike;
+  /** 音の設定の保存先。試遊では storage がメモリだけになるので、分けて持つ */
+  settings: StorageLike;
   /** 会話の文字幅（TALK_FONT で測る） */
   measure: Measure;
   /** 押した指の以後の入力を、キャンバスの外へ出ても受け取る */
@@ -69,7 +71,7 @@ export function createApp(reg: Registry, loaded: SaveData | null, services: Serv
     reg,
     save: loaded ?? newSave(reg),
     hasSave: loaded !== null,
-    soundOn: loadSoundOn(services.storage),
+    soundOn: loadSoundOn(services.settings),
     scene: 'title',
     session: null,
     overlay: null,
@@ -92,5 +94,5 @@ export function persist(app: App): void {
 
 export function toggleSound(app: App): void {
   app.soundOn = !app.soundOn;
-  writeSoundOn(app.services.storage, app.soundOn);
+  writeSoundOn(app.services.settings, app.soundOn);
 }

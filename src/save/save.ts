@@ -120,7 +120,6 @@ function reconcile(raw: Record<string, unknown>, reg: Registry): SaveData {
     );
   }
 
-
   // 旧セーブにこの 3 つ（members・sortie・claimed）は無い。[] のまま残る（SAVE_VERSION は上げない）
   if (Array.isArray(raw.members)) {
     const seen = new Set<string>();

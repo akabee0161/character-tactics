@@ -72,6 +72,7 @@ export function makeTestApp(opts: { save?: SaveData; failWrites?: boolean; allie
   const save = opts.save ?? (opts.allies === undefined ? null : { ...newSave(reg), members: [...reg.units.keys()] });
   const app = createApp(reg, save, {
     storage,
+    settings: storage,
     measure: (t) => t.length * 10,
     capture: () => {},
     seed: () => 1,

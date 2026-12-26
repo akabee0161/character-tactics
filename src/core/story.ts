@@ -16,7 +16,6 @@ export type ItemId = (typeof GARUM_ITEMS)[number] | (typeof ZARUBA_ITEMS)[number
 export const TRUTH_STAGE = 'stage10';
 export const LAST_STAGE = 'stage20';
 
-
 export function hasAllGarumItems(items: Iterable<string>): boolean {
   const has = new Set(items);
   return GARUM_ITEMS.every((id) => has.has(id));

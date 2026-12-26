@@ -86,6 +86,8 @@ if (trial !== null) writeSave(storage, trial);
 const sound = shotMode !== null ? { blip: () => {}, unlock: () => {} } : makeTalkSound();
 const app = createApp(registry, loadSave(storage, registry), {
   storage,
+  // 音の設定は試遊でも残す。撮影は手元の設定を書き換えない
+  settings: shotMode !== null ? storage : window.localStorage,
   // 会話の文字幅測定。ctx を閉じ込めるので会話の処理は Canvas を知らない
   measure: (t) => {
     ctx.save();

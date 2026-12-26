@@ -92,7 +92,7 @@
 
 - 表示された文字の 2 文字に 1 回。空白と「、。！？…」では鳴らさない。地の文、押して全文を出したとき、`blip` の無い話し手は鳴らさない
 - 高さはユニット・敵・村人の JSON の `blip`（`deep` 150Hz／`low` 220Hz／`high` 440Hz／`child` 660Hz）。新しい話し手には書く
-- タイトルとステージ選択の「音 あり／音 なし」で切り替える。設定は `localStorage` の `character-tactics/sound`（`off` のときだけなし。「最初から」でも消えない）
+- タイトルとステージ選択の「音 あり／音 なし」で切り替える。設定は `localStorage` の `character-tactics/sound`（`off` のときだけなし。「最初から」でも消えない）。試遊（`?trial`）でも残る
 - ブラウザは操作の前に音を出せないので、指を置く・離すたびに音の準備をする。`?shot`（撮影）では鳴らさない
 - 決まりは `src/audio/talk-blip.ts`、鳴らす所は `src/audio/web-audio.ts`
 
