@@ -79,17 +79,23 @@
     { "speaker": "roran", "text": "よかった。\n……ガルム、 必ず 会いに 行くからね。" }
   ],
   "villages": [
-    {"id": "v1", "col": 3, "row": 4, "text": "{visitor}は 『ガルムの 砦は 北』と 教わった", "npc": "npc01", "talk": [
+    {"id": "v1", "col": 3, "row": 4, "text": "{visitor}は 村の 人と 話した", "npc": "npc01", "talk": [
       {"speaker": "npc01", "text": "まあ……、 ロランさま！\nよくぞ ご無事で！", "when": {"visitor": ["roran"]}},
-      {"speaker": "npc01", "text": "あなた、 ロランさまの お仲間ね？\n村の みんなで 応援して いるのよ。", "when": {"notVisitor": ["roran"]}},
-      {"speaker": "npc01", "text": "ガルムさまは、 やさしい 人だったのにねえ。\n祭りの 日には、 子どもを 肩車して くれて……。"},
+      {"speaker": "npc01", "text": "ガルムさま……！？\nどうして、 ここに……。", "when": {"visitor": ["ally17"]}},
+      {"speaker": "ally17", "text": "……すまん。\n顔を 見せられる 立場では ないな。", "when": {"visitor": ["ally17"]}},
+      {"speaker": "npc01", "text": "うちの 子を 肩車して くれた、\nあの ころの お顔ですよ。", "when": {"visitor": ["ally17"]}},
+      {"speaker": "npc01", "text": "あなた、 ロランさまの お仲間ね？\n村の みんなで 応援して いるのよ。", "when": {"notVisitor": ["roran", "ally17"]}},
+      {"speaker": "npc01", "text": "ガルムさまは、 やさしい 人だったのにねえ。\n祭りの 日には、 子どもを 肩車して くれて……。", "when": {"notVisitor": ["ally17"]}},
       {"speaker": "roran", "text": "……うん。 僕も、 乗せて もらった。", "when": {"visitor": ["roran"]}},
       {"speaker": "ines", "text": "……人は 変わるのよ。\n悪い ほうにもね。", "when": {"visitor": ["ines"]}},
       {"speaker": "mist", "text": "肩車。 高くて 気持ち よさそうですねえ。", "when": {"visitor": ["mist"]}},
-      {"speaker": "gau", "text": "あの おっかない 団長が？\n信じられないぜ。", "when": {"visitor": ["gau"]}},
-      {"speaker": "$visitor", "text": "そんな ことが あったのか……。", "when": {"notVisitor": ["roran", "ines", "mist", "gau", "ally06", "ally08", "ally10", "ally11", "ally12", "ally16"]}},
-      {"speaker": "$visitor", "text": "そんな ことが あったんですね……。", "when": {"visitor": ["ally06", "ally08", "ally10", "ally11", "ally12", "ally16"]}},
-      {"speaker": "npc01", "text": "今は、 北の 砦に いるそうよ。\nどうか 気を つけてね。"}
+      {"speaker": "gau", "text": "あの おっかない ガルムが？\n信じられないぜ。", "when": {"visitor": ["gau"]}},
+      {"speaker": "ally14", "text": "……ええ。\n団長は、 そういう 人でした。", "when": {"visitor": ["ally14"]}},
+      {"speaker": "ally15", "text": "師匠は 昔から、 子どもに 弱いんだ。", "when": {"visitor": ["ally15"]}},
+      {"speaker": "ally08", "text": "あたしも 乗せて もらったよ！\nすっごく 高いの！", "when": {"visitor": ["ally08"]}},
+      {"speaker": "$visitor", "text": "そんな ことが あったのか……。", "when": {"visitor": ["ally05", "ally07", "ally09"]}},
+      {"speaker": "$visitor", "text": "そんな ことが あったんですね……。", "when": {"visitor": ["ally06", "ally10", "ally11", "ally12", "ally16"]}},
+      {"speaker": "npc01", "text": "今は、 北の 砦に いるそうよ。\nどうか 気を つけてね。", "when": {"notVisitor": ["ally17"]}}
     ], "effect": {"type": "talk"}}
   ]
 }

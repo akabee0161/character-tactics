@@ -108,6 +108,24 @@ describe('物語の決まり', () => {
     }
   });
 
+  it('ガルム本人が訪ねた村で、ガルムをいない人として話さない', () => {
+    for (const stage of written) {
+      for (const village of stage.villages) {
+        const lines = pickVillageTalk(reg, stage, village.id, 'ally17', ctx('truth', EVERYONE, 3)).map((l) => l.text);
+        const at = `${stage.id} ${village.id}`;
+        expect(lines.join('\n'), at).not.toMatch(/ガルムさまは|砦に いる|砦は 北|そんな ことが あった/);
+      }
+    }
+  });
+
+  it('騎士団にいた仲間は、昔のガルムの話を初めて聞いたように答えない', () => {
+    const stage = reg.stages.find((s) => s.id === 'stage1')!;
+    for (const visitor of ['ally08', 'ally14', 'ally15']) {
+      const lines = pickVillageTalk(reg, stage, 'v1', visitor, ctx('truth', EVERYONE, 3)).map((l) => l.text);
+      expect(lines.join('\n'), visitor).not.toContain('そんな ことが あった');
+    }
+  });
+
   it('10 の結末', () => {
     const stage = reg.stages.find((s) => s.id === 'stage10')!;
     const short = pickStageOutro(reg, stage, ctx('start', EVERYONE, 2)).map((l) => l.text);
