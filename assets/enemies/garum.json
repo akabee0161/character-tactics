@@ -8,7 +8,7 @@
   "growth": { "maxHp": 17, "power": 0.5, "guard": 0.4, "resist": 0.3, "speed": 0 },
   "skillId": null,
   "color": "#b03a3a",
-  "blip": "deep",
+  "blip": "foe",
   "sprites": {
     "role": "role-warlord.png",
     "face": "garum-face.png",

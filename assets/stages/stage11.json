@@ -77,36 +77,36 @@
   "victory": {"type":"reach","pos":{"x":240,"y":48},"radius":40,"by":"any"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"text":"砦の 裏に、 細い 道が つづいて いた。"},
-    {"speaker":"gau","text":"この 道、 ずっと 奥まで つづいて いるぜ。"},
-    {"speaker":"ally15","text":"師匠が 守らされて いたのは、 この 道か……。"}
+    {"text":"砦の裏に、細い道がつづいていた。"},
+    {"speaker":"gau","text":"この道、ずっと奥までつづいているぜ。"},
+    {"speaker":"ally15","text":"ガルム団長が守らされていたのは、この道か……。"}
   ],
   "outro": [
-    {"speaker":"ally17","text":"ザルバの 手下が、 こんなに……。\nおれが 道を 守って いた せいだ。"},
-    {"speaker":"roran","text":"だったら、 一緒に 追い返そう。\n下を 向くのは、 その 後だ。"},
-    {"speaker":"ines","text":"へえ。 言うように なったじゃない。"},
-    {"speaker":"gau","text":"急ごうぜ！\n足が むずむず して きた！"}
+    {"speaker":"ally17","text":"ザルバの手下が、こんなに……。\nおれが道を守っていたせいだ。"},
+    {"speaker":"roran","text":"だったら、一緒に追い返そう。\n下を向くのは、その後だ。"},
+    {"speaker":"ines","text":"へえ。言うようになったじゃない。"},
+    {"speaker":"gau","text":"急ごうぜ！\n足がむずむずしてきた！"}
   ],
   "villages": [
-    {"id":"v1","col":14,"row":12,"text":"村の 人に 手当てを してもらい、 みんなの HPが 全部 回復した！","npc":"npc01","talk":[
-      {"speaker":"npc01","text":"ひっ……、 ガルムさま！？","when":{"visitor":["ally17"]}},
-      {"speaker":"ally17","text":"……すまん。 すぐに 立ち去る。","when":{"visitor":["ally17"]}},
-      {"speaker":"npc01","text":"お待ち。 けがを して いるじゃ ないか。\n……手当てだけは、 して あげるよ。","when":{"visitor":["ally17"]}},
-      {"speaker":"npc01","text":"まあ、 ロランさま！\nこんな 裏道まで、 よく いらした。","when":{"visitor":["roran"]}},
-      {"speaker":"npc01","text":"おや、 ロランさまの お仲間だね。\n裏道は つかれるだろう。 休んで おいき。","when":{"notVisitor":["ally17","roran"]}},
-      {"speaker":"$visitor","text":"ありがとう。 助かります。","when":{"notVisitor":["ally17"]}}
+    {"id":"v1","col":14,"row":12,"text":"村の人に手当てをしてもらい、みんなのHPが全部回復した！","npc":"npc01","talk":[
+      {"speaker":"npc01","text":"ひっ……、ガルムさま！？","when":{"visitor":["ally17"]}},
+      {"speaker":"ally17","text":"……すまん。すぐに立ち去る。","when":{"visitor":["ally17"]}},
+      {"speaker":"npc01","text":"お待ち。けがをしているじゃないか。\n……手当てだけは、してあげるよ。","when":{"visitor":["ally17"]}},
+      {"speaker":"npc01","text":"まあ、ロランさま！\nこんな裏道まで、よくいらした。","when":{"visitor":["roran"]}},
+      {"speaker":"npc01","text":"おや、ロランさまのお仲間だね。\n裏道はつかれるだろう。休んでおいき。","when":{"notVisitor":["ally17","roran"]}},
+      {"speaker":"$visitor","text":"ありがとう。助かります。","when":{"notVisitor":["ally17"]}}
     ],"effect":{"type":"heal"}}
   ],
   "joins": [
     {"unitId":"ally17","level":15,"talk":[
-      {"speaker":"ally17","text":"王子。\n……おれも、 連れて 行って くれ。"},
-      {"speaker":"ally17","text":"許して くれとは 言わん。\nザルバを 止めたら、 どんな 罰でも 受ける。"},
-      {"speaker":"roran","text":"……許せないよ。\n父上は、 もう 帰って こない。"},
-      {"text":"ロランは、 しばらく だまって いた。"},
-      {"speaker":"roran","text":"でも、 ザルバを 止めたいのは 同じだ。\n……一緒に、 止めよう。"},
-      {"speaker":"ally17","text":"この 命は、 王子の ために 使う。"},
-      {"speaker":"mist","text":"あの、 パン 食べますか？\n……あれ？ 今じゃ なかったですか。"},
-      {"text":"{ally17}が 仲間に 加わった！"}
+      {"speaker":"ally17","text":"王子。\n……おれも、連れて行ってくれ。"},
+      {"speaker":"ally17","text":"許してくれとは言わん。\nザルバを止めたら、どんな罰でも受ける。"},
+      {"speaker":"roran","text":"……許せないよ。\n父上は、もう帰ってこない。"},
+      {"text":"ロランは、しばらくだまっていた。"},
+      {"speaker":"roran","text":"でも、ザルバを止めたいのは同じだ。\n……一緒に、止めよう。"},
+      {"speaker":"ally17","text":"この命は、王子のために使う。"},
+      {"speaker":"mist","text":"あの、パン食べますか？\n……あれ？　今じゃなかったですか。"},
+      {"text":"{ally17}が仲間に加わった！"}
     ]}
   ]
 }

@@ -79,13 +79,13 @@
   "victory": {"type":"annihilate"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"text":"白い 霧が 川を かくして いる。"},
-    {"speaker":"ines","text":"渡れる 所は 右と 左の 二つね。\n分かれるか、 固まるか……。"}
+    {"text":"白い霧が川をかくしている。"},
+    {"speaker":"ines","text":"渡れる所は右と左の二つね。\n分かれるか、固まるか……。"}
   ],
   "outro": [
-    {"speaker":"mist","text":"霧が うすく なりました。\n先へ 進みましょう。"}
+    {"speaker":"mist","text":"霧がうすくなりました。\n先へ進みましょう。"}
   ],
   "villages": [
-    {"id":"v1","col":3,"row":13,"text":"{visitor}は 戦い方を 教わり、 経験値が 入った！","npc":"npc05","talk":[{"speaker":"npc05","text":"霧の 中では、 あわてず 固まって\n進むんじゃよ。"},{"speaker":"$visitor","text":"勉強に なります！"}],"effect":{"type":"xp","amount":20}}
+    {"id":"v1","col":3,"row":13,"text":"{visitor}は戦い方を教わり、経験値が入った！","npc":"npc05","talk":[{"speaker":"npc05","text":"霧の中では、あわてず固まって\n進むんじゃよ。"},{"speaker":"$visitor","text":"勉強になります！"}],"effect":{"type":"xp","amount":20}}
   ]
 }

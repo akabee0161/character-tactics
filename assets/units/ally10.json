@@ -14,7 +14,7 @@
   "growth": { "maxHp": 1.6, "power": 0.55, "guard": 0.4, "resist": 0.8, "speed": 0 },
   "skillId": "kekkai",
   "color": "#d8d070",
-  "blip": "low",
+  "blip": "man",
   "sprites": {
     "role": "role-guard.png",
     "face": "ally10-face.png",

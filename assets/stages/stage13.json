@@ -111,14 +111,14 @@
   "victory": {"type":"survive","seconds":200},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"npc01","text":"助けて くれ！\n村が おそわれて いるんだ！"},
-    {"speaker":"roran","text":"みんな、 村を 守るぞ！"}
+    {"speaker":"npc01","text":"助けてくれ！\n村がおそわれているんだ！"},
+    {"speaker":"roran","text":"みんな、村を守るぞ！"}
   ],
   "outro": [
-    {"speaker":"npc01","text":"ありがとう！\nこれで 安心して くらせるよ。"},
-    {"speaker":"roran","text":"ザルバを 止めないと、\nまた おそわれる……。"}
+    {"speaker":"npc01","text":"ありがとう！\nこれで安心してくらせるよ。"},
+    {"speaker":"roran","text":"ザルバを止めないと、\nまたおそわれる……。"}
   ],
   "villages": [
-    {"id":"v1","col":2,"row":11,"text":"{visitor}の 攻撃力が 上がった！","npc":"npc04","talk":[{"speaker":"npc04","text":"村を 守って くれるのか。\nこの 武器を といで あげよう。"},{"speaker":"$visitor","text":"お願いします！"}],"effect":{"type":"powerUp","amount":3}}
+    {"id":"v1","col":2,"row":11,"text":"{visitor}の攻撃力が上がった！","npc":"npc04","talk":[{"speaker":"npc04","text":"村を守ってくれるのか。\nこの武器をといであげよう。"},{"speaker":"$visitor","text":"お願いします！"}],"effect":{"type":"powerUp","amount":3}}
   ]
 }

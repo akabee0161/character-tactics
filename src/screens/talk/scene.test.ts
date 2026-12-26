@@ -175,7 +175,7 @@ describe('会話の音', () => {
   it('文字送りに合わせて、話し手の高さで 2 文字に 1 回鳴る', () => {
     const { app, played } = appWith('roran');
     run(app, 30);
-    expect(played).toEqual(['low', 'low', 'low', 'low', 'low']);
+    expect(played).toEqual(['man', 'man', 'man', 'man', 'man']);
   });
 
   it('地の文と、音を消したときは鳴らさず、会話は進む', () => {

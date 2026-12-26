@@ -40,6 +40,10 @@ describe('wrapText の ぎょうとう きんそく', () => {
     expect(wrapText('あいうえお」かきく', measure, 50)).toEqual(['あいうえお」', 'かきく']);
   });
 
+  it('「！」の後の全角の空白で行が始まらない', () => {
+    expect(wrapText('あいうえ！　かきく', measure, 50)).toEqual(['あいうえ！　', 'かきく']);
+  });
+
   it('おしこんだ けっか からに なった ぎょうは のこさない', () => {
     expect(wrapText('あいうえお。', measure, 50)).toEqual(['あいうえお。']);
   });

@@ -114,9 +114,9 @@
   "victory": {"type":"survive","seconds":200},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"mist","text":"床の 魔法陣から\n敵が 出て きます！"}
+    {"speaker":"mist","text":"床の魔法陣から\n敵が出てきます！"}
   ],
   "outro": [
-    {"speaker":"mist","text":"魔法陣が 消えました。\n上へ 行きましょう。"}
+    {"speaker":"mist","text":"魔法陣が消えました。\n上へ行きましょう。"}
   ]
 }

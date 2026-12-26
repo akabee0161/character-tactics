@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { shouldBlip } from './talk-blip';
+import { BLIP_HZ, BLIP_KINDS, shouldBlip } from './talk-blip';
+
+describe('BLIP_HZ', () => {
+  it('種類の並びの順に高くなる', () => {
+    const hz = BLIP_KINDS.map((k) => BLIP_HZ[k]);
+    expect(hz).toEqual([...hz].sort((a, b) => a - b));
+    expect(new Set(hz).size).toBe(hz.length);
+  });
+});
 
 describe('shouldBlip', () => {
   it('2 文字に 1 回鳴り、空白と約物では鳴らない', () => {

@@ -8,8 +8,8 @@ import type { TalkLine } from '../../core/dialogue';
 
 export type Measure = (text: string) => number;
 
-/** 行頭に置いてはいけない文字。前の行の末尾へぶら下げる */
-const NO_LINE_START = '。、！？」';
+/** 行頭に置いてはいけない文字。前の行の末尾へぶら下げる。「！　」の空白も、行頭に来ると字下げに見えるので入れる */
+const NO_LINE_START = '。、！？」　';
 
 /**
  * 行頭禁則。ぶら下げ方式なので、押し込んだ行は maxWidth を複数文字ぶん超えうる。

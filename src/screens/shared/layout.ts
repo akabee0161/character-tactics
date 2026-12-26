@@ -18,9 +18,9 @@ export const TALK_WINDOW = { x: 20, y: 645, w: 500, h: 260 } as Rect;
 /** 本文の描き始め（話者の顔の丸のぶん右へ寄せる）。地の文では TALK_PAD を使う */
 export const TALK_BODY_X = 100;
 export const TALK_PAD = 24;
-export const TALK_LINE_H = 36;
-export const TALK_MAX_LINES = 3;
-export const TALK_FONT = '26px sans-serif';
+export const TALK_LINE_H = 34;
+export const TALK_MAX_LINES = 4;
+export const TALK_FONT = '24px sans-serif';
 
 /** 戦闘中の下パネルのポートレート。8枠を 1 段に並べる */
 export function portraitSlot(index: number): Rect {

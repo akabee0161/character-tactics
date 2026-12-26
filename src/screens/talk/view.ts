@@ -50,7 +50,7 @@ export function drawTalk(
   if (pageCount(state) > 1) {
     ctx.fillText(`${state.page + 1} / ${pageCount(state)}`, r.x + r.w - 20, r.y + r.h - 18);
   } else {
-    ctx.fillText('タップで 次へ', r.x + r.w - 20, r.y + r.h - 18);
+    ctx.fillText('タップで次へ', r.x + r.w - 20, r.y + r.h - 18);
   }
   ctx.textAlign = 'left';
 }

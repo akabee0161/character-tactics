@@ -2,6 +2,6 @@
   "id": "npc04",
   "name": "鍛冶屋",
   "color": "#a08860",
-  "blip": "low",
+  "blip": "elderMan",
   "sprites": { "face": "npc04-face.png", "faceSmall": "npc04-face-small.png" }
 }

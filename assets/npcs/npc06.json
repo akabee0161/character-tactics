@@ -2,6 +2,6 @@
   "id": "npc06",
   "name": "仕立て屋",
   "color": "#a08860",
-  "blip": "low",
+  "blip": "elderMan",
   "sprites": { "face": "npc06-face.png", "faceSmall": "npc06-face-small.png" }
 }

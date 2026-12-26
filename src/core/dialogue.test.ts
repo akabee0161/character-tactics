@@ -294,9 +294,9 @@ describe('pickVillageTalk と villageStops', () => {
   });
 
   it('fresh でない村の出来事はセリフ欄に出す', () => {
-    const ev = { type: 'villageVisited', uid: 'p1', defId: 'gau', villageId: 'v1', text: '村の 人が 手を ふっている', fresh: false } as const;
+    const ev = { type: 'villageVisited', uid: 'p1', defId: 'gau', villageId: 'v1', text: '村の人が手をふっている', fresh: false } as const;
     expect(villageStops(ev)).toBe(false);
-    expect(pickDialogue(reg, [ev])[0]).toMatchObject({ lineId: 'village:v1', text: '村の 人が 手を ふっている' });
+    expect(pickDialogue(reg, [ev])[0]).toMatchObject({ lineId: 'village:v1', text: '村の人が手をふっている' });
   });
 });
 

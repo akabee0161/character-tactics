@@ -195,15 +195,15 @@
     { "text": "たき火がいくつもともっている。" },
     { "speaker": "gau", "text": "見張りだらけだ。\n一度気づかれたら全部こちらに来るぞ。" },
     { "speaker": "mist", "text": "できるだけ見つからないように進みたいですね。"},
-    {"speaker": "gau", "text": "野営地に 昔 世話に なった やつが いるらしい"}
+    {"speaker": "gau", "text": "野営地に昔世話になったやつがいるらしい"}
   ],
   "outro": [
     { "speaker": "roran", "text": "次はガルムの本拠地だ。" }
   ],
   "persuasions": [
-    {"unitId": "ally08", "level": 13, "foeId": "ally08-foe", "pos": {"x": 240, "y": 368}, "ai": {"kind": "sentry", "sightRange": 90}, "persuader": "gau", "talk": [{"speaker": "gau", "text": "{ally08}！ こんな ところで 何してるんだ"}, {"speaker": "ally08", "text": "{gau}……！ もう ガルムの 手下は やめる。\n力を 貸すよ！"}, {"text": "{ally08}が 仲間に 加わった！"}]}
+    {"unitId": "ally08", "level": 13, "foeId": "ally08-foe", "pos": {"x": 240, "y": 368}, "ai": {"kind": "sentry", "sightRange": 90}, "persuader": "gau", "talk": [{"speaker": "gau", "text": "{ally08}！　こんなところで何してるんだ"}, {"speaker": "ally08", "text": "{gau}……！　もうガルムの手下はやめる。\n力を貸すよ！"}, {"text": "{ally08}が仲間に加わった！"}]}
   ],
   "joins": [
-    {"unitId": "ally14", "level": 13, "talk": [{"speaker": "ally14", "text": "夜の 野営地を 守るのが 俺の 役目だ。\n今度は 皆を 守らせてくれ。"}, {"speaker": "roran", "text": "心強いよ。よろしく、{ally14}！"}, {"text": "{ally14}が 仲間に 加わった！"}]}
+    {"unitId": "ally14", "level": 13, "talk": [{"speaker": "ally14", "text": "夜の野営地を守るのが俺の役目だ。\n今度は皆を守らせてくれ。"}, {"speaker": "roran", "text": "心強いよ。よろしく、{ally14}！"}, {"text": "{ally14}が仲間に加わった！"}]}
   ]
 }

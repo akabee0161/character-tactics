@@ -8,7 +8,7 @@
   "growth": { "maxHp": 2.3, "power": 0.6, "guard": 0.55, "resist": 0.2, "speed": 0 },
   "skillId": "funbaru",
   "color": "#4a80c8",
-  "blip": "low",
+  "blip": "man",
   "sprites": {
     "role": "role-sword.png",
     "face": "roran-face.png",
