@@ -20,7 +20,7 @@ import { lookupSpeaker } from '../../engine/registry';
 import { drawTalk } from './view';
 
 /** 文字送りを進め、新しい文字が出たら話し手の高さで鳴らす（1 回の更新で 1 回まで）。地の文と blip の無い話し手は鳴らさない */
-function tickWithSound(app: App, talk: TalkState, dt: number): void {
+export function tickWithSound(app: App, talk: TalkState, dt: number): void {
   const before = talk.shown;
   tickTalk(talk, dt);
   const speaker = currentSpeaker(talk);

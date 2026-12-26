@@ -2,7 +2,7 @@ import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import { VISITOR_SPEAKER } from '../engine/schema/stage-events';
 import type { IntroLine, ItemId, RecruitDef } from '../engine/schema/stage-events';
-import { matchesWhen } from './story';
+import { GARUM_ITEMS, matchesWhen } from './story';
 import type { TalkContext } from './story';
 import type { Speaker, SimEvent, StageDef } from './types';
 
@@ -95,6 +95,14 @@ export function pickRecruitTalk(reg: Registry, recruit: RecruitDef, ctx: TalkCon
 /** アイテムを拾ったときの会話 */
 export function pickItemTalk(reg: Registry, stage: StageDef, itemId: ItemId, ctx: TalkContext): TalkLine[] {
   return pickTalk(reg, stage.items.find((i) => i.id === itemId)?.talk, ctx);
+}
+
+/** まだ持っていないガルム用アイテムの手がかりを、決まった順につなぐ。only を渡すとその 1 つだけ */
+export function pickItemHints(reg: Registry, ctx: TalkContext, only?: ItemId): TalkLine[] {
+  return GARUM_ITEMS
+    .filter((id) => !ctx.items.has(id) && (only === undefined || only === id))
+    .flatMap((id) => reg.stages.flatMap((s) => s.items.filter((i) => i.id === id)))
+    .flatMap((item) => pickTalk(reg, item.hint, ctx));
 }
 
 /** 村の出来事が戦闘を止める会話になるか（初めて受け取るときだけ。受け取り済み・すでに仲間の村は止めない） */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  pickDialogue, pickRecruitTalk, pickStageIntro, pickStageOutro, pickVillageTalk, talkKey, villageStops,
+  pickDialogue, pickItemHints, pickRecruitTalk, pickStageIntro, pickStageOutro, pickVillageTalk, talkKey, villageStops,
 } from './dialogue';
 import { GARUM_ITEMS } from './story';
 import type { TalkContext } from './story';
@@ -336,5 +336,22 @@ describe('会話の条件と talkKey', () => {
     expect(talkKey(plain, 'intro', ctx())).toBe('s1/intro');
     expect(talkKey(branching, 'outro', ctx())).toBe('s2/outro:0,1');
     expect(talkKey(branching, 'outro', all)).toBe('s2/outro:0,2');
+  });
+});
+
+describe('足りないアイテムの手がかり', () => {
+  const having = (...items: string[]): TalkContext => ({ ...ctx(), phase: 'falseEnd', items: new Set(items) });
+  const stagesIn = (c: TalkContext, only?: 'pendant' | 'book' | 'flag'): string[] =>
+    pickItemHints(testRegistry(), c, only).map((l) => /『(.+?)』/.exec(l.text)?.[1] ?? '');
+
+  it('足りない分だけ、決まった順に出る', () => {
+    expect(stagesIn(having())).toEqual(['森の細道', '魔導士の塔', '夜の野営地']);
+    expect(stagesIn(having('book'))).toEqual(['森の細道', '夜の野営地']);
+    expect(stagesIn(having('pendant', 'book', 'flag'))).toEqual([]);
+  });
+
+  it('1 つだけ選べる。持っている物を選んだら空', () => {
+    expect(stagesIn(having('book'), 'flag')).toEqual(['夜の野営地']);
+    expect(stagesIn(having('book'), 'book')).toEqual([]);
   });
 });

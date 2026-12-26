@@ -9,6 +9,11 @@ export const STAGE_LIST_VIEW: Rect = { x: 0, y: 140, w: 540, h: 480 };
 /** 音のあり・なし（スピーカーの絵）。右上 */
 export const SOUND_BTN: Rect = { x: 456, y: 40, w: 60, h: 60 };
 
+/** 「だいじなもの」の枠。見出しの地図の絵と音のボタンの間に 3 つ */
+export function itemSlot(i: number): Rect {
+  return { x: 150 + i * 76, y: 40, w: 60, h: 60 };
+}
+
 /** ステージ選択ボタン。2れつ×なんぎょうの グリッド */
 export function stageSlot(index: number): Rect {
   const col = index % 2;

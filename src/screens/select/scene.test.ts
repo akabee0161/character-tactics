@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TAP_SLOP } from '../shared/input';
-import { SOUND_BTN, ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { SOUND_BTN, ROSTER_VIEW, STAGE_LIST_VIEW, itemSlot, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { maxScroll } from '../shared/scroll';
 import { openOverlay } from '../shared/overlay-layer';
 import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
@@ -258,5 +258,41 @@ describe('ステージ選択の音のボタン', () => {
     openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, 'roran'), back: null });
     tap(app, inside(SOUND_BTN));
     expect(app.soundOn).toBe(true);
+  });
+});
+
+describe('だいじなものの枠', () => {
+  const withSave = (over: Partial<ReturnType<typeof newSave>>) => {
+    const app = makeTestApp({ save: { ...newSave(testRegistry()), ...over } });
+    enterSelect(app);
+    return app;
+  };
+
+  it('10 をアイテム不足でクリアした後、まだの枠を押すとその手がかりが出る', () => {
+    const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant'] });
+    tap(app, inside(itemSlot(1)));
+    expect(app.scene).toBe('storyTalk');
+    expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『魔導士の塔』');
+  });
+
+  it('持っている枠は、押しても何も起きない', () => {
+    const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant'] });
+    tap(app, inside(itemSlot(0)));
+    expect(app.scene).toBe('select');
+  });
+
+  it('10 のクリア前と、真相の後は、押しても何も起きない', () => {
+    for (const over of [{}, { items: ['pendant' as const] }, { truthSeen: true, items: ['pendant' as const, 'book' as const, 'flag' as const] }]) {
+      const app = withSave(over);
+      for (const i of [0, 1, 2]) tap(app, inside(itemSlot(i)));
+      expect(app.scene).toBe('select');
+    }
+  });
+
+  it('札を重ねている間は押せない', () => {
+    const app = withSave({ clearedStageIds: ['stage10'] });
+    openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, 'roran'), back: null });
+    tap(app, inside(itemSlot(0)));
+    expect(app.scene).toBe('select');
   });
 });

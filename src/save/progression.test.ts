@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyStageClear, canSkipIntro, isStageUnlocked, markTalkRead, storyPhase, talkContextOf, visibleStageCount } from './progression';
+import { applyStageClear, canSkipIntro, isStageUnlocked, markTalkRead, showsKeyItems, storyPhase, talkContextOf, visibleStageCount } from './progression';
 import { applyXp } from '../core/progress';
 import { newSave } from './save';
 import type { SaveData } from './save';
@@ -412,5 +412,15 @@ describe('拾ったアイテム', () => {
   it('10 の真相は、始まる前の所持で決まる', () => {
     const save = { ...newSave(reg), items: ['pendant' as const, 'book' as const] };
     expect(applyStageClear(reg, save, 'stage10', found('flag')).save.truthSeen).toBe(false);
+  });
+});
+
+describe('だいじなものの枠を出すか', () => {
+  const save = newSave(testRegistry());
+  it('最初の 1 つを取るか、10 をクリアしたら出す', () => {
+    expect(showsKeyItems(save)).toBe(false);
+    expect(showsKeyItems({ ...save, items: ['book'] })).toBe(true);
+    expect(showsKeyItems({ ...save, clearedStageIds: ['stage10'] })).toBe(true);
+    expect(showsKeyItems({ ...save, clearedStageIds: ['stage9'] })).toBe(false);
   });
 });

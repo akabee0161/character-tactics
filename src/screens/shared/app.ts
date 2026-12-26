@@ -7,7 +7,7 @@ import { loadSoundOn, writeSoundOn } from '../../save/sound-setting';
 import type { SaveData, StorageLike } from '../../save/save';
 import type { DebugClock } from './debug';
 import type { Overlay } from './overlay';
-import type { Measure } from './talk-state';
+import type { Measure, TalkState } from './talk-state';
 import type { SceneId } from './scene';
 import type { BattleSession } from './session';
 
@@ -61,6 +61,8 @@ export type App = {
       moved: boolean;
     } | null;
   };
+  /** 戦わない会話（足りないアイテムの手がかり・村をたずねる）。readKey は読み終えたら覚える鍵 */
+  storyTalk: { talk: TalkState; readKey: string | null } | null;
   /** 勝った後の結果の画面に出す物 */
   result: { gains: XpGain[]; clear: ClearRecord } | null;
   /** 「始める」を押したときの出撃と置き場所。負けて挑み直すとき、同じ出撃・同じ置き場所で始める */
@@ -79,6 +81,7 @@ export function createApp(reg: Registry, loaded: SaveData | null, services: Serv
     session: null,
     overlay: null,
     select: { scrollY: 0, rosterScroll: 0, drag: null },
+    storyTalk: null,
     result: null,
     retryStart: null,
     services,

@@ -3,9 +3,23 @@ import { hitRect } from '../shared/hit';
 import { resultSlot, NEXT_BTN } from './layout';
 import { cardFromGain } from '../shared/stat-card';
 import { drawOverlay, openOverlay, tapOverlay } from '../shared/overlay-layer';
+import type { App } from '../shared/app';
 import type { Scene } from '../shared/scene';
+import { pickItemHints } from '../../core/dialogue';
+import { TRUTH_STAGE } from '../../core/story';
+import { storyPhase, talkContextOf } from '../../save/progression';
+import { startStoryTalk } from '../story-talk/scene';
 import { enterSelect } from '../select/scene';
 import { drawResult } from './view';
+
+/** ステージ選択へ戻る。アイテムが足りずに 10 に勝った後は、足りない物のある場所を仲間が話してから */
+function leaveResult(app: App): void {
+  const stageId = app.session?.stageId;
+  enterSelect(app);
+  if (stageId === TRUTH_STAGE && storyPhase(app.save) === 'falseEnd') {
+    startStoryTalk(app, pickItemHints(app.reg, talkContextOf(app.reg, app.save)), null);
+  }
+}
 
 /** 勝った後の結果。レベルが上がった行を押すと、上がった能力のカードが開く */
 export const resultScene: Scene = {
@@ -24,7 +38,7 @@ export const resultScene: Scene = {
       return;
     }
     if (hitRect(NEXT_BTN, p)) {
-      enterSelect(app);
+      leaveResult(app);
       return;
     }
     const gains = app.result?.gains.slice(0, MAX_PARTY) ?? [];

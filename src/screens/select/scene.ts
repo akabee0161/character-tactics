@@ -1,7 +1,10 @@
 import { partyIds } from '../../core/party';
-import { visibleStageCount } from '../../save/progression';
+import { pickItemHints } from '../../core/dialogue';
+import { GARUM_ITEMS } from '../../core/story';
+import { storyPhase, talkContextOf, visibleStageCount } from '../../save/progression';
 import { hitRect } from '../shared/hit';
-import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
+import { startStoryTalk } from '../story-talk/scene';
+import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, itemSlot, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
 import { clampScroll, isTap, maxScroll } from '../shared/scroll';
 import { stageTapTarget } from './select-tap';
 import { allyCardFromSave, enemyCard, stageEnemies } from '../shared/stat-card';
@@ -44,6 +47,13 @@ export const selectScene: Scene = {
     if (app.select.drag !== null) return;
     if (hitRect(SOUND_BTN, p)) {
       toggleSound(app);
+      return;
+    }
+    const item = GARUM_ITEMS.find((_, i) => hitRect(itemSlot(i), p));
+    if (item !== undefined) {
+      if (storyPhase(app.save) !== 'falseEnd') return;
+      const lines = pickItemHints(app.reg, talkContextOf(app.reg, app.save), item);
+      if (lines.length > 0) startStoryTalk(app, lines, null);
       return;
     }
     if (hitRect(ROSTER_VIEW, p)) {

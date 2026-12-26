@@ -1,6 +1,7 @@
 import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR } from '../../core/clear-time';
 import type { Rank } from '../../core/clear-time';
 import { partyIds } from '../../core/party';
+import { GARUM_ITEMS } from '../../core/story';
 import type { Rect } from '../../core/types';
 import type { Registry } from '../../engine/registry';
 import type { StageDef } from '../../engine/schema/stage';
@@ -8,11 +9,12 @@ import { bob, drawIcon } from '../../render/icons';
 import type { ImageCache } from '../../render/images';
 import { drawInline } from '../../render/inline';
 import type { InlineEnv, InlinePart } from '../../render/inline';
+import { itemIcon } from '../../render/item-icon';
 import { GOAL_ICON } from '../../render/objective';
 import { drawRoleBadge } from '../../render/sprites';
-import { isStageUnlocked, visibleStageCount } from '../../save/progression';
+import { isStageUnlocked, showsKeyItems, storyPhase, visibleStageCount } from '../../save/progression';
 import type { SaveData } from '../../save/save';
-import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, itemSlot, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { drawMoreChevrons, drawScrollBar } from '../shared/scroll-hint';
 import { GOLD, INK, MUTED, clear, envOf, roundPanel, soundButton } from '../shared/widgets';
 import { stageEnemies } from '../shared/stat-card';
@@ -34,6 +36,8 @@ export function drawStageSelect(
   drawIcon(ctx, 'map', 20, 48, 44, GOLD);
   soundButton(ctx, env, SOUND_BTN, soundOn);
 
+  if (showsKeyItems(save)) drawKeyItems(ctx, env, save);
+
   const v = STAGE_LIST_VIEW;
   ctx.save();
   ctx.beginPath();
@@ -52,6 +56,18 @@ export function drawStageSelect(
   ctx.restore();
   drawScrollBar(ctx, STAGE_LIST_VIEW, stageListContentH(count), scrollY);
   drawRoster(ctx, reg, save, images, rosterScroll);
+}
+
+/** 「だいじなもの」の 3 つの枠。まだの物は「？」。押すと手がかりが読める枠だけ、縁を金色にする */
+function drawKeyItems(ctx: CanvasRenderingContext2D, env: InlineEnv, save: SaveData): void {
+  const hinted = storyPhase(save) === 'falseEnd';
+  GARUM_ITEMS.forEach((id, i) => {
+    const r = itemSlot(i);
+    const has = save.items.includes(id);
+    roundPanel(ctx, r, has ? '#4a3a18' : '#18222c', !has && hinted ? GOLD : '#5a6673', !has && hinted ? 3 : 2);
+    if (has) drawIcon(ctx, itemIcon(id), r.x + 12, r.y + 12, 36, GOLD);
+    else drawInline(ctx, env, [{ text: '？', px: 32, color: hinted ? GOLD : MUTED, bold: true }], { x: r.x + r.w / 2, cy: r.y + r.h / 2, align: 'center' });
+  });
 }
 
 /** 行けるステージの枠。上から、勝ちの条件の絵と名前、メダルと記録（まだなら動く ▼）、出る敵の顔 */

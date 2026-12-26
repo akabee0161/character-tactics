@@ -2,9 +2,9 @@ import type { Vec2 } from '../../core/types';
 import type { ImageCache } from '../../render/images';
 import type { App } from './app';
 
-/** 画面の名前。main.ts の旧 Phase と同じ 10 個 */
+/** 画面の名前 */
 export type SceneId =
-  | 'title' | 'select' | 'talk' | 'placement' | 'battle' | 'levelup' | 'event' | 'outro' | 'result' | 'defeat';
+  | 'title' | 'select' | 'talk' | 'placement' | 'battle' | 'levelup' | 'event' | 'outro' | 'result' | 'defeat' | 'storyTalk';
 
 /** 指（ポインタ）の入力。p は論理座標（540×945） */
 export type PointerIn = { p: Vec2; pointerId: number };

@@ -32,6 +32,11 @@ export function storyPhase(save: SaveData): StoryPhase {
   return save.clearedStageIds.includes(TRUTH_STAGE) ? 'falseEnd' : 'start';
 }
 
+/** ステージ選択に「だいじなもの」の枠を出すか。最初の 1 つを取るか、10 をクリアするまでは、集める物があることを見せない */
+export function showsKeyItems(save: SaveData): boolean {
+  return save.items.length > 0 || storyPhase(save) !== 'start';
+}
+
 /** 会話の条件を見るための状況。joined はこの戦闘で加わった仲間（まだセーブに無い） */
 export function talkContextOf(reg: Registry, save: SaveData, joined: readonly string[] = []): TalkContext {
   return {
