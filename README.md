@@ -615,6 +615,7 @@ python3 tools/anim-page.py assets/units/roran.json out/anim/roran.html
 
 #### セリフ
 
+- 書く・直すときは、先に物語の正典 [docs/story/story.md](docs/story/story.md) と人物の正典 [docs/story/characters.md](docs/story/characters.md) を読む
 - `assets/lines/*.json`
 
 #### 絆
