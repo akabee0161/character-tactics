@@ -91,9 +91,20 @@
   "victory": {"type":"reach","pos":{"x":240,"y":48},"radius":40,"by":"any"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"gau","text":"くるくる登るのか。\n目が回りそうだ。"}
+    { "speaker": "gau", "text": "左へ行って、右へ行って、\nまた左かよ。目が回るぜ。" },
+    { "speaker": "ally12", "text": "……ろうそくのそば。敵がいる" },
+    { "speaker": "ally08", "text": "声、出していこう！\n暗いのなんて、こわくない！", "when": {"member": ["ally08"]} },
+    { "speaker": "ally11", "text": "ねえ、ガルム。\nザルバって、どんな人？" },
+    { "speaker": "ally17", "text": "……声だけは、やさしい。\nだから、気をつけろ。" },
+    { "speaker": "roran", "text": "うん。\nみんなの声だけ、聞いていよう。" }
   ],
   "outro": [
-    {"speaker":"ines","text":"この扉の向こうに\nザルバがいるわ。"}
+    { "speaker": "mist", "text": "この魔法陣の先に、\nザルバがいます。" },
+    { "text": "ロランとガルムが、\n並んで魔法陣の前に立った。" },
+    { "speaker": "ally17", "text": "王子。一つだけ、言わせてくれ。\n……大きく、なったな。" },
+    { "speaker": "roran", "text": "ずっと、ガルムの背中を\n見てきたからね。" },
+    { "speaker": "ally17", "text": "……今日は、\n横に立たせてもらう。" },
+    { "speaker": "ines", "text": "ちょっと。二人だけで\n行くつもりじゃないでしょうね。" },
+    { "speaker": "gau", "text": "おいらたちも、いるぜ！" }
   ]
 }

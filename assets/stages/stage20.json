@@ -66,14 +66,37 @@
   "victory": {"type":"boss","defId":"boss01"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"boss01","text":"よくぞここまで来たな。"},
-    {"speaker":"ally17","text":"おれを操った礼をしに来た！"},
-    {"speaker":"mist","text":"床に赤い丸が出たら、\n外へ逃げてください！"}
+    { "text": "あの日の戦いを、思い出す……。", "when": {"phase": ["end"]} },
+    { "speaker": "boss01", "text": "よくぞここまで来たな、王子。" },
+    { "speaker": "boss01", "text": "よい駒であったぞ、あの騎士は。\nおかげで、国中がわしを強くした。" },
+    { "speaker": "ally17", "text": "……もう、駒にはならん。" },
+    { "text": "黒い霧が、\nザルバの体をぶ厚くつつんだ。", "when": {"zarubaItems": "short"} },
+    { "speaker": "mist", "text": "剣も魔法も、はじかれます！\n霧を晴らす物が、足りません……。", "when": {"zarubaItems": "short"} },
+    { "text": "清めの水がはね、鈴が鳴り、\n光の石がかがやいた。", "when": {"zarubaItems": "all"} },
+    { "speaker": "boss01", "text": "なっ……、わしの霧が！？", "when": {"zarubaItems": "all"} },
+    { "speaker": "mist", "text": "床に赤い丸が出たら、\n外へ逃げてください！" },
+    { "speaker": "roran", "text": "父上の国を、返してもらう。\n行くよ、みんな！" }
   ],
   "outro": [
-    {"speaker":"boss01","text":"ばかな……。このわしが……。"},
-    {"text":"黒い霧が晴れて、空が青くなった。"},
-    {"speaker":"roran","text":"終わった……。みんな、帰ろう！"},
-    {"text":"ゲームクリア！\nおめでとう！"}
+    { "speaker": "boss01", "text": "ばかな……。\nなぜ、だれもわしを恐れぬ……。" },
+    { "speaker": "roran", "text": "こわいよ。でも、\nとなりに、みんながいるんだ。" },
+    { "text": "黒い霧が晴れて、\n朝の光がさしこんだ。" },
+    { "speaker": "ally17", "text": "……終わったな。\nおれの役目も、これで終わりだ。" },
+    { "text": "ガルムは剣を置いて、\nひざをついた。" },
+    { "speaker": "roran", "text": "ガルム。\n僕は、父上のことは忘れない。" },
+    { "speaker": "ally17", "text": "……ああ。" },
+    { "speaker": "roran", "text": "だから、これからは僕のとなりで、\nこの国を守って。" },
+    { "text": "ロランは、銀のペンダントを\nガルムの首にかけた。" },
+    { "speaker": "roran", "text": "もう一度、誓ってくれる？" },
+    { "speaker": "ally17", "text": "……この剣と、この命にかけて。\n今度こそ、守りぬくと誓う。" },
+    { "speaker": "ally14", "text": "ガルム団長……！\nうう、うおおん！" },
+    { "speaker": "ines", "text": "ちょっと、泣くのは勝ってから……。\n……もう、勝ったのよね。" },
+    { "speaker": "mist", "text": "では、帰ってパンにしましょう！" },
+    { "text": "ロランは仲間と、王国へ帰った。\nそのとなりには、いつもガルムがいた。" },
+    { "text": "ゲームクリア！\nおめでとう！" }
+  ],
+  "returnTalk": [
+    { "speaker": "roran", "text": "あの黒い霧がある限り、\nザルバに剣はとどかない。" },
+    { "speaker": "ines", "text": "霧を晴らす物を、\n探しに行くわよ。" }
   ]
 }

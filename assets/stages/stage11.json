@@ -94,7 +94,8 @@
       {"speaker":"npc01","text":"お待ち。けがをしているじゃないか。\n……手当てだけは、してあげるよ。","when":{"visitor":["ally17"]}},
       {"speaker":"npc01","text":"まあ、ロランさま！　お仲間さんも。\nこんな裏道まで、よくいらした。","when":{"notVisitor":["ally17"]}},
       {"speaker":"roran","text":"ありがとう。\n少しだけ、休ませてもらうね。","when":{"notVisitor":["ally17"]}},
-      {"speaker":"npc01","text":"裏道はつかれるだろう。\n休んでおいき。","when":{"notVisitor":["ally17"]}}
+      {"speaker":"npc01","text":"裏道はつかれるだろう。\n休んでおいき。","when":{"notVisitor":["ally17"]}},
+        { "speaker": "npc01", "text": "この先の川にはね、悪い物を\n洗い流す水がわくそうだよ。", "when": {"notItem": ["water"], "notVisitor": ["ally17"]} }
     ],"effect":{"type":"heal"}}
   ],
   "joins": [

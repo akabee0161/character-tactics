@@ -78,14 +78,56 @@
   ],
   "victory": {"type":"annihilate"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
+  "items": [
+    {
+      "id": "water", "col": 7, "row": 2,
+      "talk": [
+        { "text": "岩の間から、\nすんだ水がわき出している。" },
+        { "speaker": "mist", "text": "わあ。手を入れたら、\n指のすすが、すっと消えました。" },
+        { "speaker": "ally10", "text": "清めの水ですね。昔の人は、\nこれで悪い魔法を洗い流したとか。" },
+        { "speaker": "mist", "text": "では、パンの袋に\nいっぱいつめますね！" },
+        { "speaker": "ines", "text": "水筒にしなさい！" },
+        { "text": "清めの水を手に入れた！" },
+        { "speaker": "mist", "text": "水と、鈴と、石。\nこれで、ザルバの霧を破れますよ！", "when": {"zarubaItems": "all"} }
+      ],
+      "hint": [
+        { "speaker": "mist", "text": "『霧の川』の向こう岸に、\nきれいな水がわいているはずです。" },
+        { "speaker": "mist", "text": "岩と岩の間ですよ。\n黒い霧も、洗い流せますよね。" }
+      ]
+    }
+  ],
   "intro": [
-    {"text":"白い霧が川をかくしている。"},
-    {"speaker":"ines","text":"渡れる所は右と左の二つね。\n分かれるか、固まるか……。"}
+    { "text": "朝の光で、\n川の霧が晴れていく。" },
+    { "speaker": "ines", "text": "渡れる所は、右と左の二つね。\n分かれるか、固まるか……。" },
+    { "speaker": "ally17", "text": "……王子。危ない方は、\nおれが一人で行こう。" },
+    { "speaker": "roran", "text": "……一人では、行かせない。\nみんなで決めるよ。" },
+    { "speaker": "mist", "text": "向こう岸の岩の間で、\n水がきらきら光っています。", "when": {"notItem": ["water"]} },
+    { "speaker": "mist", "text": "くんでもいいですか？\nパンが、のどにつまりまして。", "when": {"notItem": ["water"]} }
   ],
   "outro": [
-    {"speaker":"mist","text":"霧がうすくなりました。\n先へ進みましょう。"}
+    { "speaker": "ally11", "text": "ねえねえ、ガルム！\n霧って、食べられる？" },
+    { "speaker": "ally17", "text": "……食べたことは、ない。" },
+    { "speaker": "ines", "text": "まじめに答えるんじゃないわよ。" },
+    { "text": "ロランは笑いかけて、\nあわてて前を向いた。" },
+    { "speaker": "ally17", "text": "ザルバは、黒い霧をまとっている。\n剣も矢も、はじかれるだろう。" },
+    { "speaker": "mist", "text": "霧なら、晴らす物があるはずです。\n水とか、鈴とか、光とか。" },
+    { "speaker": "ally14", "text": "行きましょう、王子。\nこの先に、小さな村があります。" }
   ],
   "villages": [
-    {"id":"v1","col":3,"row":13,"text":"{visitor}は戦い方を教わり、経験値が入った！","npc":"npc05","talk":[{"speaker":"npc05","text":"霧の中では、あわてず固まって\n進むんじゃよ。"},{"speaker":"$visitor","text":"勉強になります！"}],"effect":{"type":"xp","amount":20}}
+    {
+      "id": "v1", "col": 3, "row": 13, "text": "{visitor}は戦い方を教わり、経験値が入った！", "npc": "npc05",
+      "talk": [
+        { "speaker": "npc05", "text": "……ガルムさまか。霧の中で、\nあんたの足音を何度も聞いた。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "おれも、霧の中にいた。\n何も、見えていなかった。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc05", "text": "今は、見えておるかの。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "……ああ。前を歩く、\n王子の背中が見える。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc05", "text": "ロランさま、お仲間さん。\nこんな霧の川へ、よう来なすった。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "roran", "text": "霧の多い川なのに、\nここで暮らしているんですか？", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc05", "text": "霧にも、流れがあるんじゃ。\nあわてず、待つことじゃよ。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
+        { "speaker": "npc05", "text": "黒い霧は、もう来ん。\n朝の白い霧は、よいもんじゃよ。", "when": {"notVisitor": ["ally17"], "phase": ["end"]} },
+        { "speaker": "npc05", "text": "どれ、霧の中での戦い方を\n教えてしんぜよう。", "when": {"notVisitor": ["ally17"], "visit": false} }
+      ],
+      "effect": {"type": "xp", "amount": 20}
+    }
   ]
 }

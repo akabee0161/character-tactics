@@ -1,10 +1,10 @@
 // 会話の中身の決まり（docs/story/）を、本物の assets で確かめる
 import { describe, expect, it } from 'vitest';
 import { membersBefore } from '../balance/party';
-import { pickStageIntro, pickStageOutro, pickVillageTalk, pickVisitTalk, visitKey } from '../core/dialogue';
+import { pickItemTalk, pickStageIntro, pickStageOutro, pickVillageTalk, pickVisitTalk, visitKey } from '../core/dialogue';
 import { isVisiting } from '../core/events';
 import { cellCenter, makeGrid } from '../core/field';
-import { GARUM_ITEMS, STORY_PHASES } from '../core/story';
+import { GARUM_ITEMS, ITEM_IDS, STORY_PHASES, ZARUBA_ITEMS } from '../core/story';
 import type { TalkContext } from '../core/story';
 import { testRegistry } from '../core/testing';
 import { TALK_BODY_X, TALK_FONT, TALK_MAX_LINES, TALK_PAD, TALK_WINDOW } from '../screens/shared/layout';
@@ -13,9 +13,6 @@ import type { StageDef } from './schema/stage';
 import type { IntroLine } from './schema/stage-events';
 
 const reg = testRegistry();
-/** 新しい物語で書き終えたステージ。工程 2・3 で増やす */
-const WRITTEN = Array.from({ length: 11 }, (_, i) => `stage${i + 1}`);
-const written = reg.stages.filter((s) => WRITTEN.includes(s.id));
 const FIRST_FOUR = reg.stages[0]!.roster;
 const EVERYONE = [...reg.units.keys()];
 
@@ -53,12 +50,14 @@ function allLines(): Where[] {
 const textOf = (line: IntroLine): string => line.text ?? reg.lines.get(line.lineId!)!;
 
 const ctx = (phase: TalkContext['phase'], members: readonly string[], items: number): TalkContext => ({
-  phase, members: new Set(members), items: new Set(GARUM_ITEMS.slice(0, items)),
+  phase, members: new Set(members), items: new Set(ITEM_IDS.slice(0, items)),
 });
 
 const stageNo = (stage: StageDef): number => Number(stage.id.slice('stage'.length));
-/** ステージ 2〜9 */
-const middle = reg.stages.filter((s) => stageNo(s) >= 2 && stageNo(s) <= 9);
+/** 2〜9 と 12〜19。1・10・11 は依頼者が試作で決めた長さ、20 は結末 */
+const middle = reg.stages.filter((s) => ![1, 10, 11, 20].includes(stageNo(s)));
+/** そのステージに入れる進み具合。11 からは真相の後だけ */
+const phasesOf = (stage: StageDef): readonly TalkContext['phase'][] => (stageNo(stage) > 10 ? ['truth', 'end'] : STORY_PHASES);
 /** そのステージまでに必ず加わる仲間（開始の会話の時点では、同じステージの加入はまだ） */
 const forcedUntil = (stage: StageDef, including: boolean): string[] =>
   reg.stages.filter((s) => stageNo(s) < stageNo(stage) || (including && s === stage)).flatMap((s) => s.joins.map((j) => j.unitId));
@@ -96,10 +95,10 @@ describe('物語の決まり', () => {
   });
 
   it('どの条件でも会話が空にならない', () => {
-    for (const stage of written) {
-      for (const phase of STORY_PHASES) {
+    for (const stage of reg.stages) {
+      for (const phase of phasesOf(stage)) {
         for (const members of [FIRST_FOUR, EVERYONE]) {
-          for (const items of [0, 2, 3]) {
+          for (const items of [0, 2, 3, 5, 6]) {
             const c = ctx(phase, members, items);
             const at = `${stage.id} ${phase} ${members.length}人 ${items}個`;
             expect(pickStageIntro(reg, stage, c).length, `intro ${at}`).toBeGreaterThan(0);
@@ -115,10 +114,10 @@ describe('物語の決まり', () => {
 
   it('村の会話は誰がたずねても同じ（ガルムだけ別）。村人と仲間の両方が話す', () => {
     expect(EVERYONE).toHaveLength(16);
-    for (const stage of written) {
+    for (const stage of reg.stages) {
       for (const village of stage.villages) {
-        for (const phase of STORY_PHASES) {
-          for (const [way, pick] of WAYS) for (const items of [0, 3]) {
+        for (const phase of phasesOf(stage)) {
+          for (const [way, pick] of WAYS) for (const items of [0, 3, 6]) {
             const talk = (visitor: string) => pick(reg, { ...stage, villages: [{ ...village, text: null }] }, village.id, visitor, ctx(phase, EVERYONE, items));
             const at = `${stage.id} ${village.id} ${phase} ${way}`;
             const common = talk('roran');
@@ -137,9 +136,9 @@ describe('物語の決まり', () => {
   });
 
   it('ガルム本人が訪ねた村で、ガルムをいない人として話さない', () => {
-    for (const stage of written) {
+    for (const stage of reg.stages) {
       for (const village of stage.villages) {
-        for (const phase of STORY_PHASES) {
+        for (const phase of phasesOf(stage)) {
           for (const [way, pick] of WAYS) {
             const lines = pick(reg, stage, village.id, 'ally17', ctx(phase, EVERYONE, 3)).map((l) => l.text);
             expect(lines.join('\n'), `${stage.id} ${village.id} ${phase} ${way}`).not.toMatch(/ガルムさまは|砦にいる|砦は北|そんなことがあった/);
@@ -149,28 +148,29 @@ describe('物語の決まり', () => {
     }
   });
 
-  /** 1〜9 の村 */
-  const villages = reg.stages.filter((s) => stageNo(s) <= 9).flatMap((stage) => stage.villages.map((village) => ({ stage, village })));
+  const villages = reg.stages.flatMap((stage) => stage.villages.map((village) => ({ stage, village })));
 
-  it('1〜9 の村は 11 か所', () => {
+  it('村は 19 か所', () => {
     expect(villages.map(({ stage, village }) => `${stageNo(stage)}${village.id}`))
-      .toEqual(['1v1', '1v2', '2v1', '3v1', '4v1', '5v1', '6v1', '7v1', '8v1', '9v1', '9v2']);
+      .toEqual(['1v1', '1v2', '2v1', '3v1', '4v1', '5v1', '6v1', '7v1', '8v1', '9v1', '9v2', '11v1', '12v1', '13v1', '13v2', '14v1', '15v1', '16v1', '17v1']);
   });
 
   it('進み具合で村の話が変わる', () => {
-    for (const { stage, village } of villages) {
-      const keys = (['start', 'falseEnd', 'truth'] as const).map((p) => visitKey(stage, village.id, 'gau', ctx(p, FIRST_FOUR, 0)));
-      expect(new Set(keys).size, `${stage.id} ${village.id}`).toBe(3);
+    // 11 の村は、試作で決めた会話のまま
+    for (const { stage, village } of villages.filter((v) => v.stage.id !== 'stage11')) {
+      const phases = stageNo(stage) > 10 ? (['truth', 'end'] as const) : (['start', 'falseEnd', 'truth'] as const);
+      const keys = phases.map((p) => visitKey(stage, village.id, 'gau', ctx(p, FIRST_FOUR, 0)));
+      expect(new Set(keys).size, `${stage.id} ${village.id}`).toBe(phases.length);
     }
   });
 
   it('訪ねたときに、効果の話をしない', () => {
-    for (const { stage, village } of villages.filter((v) => v.village.effect.type !== 'talk')) {
+    for (const { stage, village } of villages.filter((v) => v.village.effect.type !== 'talk' && v.stage.id !== 'stage11')) {
       const battleOnly = village.talk.filter((l) => l.when?.visit === false).map(textOf);
       const at = `${stage.id} ${village.id}`;
       expect(battleOnly.length, at).toBeGreaterThan(0);
       for (const visitor of EVERYONE) {
-        const shown = pickVisitTalk(reg, stage, village.id, visitor, ctx('start', EVERYONE, 0)).map((l) => l.text);
+        const shown = pickVisitTalk(reg, stage, village.id, visitor, ctx(phasesOf(stage)[0]!, EVERYONE, 0)).map((l) => l.text);
         expect(shown.filter((t) => battleOnly.includes(t)), at).toEqual([]);
       }
     }
@@ -230,21 +230,43 @@ describe('物語の決まり', () => {
     }
   });
 
-  it('ガルム用のアイテムは 4・6・8 にある', () => {
+  it('20 の結末: ガルムにもう一度誓いを立てさせる。「許す」とは言わない', () => {
+    const stage = reg.stages.find((s) => s.id === 'stage20')!;
+    for (const members of [FIRST_FOUR, EVERYONE]) {
+      const lines = pickStageOutro(reg, stage, ctx('truth', members, 6)).map((l) => l.text);
+      expect(lines.join('')).toContain('父上のことは忘れない');
+      expect(lines.join('')).toContain('僕のとなりで');
+      expect(lines.join('')).toContain('誓');
+      expect(lines.join('')).not.toMatch(/許[すし]/);
+      expect(lines.at(-1)).toContain('ゲームクリア');
+    }
+  });
+
+  it('20 の開始で、霧を破る物が足りるかどうかが分かる', () => {
+    const stage = reg.stages.find((s) => s.id === 'stage20')!;
+    const text = (items: number): string => pickStageIntro(reg, stage, ctx('truth', EVERYONE, items)).map((l) => l.text).join('');
+    expect(text(5)).toContain('足りません');
+    expect(text(6)).not.toContain('足りません');
+    expect(text(6)).toContain('わしの霧が');
+  });
+
+  it('ガルム用のアイテムは 4・6・8、ザルバ用は 12・14・16 にある', () => {
     expect(reg.stages.flatMap((st) => st.items.map((x) => [x.id, st.id])))
-      .toEqual([['pendant', 'stage4'], ['book', 'stage6'], ['flag', 'stage8']]);
+      .toEqual([['pendant', 'stage4'], ['book', 'stage6'], ['flag', 'stage8'], ['water', 'stage12'], ['bell', 'stage14'], ['stone', 'stage16']]);
   });
 
   it('開始・終わりは 4〜8 行', () => {
     for (const stage of middle) {
-      for (const all of [false, true]) {
-        const start = ctx('start', all ? EVERYONE : [...FIRST_FOUR, ...forcedUntil(stage, false)], 0);
-        const end = ctx('start', all ? EVERYONE : [...FIRST_FOUR, ...forcedUntil(stage, true)], 0);
+      for (const all of [false, true]) for (const items of [0, 6]) {
+        const phase = phasesOf(stage)[0]!;
+        const start = ctx(phase, all ? EVERYONE : [...FIRST_FOUR, ...forcedUntil(stage, false)], items);
+        const end = ctx(phase, all ? EVERYONE : [...FIRST_FOUR, ...forcedUntil(stage, true)], items);
         const intro = pickStageIntro(reg, { ...stage, joins: [] }, start).length;
         const outro = pickStageOutro(reg, stage, end).length;
         for (const [at, n] of [['intro', intro], ['outro', outro]] as const) {
-          expect(n, `${stage.id} ${at} 全員=${all}`).toBeGreaterThanOrEqual(4);
-          expect(n, `${stage.id} ${at} 全員=${all}`).toBeLessThanOrEqual(8);
+          // 取り終えたアイテムの言葉が消えた開始の会話は、短くてよい
+          expect(n, `${stage.id} ${at} 全員=${all} ${items}個`).toBeGreaterThanOrEqual(items === 0 ? 4 : 3);
+          expect(n, `${stage.id} ${at} 全員=${all} ${items}個`).toBeLessThanOrEqual(8);
         }
       }
     }
@@ -254,10 +276,9 @@ describe('物語の決まり', () => {
     const recruitedAt = (id: string): number => stageNo(reg.stages.find((s) =>
       [...s.joins, ...s.persuasions].some((j) => j.unitId === id)
       || s.villages.some((v) => v.effect.type === 'recruit' && v.effect.recruit.unitId === id))!);
-    // ally14・08・15 は、11 以降の会話を書く工程 3 で見る
-    for (const id of ['ally05', 'ally16', 'ally07', 'ally09', 'ally12', 'ally06', 'ally10', 'ally11']) {
+    for (const id of EVERYONE.filter((x) => !FIRST_FOUR.includes(x))) {
       const from = recruitedAt(id);
-      const talks = middle.filter((s) => stageNo(s) >= from
+      const talks = reg.stages.filter((s) => stageNo(s) >= from
         && [...(stageNo(s) > from ? s.intro ?? [] : []), ...(s.outro ?? [])].some((l) => l.speaker === id));
       expect(talks.length, `${id} が話すステージの数`).toBeGreaterThanOrEqual(3);
     }
@@ -267,13 +288,16 @@ describe('物語の決まり', () => {
     { item: 'pendant', word: '光る', rumor: 'stage4' },
     { item: 'book', word: '本', rumor: 'stage5' },
     { item: 'flag', word: '旗', rumor: 'stage7' },
+    { item: 'water', word: '水', rumor: 'stage11' },
+    { item: 'bell', word: '鈴', rumor: 'stage13' },
+    { item: 'stone', word: '石', rumor: 'stage15' },
   ] as const;
   /** 誰がいても出る行のうち、最初の 4 人か村人が合言葉を言う行があるか */
   const tells = (lines: IntroLine[] | undefined, word: string): boolean => (lines ?? []).some((l) =>
     l.speaker !== null && (FIRST_FOUR.includes(l.speaker) || reg.npcs.has(l.speaker))
     && textOf(l).includes(word) && !l.when?.member && !l.when?.visitor);
 
-  it('3 つのアイテムに、仲間の言葉とはっきりした手がかり', () => {
+  it('6 つのアイテムに、仲間の言葉とはっきりした手がかり', () => {
     for (const { item, word } of CLUES) {
       const stage = reg.stages.find((s) => s.items.some((x) => x.id === item))!;
       expect(tells(stage.intro, word), `${item} 開始`).toBe(true);
@@ -283,7 +307,7 @@ describe('物語の決まり', () => {
     }
   });
 
-  it('3 つのアイテムに、村のうわさ', () => {
+  it('6 つのアイテムに、村のうわさ', () => {
     for (const { item, word, rumor } of CLUES) {
       const stage = reg.stages.find((s) => s.id === rumor)!;
       expect(stage.villages.some((v) => tells(v.talk, word)), `${item} ${rumor}`).toBe(true);
@@ -291,18 +315,27 @@ describe('物語の決まり', () => {
   });
 
   it('もう持っているアイテムを、まだあるとは言わない', () => {
-    const word = { pendant: /光る|光った|宝さがし/, book: /本のにおい|鼻がいい|光る本/, flag: /旗が見える|古い旗/ } as const;
-    const where = { pendant: ['stage4', 'stage4'], book: ['stage6', 'stage5'], flag: ['stage8', 'stage7'] } as const;
-    for (const item of GARUM_ITEMS) {
+    const word = { pendant: /光る|光った|宝さがし/, book: /本のにおい|鼻がいい|光る本/, flag: /旗が見える|古い旗/, water: /水がきらきら|くんでも|洗い流す水/, bell: /鈴|鳴らして/, stone: /光る石|まぶしい石/ } as const;
+    const where = { pendant: ['stage4', 'stage4'], book: ['stage6', 'stage5'], flag: ['stage8', 'stage7'], water: ['stage12', 'stage11'], bell: ['stage14', 'stage13'], stone: ['stage16', 'stage15'] } as const;
+    for (const item of ITEM_IDS) {
       const [field, rumor] = where[item].map((id) => reg.stages.find((s) => s.id === id)!) as [StageDef, StageDef];
       for (const phase of ['start', 'falseEnd', 'truth'] as const) {
         const c: TalkContext = { phase, members: new Set(EVERYONE), items: new Set([item]) };
         const texts = [
           ...pickStageIntro(reg, field, c),
-          ...rumor.villages.flatMap((v) => EVERYONE.flatMap((who) => pickVisitTalk(reg, rumor, v.id, who, c))),
-        ].map((l) => l.text);
+          ...[rumor, field].flatMap((st) => st.villages.flatMap((v) => EVERYONE.flatMap((who) => pickVisitTalk(reg, st, v.id, who, c)))),
+        ].map((l) => l.text.replaceAll('\n', ''));
         expect(texts.filter((t) => word[item].test(t)), `${item} ${phase}`).toEqual([]);
       }
+    }
+  });
+
+  it('ザルバ用の 3 つがそろったときだけ、霧を破れると言う（どの順で集めても）', () => {
+    for (const last of ZARUBA_ITEMS) {
+      const stage = reg.stages.find((s) => s.items.some((i) => i.id === last))!;
+      const talk = (items: readonly string[]): string => pickItemTalk(reg, stage, last, { ...ctx('truth', EVERYONE, 0), items: new Set(items) as TalkContext['items'] }).map((l) => l.text).join('');
+      expect(talk(ZARUBA_ITEMS), last).toContain('破れます');
+      expect(talk([last]), last).not.toContain('破れます');
     }
   });
 

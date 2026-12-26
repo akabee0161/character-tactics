@@ -91,12 +91,36 @@
   "victory": {"type":"annihilate"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"ally17","text":"黒い門だ。\n盾の壁をくずさないと通れんぞ。"}
+    { "text": "石の壁の向こうに、\n大きな門が立っている。" },
+    { "speaker": "ally12", "text": "……壁の間に、盾が四人" },
+    { "speaker": "ally17", "text": "おれが盾になる。\nその間に、王子は門へ走れ。" },
+    { "speaker": "roran", "text": "……だめだ。" },
+    { "speaker": "ally17", "text": "この命は、王子のために使う。\nそう決めている。" },
+    { "speaker": "roran", "text": "勝手に決めないで！\n勝手に、終わらせないでよ！" },
+    { "speaker": "ines", "text": "……聞いたでしょ、ガルム。\n全員で行って、全員で帰るの。" }
   ],
   "outro": [
-    {"speaker":"roran","text":"門が開いた！　中へ入ろう。"}
+    { "text": "大きな音を立てて、\n門が開いていく。" },
+    { "speaker": "ally17", "text": "……王子。すまなかった。" },
+    { "speaker": "roran", "text": "僕も、どなってごめん。" },
+    { "speaker": "ally11", "text": "ねえねえ、もう仲直りした？" },
+    { "speaker": "ally15", "text": "しーっ。こういうときは、\n見ないふりをするもんだよ。" },
+    { "speaker": "roran", "text": "……行こう。ザルバの塔へ。" }
   ],
   "villages": [
-    {"id":"v1","col":3,"row":13,"text":"{visitor}の魔法防御が1上がった！","npc":"npc06","talk":[{"speaker":"npc06","text":"塔の魔法は手ごわいぞ。\nこのお守りを持っていきなさい。"},{"speaker":"$visitor","text":"ありがとうございます。"}],"effect":{"type":"stat","stat":"resist","amount":1}}
+    {
+      "id": "v1", "col": 3, "row": 13, "text": "{visitor}の魔法防御が1上がった！", "npc": "npc06",
+      "talk": [
+        { "speaker": "npc06", "text": "ガルムさま。……そのよろい、\n留めひもが、すり切れていますよ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "いい。\nもう、直すほどの物ではない。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc06", "text": "いいえ。ひもは、\nぬい直せば、前より強くなります。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc06", "text": "ロランさま、お仲間さん。\nまあ、よくここまで……。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "roran", "text": "こんな門の前に、\n住んでいるんですか？", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc06", "text": "ここは、もとは花の村でした。\n門ができて、みんな逃げたんです。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
+        { "speaker": "npc06", "text": "花の種を、まいたんです。\n春には、また花の村になりますよ。", "when": {"notVisitor": ["ally17"], "phase": ["end"]} },
+        { "speaker": "npc06", "text": "塔の魔法は、こわいですよ。\nこのお守りを、持っていって。", "when": {"notVisitor": ["ally17"], "visit": false} }
+      ],
+      "effect": {"type": "stat", "stat": "resist", "amount": 1}
+    }
   ]
 }

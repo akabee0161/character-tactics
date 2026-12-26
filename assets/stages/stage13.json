@@ -111,14 +111,53 @@
   "victory": {"type":"survive","seconds":200},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"npc01","text":"助けてくれ！\n村がおそわれているんだ！"},
-    {"speaker":"roran","text":"みんな、村を守るぞ！"}
+    { "speaker": "npc01", "text": "助けておくれ！\n村がおそわれているんだ！" },
+    { "speaker": "roran", "text": "みんな、村を守るぞ！" },
+    { "speaker": "npc01", "text": "ひっ、ガルムさま！？\nま、また、うばいに来たのかい！" },
+    { "speaker": "ally17", "text": "……………。" },
+    { "speaker": "gau", "text": "違うって！\n今は味方なんだよ！" },
+    { "speaker": "ally17", "text": "いい。言われて当然だ。\n……王子、おれにも守らせてくれ。" },
+    { "speaker": "ally12", "text": "……来る。柵の向こうから" }
   ],
   "outro": [
-    {"speaker":"npc01","text":"ありがとう！\nこれで安心してくらせるよ。"},
-    {"speaker":"roran","text":"ザルバを止めないと、\nまたおそわれる……。"}
+    { "speaker": "npc01", "text": "ありがとう、ロランさま！\n家は、一つもこわれていないよ。" },
+    { "speaker": "ally11", "text": "ねえねえ、ガルム。\nどうして、言い返さなかったの？" },
+    { "speaker": "ally17", "text": "言い返す言葉を、\n持っていないからだ。" },
+    { "speaker": "roran", "text": "……泣いている子を家まで運んだの、\nガルムだよね。" },
+    { "speaker": "roran", "text": "僕は、見ていたよ。" },
+    { "speaker": "ally17", "text": "……………。" },
+    { "speaker": "ally05", "text": "飯だ。食えるときに食え。\nガルム団長の分も、ある。" }
   ],
   "villages": [
-    {"id":"v1","col":2,"row":11,"text":"{visitor}の攻撃力が上がった！","npc":"npc04","talk":[{"speaker":"npc04","text":"村を守ってくれるのか。\nこの武器をといであげよう。"},{"speaker":"$visitor","text":"お願いします！"}],"effect":{"type":"powerUp","amount":3}}
+    {
+      "id": "v1", "col": 2, "row": 11, "text": "{visitor}の攻撃力が上がった！", "npc": "npc04",
+      "talk": [
+        { "speaker": "npc04", "text": "あんたの剣は、とがねえ。\nそう決めてたんだがな。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "それでいい。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "……貸しな。\n村を守る剣なら、話は別だ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "おう、ロランさま、お仲間さん！\n火を落とさずに待ってたぜ。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "ally09", "text": "がはは！　わしの斧もたのむ。\n木の汁で、べたべただ！", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "森の中で、鈴の音がするんだとよ。\n霧が、よけて通るって話だ。", "when": {"notVisitor": ["ally17"], "notItem": ["bell"]} },
+        { "speaker": "npc04", "text": "武器ばかり、たのまれる。\nおれは、なべが作りてえんだ。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
+        { "speaker": "npc04", "text": "やっと、なべの注文が来たぜ。\n腕が鳴るってもんよ！", "when": {"notVisitor": ["ally17"], "phase": ["end"]} },
+        { "speaker": "npc04", "text": "さあ、武器を貸しな。\nといでやるぜ！", "when": {"notVisitor": ["ally17"], "visit": false} }
+      ],
+      "effect": {"type": "powerUp", "amount": 3}
+    },
+    {
+      "id": "v2", "col": 12, "row": 8, "text": "{visitor}は村の人と話した", "npc": "npc01",
+      "talk": [
+        { "speaker": "npc01", "text": "こ、来ないでおくれ！\n……え？　守ってくれるのかい？", "when": {"visitor": ["ally17"], "visit": false} },
+        { "speaker": "ally17", "text": "家から出るな。\n……必ず、守る。", "when": {"visitor": ["ally17"], "visit": false} },
+        { "speaker": "npc01", "text": "……うちの子が、あんたに\nお礼を言いたいってさ。", "when": {"visitor": ["ally17"], "visit": true} },
+        { "speaker": "ally17", "text": "おれは、礼を言われるような\n人間ではない。", "when": {"visitor": ["ally17"], "visit": true} },
+        { "speaker": "npc01", "text": "それは、うちの子が\n決めることだよ。", "when": {"visitor": ["ally17"], "visit": true} },
+        { "speaker": "npc01", "text": "ロランさま、お仲間さん！\nうちの子たちも、家にいるよ。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "ally16", "text": "けがをした子は、いない？\nいたら、わたしが診るからね。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc01", "text": "みんな元気さ。ロランさまの顔を\n見たら、泣きやんだよ。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
+        { "speaker": "npc01", "text": "今は、騎士ごっこに夢中でねえ。\nガルムさまの役が、一番人気さ。", "when": {"notVisitor": ["ally17"], "phase": ["end"]} }
+      ],
+      "effect": {"type": "talk"}
+    }
   ]
 }
