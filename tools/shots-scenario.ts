@@ -281,9 +281,6 @@ export const SCENARIO: ShotStep[] = [
   { step: 1 },
   { shot: 'visit-village' },
   tap(165, 440), // 1 人目の村人
-  { step: 1 },
-  { shot: 'visit-members' },
-  tap(82, 268), // ロラン
   { step: 120 },
   { shot: 'visit-talk' },
 

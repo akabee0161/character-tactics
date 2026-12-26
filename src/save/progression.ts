@@ -5,7 +5,7 @@ import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
 import { ITEM_IDS, LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
 import type { ItemId, StoryPhase, TalkContext } from '../core/story';
-import { pickVisitTalk, talkKey, visitKey } from '../core/dialogue';
+import { pickVisitTalk, talkKey, villageCaller, visitKey } from '../core/dialogue';
 import { partyIds } from '../core/party';
 import type { SaveData } from './save';
 
@@ -72,12 +72,11 @@ export function canVisit(save: SaveData, stage: StageDef): boolean {
   return stage.villages.length > 0 && save.clearedStageIds.includes(stage.id);
 }
 
-/** 村に、まだ読んでいない会話があるか。visitorDefId を省略すると、今の仲間の誰かに残っているか */
-export function visitUnread(reg: Registry, save: SaveData, stage: StageDef, villageId: string, visitorDefId?: string): boolean {
+/** 村に、まだ読んでいない会話があるか */
+export function visitUnread(reg: Registry, save: SaveData, stage: StageDef, villageId: string): boolean {
   const ctx = talkContextOf(reg, save);
-  const visitors = visitorDefId === undefined ? [...ctx.members] : [visitorDefId];
-  return visitors.some((id) =>
-    pickVisitTalk(reg, stage, villageId, id, ctx).length > 0 && !save.readTalks.includes(visitKey(stage, villageId, id, ctx)));
+  const id = villageCaller(ctx.members);
+  return pickVisitTalk(reg, stage, villageId, id, ctx).length > 0 && !save.readTalks.includes(visitKey(stage, villageId, id, ctx));
 }
 
 export type XpGain = {

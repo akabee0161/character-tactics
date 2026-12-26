@@ -113,21 +113,22 @@ describe('物語の決まり', () => {
   /** 戦いの途中に着いたときと、戦わずにたずねたとき */
   const WAYS = [['戦い', pickVillageTalk], ['訪問', pickVisitTalk]] as const;
 
-  it('誰が訪ねても村の会話に村人と本人の両方が出る', () => {
+  it('村の会話は誰がたずねても同じ（ガルムだけ別）。村人と仲間の両方が話す', () => {
     expect(EVERYONE).toHaveLength(16);
     for (const stage of written) {
       for (const village of stage.villages) {
-        for (const visitor of EVERYONE) {
-          const members = [...membersBefore(reg, stage), ...FIRST_FOUR, visitor];
-          for (const phase of STORY_PHASES) {
-            for (const [way, pick] of WAYS) for (const items of [0, 3]) {
-              const lines = pick(reg, stage, village.id, visitor, ctx(phase, members, items));
-              const speakers = lines.map((l) => l.speaker);
-              const at = `${stage.id} ${village.id} ${visitor} ${phase} ${way}`;
-              expect(speakers, at).toContain(village.npc);
-              expect(speakers, at).toContain(visitor);
-              if (stageNo(stage) <= 9 && way === '訪問') expect(lines.length, at).toBeGreaterThanOrEqual(3);
-              if (stageNo(stage) <= 9 && way === '訪問') expect(lines.length, at).toBeLessThanOrEqual(6);
+        for (const phase of STORY_PHASES) {
+          for (const [way, pick] of WAYS) for (const items of [0, 3]) {
+            const talk = (visitor: string) => pick(reg, { ...stage, villages: [{ ...village, text: null }] }, village.id, visitor, ctx(phase, EVERYONE, items));
+            const at = `${stage.id} ${village.id} ${phase} ${way}`;
+            const common = talk('roran');
+            for (const visitor of EVERYONE) if (visitor !== 'ally17') expect(talk(visitor), `${at} ${visitor}`).toEqual(common);
+            expect(talk('ally17'), at).not.toEqual(common);
+            for (const lines of [common, talk('ally17')]) {
+              expect(lines.some((l) => l.speaker === village.npc), at).toBe(true);
+              expect(lines.some((l) => l.speaker !== null && reg.units.has(l.speaker)), at).toBe(true);
+              if (way === '訪問') expect(lines.length, at).toBeGreaterThanOrEqual(3);
+              if (way === '訪問') expect(lines.length, at).toBeLessThanOrEqual(6);
             }
           }
         }
@@ -163,14 +164,6 @@ describe('物語の決まり', () => {
     }
   });
 
-  it('専用の会話が 2 人以上', () => {
-    for (const { stage, village } of villages) {
-      const own = new Set(village.talk.flatMap((l) => (l.when?.visitor?.length === 1 ? l.when.visitor : [])));
-      own.delete('ally17');
-      expect(own.size, `${stage.id} ${village.id}`).toBeGreaterThanOrEqual(2);
-    }
-  });
-
   it('訪ねたときに、効果の話をしない', () => {
     for (const { stage, village } of villages.filter((v) => v.village.effect.type !== 'talk')) {
       const battleOnly = village.talk.filter((l) => l.when?.visit === false).map(textOf);
@@ -180,14 +173,6 @@ describe('物語の決まり', () => {
         const shown = pickVisitTalk(reg, stage, village.id, visitor, ctx('start', EVERYONE, 0)).map((l) => l.text);
         expect(shown.filter((t) => battleOnly.includes(t)), at).toEqual([]);
       }
-    }
-  });
-
-  it('騎士団にいた仲間は、昔のガルムの話を初めて聞いたように答えない', () => {
-    const stage = reg.stages.find((s) => s.id === 'stage1')!;
-    for (const visitor of ['ally08', 'ally14', 'ally15']) {
-      const lines = pickVillageTalk(reg, stage, 'v1', visitor, ctx('truth', EVERYONE, 3)).map((l) => l.text);
-      expect(lines.join('\n'), visitor).not.toContain('そんなことがあった');
     }
   });
 
@@ -317,25 +302,6 @@ describe('物語の決まり', () => {
           ...rumor.villages.flatMap((v) => EVERYONE.flatMap((who) => pickVisitTalk(reg, rumor, v.id, who, c))),
         ].map((l) => l.text);
         expect(texts.filter((t) => word[item].test(t)), `${item} ${phase}`).toEqual([]);
-      }
-    }
-  });
-
-  it('仲間の返事は、村人のあいさつのすぐ後（話の途中で割り込まない）', () => {
-    // あいさつへの返事が、進み具合の話の後ろに来てかみ合わなくなるのを防ぐ。話の中身への返事は AFTER_STORY に書く
-    const AFTER_STORY: Record<string, readonly string[]> = {
-      '1v2': ['gau', 'ally08', 'roran'], '3v1': ['ally16'], '9v2': ['roran', 'ally14', 'ally15'],
-    };
-    const skip = ['6v1', '7v1'];
-    for (const { stage, village } of villages) {
-      const key = `${stageNo(stage)}${village.id}`;
-      if (skip.includes(key)) continue;
-      for (const visitor of EVERYONE) {
-        if (visitor === 'ally17' || AFTER_STORY[key]?.includes(visitor)) continue;
-        const second = pickVisitTalk(reg, stage, village.id, visitor, ctx('truth', EVERYONE, 3))[1]!;
-        // 1v1 は、あいさつの後にガルムの昔話が 1 つ入る
-        const at = key === '1v1' ? pickVisitTalk(reg, stage, village.id, visitor, ctx('truth', EVERYONE, 3))[2]! : second;
-        expect(at.speaker, `${key} ${visitor}`).toBe(visitor);
       }
     }
   });

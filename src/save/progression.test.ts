@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyStageClear, canSkipIntro, canVisit, isStageUnlocked, markTalkRead, showsKeyItems, storyPhase, talkContextOf, visibleStageCount, visitUnread } from './progression';
-import { visitKey } from '../core/dialogue';
+import { villageCaller, visitKey } from '../core/dialogue';
 import { applyXp } from '../core/progress';
 import { newSave } from './save';
 import type { SaveData } from './save';
@@ -437,21 +437,25 @@ describe('村をたずねる', () => {
     expect(canVisit(save, stage('stage10'))).toBe(false); // 村が無い
   });
 
-  it('未読は、まだ読んでいない会話が残る間だけ。仲間を省略すると、今の仲間の誰かに残るか', () => {
+  it('たずねるのはロラン。ガルムが仲間にいればガルム', () => {
+    expect(villageCaller(new Set(['roran', 'gau']))).toBe('roran');
+    expect(villageCaller(new Set(['roran', 'ally17']))).toBe('ally17');
+  });
+
+  it('一度読めば未読でなくなり、ガルムが加わると新しい会話でまた未読になる', () => {
     const s = stage('stage1');
-    let save: SaveData = { ...newSave(reg), clearedStageIds: ['stage1'] };
-    const four = ['roran', 'ines', 'mist', 'gau'];
-    for (const id of four) {
-      expect(visitUnread(reg, save, s, 'v1', id), id).toBe(true);
-      expect(visitUnread(reg, save, s, 'v1'), id).toBe(true);
-      save = markTalkRead(save, visitKey(s, 'v1', id, talkContextOf(reg, save)));
-      expect(visitUnread(reg, save, s, 'v1', id), id).toBe(false);
-    }
+    let save: SaveData = { ...newSave(reg), clearedStageIds: ['stage1'], truthSeen: true };
+    expect(visitUnread(reg, save, s, 'v1')).toBe(true);
+    save = markTalkRead(save, visitKey(s, 'v1', 'gau', talkContextOf(reg, save)));
+    expect(visitUnread(reg, save, s, 'v1')).toBe(false);
+    save = { ...save, members: ['ally17'] };
+    expect(visitUnread(reg, save, s, 'v1')).toBe(true);
+    save = markTalkRead(save, visitKey(s, 'v1', 'ally17', talkContextOf(reg, save)));
     expect(visitUnread(reg, save, s, 'v1')).toBe(false);
   });
 
   it('話すことが無ければ、未読にしない', () => {
     const s = { ...stage('stage1'), villages: [{ ...stage('stage1').villages[0]!, talk: [] }] };
-    expect(visitUnread(reg, newSave(reg), s, 'v1', 'gau')).toBe(false);
+    expect(visitUnread(reg, newSave(reg), s, 'v1')).toBe(false);
   });
 });

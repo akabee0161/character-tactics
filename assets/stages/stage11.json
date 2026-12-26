@@ -92,9 +92,9 @@
       {"speaker":"npc01","text":"ひっ……、ガルムさま！？","when":{"visitor":["ally17"]}},
       {"speaker":"ally17","text":"……すまん。すぐに立ち去る。","when":{"visitor":["ally17"]}},
       {"speaker":"npc01","text":"お待ち。けがをしているじゃないか。\n……手当てだけは、してあげるよ。","when":{"visitor":["ally17"]}},
-      {"speaker":"npc01","text":"まあ、ロランさま！\nこんな裏道まで、よくいらした。","when":{"visitor":["roran"]}},
-      {"speaker":"npc01","text":"おや、ロランさまのお仲間だね。\n裏道はつかれるだろう。休んでおいき。","when":{"notVisitor":["ally17","roran"]}},
-      {"speaker":"$visitor","text":"ありがとう。助かります。","when":{"notVisitor":["ally17"]}}
+      {"speaker":"npc01","text":"まあ、ロランさま！　お仲間さんも。\nこんな裏道まで、よくいらした。","when":{"notVisitor":["ally17"]}},
+      {"speaker":"roran","text":"ありがとう。\n少しだけ、休ませてもらうね。","when":{"notVisitor":["ally17"]}},
+      {"speaker":"npc01","text":"裏道はつかれるだろう。\n休んでおいき。","when":{"notVisitor":["ally17"]}}
     ],"effect":{"type":"heal"}}
   ],
   "joins": [

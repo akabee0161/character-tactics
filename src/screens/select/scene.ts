@@ -3,7 +3,6 @@ import { pickFalseEndTalk } from '../../core/dialogue';
 import { GARUM_ITEMS } from '../../core/story';
 import { storyPhase, talkContextOf, visibleStageCount } from '../../save/progression';
 import { hitRect } from '../shared/hit';
-import { newVisitOverlay } from '../shared/overlay';
 import { startStoryTalk } from '../story-talk/scene';
 import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, itemSlot, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
 import { clampScroll, isTap, maxScroll } from '../shared/scroll';
@@ -11,7 +10,7 @@ import { stageTapTarget } from './select-tap';
 import { allyCardFromSave, enemyCard, stageEnemies } from '../shared/stat-card';
 import type { App } from '../shared/app';
 import { goTo, toggleSound } from '../shared/app';
-import { drawOverlay, openOverlay, tapOverlay } from '../shared/overlay-layer';
+import { drawOverlay, openOverlay, openVisit, tapOverlay } from '../shared/overlay-layer';
 import type { Scene } from '../shared/scene';
 import { beginStage } from '../shared/session';
 import { drawStageSelect } from './view';
@@ -93,7 +92,7 @@ export const selectScene: Scene = {
     if (target.type === 'stage') {
       beginStage(app, target.index, false);
     } else if (target.type === 'visit') {
-      openOverlay(app, newVisitOverlay(app.reg.stages[target.index]!, partyIds(app.reg, app.save.members)));
+      openVisit(app, app.reg.stages[target.index]!);
     } else if (target.type === 'enemies') {
       const stage = app.reg.stages[target.index]!;
       const enemies = stageEnemies(app.reg, stage);

@@ -5,7 +5,7 @@ import type { InlinePart } from '../../render/inline';
 import type { Rect } from '../../core/types';
 import { visitUnread } from '../../save/progression';
 import type { SaveData } from '../../save/save';
-import { visitBox, visitCloseBtn, visitMemberSlot, visitVillageSlot } from './layout';
+import { VISIT_BOX, visitCloseBtn, visitVillageSlot } from './layout';
 import type { VisitOverlay } from './overlay';
 import { GOLD, INK, closeButton, dimScreen, envOf, roundPanel } from './widgets';
 
@@ -29,36 +29,18 @@ function villagerPart(npc: string | null, size: number): InlinePart {
   return npc === null ? { icon: 'house', size, color: GOLD } : { face: npc, size };
 }
 
-/** 村をたずねる。村が 2 つ以上なら村人を選ぶ段、その後（1 つなら最初から）たずねる仲間を選ぶ段 */
+/** 村をたずねる。村が 2 つ以上あるステージで、村人を選ぶ */
 export function drawVisit(ctx: CanvasRenderingContext2D, reg: Registry, save: SaveData, o: VisitOverlay, images: ImageCache): void {
   dimScreen(ctx);
   const env = envOf(reg, images);
   const villages = o.stage.villages;
-  const box = visitBox(o.villageId === null);
-  roundPanel(ctx, box, '#16202a', INK, 3, 14);
-  closeButton(ctx, env, visitCloseBtn(box));
-
-  if (o.villageId === null) {
-    drawInline(ctx, env, [{ icon: 'house', size: 34, color: GOLD }], { x: box.x + 24, cy: box.y + 40 });
-    villages.forEach((v, i) => {
-      const r = visitVillageSlot(i, villages.length);
-      roundPanel(ctx, r, '#2c4a63');
-      drawInline(ctx, env, [villagerPart(v.npc, 120)], { x: r.x + r.w / 2, cy: r.y + r.h / 2, align: 'center' });
-      if (visitUnread(reg, save, o.stage, v.id)) drawUnread(ctx, r);
-    });
-    return;
-  }
-
-  const village = villages.find((v) => v.id === o.villageId);
-  drawInline(
-    ctx, env, [{ icon: 'house', size: 34, color: GOLD }, villagerPart(village?.npc ?? null, 72)],
-    { x: box.x + 24, cy: box.y + 50, gap: 16 },
-  );
-  o.visitors.forEach((id, i) => {
-    const r = visitMemberSlot(i);
+  roundPanel(ctx, VISIT_BOX, '#16202a', INK, 3, 14);
+  closeButton(ctx, env, visitCloseBtn(VISIT_BOX));
+  drawInline(ctx, env, [{ icon: 'house', size: 34, color: GOLD }], { x: VISIT_BOX.x + 24, cy: VISIT_BOX.y + 40 });
+  villages.forEach((v, i) => {
+    const r = visitVillageSlot(i, villages.length);
     roundPanel(ctx, r, '#2c4a63');
-    drawInline(ctx, env, [{ face: id, size: 62 }], { x: r.x + r.w / 2, cy: r.y + 38, align: 'center' });
-    drawInline(ctx, env, [{ text: reg.units.get(id)!.name, px: 17, color: INK }], { x: r.x + r.w / 2, cy: r.y + 85, align: 'center', maxW: r.w - 10 });
-    if (visitUnread(reg, save, o.stage, o.villageId!, id)) drawUnread(ctx, r);
+    drawInline(ctx, env, [villagerPart(v.npc, 120)], { x: r.x + r.w / 2, cy: r.y + r.h / 2, align: 'center' });
+    if (visitUnread(reg, save, o.stage, v.id)) drawUnread(ctx, r);
   });
 }

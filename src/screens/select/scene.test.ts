@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TAP_SLOP } from '../shared/input';
 import { SOUND_BTN, ROSTER_VIEW, STAGE_LIST_VIEW, itemSlot, visitBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { maxScroll } from '../shared/scroll';
-import { newVisitOverlay } from '../shared/overlay';
-import { visitMemberSlot, visitVillageSlot } from '../shared/layout';
+import { visitVillageSlot } from '../shared/layout';
 import { openOverlay } from '../shared/overlay-layer';
 import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
 import { partyIds } from '../../core/party';
@@ -309,30 +308,29 @@ describe('だいじなものの枠', () => {
 });
 
 describe('村をたずねる', () => {
-  const cleared = () => {
-    const app = makeTestApp({ save: { ...newSave(testRegistry()), clearedStageIds: ['stage1'] } });
+  const cleared = (...ids: string[]) => {
+    const app = makeTestApp({ save: { ...newSave(testRegistry()), clearedStageIds: ids } });
     enterSelect(app);
     return app;
   };
 
-  it('家のボタンを押しても戦いは始まらず、仲間を選ぶ画面が開く', () => {
-    const app = cleared();
-    tap(app, inside(visitBtnIn(stageSlot(0))));
-    expect([app.scene, app.overlay?.kind, app.session]).toEqual(['select', 'visit', null]);
+  it('村が 1 つなら、家のボタンですぐ会話が出る。戦いは始まらない', () => {
+    const app = cleared('stage1', 'stage2');
+    tap(app, inside(visitBtnIn(stageSlot(1))));
+    expect([app.scene, app.overlay, app.session]).toEqual(['storyTalk', null, null]);
   });
 
-  it('仲間を選ぶと会話が出て、items・members・claimed・units は変わらず、readTalks だけ増える', () => {
-    const app = cleared();
+  it('村が 2 つなら村人を選ぶと会話が出て、items・members・claimed・units は変わらず、readTalks だけ増える', () => {
+    const app = cleared('stage1');
     const before = app.save;
-    openOverlay(app, newVisitOverlay(app.reg.stages[0]!, ['roran', 'gau']));
-    // 村が 2 つ以上なら、先に村を選ぶ
-    if (app.overlay?.kind === 'visit' && app.overlay.villageId === null) tap(app, inside(visitVillageSlot(0, app.reg.stages[0]!.villages.length)));
-    tap(app, inside(visitMemberSlot(1)));
+    tap(app, inside(visitBtnIn(stageSlot(0))));
+    expect([app.scene, app.overlay?.kind, app.session]).toEqual(['select', 'visit', null]);
+    tap(app, inside(visitVillageSlot(1, 2)));
     expect(app.scene).toBe('storyTalk');
     for (let i = 0; i < 60 && app.scene === 'storyTalk'; i++) tap(app, { x: 270, y: 800 });
     expect(app.scene).toBe('select');
     expect(app.save.readTalks).toHaveLength(before.readTalks.length + 1);
-    expect(app.save.readTalks.at(-1)).toMatch(/^stage1\/v1:/);
+    expect(app.save.readTalks.at(-1)).toMatch(/^stage1\/v2:/);
     expect({ ...app.save, readTalks: [] }).toEqual({ ...before, readTalks: [] });
   });
 });
