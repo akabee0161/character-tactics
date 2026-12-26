@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pickStageOutro } from '../../core/dialogue';
+import { itemsOnField } from '../../core/events';
 import { talkContextOf } from '../../save/progression';
 import { inside, makeTestApp, placementApp, pointer, startButton, tap } from '../shared/test-app';
 import { mapToLogical } from '../../render/viewport';
@@ -77,6 +78,39 @@ describe('戦闘', () => {
     const app = battleApp();
     update(app, 0.1);
     expect(app.session!.battle.time).toBeGreaterThan(0);
+  });
+});
+
+describe('アイテムを拾う', () => {
+  const stage4 = () => {
+    const app = battleApp(3);
+    const s = app.session!;
+    const item = s.battle.stage.items[0]!;
+    s.battle.units.find((u) => u.side === 'player')!.pos = { x: item.col * 32 + 16, y: item.row * 32 + 16 };
+    update(app, 1 / 60);
+    return app;
+  };
+
+  it('会話が出て、読み終えると戦闘に戻る。勝つまでセーブには入らない', () => {
+    const app = stage4();
+    expect(app.scene).toBe('event');
+    expect(app.session!.talk!.lines.map((l) => l.text).join()).toContain('ペンダント');
+    for (let i = 0; i < 40 && app.scene === 'event'; i++) tap(app, { x: 270, y: 800 });
+    expect(app.scene).toBe('battle');
+    expect(app.session!.battle.itemsFound).toEqual(['pendant']);
+    expect(app.save.items).toEqual([]);
+  });
+
+  it('負けたら残らず、挑み直すとまた光っている', () => {
+    const app = stage4();
+    app.session!.battle.phase = 'defeat';
+    goTo(app, 'battle');
+    update(app, 0);
+    expect(app.scene).toBe('defeat');
+    expect(app.save.items).toEqual([]);
+    beginStage(app, 3, true);
+    expect(app.session!.battle.itemsFound).toEqual([]);
+    expect(itemsOnField(app.session!.battle)).toHaveLength(1);
   });
 });
 

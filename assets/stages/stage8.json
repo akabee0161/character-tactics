@@ -191,6 +191,21 @@
   ],
   "victory": { "type": "survive", "seconds": 200 },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
+  "items": [
+    {
+      "id": "flag", "col": 1, "row": 9,
+      "talk": [
+        { "text": "古い旗が立てかけてある。\n何度もつくろった跡がある。" },
+        { "speaker": "ines", "text": "騎士団の旗ね。\n……縫い目、へたくそだわ。" },
+        { "speaker": "roran", "text": "ガルムが自分で縫ったんだ。\n何度も指を刺しながらね。" },
+        { "speaker": "roran", "text": "「破れても、下ろさなければ負けじゃない」\nそう教えてくれたんだ。" },
+        { "text": "騎士団の古い旗を手に入れた！" }
+      ],
+      "hint": [
+        { "speaker": "ines", "text": "『夜の野営地』に、\n騎士団の旗が残っているはずよ。" }
+      ]
+    }
+  ],
   "intro": [
     { "text": "たき火がいくつもともっている。" },
     { "speaker": "gau", "text": "見張りだらけだ。\n一度気づかれたら全部こちらに来るぞ。" },

@@ -1,4 +1,4 @@
-import { pickDialogue, pickRecruitTalk, pickVillageTalk } from '../../core/dialogue';
+import { pickDialogue, pickItemTalk, pickRecruitTalk, pickVillageTalk } from '../../core/dialogue';
 import { step } from '../../core/sim';
 import { talkContextOf } from '../../save/progression';
 import { lookupDef, skillParam } from '../../engine/registry';
@@ -31,7 +31,7 @@ function attackDuration(reg: Registry, defId: string): number | null {
   return sheet.attack.frames / sheet.attack.fps;
 }
 
-/** 戦闘を止める出来事（レベルアップの札・村の会話・加入の会話）へ移る */
+/** 戦闘を止める出来事（レベルアップの札・村の会話・アイテムの会話・加入の会話）へ移る */
 function interrupt(app: App, s: BattleSession, it: Interrupt): void {
   // 会話・札のあとに、前のタップで構えた必殺技が勝手に出ないようにする。battle の状態は止まったまま残る
   s.accumulator = 0;
@@ -50,6 +50,10 @@ function interrupt(app: App, s: BattleSession, it: Interrupt): void {
   const ctx = talkContextOf(reg, app.save, s.battle.joined);
   if (it.kind === 'village') {
     startEventTalk(app, pickVillageTalk(reg, stage, it.villageId, it.visitorDefId, ctx), false);
+    return;
+  }
+  if (it.kind === 'item') {
+    startEventTalk(app, pickItemTalk(reg, stage, it.itemId, ctx), false);
     return;
   }
   // 村の加入は村人との会話から、説得は加入の会話だけ

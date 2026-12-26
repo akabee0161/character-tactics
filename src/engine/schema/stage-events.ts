@@ -9,6 +9,14 @@ import type { Ctx } from './validate';
 export const STORY_PHASES = ['start', 'falseEnd', 'truth', 'end'] as const;
 export type StoryPhase = (typeof STORY_PHASES)[number];
 
+/** ガルムの呪いを解く 3 つ: ペンダント・書・旗 */
+export const GARUM_ITEMS = ['pendant', 'book', 'flag'] as const;
+/** ザルバの黒い霧の守りを破る 3 つ: 水・鈴・石 */
+export const ZARUBA_ITEMS = ['water', 'bell', 'stone'] as const;
+/** セーブや画面に並べる順 */
+export const ITEM_IDS = [...GARUM_ITEMS, ...ZARUBA_ITEMS] as const;
+export type ItemId = (typeof ITEM_IDS)[number];
+
 const GARUM_ITEM_STATES = ['all', 'short'] as const;
 const TALK_WHEN_KEYS = ['phase', 'member', 'garumItems', 'visitor', 'notVisitor'] as const;
 

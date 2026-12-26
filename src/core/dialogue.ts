@@ -1,7 +1,7 @@
 import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import { VISITOR_SPEAKER } from '../engine/schema/stage-events';
-import type { IntroLine, RecruitDef } from '../engine/schema/stage-events';
+import type { IntroLine, ItemId, RecruitDef } from '../engine/schema/stage-events';
 import { matchesWhen } from './story';
 import type { TalkContext } from './story';
 import type { Speaker, SimEvent, StageDef } from './types';
@@ -90,6 +90,11 @@ function pickTalk(
 /** 加わる会話 */
 export function pickRecruitTalk(reg: Registry, recruit: RecruitDef, ctx: TalkContext): TalkLine[] {
   return pickTalk(reg, recruit.talk, ctx);
+}
+
+/** アイテムを拾ったときの会話 */
+export function pickItemTalk(reg: Registry, stage: StageDef, itemId: ItemId, ctx: TalkContext): TalkLine[] {
+  return pickTalk(reg, stage.items.find((i) => i.id === itemId)?.talk, ctx);
 }
 
 /** 村の出来事が戦闘を止める会話になるか（初めて受け取るときだけ。受け取り済み・すでに仲間の村は止めない） */

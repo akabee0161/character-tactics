@@ -194,6 +194,8 @@ export function createBattleState(
       .map((e) => ({ defId: e.defId, level: e.level })),
     claimed: [],
     visited: [],
+    itemsFound: [],
+    itemsBefore: new Set(party.items ?? []),
     pendingRecruit: null,
     nextPlayerUid: roster.length + 1,
     claimedBefore: new Set(party.claimed),

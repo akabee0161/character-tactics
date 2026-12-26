@@ -3,7 +3,7 @@ import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
-import { LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
+import { ITEM_IDS, LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
 import type { StoryPhase, TalkContext } from '../core/story';
 import { talkKey } from '../core/dialogue';
 import { partyIds } from '../core/party';
@@ -139,6 +139,7 @@ export function applyStageClear(
       units,
       members: [...save.members, ...battle.joined.filter((id) => !save.members.includes(id))],
       claimed: [...save.claimed, ...battle.claimed.filter((id) => !save.claimed.includes(id))],
+      items: ITEM_IDS.filter((id) => save.items.includes(id) || battle.itemsFound.includes(id)),
       // 10 の結末は、勝った時点の所持で決まる（10 の中では手に入らない）
       truthSeen: save.truthSeen || (stageId === TRUTH_STAGE && hasAllGarumItems(save.items)),
     },

@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { StageDef } from '../engine/schema/stage';
 import type { VillageDef } from '../engine/schema/stage-events';
 import { DEFAULT_LEGEND } from '../engine/schema/stage-map';
-import { MAX_PARTY } from './constants';
+import type { StageItemDef } from '../engine/schema/stage-items';
+import { ITEM_RANGE, MAX_PARTY } from './constants';
 import {
-  completeRecruit, isVisiting, rewardKey, updatePersuasions, updateVillages, VILLAGE_DONE_TEXT,
+  completeRecruit, isVisiting, itemsOnField, rewardKey, updateItems, updatePersuasions, updateVillages, VILLAGE_DONE_TEXT,
 } from './events';
 import { step } from './sim';
 import { beginBattle, createBattleState, statsForLevel } from './state';
@@ -495,5 +496,83 @@ describe('村の経験値と xpRate', () => {
     const before = u.xp;
     updateVillages(s);
     expect(u.xp).toBe(before + 1);
+  });
+});
+
+describe('アイテム', () => {
+  const ITEM: StageItemDef = { id: 'pendant', col: 2, row: 8, talk: [], hint: [] };
+  const AT = { x: 2 * 32 + 16, y: 8 * 32 + 16 };
+  const withItem = (held: string[] = [], villages: VillageDef[] = []): BattleState => {
+    const reg = testRegistry();
+    const s0 = fresh(villages);
+    const s = createBattleState(reg, { ...s0.stage, items: [ITEM] }, { units: {}, members: [], claimed: [], items: held }, 1);
+    beginBattle(s);
+    placeAll(s, FAR);
+    return s;
+  };
+
+  it('仲間が近づくと 1 度だけ拾う', () => {
+    const s = withItem();
+    const u = players(s)[0]!;
+    u.pos = { x: AT.x + ITEM_RANGE + 1, y: AT.y };
+    updateItems(s);
+    expect(s.itemsFound).toEqual([]);
+    u.pos = { x: AT.x + ITEM_RANGE, y: AT.y };
+    updateItems(s);
+    expect(s.itemsFound).toEqual(['pendant']);
+    expect(s.events).toContainEqual({ type: 'itemFound', uid: u.uid, defId: u.defId, itemId: 'pendant' });
+    expect(itemsOnField(s)).toEqual([]);
+    s.events = [];
+    updateItems(s);
+    expect(s.events).toEqual([]);
+  });
+
+  it('敵と、倒れた仲間では拾わない', () => {
+    const s = withItem();
+    s.units.find((x) => x.side === 'enemy')!.pos = { ...AT };
+    const u = players(s)[0]!;
+    u.pos = { ...AT };
+    u.retired = true;
+    updateItems(s);
+    expect(s.itemsFound).toEqual([]);
+  });
+
+  it('前から持っている物は場に無く、拾わない', () => {
+    const s = withItem(['pendant']);
+    expect(itemsOnField(s)).toEqual([]);
+    placeAll(s, AT);
+    updateItems(s);
+    expect(s.itemsFound).toEqual([]);
+  });
+
+  it('村を訪れた tick・加入の会話を待つ間は拾わず、後の tick で拾う（会話が重なって失われないように）', () => {
+    const s = withItem([], [village({ type: 'talk' })]);
+    players(s)[0]!.pos = { ...NEAR };
+    players(s)[1]!.pos = { ...AT };
+    updateVillages(s);
+    updateItems(s);
+    expect(s.events.map((x) => x.type)).toEqual(['villageVisited']);
+    s.events = [];
+    s.pendingRecruit = {} as never;
+    updateItems(s);
+    expect(s.itemsFound).toEqual([]);
+    s.pendingRecruit = null;
+    updateItems(s);
+    expect(s.itemsFound).toEqual(['pendant']);
+  });
+
+  it('アイテムを拾っても、同じ種なら戦いの進みは変わらない', () => {
+    const run = (items: StageItemDef[]) => {
+      const reg = testRegistry();
+      const s = createBattleState(reg, { ...reg.stages[0]!, items }, { units: {}, members: [], claimed: [] }, 7);
+      beginBattle(s);
+      for (let i = 0; i < 60 * 20; i++) step(s, [], 1 / 60);
+      return { found: s.itemsFound, units: s.units.map((u) => [u.uid, u.hp, u.pos]), time: s.time };
+    };
+    const start = testRegistry().stages[0]!.placement.starts[0]!;
+    const got = run([{ ...ITEM, col: Math.floor(start.x / 32), row: Math.floor(start.y / 32) }]);
+    const none = run([]);
+    expect(got.found).toEqual(['pendant']);
+    expect([got.units, got.time]).toEqual([none.units, none.time]);
   });
 });

@@ -1,3 +1,5 @@
+import { readItems } from './stage-items';
+import type { StageItemDef } from './stage-items';
 import { footCorners } from '../footprint';
 import { CELL_PX } from './base';
 import type { Vec2 } from './base';
@@ -47,6 +49,8 @@ export type StageDef = {
   joins: RecruitDef[];
   persuasions: PersuasionDef[];
   villages: VillageDef[];
+  /** 戦場に落ちているアイテム。省略時は [] */
+  items: StageItemDef[];
 };
 
 function readStringArray(ctx: Ctx, path: string, v: unknown, min: number): string[] {
@@ -149,6 +153,7 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     joins: readJoins(ctx, o.joins),
     persuasions: readPersuasions(ctx, o.persuasions, checkWalkable, checkAboveLine),
     villages: readVillages(ctx, o.villages, isBlockedCell),
+    items: readItems(ctx, o.items, checkWalkable, checkAboveLine),
   };
 
   if (stage.victory.type === 'annihilate' && stage.enemies.length === 0 && stage.waves.length === 0) {

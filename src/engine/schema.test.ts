@@ -1478,3 +1478,37 @@ describe('会話の行の when', () => {
     }
   });
 });
+
+describe('validateStageDef: items', () => {
+  const LINE = [{ text: '光っている' }];
+  const ROOM = {
+    ...VALID_STAGE,
+    mapRows: ['########', '#......#', '#.#....#', '#......#', '#......#', '########'],
+    placement: { minY: 96, starts: [{ x: 48, y: 112 }] },
+    enemies: [],
+  };
+  const ITEM = { id: 'pendant', col: 4, row: 1, talk: LINE, hint: LINE };
+  const pathsOf = (items: unknown): string[] => {
+    const r = validateStageDef('stages/x.json', { ...ROOM, items });
+    return r.ok ? [] : r.errors.map((x) => x.path);
+  };
+
+  it('読める。省略すると []', () => {
+    const r = validateStageDef('stages/x.json', { ...ROOM, items: [ITEM] });
+    expect(r.ok && r.value.items).toEqual([
+      { ...ITEM, talk: [{ speaker: null, text: '光っている', lineId: null }], hint: [{ speaker: null, text: '光っている', lineId: null }] },
+    ]);
+    const none = validateStageDef('stages/x.json', ROOM);
+    expect(none.ok && none.value.items).toEqual([]);
+  });
+
+  it('歩けないマス・マップの外・配置の範囲・空の会話・知らない id・村の話し手は弾く', () => {
+    expect(pathsOf([{ ...ITEM, col: 2, row: 2 }])).toEqual(['items[0]']);
+    expect(pathsOf([{ ...ITEM, col: 40 }])).toEqual(['items[0]']);
+    expect(pathsOf([{ ...ITEM, row: 3 }])).toEqual(['items[0]']);
+    expect(pathsOf([{ ...ITEM, talk: [] }])).toEqual(['items[0].talk']);
+    expect(pathsOf([{ ...ITEM, hint: [] }])).toEqual(['items[0].hint']);
+    expect(pathsOf([{ ...ITEM, id: 'nashi' }])).toEqual(['items[0].id']);
+    expect(pathsOf([{ ...ITEM, talk: [{ speaker: VISITOR_SPEAKER, text: 'x' }] }])).toEqual(['items[0].talk[0].speaker']);
+  });
+});

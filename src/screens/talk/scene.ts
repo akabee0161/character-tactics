@@ -73,7 +73,7 @@ export const talkScene = makeTalkScene({
   },
 });
 
-/** 村の会話を終える。残っているレベルアップの札があれば先に出し、なければ戦闘へ戻る */
+/** 村・アイテムの会話を終える。残っているレベルアップの札があれば先に出し、なければ戦闘へ戻る */
 function endVillageTalk(app: App): void {
   const s = app.session!;
   s.talk = null;
@@ -98,7 +98,7 @@ function endEventTalk(app: App): void {
 /** 村の会話・加入の会話。「飛ばす」は無く、タップは必ず 1 行進むだけ */
 export const eventScene = makeTalkScene({ canSkip: () => false, onDone: endEventTalk });
 
-/** 戦闘の途中に村の会話（recruit = false）か加入の会話（true）を始める。会話が空なら、すぐに読み終えた扱い */
+/** 戦闘の途中に村・アイテムの会話（recruit = false）か加入の会話（true）を始める。会話が空なら、すぐに読み終えた扱い */
 export function startEventTalk(app: App, lines: TalkLine[], recruit: boolean): void {
   const s = app.session!;
   s.talk = startTalk(app, lines);

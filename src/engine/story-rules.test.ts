@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { membersBefore } from '../balance/party';
 import { pickStageIntro, pickStageOutro, pickVillageTalk } from '../core/dialogue';
+import { isVisiting } from '../core/events';
+import { cellCenter, makeGrid } from '../core/field';
 import { GARUM_ITEMS, STORY_PHASES } from '../core/story';
 import type { TalkContext } from '../core/story';
 import { testRegistry } from '../core/testing';
@@ -35,6 +37,10 @@ function allLines(): Where[] {
     add('outro', stage.outro, null, true);
     for (const j of stage.joins) add('joins', j.talk, j.unitId, false);
     for (const p of stage.persuasions) add('persuasions', p.talk, p.unitId, true);
+    for (const it of stage.items) {
+      add(`items.${it.id}`, it.talk, null, true);
+      add(`items.${it.id}.hint`, it.hint, null, false);
+    }
     for (const v of stage.villages) {
       add('villages', v.talk, null, true);
       if (v.effect.type === 'recruit') add('villages.effect', v.effect.recruit.talk, v.effect.recruit.unitId, true);
@@ -158,5 +164,30 @@ describe('物語の決まり', () => {
       const width = TALK_WINDOW.w - TALK_BODY_X - TALK_PAD;
       expect(splitPages(textOf(w.line), measure, width, TALK_MAX_LINES).length, w.at).toBe(1);
     }
+  });
+
+  it('アイテムと村のマスまで、開始位置から歩いて行ける', () => {
+    for (const stage of reg.stages) {
+      const grid = makeGrid(stage.cell, stage.mapRows, stage.legend);
+      const start = stage.placement.starts[0]!;
+      const seen = new Set<number>([Math.floor(start.y / grid.cell) * grid.cols + Math.floor(start.x / grid.cell)]);
+      for (const i of seen) {
+        const x = i % grid.cols;
+        const y = Math.floor(i / grid.cols);
+        for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const) {
+          if (nx < 0 || ny < 0 || nx >= grid.cols || ny >= grid.rows) continue;
+          if (grid.walkable[ny * grid.cols + nx]) seen.add(ny * grid.cols + nx);
+        }
+      }
+      for (const item of stage.items) expect(seen.has(item.row * grid.cols + item.col), `${stage.id} ${item.id}`).toBe(true);
+      for (const v of stage.villages) {
+        expect([...seen].some((i) => isVisiting(grid.cell, cellCenter(grid, i), v)), `${stage.id} ${v.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('ガルム用のアイテムは 4・6・8 にある', () => {
+    expect(reg.stages.flatMap((st) => st.items.map((x) => [x.id, st.id])))
+      .toEqual([['pendant', 'stage4'], ['book', 'stage6'], ['flag', 'stage8']]);
   });
 });

@@ -115,6 +115,21 @@
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
+  "items": [
+    {
+      "id": "book", "col": 14, "row": 6,
+      "talk": [
+        { "text": "古い本が落ちている。\n開くと、文字が光り出した。" },
+        { "speaker": "mist", "text": "呪いを解く方法が書いてありますね。\nだれの呪いかは、書いてありません。" },
+        { "speaker": "roran", "text": "本か……。小さいころ、\nガルムがよく読んでくれたな。" },
+        { "speaker": "roran", "text": "僕が眠れない夜は、いつも来てくれた。\n本は苦手だって言っていたのに。" },
+        { "text": "呪いを解く書を手に入れた！" }
+      ],
+      "hint": [
+        { "speaker": "mist", "text": "『魔導士の塔』に、\n光る本がありましたよね。" }
+      ]
+    }
+  ],
   "intro": [
     { "text": "塔の中はうす暗く、風の音だけがする。" },
     { "speaker": "mist", "text": "魔法の気配がする…。\n遠距離攻撃に気を付けましょう。" },

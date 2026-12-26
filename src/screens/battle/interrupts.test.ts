@@ -33,6 +33,12 @@ describe('nextInterrupt', () => {
     expect(nextInterrupt([village(true, 'a'), village(true, 'b')], [], null)).toMatchObject({ villageId: 'a' });
   });
 
+  it('村 → アイテム → 加入 → レベルアップの順', () => {
+    const item: SimEvent = { type: 'itemFound', uid: 'p1', defId: 'gau', itemId: 'book' };
+    expect(nextInterrupt([item, village(true)], [levelUp], pending)?.kind).toBe('village');
+    expect(nextInterrupt([item], [levelUp], pending)).toEqual({ kind: 'item', itemId: 'book' });
+  });
+
   it('加入とレベルアップなら加入が先', () => {
     expect(nextInterrupt([], [levelUp], pending)).toEqual({ kind: 'recruit' });
   });

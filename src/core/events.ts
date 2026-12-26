@@ -1,5 +1,7 @@
 import type { VillageDef } from '../engine/schema/stage-events';
-import { MAX_PARTY, PERSUADE_RANGE, VISIT_MARGIN } from './constants';
+import { itemPos } from '../engine/schema/stage-items';
+import type { StageItemDef } from '../engine/schema/stage-items';
+import { ITEM_RANGE, MAX_PARTY, PERSUADE_RANGE, VISIT_MARGIN } from './constants';
 import { distance, resolveMoveDest } from './field';
 import { retireUnit } from './retire';
 import { makeUnit } from './state';
@@ -89,6 +91,29 @@ export function updateVillages(state: BattleState): void {
     if (!visitor) continue;
     state.visited.push(v.id);
     applyVillage(state, visitor, v);
+  }
+}
+
+/** まだ戦場にあるアイテム（前から持っている物・もう拾った物は無い） */
+export function itemsOnField(state: BattleState): StageItemDef[] {
+  return state.stage.items.filter((i) => !state.itemsBefore.has(i.id) && !state.itemsFound.includes(i.id));
+}
+
+/**
+ * 近づいた仲間がアイテムを拾う。1 tick に 1 つまで。
+ * 村の会話・加入の会話が出る tick では拾わない（出来事は 1 tick で消えるので、重なると拾った会話が出ない）
+ */
+export function updateItems(state: BattleState): void {
+  if (state.pendingRecruit !== null || state.events.some((e) => e.type === 'villageVisited')) return;
+  for (const item of itemsOnField(state)) {
+    const at = itemPos(item, state.grid.cell);
+    const finder = state.units.find(
+      (u) => u.side === 'player' && !u.retired && u.hp > 0 && distance(u.pos, at) <= ITEM_RANGE,
+    );
+    if (!finder) continue;
+    state.itemsFound.push(item.id);
+    state.events.push({ type: 'itemFound', uid: finder.uid, defId: finder.defId, itemId: item.id });
+    return;
   }
 }
 

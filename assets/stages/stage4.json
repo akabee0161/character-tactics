@@ -131,6 +131,21 @@
   ],
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
+  "items": [
+    {
+      "id": "pendant", "col": 1, "row": 9,
+      "talk": [
+        { "text": "草の中で、何かが光っている。\n銀のペンダントだ。" },
+        { "speaker": "roran", "text": "騎士の誓いのペンダント……。\nガルムが、いつも首にかけていた物だ。" },
+        { "speaker": "roran", "text": "「この国を守る」と誓った日に、\n父上がかけてあげたんだって。" },
+        { "speaker": "roran", "text": "宝物だって、言っていたのに。\nどうして、こんな所に……。" },
+        { "text": "騎士の誓いのペンダントを手に入れた！" }
+      ],
+      "hint": [
+        { "speaker": "gau", "text": "『森の細道』に、まだ何かあるはずだぜ。\n森の奥で、光る物を見たんだ。" }
+      ]
+    }
+  ],
   "intro": [
     { "text": "森に入った。木が立ちならんで、先が見えない。" },
     { "speaker": "mist", "text": "敵の気配を感じます。\n多い…。" },

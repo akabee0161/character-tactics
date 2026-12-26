@@ -33,7 +33,7 @@ const STAGE: StageDef = {
   waves: [],
   joins: [],
   persuasions: [],
-  villages: [],
+  villages: [], items: [],
   victory: { type: 'boss', defId: 'narazumono' },
   defeat: [{ type: 'allPlayerUnitsLost' }],
 };

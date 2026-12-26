@@ -15,6 +15,7 @@ import { standImage, standsOf } from '../terrain/stand-art';
 import type { Stand } from '../terrain/stand-art';
 import type { StageDef } from '../../engine/schema/stage';
 import { drawAlertMarks, drawEscortMarks, drawGoalMarkers, drawPersuasionMarks, drawVictoryMarker } from './marks';
+import { drawItemMarks } from './item-marks';
 import { drawEffects, drawProjectiles } from './fx-draw';
 import { drawTopBar, drawWaveWarnings } from './top-bar';
 import { drawSpellCircle } from './spell-circle';
@@ -67,6 +68,7 @@ export function drawBattle(
   }
   // ゴールの輪と旗は、地図の上の端の木の葉に隠れないよう、物より後に描く
   drawVictoryMarker(ctx, state.stage);
+  drawItemMarks(ctx, state);
   // HPバー・旗・選択の輪は、必ず物より上
   for (const unit of state.units) drawUnit(ctx, reg, state, unit, selected, effects, images, anim, 'marks');
   drawAlertMarks(ctx, reg, state);

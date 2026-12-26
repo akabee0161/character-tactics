@@ -43,7 +43,7 @@ describe('spawnPos（波の出る場所に味方がいるとき）', () => {
     barred: [],
     enemyLevel: 1, expectedLevel: 1,
     parTimes: { gold: 10, silver: 20, bronze: 30 },
-    enemies: [], waves: [], joins: [], persuasions: [], villages: [],
+    enemies: [], waves: [], joins: [], persuasions: [], villages: [], items: [],
     victory: { type: 'reach', pos: { x: 304, y: 16 }, radius: 40, by: 'any' },
     defeat: [{ type: 'unitLost', defIds: ['roran'] }],
   };

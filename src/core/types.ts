@@ -9,7 +9,7 @@ export type { StageDef } from '../engine/schema/stage';
 import type { Registry } from '../engine/registry';
 import type { AttackKind, StatKey, Vec2 } from '../engine/schema/base';
 import type { StageDef } from '../engine/schema/stage';
-import type { RecruitDef } from '../engine/schema/stage-events';
+import type { ItemId, RecruitDef } from '../engine/schema/stage-events';
 import type { AiDef } from '../engine/schema/stage-rules';
 import type { FieldCache } from './fields';
 
@@ -39,7 +39,7 @@ export const NO_BONUS: StatBonus = Object.freeze({ maxHp: 0, power: 0, guard: 0,
 export type CharProgress = { level: number; xp: number; bonus?: StatBonus };
 
 /** 出撃の元になる進行。SaveData はこれを満たす */
-export type PartyProgress = { units: Record<string, CharProgress>; members: string[]; claimed: string[] };
+export type PartyProgress = { units: Record<string, CharProgress>; members: string[]; claimed: string[]; items?: readonly string[] };
 
 /** 加わる会話の待ち。foeUid は説得の相手の uid（村や開始時の加入なら null） */
 /** village は村の加入のとき、どの村にどの仲間が訪れたか（説得は null） */
@@ -157,7 +157,8 @@ export type SimEvent =
   | { type: 'levelUp'; uid: string; defId: string; level: number; fromLevel: number; before: UnitStats; after: UnitStats }
   | { type: 'enemySpawned'; uid: string; defId: string; pos: Vec2 }
   | { type: 'spellLanded'; pos: Vec2; radius: number }
-  | { type: 'villageVisited'; uid: string; defId: string; villageId: string; text: string; fresh: boolean };
+  | { type: 'villageVisited'; uid: string; defId: string; villageId: string; text: string; fresh: boolean }
+  | { type: 'itemFound'; uid: string; defId: string; itemId: ItemId };
 
 /** 攻撃を出した時点で固定される攻撃側の値。近接も飛翔体も同じものを通す */
 export type HitSource = {
@@ -229,6 +230,10 @@ export type BattleState = {
   claimed: string[];
   /** 訪れた村の id */
   visited: string[];
+  /** このステージで拾ったアイテム（クリアしたときだけセーブに残る） */
+  itemsFound: ItemId[];
+  /** 開始時点で持っているアイテム。戦場には出ない */
+  itemsBefore: ReadonlySet<string>;
   pendingRecruit: PendingRecruit | null;
   nextPlayerUid: number;
   /** 開始時点のセーブの claimed */

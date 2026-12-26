@@ -29,7 +29,7 @@ const battleWith = (over: BattleOver = {}): BattleState => {
     retired: p!.retired ?? true,
     statBonus: { maxHp: 0, power: 0, guard: 0, speed: 0 },
   }));
-  return { units, joined: [], benchedRecruits: [], claimed: [], time: over.time ?? 30 } as unknown as BattleState;
+  return { units, joined: [], benchedRecruits: [], claimed: [], itemsFound: [], time: over.time ?? 30 } as unknown as BattleState;
 };
 
 /** クリアボーナスのテスト用に、実際の Unit(retired: false がデフォルト)を持つ BattleState を組む */
@@ -396,5 +396,21 @@ describe('ステージ選択に出す数', () => {
     const save = { ...newSave(reg), clearedStageIds: ['stage10'] };
     expect(visibleStageCount(reg, save)).toBe(10);
     expect(visibleStageCount(reg, { ...save, truthSeen: true })).toBe(20);
+  });
+});
+
+describe('拾ったアイテム', () => {
+  const reg = testRegistry();
+  const found = (...items: string[]): BattleState => ({ ...battleWith(), itemsFound: items }) as unknown as BattleState;
+
+  it('勝つと、決まった順でセーブに入り、重複しない', () => {
+    const save = { ...newSave(reg), items: ['flag' as const] };
+    expect(applyStageClear(reg, save, 'stage4', found('pendant')).save.items).toEqual(['pendant', 'flag']);
+    expect(applyStageClear(reg, save, 'stage8', found('flag')).save.items).toEqual(['flag']);
+  });
+
+  it('10 の真相は、始まる前の所持で決まる', () => {
+    const save = { ...newSave(reg), items: ['pendant' as const, 'book' as const] };
+    expect(applyStageClear(reg, save, 'stage10', found('flag')).save.truthSeen).toBe(false);
   });
 });
