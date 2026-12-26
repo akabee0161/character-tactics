@@ -26,6 +26,14 @@ describe('stageTapTarget', () => {
     expect(stageTapTarget(reg, save, { x: b.x + 5, y: b.y + 5 })).toEqual({ type: 'enemies', index: 8 });
   });
 
+  it('真相を見るまで、11 の枠の場所を押しても何も起きない', () => {
+    const reg = testRegistry(); const save = newSave(reg);
+    save.clearedStageIds = reg.stages.map((s) => s.id);
+    const at = { x: stageSlot(10).x + 5, y: stageSlot(10).y + 5 };
+    expect(stageTapTarget(reg, save, at)).toEqual({ type: 'none' });
+    expect(stageTapTarget(reg, { ...save, truthSeen: true }, at)).toEqual({ type: 'stage', index: 10 });
+  });
+
   it('どの枠でもない所は none', () => {
     const reg = testRegistry(); const save = newSave(reg);
     expect(stageTapTarget(reg, save, { x: 0, y: 0 })).toEqual({ type: 'none' });

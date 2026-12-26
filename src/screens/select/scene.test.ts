@@ -40,6 +40,16 @@ describe('ステージ選択', () => {
     expect(app.select.scrollY).toBe(TAP_SLOP + 1);
   });
 
+  it('真相の前は、一番下まで送っても 10 の枠で止まる', () => {
+    const app = selectApp();
+    for (let i = 0; i < 5; i++) {
+      pointer(app, 'down', inside(STAGE_LIST_VIEW, 100, 450));
+      pointer(app, 'move', inside(STAGE_LIST_VIEW, 100, 10));
+      pointer(app, 'up', inside(STAGE_LIST_VIEW, 100, 10));
+    }
+    expect(app.select.scrollY).toBe(maxScroll(stageListContentH(10), STAGE_LIST_VIEW.h));
+  });
+
   it('仲間の枠で札が開き、開いている間は一覧を押してもステージは始まらない', () => {
     const app = selectApp();
     tap(app, inside(rosterSlot(0, 0)));

@@ -10,7 +10,7 @@ import { drawInline } from '../../render/inline';
 import type { InlineEnv, InlinePart } from '../../render/inline';
 import { GOAL_ICON } from '../../render/objective';
 import { drawRoleBadge } from '../../render/sprites';
-import { isStageUnlocked } from '../../save/progression';
+import { isStageUnlocked, visibleStageCount } from '../../save/progression';
 import type { SaveData } from '../../save/save';
 import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { drawMoreChevrons, drawScrollBar } from '../shared/scroll-hint';
@@ -40,7 +40,8 @@ export function drawStageSelect(
   ctx.rect(v.x, v.y, v.w, v.h);
   ctx.clip();
   ctx.translate(0, -scrollY);
-  reg.stages.forEach((stage, i) => {
+  const count = visibleStageCount(reg, save);
+  reg.stages.slice(0, count).forEach((stage, i) => {
     const r = stageSlot(i);
     if (isStageUnlocked(reg, save, i)) drawStageSlot(ctx, env, save, stage, r);
     else {
@@ -49,7 +50,7 @@ export function drawStageSelect(
     }
   });
   ctx.restore();
-  drawScrollBar(ctx, STAGE_LIST_VIEW, stageListContentH(reg.stages.length), scrollY);
+  drawScrollBar(ctx, STAGE_LIST_VIEW, stageListContentH(count), scrollY);
   drawRoster(ctx, reg, save, images, rosterScroll);
 }
 

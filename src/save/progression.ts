@@ -18,6 +18,13 @@ export function isStageUnlocked(reg: Registry, save: SaveData, index: number): b
   return prev.id !== TRUTH_STAGE || save.truthSeen;
 }
 
+/** ステージ選択に出す枠の数（先頭から）。真相を見るまでは、続きがあることを見せない */
+export function visibleStageCount(reg: Registry, save: SaveData): number {
+  if (save.truthSeen) return reg.stages.length;
+  const last = reg.stages.findIndex((s) => s.id === TRUTH_STAGE);
+  return last < 0 ? reg.stages.length : last + 1;
+}
+
 /** 物語の進み具合。会話の条件が読む */
 export function storyPhase(save: SaveData): StoryPhase {
   if (save.clearedStageIds.includes(LAST_STAGE)) return 'end';

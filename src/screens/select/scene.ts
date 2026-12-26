@@ -1,4 +1,5 @@
 import { partyIds } from '../../core/party';
+import { visibleStageCount } from '../../save/progression';
 import { hitRect } from '../shared/hit';
 import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
 import { clampScroll, isTap, maxScroll } from '../shared/scroll';
@@ -21,7 +22,7 @@ export function enterSelect(app: App): void {
 }
 
 function stageScrollMax(app: App): number {
-  return maxScroll(stageListContentH(app.reg.stages.length), STAGE_LIST_VIEW.h);
+  return maxScroll(stageListContentH(visibleStageCount(app.reg, app.save)), STAGE_LIST_VIEW.h);
 }
 
 /**
