@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { testRegistry } from '../core/testing';
+import { loadSave, writeSave } from '../save/save';
+import { shotStorage } from './shot-mode';
 import { trialSave } from './trial';
 
 const reg = testRegistry();
@@ -40,7 +42,20 @@ describe('trialSave のアイテム', () => {
   });
   it('持ち物を ID で選べる。知らない名前は数えない', () => {
     expect(trialSave(reg, '?trial=stage20&items=garum,bell,nashi')!.items).toEqual(['pendant', 'book', 'flag', 'bell']);
-    expect(trialSave(reg, '?trial=stage20&items=zaruba')!.items).toEqual(['water', 'bell', 'stone']);
-    expect(trialSave(reg, '?trial=stage20&items=')!.items).toEqual([]);
+    expect(trialSave(reg, '?trial=stage20&items=garum,zaruba')!.items).toHaveLength(6);
+    expect(trialSave(reg, '?trial=stage10&items=')!.items).toEqual([]);
+  });
+  it('真相の後のステージでは、書かなくてもガルム用の 3 つを持つ', () => {
+    expect(trialSave(reg, '?trial=stage20&items=')!.items).toEqual(['pendant', 'book', 'flag']);
+    expect(trialSave(reg, '?trial=stage20&items=water')!.items).toEqual(['pendant', 'book', 'flag', 'water']);
+  });
+  it('起動のときに書いて読み直しても、持ち物が変わらない', () => {
+    const empty = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    for (const id of ['stage10', 'stage11', 'stage20']) for (const items of ['', '&items=', '&items=garum', '&items=zaruba', '&items=bell']) {
+      const save = trialSave(reg, `?trial=${id}${items}`)!;
+      const storage = shotStorage(empty);
+      writeSave(storage, save);
+      expect(loadSave(storage, reg)!.items, `${id}${items}`).toEqual(save.items);
+    }
   });
 });
