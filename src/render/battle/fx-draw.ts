@@ -1,4 +1,5 @@
 import type { BattleState, Vec2 } from '../../core/types';
+import { drawIcon } from '../icons';
 import { FOOT_INSET } from '../sprites';
 import { mapToLogical } from '../viewport';
 import {
@@ -59,6 +60,15 @@ export function drawEffects(ctx: CanvasRenderingContext2D, effects: EffectState)
       case 'hit': {
         const p = atBody(e.pos);
         const ratio = Math.max(0, e.ttl / HIT_EFFECT_DURATION);
+        if (e.mist) {
+          // 黒い霧にはじかれた: 火花の代わりに、紫の輪と盾
+          ctx.strokeStyle = `rgba(178, 120, 230, ${ratio})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, EFFECT_R + 12 + (1 - ratio) * 8, 0, Math.PI * 2);
+          ctx.stroke();
+          break;
+        }
         ctx.strokeStyle = e.critical ? `rgba(255, 120, 60, ${ratio})` : `rgba(255, 235, 150, ${ratio})`;
         ctx.lineWidth = e.critical ? 4 : 3;
         ctx.beginPath();
@@ -73,7 +83,8 @@ export function drawEffects(ctx: CanvasRenderingContext2D, effects: EffectState)
         const ratio = Math.max(0, e.ttl / DAMAGE_TEXT_DURATION);
         const rise = (1 - ratio) * 20;
         ctx.globalAlpha = ratio;
-        ctx.fillStyle = e.critical ? '#ff8a3c' : '#ffffff';
+        if (e.mist) drawIcon(ctx, 'shield', p.x - 28, p.y - EFFECT_R - 28 - rise, 16, '#c79bf0');
+        ctx.fillStyle = e.mist ? '#b9a8c8' : e.critical ? '#ff8a3c' : '#ffffff';
         ctx.font = e.critical ? 'bold 18px sans-serif' : '15px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`${e.amount}`, p.x, p.y - EFFECT_R - 14 - rise);

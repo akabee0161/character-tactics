@@ -148,7 +148,10 @@ export type SimEvent =
   | { type: 'skill'; uid: string; defId: string; skillId: string; fromPos: Vec2; toPos: Vec2; aim: Vec2 | null; affected: Vec2[] }
   | { type: 'pinch'; uid: string; defId: string }
   | { type: 'hit'; targetUid: string; targetPos: Vec2; amount: number;
-      sourceUid: string; sourceDefId: string; attackKind: AttackKind; sourcePos: Vec2; neraiuchi: boolean }
+      sourceUid: string; sourceDefId: string; attackKind: AttackKind; sourcePos: Vec2; neraiuchi: boolean;
+      /** 黒い霧の守りに、ほとんどはじかれた */
+      mist?: true }
+  | { type: 'mistBlocked'; uid: string; defId: string }
   | { type: 'heal'; targetPos: Vec2; amount: number; sourceUid: string; sourceDefId: string; sourcePos: Vec2 }
   | { type: 'unitDefeated'; uid: string; defId: string; byUid: string | null; byDefId: string | null; pos: Vec2 }
   | { type: 'unitFled'; uid: string; defId: string; byUid: string | null; byDefId: string | null }
@@ -222,6 +225,8 @@ export type BattleState = {
   spell: PendingSpell | null;
   /** 次の予告を出すシム時刻。使い手が現れるまで null */
   nextSpellAt: number | null;
+  /** 黒い霧にはじかれたことを、もう伝えたか */
+  mistTold: boolean;
   /** このステージで加わった仲間の ID（クリアしたときだけセーブに残る） */
   joined: string[];
   /** 戦闘の途中で加わったが、場が埋まっていて出なかった仲間（クリアで units に加わったときのレベルを残す） */

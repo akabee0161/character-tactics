@@ -1,7 +1,6 @@
 import { partyIds } from '../../core/party';
-import { pickFalseEndTalk } from '../../core/dialogue';
-import { GARUM_ITEMS } from '../../core/story';
-import { storyPhase, talkContextOf, visibleStageCount } from '../../save/progression';
+import { pickFalseEndTalk, pickMistHints } from '../../core/dialogue';
+import { hintedItems, keyItems, showsKeyItems, talkContextOf, visibleStageCount } from '../../save/progression';
 import { hitRect } from '../shared/hit';
 import { startStoryTalk } from '../story-talk/scene';
 import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, itemSlot, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
@@ -49,10 +48,11 @@ export const selectScene: Scene = {
       toggleSound(app);
       return;
     }
-    const item = GARUM_ITEMS.find((_, i) => hitRect(itemSlot(i), p));
+    const items = showsKeyItems(app.save) ? keyItems(app.save) : [];
+    const item = items.find((_, i) => hitRect(itemSlot(i, items.length), p));
     if (item !== undefined) {
-      if (storyPhase(app.save) !== 'falseEnd') return;
-      const lines = pickFalseEndTalk(app.reg, talkContextOf(app.reg, app.save), item);
+      if (!hintedItems(app.save).includes(item)) return;
+      const lines = (app.save.truthSeen ? pickMistHints : pickFalseEndTalk)(app.reg, talkContextOf(app.reg, app.save), item);
       if (lines.length > 0) startStoryTalk(app, lines, null);
       return;
     }

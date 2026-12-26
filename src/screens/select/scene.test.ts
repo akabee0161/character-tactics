@@ -7,6 +7,7 @@ import { openOverlay } from '../shared/overlay-layer';
 import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
 import { partyIds } from '../../core/party';
 import { newSave } from '../../save/save';
+import type { SaveData } from '../../save/save';
 import { testRegistry } from '../shared/test-app';
 import { enterSelect } from './scene';
 import { allyCardFromSave } from '../shared/stat-card';
@@ -271,21 +272,21 @@ describe('だいじなものの枠', () => {
 
   it('10 をアイテム不足でクリアした後、まだの枠を押すとその手がかりが出る', () => {
     const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant'] });
-    tap(app, inside(itemSlot(1)));
+    tap(app, inside(itemSlot(1, 3)));
     expect(app.scene).toBe('storyTalk');
     expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『魔導士の塔』');
   });
 
   it('持っている枠は、押しても何も起きない', () => {
     const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant'] });
-    tap(app, inside(itemSlot(0)));
+    tap(app, inside(itemSlot(0, 3)));
     expect(app.scene).toBe('select');
   });
 
   it('不足の結末の後に 3 つそろったら、どの枠を押しても、10 へもう一度行く話が出る', () => {
     for (const i of [0, 1, 2]) {
       const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant', 'book', 'flag'] });
-      tap(app, inside(itemSlot(i)));
+      tap(app, inside(itemSlot(i, 3)));
       expect(app.scene).toBe('storyTalk');
       expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『ガルムの最後』');
     }
@@ -294,15 +295,27 @@ describe('だいじなものの枠', () => {
   it('10 のクリア前と、真相の後は、押しても何も起きない', () => {
     for (const over of [{}, { items: ['pendant' as const] }, { truthSeen: true, items: ['pendant' as const, 'book' as const, 'flag' as const] }]) {
       const app = withSave(over);
-      for (const i of [0, 1, 2]) tap(app, inside(itemSlot(i)));
+      for (const i of [0, 1, 2, 3, 4, 5]) tap(app, inside(itemSlot(i, 'truthSeen' in over ? 6 : 3)));
       expect(app.scene).toBe('select');
     }
+  });
+
+  it('ザルバに会った後は、まだのザルバ用の枠を押すと手がかりが出る。持っている枠は何も起きない', () => {
+    const over = { truthSeen: true, items: ['pendant', 'book', 'flag', 'water'] as SaveData['items'], readTalks: ['stage20/intro:1'] };
+    const app = withSave(over);
+    for (const i of [0, 1, 2, 3]) tap(app, inside(itemSlot(i, 6)));
+    expect(app.scene).toBe('select');
+    tap(app, inside(itemSlot(4, 6)));
+    expect(app.scene).toBe('storyTalk');
+    const text = app.storyTalk!.talk.lines.map((l) => l.text).join();
+    expect(text).toContain('『まよいの森』');
+    expect(text).not.toContain('『魔法使いの野営地』');
   });
 
   it('札を重ねている間は押せない', () => {
     const app = withSave({ clearedStageIds: ['stage10'] });
     openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, 'roran'), back: null });
-    tap(app, inside(itemSlot(0)));
+    tap(app, inside(itemSlot(0, 3)));
     expect(app.scene).toBe('select');
   });
 });

@@ -19,8 +19,8 @@ export type ItemId = (typeof ITEM_IDS)[number];
 
 /** 村の talk にだけ書ける条件 */
 const VILLAGE_ONLY_KEYS: readonly string[] = ['visitor', 'notVisitor', 'visit'];
-const GARUM_ITEM_STATES = ['all', 'short'] as const;
-const TALK_WHEN_KEYS = ['phase', 'member', 'notMember', 'notItem', 'garumItems', 'visitor', 'notVisitor', 'visit'] as const;
+const ITEM_STATES = ['all', 'short'] as const;
+const TALK_WHEN_KEYS = ['phase', 'member', 'notMember', 'notItem', 'garumItems', 'zarubaItems', 'visitor', 'notVisitor', 'visit'] as const;
 
 /** 会話の行を出す条件。書いた条件すべてに合う行だけを出す */
 export type TalkWhen = {
@@ -33,7 +33,9 @@ export type TalkWhen = {
   /** この中のどれも持っていない（取り終えた物を「まだある」と言わないために使う） */
   notItem?: ItemId[];
   /** ガルム用のアイテムが 3 つそろっているか */
-  garumItems?: (typeof GARUM_ITEM_STATES)[number];
+  garumItems?: (typeof ITEM_STATES)[number];
+  /** ザルバ用のアイテムが 3 つそろっているか */
+  zarubaItems?: (typeof ITEM_STATES)[number];
   /** 村の talk だけ。訪れたのがこの中の誰か */
   visitor?: string[];
   /** 村の talk だけ。訪れたのがこの中の誰でもない */
@@ -101,8 +103,8 @@ function readWhen(ctx: Ctx, path: string, v: unknown, allowVisitor: boolean): Ta
   if (o.member !== undefined) out.member = list('member', id);
   if (o.notMember !== undefined) out.notMember = list('notMember', id);
   if (o.notItem !== undefined) out.notItem = list('notItem', (p, item) => requireEnum(ctx, p, item, ITEM_IDS));
-  if (o.garumItems !== undefined) {
-    out.garumItems = requireEnum(ctx, `${path}.garumItems`, o.garumItems, GARUM_ITEM_STATES) ?? 'all';
+  for (const key of ['garumItems', 'zarubaItems'] as const) {
+    if (o[key] !== undefined) out[key] = requireEnum(ctx, `${path}.${key}`, o[key], ITEM_STATES) ?? 'all';
   }
   if (o.visitor !== undefined) out.visitor = list('visitor', id);
   if (o.notVisitor !== undefined) out.notVisitor = list('notVisitor', id);

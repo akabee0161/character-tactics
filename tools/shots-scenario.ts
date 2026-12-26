@@ -37,11 +37,20 @@ export const SAVES: Record<string, object | null> = {
   },
   /** ステージ 20（ボス戦）の手前。仲間は全員 Lv24 */
   boss20: {
-    ...base, clearedStageIds: Array.from({ length: 19 }, (_, i) => `stage${i + 1}`), readIntroStageIds: ['stage20'], truthSeen: true,
+    ...base, clearedStageIds: Array.from({ length: 19 }, (_, i) => `stage${i + 1}`), readIntroStageIds: ['stage20'], truthSeen: true, items: ['pendant', 'book', 'flag', 'water', 'bell', 'stone'],
     members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17'],
     units: Object.fromEntries(
       ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17']
         .map((id) => [id, lv(24)]),
+    ),
+  },
+  /** ステージ 20 の手前で、霧を破るアイテムが鈴しか無い。ザルバに一度会っている。仲間は全員 Lv10（負けやすい） */
+  mist20: {
+    ...base, clearedStageIds: Array.from({ length: 19 }, (_, i) => `stage${i + 1}`), readIntroStageIds: ['stage20'], truthSeen: true, items: ['pendant', 'book', 'flag', 'bell'],
+    members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17'],
+    units: Object.fromEntries(
+      ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17']
+        .map((id) => [id, lv(10)]),
     ),
   },
   /** 仲間が 11 人加わっていて、出撃を選べる。ステージ 2 に入れる */
@@ -295,6 +304,32 @@ export const SCENARIO: ShotStep[] = [
   ...Array.from({ length: 5 }, () => [{ step: 600 }, tap(270, 400)] as ShotStep[]).flat(),
   { step: 600 },
   { shot: 'defeat' },
+
+  // 霧を破るアイテムが足りないボス戦。真相の後の「だいじなもの」は 6 枠。まだの枠を押すと手がかり、負けた後も手がかりが出る
+  { save: 'mist20' },
+  CONTINUE,
+  { step: 1 },
+  { shot: 'select-truth-items' },
+  tap(288, 70), // まだの枠（清めの水）
+  ...readTalk(2),
+  { step: 1 },
+  { drag: { from: { x: 270, y: 600 }, to: { x: 270, y: 150 } } },
+  { drag: { from: { x: 270, y: 600 }, to: { x: 270, y: 150 } } },
+  { drag: { from: { x: 270, y: 600 }, to: { x: 270, y: 150 } } },
+  { step: 1 },
+  tap(400, 560),
+  { step: 1 },
+  ...readTalk(7), // 開始の会話 7 行（足りないとき）
+  { step: 1 },
+  START,
+  { step: 600 },
+  { shot: 'battle-boss-mist' },
+  ...Array.from({ length: 12 }, () => [{ step: 600 }, tap(470, 170)] as ShotStep[]).flat(),
+  { step: 1 },
+  { shot: 'defeat-mist' },
+  tap(405, 728), // ステージを選ぶ
+  { step: 120 },
+  { shot: 'defeat-mist-hint' },
 
   // 3 つそろった後。10 の枠が次に行く枠と同じ見た目になり、だいじなものを押すと 10 へ戻る話が出る
   { save: 'allItems' },

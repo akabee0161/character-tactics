@@ -192,9 +192,9 @@ describe('ボットの編成にだけ入れない仲間（BOT_EXCLUDED）', () =
 });
 
 describe('throughStartSave', () => {
-  it('ガルム用の 3 つを持って始まり、ステージ 10 に勝つと 11 が開く', () => {
+  it('6 つのアイテムを持って始まり、ステージ 10 に勝つと 11 が開く', () => {
     const save = throughStartSave(reg);
-    expect([save.items, save.truthSeen, save.clearedStageIds]).toEqual([['pendant', 'book', 'flag'], false, []]);
+    expect([save.items, save.truthSeen, save.clearedStageIds]).toEqual([['pendant', 'book', 'flag', 'water', 'bell', 'stone'], false, []]);
     const stage10 = reg.stages.find((s) => s.id === 'stage10')!;
     const after = applyStageClear(reg, save, 'stage10', createBattleState(reg, stage10, save, 1)).save;
     expect(after.truthSeen).toBe(true);

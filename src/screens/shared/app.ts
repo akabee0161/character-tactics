@@ -63,7 +63,7 @@ export type App = {
     } | null;
   };
   /** 戦わない会話（足りないアイテムの手がかり・村をたずねる）。readKey は読み終えたら覚える鍵 */
-  storyTalk: { talk: TalkState; readKey: string | null } | null;
+  storyTalk: { talk: TalkState; readKey: string | null; retry: number | null } | null;
   /** 勝った後の結果の画面に出す物 */
   result: { gains: XpGain[]; clear: ClearRecord } | null;
   /** 「始める」を押したときの出撃と置き場所。負けて挑み直すとき、同じ出撃・同じ置き場所で始める */

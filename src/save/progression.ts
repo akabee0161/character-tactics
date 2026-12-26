@@ -3,7 +3,7 @@ import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
-import { ITEM_IDS, LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
+import { GARUM_ITEMS, ITEM_IDS, LAST_STAGE, TRUTH_STAGE, ZARUBA_ITEMS, hasAllGarumItems } from '../core/story';
 import type { ItemId, StoryPhase, TalkContext } from '../core/story';
 import { pickVisitTalk, talkKey, villageCaller, visitKey } from '../core/dialogue';
 import { partyIds } from '../core/party';
@@ -40,6 +40,22 @@ export function shouldReturnToTruth(save: SaveData): boolean {
 /** ステージ選択に「だいじなもの」の枠を出すか。最初の 1 つを取るか、10 をクリアするまでは、集める物があることを見せない */
 export function showsKeyItems(save: SaveData): boolean {
   return save.items.length > 0 || storyPhase(save) !== 'start';
+}
+
+/** 「だいじなもの」の枠に並べる物。真相を見るまでは、続きに要る物があることを見せない */
+export function keyItems(save: SaveData): readonly ItemId[] {
+  return save.truthSeen ? ITEM_IDS : GARUM_ITEMS;
+}
+
+/**
+ * 今、押すと仲間の話が読める枠。10 をアイテム不足でクリアした後は足りないガルム用の物（そろえば 3 つとも、10 へもう一度行く話）、
+ * ザルバに会った（20 の開始の会話を読んだ）後は足りないザルバ用の物
+ */
+export function hintedItems(save: SaveData): readonly ItemId[] {
+  const missing = (ids: readonly ItemId[]): ItemId[] => ids.filter((id) => !save.items.includes(id));
+  if (storyPhase(save) === 'falseEnd') return shouldReturnToTruth(save) ? GARUM_ITEMS : missing(GARUM_ITEMS);
+  if (save.truthSeen && save.readTalks.some((key) => key.startsWith(`${LAST_STAGE}/intro`))) return missing(ZARUBA_ITEMS);
+  return [];
 }
 
 /** 会話の条件を見るための状況。joined・found はこの戦闘で加わった仲間と拾ったアイテム（まだセーブに無い） */

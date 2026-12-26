@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyStageClear, canSkipIntro, canVisit, isStageUnlocked, markTalkRead, showsKeyItems, storyPhase, talkContextOf, visibleStageCount, visitUnread } from './progression';
+import { applyStageClear, canSkipIntro, canVisit, hintedItems, isStageUnlocked, keyItems, markTalkRead, showsKeyItems, storyPhase, talkContextOf, visibleStageCount, visitUnread } from './progression';
 import { villageCaller, visitKey } from '../core/dialogue';
 import { applyXp } from '../core/progress';
 import { newSave } from './save';
@@ -418,6 +418,24 @@ describe('拾ったアイテム', () => {
 
 describe('だいじなものの枠を出すか', () => {
   const save = newSave(testRegistry());
+  const garum = ['pendant', 'book', 'flag'] as const;
+
+  it('枠は、真相の前は 3 つ、後は 6 つ', () => {
+    expect(keyItems({ ...save, clearedStageIds: ['stage10'] })).toEqual(garum);
+    expect(keyItems({ ...save, truthSeen: true })).toEqual([...garum, 'water', 'bell', 'stone']);
+  });
+
+  it('押すと話が読める枠', () => {
+    const truth = { ...save, truthSeen: true, items: [...garum, 'bell' as const] };
+    expect(hintedItems(save)).toEqual([]);
+    expect(hintedItems({ ...save, clearedStageIds: ['stage10'], items: ['book'] })).toEqual(['pendant', 'flag']);
+    expect(hintedItems({ ...save, clearedStageIds: ['stage10'], items: [...garum] })).toEqual(garum);
+    // ザルバに会う（20 の開始の会話を読む）までは出さない
+    expect(hintedItems(truth)).toEqual([]);
+    expect(hintedItems({ ...truth, readTalks: ['stage20/intro:1,2'] })).toEqual(['water', 'stone']);
+    expect(hintedItems({ ...truth, readTalks: ['stage2/intro'] })).toEqual([]);
+  });
+
   it('最初の 1 つを取るか、10 をクリアしたら出す', () => {
     expect(showsKeyItems(save)).toBe(false);
     expect(showsKeyItems({ ...save, items: ['book'] })).toBe(true);

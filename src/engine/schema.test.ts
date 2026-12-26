@@ -1538,3 +1538,15 @@ describe('validateStageDef: items', () => {
     expect(pathsOf([{ ...ITEM, talk: [{ speaker: VISITOR_SPEAKER, text: 'x' }] }])).toEqual(['items[0].talk[0].speaker']);
   });
 });
+
+describe('validateEnemyDef: mistGuard（黒い霧の守り）', () => {
+  const read = (mistGuard: unknown) => validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, mistGuard });
+  it('0〜1 の、増えていく 3 つの倍率だけを読む', () => {
+    const r = read([0, 0.1, 0.1]);
+    expect(r.ok && r.value.mistGuard).toEqual([0, 0.1, 0.1]);
+    for (const bad of [[0.1, 0.2], [0.3, 0.2, 0.4], [0.1, 0.2, 1.5], 0.1]) expect(read(bad).ok, JSON.stringify(bad)).toBe(false);
+  });
+  it('仲間には書けない', () => {
+    expect(validateUnitDef('units/x.json', { ...VALID_UNIT, mistGuard: [0, 0, 0] }).ok).toBe(false);
+  });
+});

@@ -2,7 +2,7 @@ import { ATTACK_KINDS } from './base';
 import type { AttackKind } from './base';
 import { readSprites } from './sprites';
 import type { Sprites } from './sprites';
-import { fail, finish, makeCtx, requireBoolean, requireEnum, requireNumber, requireNumberOrNull, requireObject, requireString } from './validate';
+import { fail, finish, makeCtx, requireArray, requireBoolean, requireEnum, requireNumber, requireNumberOrNull, requireObject, requireString } from './validate';
 import type { Ctx, Validated } from './validate';
 
 /**
@@ -50,9 +50,16 @@ export type UnitDef = {
 /** ボスの大魔法。radius は丸の半径、interval は予告の間隔、warn は予告から落ちるまでの秒、power は威力 */
 export type SpellDef = { radius: number; interval: number; warn: number; power: number };
 
+export type MistGuard = readonly [number, number, number];
+
 export type EnemyDef = UnitDef & {
   /** 予告してから落ちる大魔法。持たない敵は書かない */
   spell?: SpellDef;
+  /**
+   * 黒い霧の守り。ザルバ用のアイテムを 0・1・2 個持っているときに、入るダメージへ掛ける倍率（3 つで 1 倍）。
+   * 持たない敵は書かない
+   */
+  mistGuard?: MistGuard;
   /** 撃破時に、とどめを刺したユニットへ与える経験値 */
   xpReward: number;
   /** 弓によるダメージの上限。null なら上限なし */
@@ -85,6 +92,19 @@ function readSpell(ctx: Ctx, v: unknown): SpellDef {
   // 同じ長さ以上だと、前の丸が落ちる前に次の予告の時刻が来る
   if (out.warn >= out.interval) fail(ctx, 'spell.warn', 'interval より 小さい 秒が ひつよう');
   return out;
+}
+
+function readMistGuard(ctx: Ctx, v: unknown): MistGuard {
+  const none: MistGuard = [1, 1, 1];
+  const arr = requireArray(ctx, 'mistGuard', v);
+  if (!arr) return none;
+  if (arr.length !== 3) {
+    fail(ctx, 'mistGuard', 'アイテムが 0・1・2 個のときの 倍率を 3 つ かく');
+    return none;
+  }
+  const [a, b, c] = arr.map((x, i) => requireNumber(ctx, `mistGuard[${i}]`, x, { min: 0, max: 1 }) ?? 1) as [number, number, number];
+  if (a > b || b > c) fail(ctx, 'mistGuard', 'アイテムが ふえたら 倍率は 小さくできない');
+  return [a, b, c];
 }
 
 function readXpRate(ctx: Ctx, v: unknown): number {
@@ -129,7 +149,9 @@ export function validateUnitDef(file: string, raw: unknown): Validated<UnitDef> 
   const ctx = makeCtx(file);
   const o = requireObject(ctx, '', raw);
   if (!o) return { ok: false, errors: ctx.errors };
-  if (o.spell !== undefined) fail(ctx, 'spell', '仲間には かけない（敵だけの項目）');
+  for (const key of ['spell', 'mistGuard']) {
+    if (o[key] !== undefined) fail(ctx, key, '仲間には かけない（敵だけの項目）');
+  }
   return finish(ctx, readUnitFields(ctx, o));
 }
 
@@ -148,6 +170,7 @@ export function validateEnemyDef(file: string, raw: unknown): Validated<EnemyDef
     fleeAtHpRatio: requireNumberOrNull(ctx, 'fleeAtHpRatio', o.fleeAtHpRatio, { min: 0, max: 1 }),
   };
   if (o.spell !== undefined) def.spell = readSpell(ctx, o.spell);
+  if (o.mistGuard !== undefined) def.mistGuard = readMistGuard(ctx, o.mistGuard);
   if (o.kind !== undefined) {
     const kind = requireString(ctx, 'kind', o.kind);
     if (kind !== null) def.kind = kind;

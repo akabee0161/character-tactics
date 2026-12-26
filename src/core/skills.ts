@@ -1,6 +1,7 @@
 import { bondSupporters, BOND_RANGE } from './bonds';
 import { nearestWithin } from './combat';
 import { MELEE_RANGE } from './constants';
+import { throughMist } from './damage';
 import { hostilesOf, playerUnits } from './sim';
 import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';
@@ -42,13 +43,14 @@ export type SkillContext = { state: BattleState; self: Unit; dest?: Vec2; out: S
 export type SkillEffect = (ctx: SkillContext) => number | null;
 
 /** 必殺技が敵 1 体に当たったときの処理。ダメージ・最後に当てた相手・アシストの記録・hit イベント */
-export function skillHit(state: BattleState, self: Unit, enemy: Unit, damage: number, fromPos: Vec2): void {
+export function skillHit(state: BattleState, self: Unit, enemy: Unit, rawDamage: number, fromPos: Vec2): void {
+  const { damage, mist } = throughMist(state, enemy, rawDamage);
   enemy.hp -= damage;
   enemy.lastHitBy = self.uid;
   if (!enemy.damagedBy.includes(self.uid)) enemy.damagedBy.push(self.uid);
   state.events.push({
     type: 'hit', targetUid: enemy.uid, targetPos: { ...enemy.pos }, amount: damage,
-    sourceUid: self.uid, sourceDefId: self.defId, attackKind: self.attack, sourcePos: { ...fromPos }, neraiuchi: false,
+    sourceUid: self.uid, sourceDefId: self.defId, attackKind: self.attack, sourcePos: { ...fromPos }, neraiuchi: false, ...mist,
   });
 }
 

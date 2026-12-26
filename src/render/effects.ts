@@ -37,8 +37,9 @@ export type Effect = EffectBody & { wait?: number };
 export type SkillFx = Extract<Effect, { kind: 'skillFx' }>;
 
 type EffectBody =
-  | { kind: 'hit'; pos: Vec2; ttl: number; critical: boolean }
-  | { kind: 'damageText'; pos: Vec2; ttl: number; amount: number; critical: boolean }
+  // mist は、黒い霧の守りにはじかれた命中
+  | { kind: 'hit'; pos: Vec2; ttl: number; critical: boolean; mist?: true }
+  | { kind: 'damageText'; pos: Vec2; ttl: number; amount: number; critical: boolean; mist?: true }
   | { kind: 'healText'; pos: Vec2; ttl: number; amount: number }
   | { kind: 'heal'; pos: Vec2; ttl: number }
   | { kind: 'healBeam'; from: Vec2; to: Vec2; ttl: number }
@@ -155,7 +156,7 @@ export function spawnEffects(state: EffectState, events: SimEvent[]): void {
       // 滑っている最中の仲間への攻撃は、着くまで待たせる（行き先で先に殴られて見えないように）
       const sliding = state.dash.get(ev.targetUid);
       if (sliding) wait = Math.max(wait ?? 0, sliding.duration - sliding.elapsed);
-      const w = wait === undefined ? {} : { wait };
+      const w = { ...(wait === undefined ? {} : { wait }), ...(ev.mist ? { mist: ev.mist } : {}) };
       state.items.push({ kind: 'hit', pos: { ...ev.targetPos }, ttl: HIT_EFFECT_DURATION, critical: ev.neraiuchi, ...w });
       state.items.push({
         kind: 'damageText', pos: { ...ev.targetPos }, ttl: DAMAGE_TEXT_DURATION,
