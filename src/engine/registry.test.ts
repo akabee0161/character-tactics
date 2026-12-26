@@ -858,3 +858,15 @@ describe('会話の when の id', () => {
     ]);
   });
 });
+
+describe('会話の音の高さ', () => {
+  it('仲間・村人の全員と、話す敵 4 体に blip がある', () => {
+    const reg = testRegistry();
+    const speakers = [...reg.units.keys(), ...reg.npcs.keys(), 'garum', 'boss01', 'ally06-foe', 'ally08-foe'];
+    const missing = speakers.filter((id) => lookupSpeaker(reg, id)?.blip === undefined);
+    expect(missing).toEqual([]);
+    expect(lookupSpeaker(reg, 'garum')?.blip).toBe('deep');
+    expect(lookupSpeaker(reg, 'ally11')?.blip).toBe('child');
+    expect(lookupSpeaker(reg, 'npc01')?.blip).toBe('high');
+  });
+});

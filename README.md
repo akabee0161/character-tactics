@@ -86,6 +86,16 @@
 
 敵の索敵範囲は表示しない。気づかれた瞬間、その敵の頭上に赤い「！」が2秒だけ出る。追われているあいだずっと出しっぱなしにはしない。
 
+### 会話の音
+
+会話の文字送りに合わせて、短い電子音（矩形波・35ms・音量 0.04）を鳴らす。音声ファイルは使わず Web Audio で作る。
+
+- 表示された文字の 2 文字に 1 回。空白と「、。！？…」では鳴らさない。地の文、押して全文を出したとき、`blip` の無い話し手は鳴らさない
+- 高さはユニット・敵・村人の JSON の `blip`（`deep` 150Hz／`low` 220Hz／`high` 440Hz／`child` 660Hz）。新しい話し手には書く
+- タイトルとステージ選択の「音 あり／音 なし」で切り替える。設定は `localStorage` の `character-tactics/sound`（`off` のときだけなし。「最初から」でも消えない）
+- ブラウザは操作の前に音を出せないので、指を置く・離すたびに音の準備をする。`?shot`（撮影）では鳴らさない
+- 決まりは `src/audio/talk-blip.ts`、鳴らす所は `src/audio/web-audio.ts`
+
 ## 開発
 
 必要なもの: Node.js 22 以上
@@ -212,6 +222,8 @@ npm run shots:compare -- <a> <b>   # 名前の集合・大きさ・画素が違�
 | `assets/images/` | ユニットの絵（PNG）。`sprites` から名前で参照する |
 | `src/engine/` | 定義の型検証・読み込み・索引。`core` を知らない |
 | `src/engine/names.ts` | 本文の `{<ユニットID>}` を名前に置き換える |
+| `src/audio/` | 会話の音。鳴らすかの決まり（`talk-blip.ts`。純ロジック）と Web Audio で鳴らす所（`web-audio.ts`。画面の処理は `Services` の `sound` を通す） |
+| `src/core/story.ts` | 物語の進み具合・アイテム・会話の条件（純ロジック） |
 | `src/core/` | 描画・DOM に依存しない純ロジック |
 | `src/save/` | セーブの読み書き（`save.ts`）と、進行の規則（`progression.ts`。解放・会話の既読・クリアの記録・経験値）。`core` を使ってよく、`core` は知らない |
 | `src/balance/` | 難易度の測定（ボット・編成・集計・引数）。`core` を使い、ゲーム本体（`core`・`engine`）は知らない。`npm run balance`・`hits` の中身 |

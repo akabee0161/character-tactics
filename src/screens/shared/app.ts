@@ -1,7 +1,9 @@
 import type { Vec2 } from '../../core/types';
 import type { Registry } from '../../engine/registry';
 import type { ClearRecord, XpGain } from '../../save/progression';
+import type { TalkSound } from '../../audio/web-audio';
 import { newSave, writeSave } from '../../save/save';
+import { loadSoundOn, writeSoundOn } from '../../save/sound-setting';
 import type { SaveData, StorageLike } from '../../save/save';
 import type { DebugClock } from './debug';
 import type { Overlay } from './overlay';
@@ -24,6 +26,8 @@ export type Services = {
   /** ?debug のとき。戦闘の一時停止・コマ送り・スローが効く */
   debug: boolean;
   debugClock: DebugClock;
+  /** 会話の音。?shot では何もしない物を渡す */
+  sound: TalkSound;
 };
 
 /** ゲーム全体の状態。画面をまたいで使う物はここか、1 回の戦闘（BattleSession）に置く */
@@ -32,6 +36,8 @@ export type App = {
   save: SaveData;
   /** タイトルの「続きから」を押せるか。セーブを書けたことがあれば true */
   hasSave: boolean;
+  /** 音のあり・なし。開き直しても残る */
+  soundOn: boolean;
   scene: SceneId;
   /** 今の（または直前の）戦闘。最初のステージを始めるまでは null */
   session: BattleSession | null;
@@ -63,6 +69,7 @@ export function createApp(reg: Registry, loaded: SaveData | null, services: Serv
     reg,
     save: loaded ?? newSave(reg),
     hasSave: loaded !== null,
+    soundOn: loadSoundOn(services.storage),
     scene: 'title',
     session: null,
     overlay: null,
@@ -81,4 +88,9 @@ export function goTo(app: App, id: SceneId): void {
 /** セーブを書く。書けたら hasSave を true にする。書けない環境（容量・禁止）でも先へ進み、hasSave は前の値を保つ */
 export function persist(app: App): void {
   app.hasSave = writeSave(app.services.storage, app.save) || app.hasSave;
+}
+
+export function toggleSound(app: App): void {
+  app.soundOn = !app.soundOn;
+  writeSoundOn(app.services.storage, app.soundOn);
 }

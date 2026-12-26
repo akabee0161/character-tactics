@@ -7,7 +7,7 @@ import type { StageDef } from './schema/stage';
 import { VISITOR_SPEAKER } from './schema/stage-events';
 import type { IntroLine, RecruitDef } from './schema/stage-events';
 import { validateEnemyDef, validateNpcDef, validateUnitDef } from './schema/units';
-import type { EnemyDef, NpcDef, UnitDef } from './schema/units';
+import type { BlipKind, EnemyDef, NpcDef, UnitDef } from './schema/units';
 import type { Validated, ValidationError } from './schema/validate';
 import { terrainImages } from './schema/terrain';
 
@@ -371,7 +371,7 @@ export function lookupDef(reg: Registry, defId: string): UnitDef | EnemyDef | nu
 }
 
 /** 会話の話し手の名前と絵。仲間 → 敵 → 村人の順に引く。村人は絵の形（SpriteDef）にそろえて返す */
-export type Speaker = { name: string; color: string; role: string; sprites: Sprites };
+export type Speaker = { name: string; color: string; role: string; sprites: Sprites; blip?: BlipKind };
 
 export function lookupSpeaker(reg: Registry, id: string): Speaker | null {
   const def = lookupDef(reg, id);
@@ -379,7 +379,10 @@ export function lookupSpeaker(reg: Registry, id: string): Speaker | null {
   const npc = reg.npcs.get(id);
   if (npc === undefined) return null;
   const { face, faceSmall } = npc.sprites;
-  return { name: npc.name, color: npc.color, role: '', sprites: { role: null, face, faceSmall, map: null } };
+  return {
+    name: npc.name, color: npc.color, role: '', sprites: { role: null, face, faceSmall, map: null },
+    ...(npc.blip ? { blip: npc.blip } : {}),
+  };
 }
 
 export function skillParam(

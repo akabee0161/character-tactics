@@ -77,6 +77,7 @@ export function makeTestApp(opts: { save?: SaveData; failWrites?: boolean; allie
     seed: () => 1,
     debug: false,
     debugClock: makeDebugClock(),
+    sound: { blip: () => {}, unlock: () => {} },
   });
   return app as App & { services: App['services'] & { storage: ReturnType<typeof memoryStorage> } };
 }

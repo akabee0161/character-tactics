@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TAP_SLOP } from '../shared/input';
-import { ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { SOUND_BTN, ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { maxScroll } from '../shared/scroll';
 import { openOverlay } from '../shared/overlay-layer';
 import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
@@ -8,6 +8,7 @@ import { partyIds } from '../../core/party';
 import { newSave } from '../../save/save';
 import { testRegistry } from '../shared/test-app';
 import { enterSelect } from './scene';
+import { allyCardFromSave } from '../shared/stat-card';
 
 function selectApp() {
   const app = makeTestApp();
@@ -232,5 +233,20 @@ describe('一度 TAP_SLOP を超えて動かしたら、開始点へ戻って離
     pointer(app, 'up', from);
     expect(app.scene).toBe('select');
     expect(app.session).toBeNull();
+  });
+});
+
+describe('ステージ選択の音のボタン', () => {
+  it('音のボタンで切り替わり、画面は替わらない', () => {
+    const app = selectApp();
+    tap(app, inside(SOUND_BTN));
+    expect([app.scene, app.soundOn]).toEqual(['select', false]);
+  });
+
+  it('カードなどを重ねている間は押せない', () => {
+    const app = selectApp();
+    openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, 'roran'), back: null });
+    tap(app, inside(SOUND_BTN));
+    expect(app.soundOn).toBe(true);
   });
 });

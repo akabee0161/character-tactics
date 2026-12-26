@@ -1,3 +1,4 @@
+import { makeTalkSound } from './audio/web-audio';
 import { SKILL_EFFECT_IDS } from './core/skills';
 import type { Vec2 } from './core/types';
 import { parseShotMode, shotStorage, withShotAllies } from './dev/shot-mode';
@@ -81,6 +82,8 @@ const trial = trialSave(registry, window.location.search);
 const storage = shotMode?.allies != null || trial !== null ? shotStorage(window.localStorage) : window.localStorage;
 // 読み直しても本物のセーブが出ないよう、手元の保存先に試遊のセーブを入れてから読む
 if (trial !== null) writeSave(storage, trial);
+// 撮影では鳴らさない
+const sound = shotMode !== null ? { blip: () => {}, unlock: () => {} } : makeTalkSound();
 const app = createApp(registry, loadSave(storage, registry), {
   storage,
   // 会話の文字幅測定。ctx を閉じ込めるので会話の処理は Canvas を知らない
@@ -95,6 +98,7 @@ const app = createApp(registry, loadSave(storage, registry), {
   seed: () => (shotMode !== null ? shotMode.seed : Date.now() % 100000),
   debug: debugMode,
   debugClock,
+  sound,
 });
 const images = makeImageCache(imageUrls());
 
@@ -105,9 +109,15 @@ function toPointer(ev: PointerEvent): PointerIn {
   return { p, pointerId: ev.pointerId };
 }
 
-canvas.addEventListener('pointerdown', (ev) => SCENES[app.scene].pointerDown?.(app, toPointer(ev)));
+canvas.addEventListener('pointerdown', (ev) => {
+  sound.unlock();
+  SCENES[app.scene].pointerDown?.(app, toPointer(ev));
+});
 canvas.addEventListener('pointermove', (ev) => SCENES[app.scene].pointerMove?.(app, toPointer(ev)));
-canvas.addEventListener('pointerup', (ev) => SCENES[app.scene].pointerUp?.(app, toPointer(ev)));
+canvas.addEventListener('pointerup', (ev) => {
+  sound.unlock();
+  SCENES[app.scene].pointerUp?.(app, toPointer(ev));
+});
 canvas.addEventListener('pointercancel', (ev) => SCENES[app.scene].pointerCancel?.(app, toPointer(ev)));
 
 function update(realDt: number): void {

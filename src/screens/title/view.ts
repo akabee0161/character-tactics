@@ -1,8 +1,8 @@
 import { LOGICAL_W } from '../../render/viewport';
-import { NEW_BTN, CONTINUE_BTN } from './layout';
+import { NEW_BTN, CONTINUE_BTN, SOUND_BTN } from './layout';
 import { INK, button, clear } from '../shared/widgets';
 
-export function drawTitle(ctx: CanvasRenderingContext2D, hasSave: boolean): void {
+export function drawTitle(ctx: CanvasRenderingContext2D, hasSave: boolean, soundOn: boolean): void {
   clear(ctx);
   ctx.fillStyle = INK;
   ctx.font = '40px sans-serif';
@@ -14,4 +14,5 @@ export function drawTitle(ctx: CanvasRenderingContext2D, hasSave: boolean): void
   ctx.textAlign = 'left';
   button(ctx, NEW_BTN, '最初から', true, true);
   button(ctx, CONTINUE_BTN, '続きから', hasSave);
+  button(ctx, SOUND_BTN, soundOn ? '音 あり' : '音 なし');
 }

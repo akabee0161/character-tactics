@@ -12,11 +12,11 @@ const SRC = resolve(__dirname);
 
 /** 層 → その層が import してはいけない層 */
 const FORBIDDEN: Record<string, string[]> = {
-  engine: ['core', 'save', 'balance', 'render', 'screens', 'dev'],
-  core: ['save', 'balance', 'render', 'screens', 'dev'],
-  save: ['balance', 'render', 'screens', 'dev'],
-  balance: ['render', 'screens', 'dev'],
-  render: ['screens', 'dev'],
+  engine: ['audio', 'core', 'save', 'balance', 'render', 'screens', 'dev'],
+  core: ['audio', 'save', 'balance', 'render', 'screens', 'dev'],
+  save: ['audio', 'balance', 'render', 'screens', 'dev'],
+  balance: ['audio', 'render', 'screens', 'dev'],
+  render: ['audio', 'screens', 'dev'],
 };
 
 /** ブラウザの物を名前で参照してはいけない層。globalThis から辿るのも、時計・画面の更新の関数を直に呼ぶのも同じに扱う */

@@ -13,8 +13,21 @@ import type { App } from '../shared/app';
 import { goTo, persist } from '../shared/app';
 import type { Scene } from '../shared/scene';
 import { TALK_MAX_WIDTH, startTalk } from '../shared/session';
-import { advanceTalk, skipTalk, tickTalk } from '../shared/talk-state';
+import { advanceTalk, currentSpeaker, skipTalk, tickTalk } from '../shared/talk-state';
+import type { TalkState } from '../shared/talk-state';
+import { shouldBlip } from '../../audio/talk-blip';
+import { lookupSpeaker } from '../../engine/registry';
 import { drawTalk } from './view';
+
+/** 文字送りを進め、新しい文字が出たら話し手の高さで鳴らす（1 回の更新で 1 回まで）。地の文と blip の無い話し手は鳴らさない */
+function tickWithSound(app: App, talk: TalkState, dt: number): void {
+  const before = talk.shown;
+  tickTalk(talk, dt);
+  const speaker = currentSpeaker(talk);
+  if (!app.soundOn || talk.done || speaker === null) return;
+  const blip = lookupSpeaker(app.reg, speaker)?.blip;
+  if (blip !== undefined && shouldBlip(talk.pages[talk.page] ?? [], before, talk.shown)) app.services.sound.blip(blip);
+}
 
 /**
  * 会話の画面。開始の会話（'talk'）・村/加入の会話（'event'）・終わりの会話（'outro'）は、
@@ -27,7 +40,7 @@ export function makeTalkScene(cfg: { canSkip(app: App): boolean; onDone(app: App
       const s = app.session;
       if (!s) return;
       tickEffects(s.effects, realDt);
-      if (s.talk) tickTalk(s.talk, realDt);
+      if (s.talk) tickWithSound(app, s.talk, realDt);
     },
 
     draw(app, ctx, images) {

@@ -9,6 +9,7 @@ import type { App } from '../shared/app';
 import { beginStage } from '../shared/session';
 import { inside, makeTestApp, tap, testRegistry } from '../shared/test-app';
 import { startEventTalk, startOutro } from './scene';
+import { SCENES } from '../shared/scenes';
 
 /** 会話の窓の中（「飛ばす」の外）を、画面が替わるまで押し続ける */
 function readThrough(app: App): void {
@@ -152,5 +153,44 @@ describe('条件で変わる終わりの会話', () => {
     app.session!.battle.joined.push('ally06');
     startOutro(app);
     expect(app.session!.talk!.lines.map((l) => l.text)).toEqual(['共通', '仲間の行']);
+  });
+});
+
+describe('会話の音', () => {
+  /** 鳴らした高さを覚える App。ステージ 1 の開始の会話を lines に差し替える */
+  const appWith = (speaker: string | null, soundOn = true) => {
+    const app = makeTestApp();
+    const [first, ...rest] = reg.stages;
+    app.reg = { ...reg, stages: [{ ...first!, intro: [{ speaker, text: 'あいうえおかきくけこ', lineId: null }] }, ...rest] };
+    const played: string[] = [];
+    app.services.sound = { blip: (kind) => { played.push(kind); }, unlock: () => {} };
+    app.soundOn = soundOn;
+    beginStage(app, 0, false);
+    return { app, played };
+  };
+  const run = (app: App, frames: number): void => {
+    for (let i = 0; i < frames; i++) SCENES[app.scene]!.update?.(app, 1 / 30);
+  };
+
+  it('文字送りに合わせて、話し手の高さで 2 文字に 1 回鳴る', () => {
+    const { app, played } = appWith('roran');
+    run(app, 30);
+    expect(played).toEqual(['low', 'low', 'low', 'low', 'low']);
+  });
+
+  it('地の文と、音を消したときは鳴らさず、会話は進む', () => {
+    for (const { app, played } of [appWith(null), appWith('roran', false)]) {
+      run(app, 30);
+      expect(played).toEqual([]);
+      readThrough(app);
+      expect(app.scene).toBe('placement');
+    }
+  });
+
+  it('押して全文を出したときは、まとめて鳴らない', () => {
+    const { app, played } = appWith('roran');
+    tap(app, { x: 100, y: 800 });
+    run(app, 30);
+    expect(played).toEqual([]);
   });
 });

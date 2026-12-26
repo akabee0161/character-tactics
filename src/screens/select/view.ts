@@ -5,9 +5,9 @@ import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace } from '../../render/sprites';
 import { isStageUnlocked } from '../../save/progression';
 import type { SaveData } from '../../save/save';
-import { ROSTER_VIEW, STAGE_LIST_VIEW, enemyBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { drawMoreChevrons, drawScrollBar } from '../shared/scroll-hint';
-import { INK, clear, panel } from '../shared/widgets';
+import { INK, button, clear, panel } from '../shared/widgets';
 import { KIND_COLOR, KIND_LABEL } from '../shared/stat-card';
 
 export function drawStageSelect(
@@ -17,11 +17,13 @@ export function drawStageSelect(
   images: ImageCache,
   scrollY: number,
   rosterScroll: number,
+  soundOn: boolean,
 ): void {
   clear(ctx);
   ctx.fillStyle = INK;
   ctx.font = '30px sans-serif';
   ctx.fillText('どの ステージに 行く？', 40, 100);
+  button(ctx, SOUND_BTN, soundOn ? '音 あり' : '音 なし');
 
   const v = STAGE_LIST_VIEW;
   ctx.save();

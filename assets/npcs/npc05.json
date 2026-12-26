@@ -2,5 +2,6 @@
   "id": "npc05",
   "name": "長老",
   "color": "#a08860",
+  "blip": "low",
   "sprites": { "face": "npc05-face.png", "faceSmall": "npc05-face-small.png" }
 }
