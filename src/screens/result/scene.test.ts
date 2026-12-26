@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ClearRecord, XpGain } from '../../save/progression';
 import { resultSlot, NEXT_BTN } from './layout';
 import { goTo } from '../shared/app';
+import { CARD_CLOSE_BTN } from '../shared/layout';
 import { beginStage } from '../shared/session';
 import { inside, makeTestApp, tap } from '../shared/test-app';
 
@@ -32,11 +33,13 @@ describe('結果', () => {
     expect(app.overlay).toBeNull();
   });
 
-  it('レベルが上がった行を押すと札が開き、開いている間は「次へ」の位置を押しても札が閉じるだけ', () => {
+  it('レベルが上がった行を押すと札が開き、開いている間は「次へ」の位置を押しても次へ進まず、× で閉じる', () => {
     const app = resultApp([LEVELED]);
     tap(app, inside(resultSlot(0)));
     expect(app.overlay?.kind).toBe('card');
     tap(app, inside(NEXT_BTN));
+    expect([app.overlay?.kind, app.scene]).toEqual(['card', 'result']);
+    tap(app, inside(CARD_CLOSE_BTN));
     expect(app.overlay).toBeNull();
     expect(app.scene).toBe('result');
   });

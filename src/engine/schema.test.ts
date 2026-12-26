@@ -258,44 +258,52 @@ describe('validateEnemyDef', () => {
 describe('validateSkillsFile', () => {
   it('id と label と params を読む', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 5 } },
-      { id: 'neraiuchi', label: 'ねらいうち', summary: 'せつめい', params: {} },
+      { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: { duration: 5 } },
+      { id: 'neraiuchi', label: 'ねらいうち', chips: [{ icon: 'clock' }], params: {} },
     ]);
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.value[0]?.params.duration).toBe(5);
   });
 
-  it('summary が無い技は弾く', () => {
+  it('chips が無い技は弾く', () => {
     const r = validateSkillsFile('skills.json', [{ id: 'a', label: 'A', params: { cooldown: 1 } }]);
     expect(r.ok).toBe(false);
   });
 
-  it('summary の {名前} が params に無ければ弾く', () => {
+  it('記号の {名前} が params に無ければ弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'a', label: 'A', summary: '{damage} ダメージ', params: { cooldown: 1 } },
+      { id: 'a', label: 'A', chips: [{ icon: 'sword', text: '{damage}' }], params: { cooldown: 1 } },
     ]);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].summary');
+    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].chips[0].text');
   });
 
-  it('params のキーにハイフンがあっても、summary で使える', () => {
+  it('params のキーにハイフンがあっても、記号で使える', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'a', label: 'A', summary: '{damage-rate} ダメージ', params: { 'damage-rate': 7, cooldown: 1 } },
+      { id: 'a', label: 'A', chips: [{ icon: 'sword', text: '{damage-rate}' }], params: { 'damage-rate': 7, cooldown: 1 } },
     ]);
     expect(r.ok).toBe(true);
   });
 
+  it('アイコンの名前に無い絵は弾く。クラスの絵（role:）は通す', () => {
+    const one = (icon: string) => validateSkillsFile('skills.json', [{ id: 'a', label: 'A', chips: [{ icon }], params: {} }]);
+    expect(one('role:bow').ok).toBe(true);
+    const r = one('naiyo');
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].chips[0].icon');
+  });
+
   it('継承プロパティ名（toString など）は params に無いキーとして弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'a', label: 'A', summary: '{toString}', params: { cooldown: 1 } },
+      { id: 'a', label: 'A', chips: [{ icon: 'sword', text: '{toString}' }], params: { cooldown: 1 } },
     ]);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].summary');
+    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].chips[0].text');
   });
 
   it('params の値が数でなければ、その キーを path に含めて弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 'ごびょう' } },
+      { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: { duration: 'ごびょう' } },
     ]);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe('[0].params.duration');
@@ -303,8 +311,8 @@ describe('validateSkillsFile', () => {
 
   it('id が重複したら弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: {} },
-      { id: 'funbaru', label: 'べつ', summary: 'せつめい', params: {} },
+      { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: {} },
+      { id: 'funbaru', label: 'べつ', chips: [{ icon: 'clock' }], params: {} },
     ]);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.reason).toContain('じゅうふく');

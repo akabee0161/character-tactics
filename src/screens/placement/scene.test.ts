@@ -138,7 +138,7 @@ describe('出撃の一覧の縦送り（18 人）', () => {
     const before = [...sortie(app).chosen];
     slide(app, inside(sortieSlot(4, 0)), -SLIDE);
     expect(sortie(app).chosen).toEqual(before);
-    expect(sortie(app).message).toBeNull();
+    expect(sortie(app).refusal).toBeNull();
     expect(sortie(app).scrollY).toBe(SLIDE);
     expect(sortie(app).drag).toBeNull();
   });
@@ -178,7 +178,7 @@ describe('出撃の一覧の縦送り（18 人）', () => {
     expect(hidden.y).toBeLessThan(SORTIE_LIST_VIEW.y);
     tap(app, { x: hidden.x + 20, y: SORTIE_LIST_VIEW.y - 10 });
     expect(sortie(app).chosen).toEqual(before);
-    expect(sortie(app).message).toBeNull();
+    expect(sortie(app).refusal).toBeNull();
   });
 
   it('「決める」は送った位置に関係なく押せる', () => {
@@ -249,7 +249,7 @@ describe('出撃の一覧: 横に大きく動かしたときは入れ外しに�
     pointer(app, 'move', b);
     pointer(app, 'up', b);
     expect(o().chosen).toEqual(before);
-    expect(o().message).toBeNull();
+    expect(o().refusal).toBeNull();
   });
 });
 
@@ -268,6 +268,6 @@ describe('出撃の一覧: 一度 TAP_SLOP を超えて動かしたら、開始�
     pointer(app, 'move', from);
     pointer(app, 'up', from);
     expect(o().chosen).toEqual(before);
-    expect(o().message).toBeNull();
+    expect(o().refusal).toBeNull();
   });
 });

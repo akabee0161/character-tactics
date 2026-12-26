@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BAR_MAX, KIND_COLOR, KIND_LABEL, KIND_NOTE, allyCardFromSave, barRatio, cardFromGain, cardFromUnit, enemyCard, stageEnemies, statGains, statLabel,
+  BAR_MAX, REACH_MAX, allyCardFromSave, barRatio, cardFromGain, cardFromUnit, enemyCard, reachCells, stageEnemies, statGains, statLabel,
 } from './stat-card';
 import { statsForLevel } from '../../core/state';
 import { beginBattle, createBattleState } from '../../core/state';
 import { testRegistry } from '../../core/testing';
 import { newSave } from '../../save/save';
-import { ENEMY_LIST_CLOSE_BTN, ENEMY_LIST_MAX_ROWS, enemyListRow } from './layout';
+import { ENEMY_LIST_MAX_ROWS } from './layout';
 import type { CharProgress } from '../../core/types';
 
 describe('stageEnemies', () => {
@@ -46,7 +46,7 @@ describe('敵のカード', () => {
   it('盾持ちのカードに矢の上限の特徴が出る', () => {
     const reg = testRegistry();
     const c = enemyCard(reg, 'tatemochi', 1, 1);
-    expect(c.traits).toEqual(['盾: 矢の ダメージは 1 まで']);
+    expect(c.traits).toEqual([{ type: 'bowCap', cap: 1 }]);
     expect(c.level).toBe(1);
     expect(c.count).toBe(1);
     expect(c.stats).toEqual(statsForLevel(reg.enemies.get('tatemochi')!, 1, reg.growth.hpScale));
@@ -77,14 +77,14 @@ describe('statLabel（魔法のユニットは攻撃力を「魔力」と呼ぶ�
   });
 });
 
-describe('仲間のカード: 技の一言', () => {
-  it('ミストのカードの技の一言は、そのレベルの魔力を足した回復量', () => {
+describe('仲間のカード: 技の記号', () => {
+  it('ミストのカードの技の記号は、そのレベルの魔力を足した回復量', () => {
     const reg = testRegistry();
     const save = newSave(reg);
     save.units.mist = { level: 10, xp: 0 };
     const c = allyCardFromSave(reg, save, 'mist');
     const heal = reg.skills.get('omajinai')!.params.heal! + Math.round(c.stats.power * reg.growth.hpScale);
-    expect(c.skill!.summary).toContain(`HPを ${heal} 回復`);
+    expect(c.skill!.chips).toContainEqual({ icon: 'heart', text: `+${heal}` });
   });
 });
 
@@ -99,7 +99,7 @@ describe('仲間のカード', () => {
     expect(c.stats).toEqual(
       statsForLevel(reg.units.get('roran')!, 7, reg.growth.hpScale, { maxHp: 0, power: 0, guard: 1, speed: 0, resist: 0 }),
     );
-    expect(c.skill).toEqual({ label: '踏ん張る', summary: '5秒の あいだ、受ける ダメージが 半分' });
+    expect(c.skill).toEqual({ label: '踏ん張る', chips: [{ icon: 'clock', text: '5秒' }, { icon: 'halfShield', text: '½' }] });
     expect(c.before).toBeNull();
   });
 
@@ -157,20 +157,19 @@ describe('barRatio', () => {
 
 describe('ダメージが減る守りの案内（note）', () => {
   it('通常の近接は守備で減ると案内する', () => {
-    expect(enemyCard(testRegistry(), 'tatemochi', 1, 1).note).toBe('相手の 守備で 減る');
+    expect(enemyCard(testRegistry(), 'tatemochi', 1, 1).note).toBe('guard');
   });
 
   it('斧（守備を無視）のカードは、守備で減るとは案内しない', () => {
     const reg = testRegistry();
     const save = newSave(reg);
     const c = allyCardFromSave(reg, save, 'ally09');
-    expect(c.traits.some((t) => t.startsWith('斧'))).toBe(true);
-    expect(c.note).toBe('相手の 守備に 関係なく 減る');
+    expect(c.note).toBe('pierce');
   });
 
   it('魔法は魔法防御で減ると案内する', () => {
     const reg = testRegistry();
-    expect(allyCardFromSave(reg, newSave(reg), 'mist').note).toBe('相手の 魔法防御で 減る');
+    expect(allyCardFromSave(reg, newSave(reg), 'mist').note).toBe('resist');
   });
 });
 
@@ -180,11 +179,6 @@ describe('敵の一覧の行数の上限', () => {
     for (const s of reg.stages) {
       expect(stageEnemies(reg, s).length, s.id).toBeLessThanOrEqual(ENEMY_LIST_MAX_ROWS);
     }
-  });
-  it('上限は、最後の行の下端が「閉じる」に届かない最大の行数', () => {
-    const bottom = (i: number) => enemyListRow(i).y + enemyListRow(i).h;
-    expect(bottom(ENEMY_LIST_MAX_ROWS - 1)).toBeLessThanOrEqual(ENEMY_LIST_CLOSE_BTN.y);
-    expect(bottom(ENEMY_LIST_MAX_ROWS)).toBeGreaterThan(ENEMY_LIST_CLOSE_BTN.y);
   });
 });
 
@@ -204,11 +198,20 @@ describe('BAR_MAX（棒の長さの上限）', () => {
   });
 });
 
-describe('攻撃の種別 heal の札', () => {
-  it('回復力・回復の名前・色・説明がある', () => {
+describe('回復専門の仲間のカード', () => {
+  it('power は「回復力」、案内は heal', () => {
+    const reg = testRegistry();
     expect(statLabel('power', 'heal')).toBe('回復力');
-    expect(KIND_LABEL.heal).toBe('回復');
-    expect(KIND_COLOR.heal).toMatch(/^#/);
-    expect(KIND_NOTE.heal).toContain('回復');
+    expect(allyCardFromSave(reg, newSave(reg), 'ally16').note).toBe('heal');
+  });
+});
+
+describe('reachCells（届くマスの数）', () => {
+  it('近接は 1 マス。遠いほど多く、棒の数を超えない', () => {
+    expect([24, 36, 120, 140, 170, 999].map(reachCells)).toEqual([1, 1, 4, 4, 5, REACH_MAX]);
+  });
+  it('飛ぶ仲間のカードに飛行の特徴が出る', () => {
+    const reg = testRegistry();
+    expect(allyCardFromSave(reg, newSave(reg), 'ally11').traits).toContainEqual({ type: 'flying' });
   });
 });

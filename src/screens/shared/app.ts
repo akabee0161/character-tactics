@@ -41,6 +41,8 @@ export type App = {
   /** 音のあり・なし。開き直しても残る */
   soundOn: boolean;
   scene: SceneId;
+  /** タイトルで、セーブを消す前の確認を出しているか */
+  confirmNew: boolean;
   /** 今の（または直前の）戦闘。最初のステージを始めるまでは null */
   session: BattleSession | null;
   /** 札や敵の一覧・出撃の一覧を重ねているとき。重ねている間は、下の画面に入力が届かない */
@@ -73,6 +75,7 @@ export function createApp(reg: Registry, loaded: SaveData | null, services: Serv
     hasSave: loaded !== null,
     soundOn: loadSoundOn(services.settings),
     scene: 'title',
+    confirmNew: false,
     session: null,
     overlay: null,
     select: { scrollY: 0, rosterScroll: 0, drag: null },

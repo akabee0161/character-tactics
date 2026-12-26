@@ -1,13 +1,15 @@
-import { canChooseSortie, sortieCandidates } from '../../core/sortie';
+import { canChooseSortie, sortieCandidates, sortieLimit } from '../../core/sortie';
 import type { BattleState } from '../../core/types';
 import type { ImageCache } from '../../render/images';
 import { drawBattle } from '../../render/battle/draw-battle';
-import { victoryLabel } from '../../render/objective-text';
+import { goalCardParts } from '../../render/goal-parts';
+import { drawInline } from '../../render/inline';
+import type { InlineEnv } from '../../render/inline';
 import { LOGICAL_W, mapToLogical } from '../../render/viewport';
 import { BOTTOM_PANEL_Y, MESSAGE_BAR } from '../shared/layout';
 import { CONDITION_CARD_H, CONDITION_CARD_W, CONDITION_CARD_X, SORTIE_BTN, START_BTN, conditionCardY } from './layout';
 import { drawBottomBar } from '../shared/hud';
-import { INK, button } from '../shared/widgets';
+import { envOf, iconButton } from '../shared/widgets';
 import type { App } from '../shared/app';
 import { drawMapDragPreview } from '../shared/map-pointer';
 import { drawOverlay } from '../shared/overlay-layer';
@@ -18,13 +20,13 @@ export function drawPlacementScreen(app: App, s: BattleSession, ctx: CanvasRende
   const battle = s.battle;
   drawBattle(ctx, app.reg, battle, s.selected, s.effects, s.escorts, images, s.anim);
   drawBottomBar(ctx, app.reg, battle, s.selected, s.escorts, images);
-  drawPlacement(ctx, battle, canChooseSortie(battle.stage, sortieCandidates(app.reg, battle.stage, app.save.members)));
+  drawPlacement(ctx, envOf(app.reg, images), battle, canChooseSortie(battle.stage, sortieCandidates(app.reg, battle.stage, app.save.members)));
   drawOverlay(app, ctx, images);
   drawMapDragPreview(app, s, ctx, images);
 }
 
-/** 配置の場面。canChoose（出撃を選べる）のとき、上段は左「出撃を 選ぶ」・右「始める」に分かれる */
-function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState, canChoose: boolean): void {
+/** 配置の場面。canChoose（出撃を選べる）のとき、上段は左が出撃を選ぶ（人数つき）・右が始める（▶）に分かれる */
+function drawPlacement(ctx: CanvasRenderingContext2D, env: InlineEnv, state: BattleState, canChoose: boolean): void {
   ctx.fillStyle = 'rgba(16, 24, 32, 0.35)';
   ctx.fillRect(0, 0, LOGICAL_W, BOTTOM_PANEL_Y);
 
@@ -52,20 +54,12 @@ function drawPlacement(ctx: CanvasRenderingContext2D, state: BattleState, canCho
     ctx.strokeStyle = '#ffd479';
     ctx.lineWidth = 3;
     ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#9fb3c4';
-    ctx.font = '16px sans-serif';
-    ctx.fillText('この 戦いで 勝つには', LOGICAL_W / 2, cy + 20);
-    ctx.fillStyle = INK;
-    ctx.font = 'bold 26px sans-serif';
-    ctx.fillText(victoryLabel(state.stage.victory), LOGICAL_W / 2, cy + 52);
-    ctx.textAlign = 'left';
+    drawInline(ctx, env, goalCardParts(state), { x: LOGICAL_W / 2, cy: cy + CONDITION_CARD_H / 2, gap: 14, align: 'center', maxW: CONDITION_CARD_W - 24 });
   }
 
   if (canChoose) {
-    button(ctx, SORTIE_BTN, '出撃を 選ぶ', true, false);
-    button(ctx, START_BTN, '始める', true, true);
-  } else {
-    button(ctx, MESSAGE_BAR, '始める', true, true);
+    const n = state.units.filter((u) => u.side === 'player').length;
+    iconButton(ctx, env, SORTIE_BTN, [{ icon: 'people', size: 34 }, { icon: 'swap', size: 28 }, { text: `${n}/${sortieLimit(state.stage)}`, px: 22 }]);
   }
+  iconButton(ctx, env, canChoose ? START_BTN : MESSAGE_BAR, [{ icon: 'play', size: 42 }], 'main');
 }

@@ -1,14 +1,24 @@
-import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from '../../core/clear-time';
+import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR } from '../../core/clear-time';
+import type { Rank } from '../../core/clear-time';
 import { partyIds } from '../../core/party';
+import type { Rect } from '../../core/types';
 import type { Registry } from '../../engine/registry';
+import type { StageDef } from '../../engine/schema/stage';
+import { bob, drawIcon } from '../../render/icons';
 import type { ImageCache } from '../../render/images';
-import { FACE_PX, drawFace } from '../../render/sprites';
+import { drawInline } from '../../render/inline';
+import type { InlineEnv, InlinePart } from '../../render/inline';
+import { GOAL_ICON } from '../../render/objective';
+import { drawRoleBadge } from '../../render/sprites';
 import { isStageUnlocked } from '../../save/progression';
 import type { SaveData } from '../../save/save';
 import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { drawMoreChevrons, drawScrollBar } from '../shared/scroll-hint';
-import { INK, button, clear, panel } from '../shared/widgets';
-import { KIND_COLOR, KIND_LABEL } from '../shared/stat-card';
+import { GOLD, INK, MUTED, clear, envOf, roundPanel, soundButton } from '../shared/widgets';
+import { stageEnemies } from '../shared/stat-card';
+
+/** 枠に出す敵の顔の数。残りは押して一覧で見る */
+const FACES_MAX = 4;
 
 export function drawStageSelect(
   ctx: CanvasRenderingContext2D,
@@ -20,10 +30,9 @@ export function drawStageSelect(
   soundOn: boolean,
 ): void {
   clear(ctx);
-  ctx.fillStyle = INK;
-  ctx.font = '30px sans-serif';
-  ctx.fillText('どの ステージに 行く？', 40, 100);
-  button(ctx, SOUND_BTN, soundOn ? '音 あり' : '音 なし');
+  const env = envOf(reg, images);
+  drawIcon(ctx, 'map', 20, 48, 44, GOLD);
+  soundButton(ctx, env, SOUND_BTN, soundOn);
 
   const v = STAGE_LIST_VIEW;
   ctx.save();
@@ -31,76 +40,58 @@ export function drawStageSelect(
   ctx.rect(v.x, v.y, v.w, v.h);
   ctx.clip();
   ctx.translate(0, -scrollY);
-
   reg.stages.forEach((stage, i) => {
     const r = stageSlot(i);
-    const unlocked = isStageUnlocked(reg, save, i);
-    panel(ctx, r, unlocked ? '#2c4a63' : '#2a2f35');
-    ctx.fillStyle = unlocked ? INK : '#78808a';
-    ctx.font = '22px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(unlocked ? stage.name : 'まだ 行けない', r.x + r.w / 2, unlocked ? r.y + 46 : r.y + 70, r.w - 16);
-    if (unlocked) {
-      if (save.clearedStageIds.includes(stage.id)) {
-        ctx.fillStyle = '#ffd479';
-        ctx.font = '14px sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText('クリア済み', r.x + r.w - 10, r.y + 20);
-        ctx.textAlign = 'center';
-        const best = save.bestTimes[stage.id];
-        if (best !== undefined && hasTimeRank(stage.victory)) {
-          // 左上に「金 1分58秒」。評価が無い（銅より遅い）ときは時間だけ
-          const rank = rankFor(best, stage.parTimes);
-          ctx.textAlign = 'left';
-          ctx.font = '14px sans-serif';
-          let x = r.x + 10;
-          if (rank) {
-            ctx.fillStyle = RANK_COLOR[rank];
-            ctx.fillText(RANK_LABEL[rank], x, r.y + 20);
-            x += 22;
-          }
-          ctx.fillStyle = INK;
-          ctx.fillText(formatClearTime(best), x, r.y + 20);
-          ctx.textAlign = 'center';
-        }
-        const bestFallen = save.bestFallen[stage.id];
-        if (bestFallen !== undefined && stage.victory.type === 'survive') {
-          // 守り切る: 左上に「金 倒れた 0人」。評価が無い（3 人以上）ときは人数だけ。記録が無い古いセーブは何も出さない
-          const rank = rankForFallen(bestFallen);
-          ctx.textAlign = 'left';
-          ctx.font = '14px sans-serif';
-          let x = r.x + 10;
-          if (rank) {
-            ctx.fillStyle = RANK_COLOR[rank];
-            ctx.fillText(RANK_LABEL[rank], x, r.y + 20);
-            x += 22;
-          }
-          ctx.fillStyle = INK;
-          ctx.fillText(`倒れた ${bestFallen}人`, x, r.y + 20);
-          ctx.textAlign = 'center';
-        }
-      }
-      const b = enemyBtnIn(r);
-      panel(ctx, b, '#1c3144');
-      ctx.fillStyle = INK;
-      ctx.font = '18px sans-serif';
-      ctx.fillText('敵を 見る', b.x + b.w / 2, b.y + 24);
+    if (isStageUnlocked(reg, save, i)) drawStageSlot(ctx, env, save, stage, r);
+    else {
+      roundPanel(ctx, r, '#1b232b', '#39444e');
+      drawIcon(ctx, 'lock', r.x + r.w / 2 - 22, r.y + r.h / 2 - 22, 44, '#5f6b76');
     }
-    ctx.textAlign = 'left';
   });
-
   ctx.restore();
   drawScrollBar(ctx, STAGE_LIST_VIEW, stageListContentH(reg.stages.length), scrollY);
   drawRoster(ctx, reg, save, images, rosterScroll);
 }
 
+/** 行けるステージの枠。上から、勝ちの条件の絵と名前、メダルと記録（まだなら動く ▼）、出る敵の顔 */
+function drawStageSlot(ctx: CanvasRenderingContext2D, env: InlineEnv, save: SaveData, stage: StageDef, r: Rect): void {
+  const cleared = save.clearedStageIds.includes(stage.id);
+  roundPanel(ctx, r, '#2c4a63', cleared ? INK : GOLD, cleared ? 2 : 4);
+  drawInline(
+    ctx, env, [{ icon: GOAL_ICON[stage.victory.type], size: 24, color: GOLD }, { text: stage.name, px: 21, color: INK }],
+    { x: r.x + 12, cy: r.y + 24, maxW: r.w - 24 },
+  );
+  if (cleared) drawInline(ctx, env, recordParts(save, stage), { x: r.x + 12, cy: r.y + 56 });
+  else drawIcon(ctx, 'down', r.x + 12, r.y + 40 + bob(), 26, GOLD);
+
+  const b = enemyBtnIn(r);
+  roundPanel(ctx, b, '#1c3144', '#4f6b82', 1, 8);
+  const faces = stageEnemies(env.reg, stage).slice(0, FACES_MAX);
+  drawInline(ctx, env, faces.map((e) => ({ face: e.defId, size: 32, ring: '#e06a5a' })), { x: b.x + 6, cy: b.y + b.h / 2, gap: 7 });
+  drawIcon(ctx, 'lens', b.x + b.w - 30, b.y + b.h / 2 - 12, 24, INK);
+}
+
+/** クリア済みの枠の記録。メダル（評価が無ければチェック）と、時間か、守り切るなら倒れた人数 */
+function recordParts(save: SaveData, stage: StageDef): InlinePart[] {
+  const mark = (rank: Rank | null): InlinePart =>
+    rank === null ? { icon: 'check', size: 26, color: MUTED } : { icon: 'medal', size: 28, color: RANK_COLOR[rank] };
+  if (hasTimeRank(stage.victory)) {
+    const best = save.bestTimes[stage.id];
+    if (best === undefined) return [mark(null)];
+    return [mark(rankFor(best, stage.parTimes)), { icon: 'clock', size: 20, color: MUTED }, { text: formatClearTime(best), px: 18, color: INK }];
+  }
+  const fallen = save.bestFallen[stage.id];
+  // 記録が無い古いセーブは、クリアの印だけ
+  if (fallen === undefined) return [mark(null)];
+  return [mark(rankForFallen(fallen)), { icon: 'person', size: 20, color: MUTED }, { text: `${fallen}`, px: 18, color: INK }];
+}
+
 function drawRoster(
   ctx: CanvasRenderingContext2D, reg: Registry, save: SaveData, images: ImageCache, scrollY: number,
 ): void {
+  const env = envOf(reg, images);
   const ids = partyIds(reg, save.members);
-  ctx.fillStyle = INK;
-  ctx.font = '18px sans-serif';
-  ctx.fillText(`仲間 ${ids.length}人（押すと 強さが 見られる）`, 14, ROSTER_VIEW.y - 10);
+  drawInline(ctx, env, [{ icon: 'people', size: 26, color: MUTED }, { text: `${ids.length}`, px: 20, color: MUTED }], { x: 14, cy: ROSTER_VIEW.y - 16 });
   // 16 人目からは縦に送る。見える範囲の外にはみ出す分は切る
   ctx.save();
   ctx.beginPath();
@@ -108,27 +99,12 @@ function drawRoster(
   ctx.clip();
   ids.forEach((id, i) => {
     const r = rosterSlot(i, scrollY);
-    panel(ctx, r, '#18222c');
     const def = reg.units.get(id)!;
-    drawFace(ctx, { x: r.x + 24, y: r.y + r.h / 2 }, FACE_PX.small / 2, def, images);
-    ctx.fillStyle = INK;
-    ctx.font = '16px sans-serif';
-    // 列が狭いので、はみ出す分は maxWidth で縮める
-    ctx.fillText(def.name, r.x + 46, r.y + 22, r.w - 46 - 40);
-    ctx.fillStyle = '#9fb3c4';
-    ctx.font = '14px sans-serif';
-    ctx.fillText(`Lv${save.units[id]!.level}`, r.x + 46, r.y + 42);
-    // 攻撃の種類の印（枠で囲んだ小さな文字）
-    const kind = KIND_LABEL[def.attack];
-    ctx.font = '12px sans-serif';
-    const tag = { x: r.x + r.w - 38, y: r.y + 8, w: 30, h: 16 };
-    ctx.strokeStyle = KIND_COLOR[def.attack];
-    ctx.lineWidth = 1;
-    ctx.strokeRect(tag.x + 0.5, tag.y + 0.5, tag.w - 1, tag.h - 1);
-    ctx.fillStyle = KIND_COLOR[def.attack];
-    ctx.textAlign = 'center';
-    ctx.fillText(kind, tag.x + tag.w / 2, tag.y + 12);
-    ctx.textAlign = 'left';
+    roundPanel(ctx, r, '#18222c', '#5a6673');
+    drawInline(ctx, env, [{ face: id, size: 38 }], { x: r.x + 7, cy: r.y + r.h / 2 });
+    drawInline(ctx, env, [{ text: def.name, px: 17, color: INK }], { x: r.x + 53, cy: r.y + 16, maxW: r.w - 53 - 36 });
+    drawInline(ctx, env, [{ text: `Lv${save.units[id]!.level}`, px: 15, color: MUTED }], { x: r.x + 53, cy: r.y + 36 });
+    drawRoleBadge(ctx, { x: r.x + r.w - 34, y: r.y + 12, w: 26, h: 26 }, def, images);
   });
   ctx.restore();
   const max = rosterScrollMax(ids.length);

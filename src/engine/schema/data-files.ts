@@ -1,10 +1,16 @@
 import { fail, finish, makeCtx, requireArray, requireNumber, requireObject, requireString } from './validate';
 import type { Ctx, Validated } from './validate';
+import { ICON_NAMES } from './icon-names';
+import type { IconName } from './icon-names';
 
-/** summary の `{名前}` を見つける正規表現の元。検証（validateSkillsFile）と差し込み（skillSummary）で同じ規則を使う */
-export const SUMMARY_PLACEHOLDER = '\\{([^{}]+)\\}';
-/** summary は一言の説明。`{名前}` は params の値に置き換わる（skillSummary） */
-export type SkillDef = { id: string; label: string; summary: string; params: Record<string, number> };
+/** 記号の文字の `{名前}` を見つける正規表現の元。検証（validateSkillsFile）と差し込み（skillChips）で同じ規則を使う */
+export const CHIP_PLACEHOLDER = '\\{([^{}]+)\\}';
+/** 記号の絵。アイコンの名前か、クラスの絵（`role:bow` → role-bow.png） */
+export type ChipIcon = IconName | `role:${string}`;
+/** 技の説明の記号 1 つ。text は横に添える短い文字（数・秒・マス）。無ければ空 */
+export type Chip = { icon: ChipIcon; text: string };
+/** chips は技の説明の記号の並び。text の `{名前}` は params の値に置き換わる（skillChips） */
+export type SkillDef = { id: string; label: string; chips: Chip[]; params: Record<string, number> };
 export type BondDef = { a: string; b: string; bonus: number };
 
 /** id を持つ定義の配列を検証する共通部分。id の重複もここで見る */
@@ -44,17 +50,34 @@ function readParams(ctx: Ctx, path: string, v: unknown): Record<string, number> 
   return out;
 }
 
+function isChipIcon(v: string): v is ChipIcon {
+  return (ICON_NAMES as readonly string[]).includes(v) || /^role:[a-z]+$/.test(v);
+}
+
+function readChips(ctx: Ctx, path: string, v: unknown, params: Record<string, number>): Chip[] {
+  const out: Chip[] = [];
+  requireArray(ctx, path, v, { min: 1 })?.forEach((item, i) => {
+    const p = `${path}[${i}]`;
+    const o = requireObject(ctx, p, item);
+    if (!o) return;
+    const icon = requireString(ctx, `${p}.icon`, o.icon) ?? '';
+    const text = o.text === undefined ? '' : requireString(ctx, `${p}.text`, o.text) ?? '';
+    for (const m of text.matchAll(new RegExp(CHIP_PLACEHOLDER, 'g'))) {
+      if (!Object.hasOwn(params, m[1]!)) fail(ctx, `${p}.text`, `{${m[1]}} が params に ない`);
+    }
+    if (isChipIcon(icon)) out.push({ icon, text });
+    else if (icon !== '') fail(ctx, `${p}.icon`, `アイコンの 名前に ない: ${icon}`);
+  });
+  return out;
+}
+
 export function validateSkillsFile(file: string, raw: unknown): Validated<SkillDef[]> {
   return validateIdArray<SkillDef>(file, raw, (ctx, path, o) => {
     const params = readParams(ctx, `${path}.params`, o.params);
-    const summary = requireString(ctx, `${path}.summary`, o.summary) ?? '';
-    for (const m of summary.matchAll(new RegExp(SUMMARY_PLACEHOLDER, 'g'))) {
-      if (!Object.hasOwn(params, m[1]!)) fail(ctx, `${path}.summary`, `{${m[1]}} が params に ない`);
-    }
     return {
       id: requireString(ctx, `${path}.id`, o.id) ?? '',
       label: requireString(ctx, `${path}.label`, o.label) ?? '',
-      summary,
+      chips: readChips(ctx, `${path}.chips`, o.chips, params),
       params,
     };
   });

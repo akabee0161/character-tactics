@@ -49,7 +49,7 @@ function files(over: Record<string, unknown> = {}): Record<string, unknown> {
     'assets/units/ines.json': INES,
     'assets/enemies/narazumono.json': ENEMY,
     'assets/stages/stage1.json': STAGE,
-    'assets/skills.json': [{ id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 5 } }],
+    'assets/skills.json': [{ id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: { duration: 5 } }],
     'assets/bonds.json': [{ a: 'roran', b: 'ines', bonus: 2 }],
     'assets/lines/common.json': { 'skill:roran': 'ここは とおさない！' },
     'assets/growth.json': GROWTH,
@@ -106,8 +106,8 @@ describe('buildRegistry', () => {
   it('実装のない skillId を skills.json に書いたら弾く', () => {
     const r = buildRegistry(files({
       'assets/skills.json': [
-        { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 5 } },
-        { id: 'mihitsugen', label: 'みじっそう', summary: 'せつめい', params: {} },
+        { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: { duration: 5 } },
+        { id: 'mihitsugen', label: 'みじっそう', chips: [{ icon: 'clock' }], params: {} },
       ],
     }), KNOWN_SKILLS);
     expect(r.ok).toBe(false);
@@ -317,6 +317,21 @@ describe('sprites の ファイルの そんざい', () => {
     if (r.ok) return;
     expect(r.errors[0]?.path).toBe('sprites.role');
     expect(r.errors[0]?.reason).toContain('nai.png');
+  });
+
+  it('技の説明の クラスの絵（role:）は、ファイルが あれば とおり、なければ エラー', () => {
+    const withRoleChip = files({
+      'assets/skills.json': [
+        { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }, { icon: 'role:bow' }], params: { duration: 5 } },
+      ],
+    });
+    expect(buildRegistry(withRoleChip, KNOWN_SKILLS, ['role-bow.png']).ok).toBe(true);
+    const r = buildRegistry(withRoleChip, KNOWN_SKILLS, ['role-sword.png']);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors).toEqual([
+      { file: 'assets/skills.json', path: 'funbaru.chips[1].icon', reason: 'assets/images/ に ない ファイル: role-bow.png' },
+    ]);
   });
 
   it('faceSmall の ファイルが ない と エラー（仲間・敵）', () => {

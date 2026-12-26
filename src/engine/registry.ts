@@ -183,6 +183,16 @@ export function buildRegistry(
       errors.push({ file, path: 'sprites.map.sheet', reason: `assets/images/ に ない ファイル: ${sheet}` });
     }
   };
+  // 技の説明に出すクラスの絵（role:bow → role-bow.png）。無いと、カードのその記号だけが空白になる
+  for (const [id, def] of reg.skills) {
+    def.chips.forEach((chip, i) => {
+      if (!chip.icon.startsWith('role:')) return;
+      const name = `role-${chip.icon.slice('role:'.length)}.png`;
+      if (!images.has(name)) {
+        errors.push({ file: 'assets/skills.json', path: `${id}.chips[${i}].icon`, reason: `assets/images/ に ない ファイル: ${name}` });
+      }
+    });
+  }
   const npcFile = (id: string): string => reg.npcFiles.get(id) ?? `assets/npcs/${id}.json`;
   for (const [id, def] of reg.npcs) {
     if (reg.units.has(id) || reg.enemies.has(id)) {

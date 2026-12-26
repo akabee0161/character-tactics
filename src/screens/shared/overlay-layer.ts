@@ -1,12 +1,12 @@
 import { sortieProgress } from '../../core/sortie';
 import { rebuildForSortie, statsForLevel } from '../../core/state';
 import type { Vec2 } from '../../core/types';
-import { lookupDef } from '../../engine/registry';
 import type { StageDef } from '../../engine/schema/stage';
+import { nowMs } from '../../render/clock';
 import type { ImageCache } from '../../render/images';
 import { drawEnemyList, drawSortieList, drawStatCard } from './card-view';
 import { hitRect } from './hit';
-import { SORTIE_LIST_VIEW, sortieScrollMax } from './layout';
+import { CARD_CLOSE_BTN, SORTIE_LIST_VIEW, sortieScrollMax } from './layout';
 import { clampScroll, isTap } from './scroll';
 import type { PointerIn } from './scene';
 import { applySortieToggle, closeOverlay, overlayTap } from './overlay';
@@ -33,7 +33,7 @@ export function openOverlay(app: App, o: Overlay): void {
   }
 }
 
-/** 出撃の一覧の「強さ」で開くカード。出撃の候補の今の進行（レベル・能力の加算）から出す */
+/** 出撃の一覧の虫めがねで開くカード。出撃の候補の今の進行（レベル・能力の加算）から出す */
 export function sortieCard(app: App, stage: StageDef, id: string): StatCard {
   const def = app.reg.units.get(id)!;
   const p = sortieProgress(stage, app.save, id);
@@ -62,9 +62,7 @@ export function tapOverlay(app: App, p: Vec2): void {
   if (t.type === 'close') app.overlay = closeOverlay(overlay);
   else if (t.type === 'open') openOverlay(app, { kind: 'card', card: t.card, back: overlay });
   else if (overlay.kind === 'sortie') {
-    // 出撃の一覧の枠に出す名前。定義が無い id は id のまま
-    const nameOf = (id: string): string => lookupDef(app.reg, id)?.name ?? id;
-    if (t.type === 'toggle') app.overlay = applySortieToggle(overlay, t.id, nameOf);
+    if (t.type === 'toggle') app.overlay = applySortieToggle(overlay, t.id, nowMs());
     else if (t.type === 'strength') openOverlay(app, { kind: 'card', card: sortieCard(app, overlay.stage, t.id), back: overlay });
     else if (t.type === 'decide') decideSortie(app, overlay);
   }
@@ -112,7 +110,7 @@ export function overlayPointerCancel(app: App, { pointerId }: PointerIn): void {
 export function drawOverlay(app: App, ctx: CanvasRenderingContext2D, images: ImageCache): void {
   const overlay = app.overlay;
   if (!overlay) return;
-  if (overlay.kind === 'card') drawStatCard(ctx, app.reg, overlay.card, images, '閉じる');
+  if (overlay.kind === 'card') drawStatCard(ctx, app.reg, overlay.card, images, CARD_CLOSE_BTN);
   else if (overlay.kind === 'sortie') {
     const stage = overlay.stage;
     drawSortieList(ctx, app.reg, overlay, (id) => sortieProgress(stage, app.save, id).level, images);
