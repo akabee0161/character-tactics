@@ -447,7 +447,8 @@ seed/face32.py             リポジトリ化前の原型。もう使ってい�
 |---|---|---|---|
 | `face`（顔グラ） | reference 1点（`knight`） | 32x32 | [`types/face/SPEC.md`](types/face/SPEC.md) |
 | `item`（小物） | 11点（`chest`・`sword`・`bow` は 16x16。役割アイコンの `cross_staff`・`spear`・`axe`・`shield`・`flag`・`wing`・`shield_plate`・`warlord` は 32x32） | 16x16・32x32 | [`types/item/SPEC.md`](types/item/SPEC.md) |
-| `tile`（マップ） | 77点（草原57・城内20）。うち12点は物のセット3つ（村・岩・木）の部品 | 16x16（セットは 32x32） | [`types/tile/SPEC.md`](types/tile/SPEC.md) |
+| `tile`（マップ） | 301点（屋外の地面・城内・建物など）。うち12点は物のセット3つ（村・岩・木）の部品 | 16x16（セットは 32x32） | [`types/tile/SPEC.md`](types/tile/SPEC.md) |
+| `stand`（マスからはみ出して立つ物） | 33点（高い木3・茂み3・岩5、柱・燭台・祭壇2・玉座・門・見張り台・旗、村2・家2・柵・外柵2・テント2・たき火・ランプ・石材3） | 自由（幅は偶数） | [`types/stand/SPEC.md`](types/stand/SPEC.md) |
 | `unit`（マップ上のキャラ） | 4体（ロラン・ガウ・ミスト 24コマ、イネス 32コマ）＋素体 `male_*`・`female_*` 4方向ずつ。ほかに敵24体（既存 16 ＋新しい 8。24コマずつ。部品で生成し、`enemy_build.py` で色替えする）とボスのガルム（24コマ） | 32x32（ガルムだけ 48x48） | [`types/unit/SPEC.md`](types/unit/SPEC.md) |
 
 **「正」はテキストで、PNG は生成物。** 絵を変えるときに編集するのは `assets/**/*.txt` だけで、
@@ -560,7 +561,7 @@ Claude は自分が何を描いたか知っているので、そう見えてし�
 
 | | |
 |---|---|
-| **確定** | 解像度 `face` = 32x32、`item` = 16x16（ゲームの役割アイコンだけ 32x32。`types/item/SPEC.md`）、`tile` = 16x16、`unit` = 32x32（`garum` だけ 48x48。2026-11-06） |
+| **確定** | 解像度 `face` = 32x32、`item` = 16x16（ゲームの役割アイコンだけ 32x32。`types/item/SPEC.md`）、`tile` = 16x16、`unit` = 32x32（`garum` と `boss01` だけ 48x48。2026-11-06・2026-12-22） |
 | **確定** | `tile` はシームレス。全周に輪郭を回さない |
 | **確定** | `unit` は足元 y=30・左右中央・背丈24〜26px（48px は足元 y=46・背丈36〜39px）。シート定義は `sheets/` に置く（`assets/` 不可） |
 | **未確定** | 目指す絵柄（「SFC世代相当」以上の指定はない） |

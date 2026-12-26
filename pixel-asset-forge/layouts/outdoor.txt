@@ -1,0 +1,19 @@
+# 屋外の地面（地形の見た目 工程 1）。継ぎ目と縞が出ないかを見る。
+# ふちの絵（_h _v _outer _inner）は透明の部分があり、ゲームでは下の地面の上に重ねる
+grass_0 grass_1 grass_2 grass_3 grass_4 grass_5 grass_0 grass_1 grass_2 grass_3 grass_4 grass_5
+grass_3 grass_lt_0 grass_lt_1 grass_lt_2 grass_2 deco_grass_0 deco_grass_1 deco_grass_2 deco_grass_3 deco_grass_4 deco_grass_5 grass_2
+grass_1 grass_lt_3 grass_lt_4 grass_lt_5 grass_5 grass_lt_h grass_lt_v grass_lt_outer grass_lt_inner grass_4 grass_1 grass_0
+dirt_0 dirt_1 dirt_2 dirt_3 dirt_1 dirt_0 dirt_3 dirt_2 dirt_0 dirt_3 dirt_1 dirt_2
+dirt_2 dirt_0 dirt_3 dirt_1 dirt_2 dirt_1 dirt_0 dirt_3 dirt_2 dirt_0 dirt_3 dirt_1
+dirt_1 dirt_3 dirt_0 dirt_2 dirt_3 dirt_2 dirt_1 dirt_0 dirt_3 dirt_1 dirt_2 dirt_0
+fringe_grass_h fringe_grass_v fringe_grass_outer fringe_grass_inner . . . . . . . .
+gravel_0 gravel_1 gravel_2 gravel_3 gravel_1 gravel_0 gravel_3 gravel_2 gravel_0 gravel_3 gravel_1 gravel_2
+gravel_2 gravel_0 gravel_3 gravel_1 gravel_2 gravel_1 gravel_0 gravel_3 gravel_2 gravel_0 gravel_3 gravel_1
+gravel_wet_0 gravel_wet_1 gravel_wet_2 gravel_wet_3 gravel_wet_1 gravel_wet_0 gravel_wet_3 gravel_wet_2 gravel_wet_h gravel_wet_v gravel_wet_outer gravel_wet_inner
+gravel_wet_2 gravel_wet_3 gravel_wet_0 gravel_wet_1 gravel_wet_3 gravel_wet_2 gravel_wet_1 gravel_wet_0 . . . .
+ford_0 ford_1 ford_0 ford_1 ford_1 ford_0 water_h water_v water_outer water_inner . .
+water_0 water_1 water_0 water_1 water_1 water_0 water_0 water_1 water_0 water_1 water_1 water_0
+water_1 water_0 water_1 water_0 water_0 water_1 water_1 water_0 water_1 water_0 water_0 water_1
+shore_mud_fresh_h shore_mud_fresh_v shore_mud_fresh_outer shore_mud_fresh_inner . . . . . . . .
+undergrowth_0 undergrowth_1 undergrowth_2 undergrowth_3 undergrowth_1 undergrowth_0 undergrowth_3 undergrowth_2 undergrowth_h undergrowth_v undergrowth_outer undergrowth_inner
+undergrowth_2 undergrowth_3 undergrowth_0 undergrowth_1 undergrowth_3 undergrowth_2 undergrowth_1 undergrowth_0 . . . .

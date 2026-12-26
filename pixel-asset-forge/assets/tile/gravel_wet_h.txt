@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 乾いた砂利の上に重ねる濡れた砂利のふち
+# map: d=ground_dirt_base k=ground_dirt_shadow r=rock_base q=rock_shadow
+................
+................
+...r.d.....d.d..
+..d.d.d...ddd.d.
+.d.ddd.d.ddddd.d
+ddddd.rddrrddddd
+drrdddqdddqdddrr
+ddqdkddddddkddrq
+dddddddddddrrddd
+ddkddddddddrqddd
+.ddddddddd.ddddd
+ddddddd.k.d.ddd.
+.d.ddd...d.ddd..
+..d.d.....d.d...
+................
+................

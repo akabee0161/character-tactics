@@ -29,12 +29,12 @@
     "tttttttttttttttt"
   ],
   "legend": {
-    "t": { "tile": "tile-wall-top.png", "walkable": false },
-    "w": { "tile": "tile-wall-face.png", "walkable": false },
-    ".": { "tile": "tile-floor-stone.png", "walkable": true },
-    "c": { "tile": "tile-carpet.png", "walkable": true },
-    "P": { "tile": "tile-pillar.png", "walkable": false },
-    "S": { "tile": "tile-throne-hall.png", "walkable": false }
+    "t": { "terrain": "wall-top", "walkable": false },
+    "w": { "terrain": "wall-face", "walkable": false },
+    ".": { "terrain": "floor-stone", "walkable": true },
+    "c": { "terrain": "carpet", "walkable": true },
+    "P": { "terrain": "pillar", "walkable": false },
+    "S": { "terrain": "throne-hall", "walkable": false }
   },
   "placement": {
     "minY": 528,
@@ -49,6 +49,7 @@
   "expectedLevel": 15,
   "parTimes": { "gold": 94, "silver": 107, "bronze": 129 },
   "roster": ["roran", "ines", "mist", "gau"],
+  "barred": ["ally17"],
   "enemies": [
     { "defId": "garum",      "pos": { "x": 240, "y": 112 }, "ai": { "kind": "aggressive" } },
     { "defId": "majinaishi-3", "pos": { "x": 176, "y": 208 }, "ai": { "kind": "aggressive" } },
@@ -135,6 +136,8 @@
   ],
   "outro": [
     { "speaker": "garum", "text": "……まさか、\nきさまらに敗れるとは" },
-    { "text": "ゲームクリア！おめでとう！" }
+    { "text": "ガルムの 体から 黒い 霧が 抜けて いく……。" },
+    { "speaker": "garum", "text": "おれは…… 何を して いたんだ？" },
+    { "speaker": "roran", "text": "操られて いたのか……。\nいったい、 誰に？" }
   ]
 }

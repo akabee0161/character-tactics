@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 壁の上の面（笠石）
+# map: 4=building_stone_mid u=building_stone_dim
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuu44uuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuu4uuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu

@@ -1,4 +1,4 @@
-import type { Vec2 } from './schema';
+import type { Vec2 } from './schema/base';
 
 /**
  * 足元の箱。ユニットの位置（足元の点）から左右に FOOT_HALF_W、下に FOOT_BELOW、上には広げない。

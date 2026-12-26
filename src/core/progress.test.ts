@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { applyXp, xpToNext } from './progress';
 import { testRegistry } from './testing';
 import type { Registry } from '../engine/registry';
-import type { GrowthDef, StageDef } from '../engine/schema';
+import type { GrowthDef } from '../engine/schema/data-files';
+import type { StageDef } from '../engine/schema/stage';
 
 describe('xpToNext', () => {
   it('レベル × xpPerLevel', () => {
@@ -48,6 +49,12 @@ describe('applyXp', () => {
     const g = growth();
     expect(g.maxLevel).toBe(30);
     expect(applyXp({ level: 29, xp: 0 }, 999_999, g)).toEqual({ level: 30, xp: 0 });
+  });
+
+  it('実アセットの上限は 60。上限が 30 のころに Lv30・経験値 0 で止まったセーブも、経験値を得ると 31 へ上がる', () => {
+    const g = testRegistry().growth;
+    expect(g.maxLevel).toBe(60);
+    expect(applyXp({ level: 30, xp: 0 }, xpToNext(30, g.xpPerLevel), g).level).toBe(31);
   });
 
   it('上限に達したら増えない', () => {

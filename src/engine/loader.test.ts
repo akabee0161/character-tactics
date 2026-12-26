@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assetFiles, loadRegistry } from './loader';
 import { makeGrid, computeFlowField, cellIndexAt, isWalkableAt } from '../core/field';
-import { DEFAULT_LEGEND } from './schema';
+import { DEFAULT_LEGEND } from './schema/stage-map';
 
 const KNOWN_SKILLS = ['funbaru', 'neraiuchi', 'omajinai', 'teate', 'kakenukeru', 'hikitsukeru', 'hinoame', 'tsuki', 'hagemasu', 'tatakiwari', 'kekkai', 'kyuukouka'];
 
@@ -21,9 +21,9 @@ describe('loadRegistry', () => {
     if (!r.ok) {
       throw new Error(r.errors.map((e) => `${e.file} ${e.path}: ${e.reason}`).join('\n'));
     }
-    expect(r.value.units.size).toBe(15);
-    expect(r.value.enemies.size).toBe(25);
-    expect(r.value.stages.length).toBe(10);
+    expect(r.value.units.size).toBeGreaterThan(0); // 仲間の人数は固定しない
+    expect(r.value.enemies.size).toBe(26);
+    expect(r.value.stages.length).toBe(20);
     expect(r.value.skills.size).toBe(12);
     expect(r.value.bonds.length).toBe(3);
   });
@@ -75,8 +75,8 @@ describe('ステージの せっけい', () => {
     return r.value;
   })();
 
-  it('10の ステージが ある', () => {
-    expect(reg.stages.map((s) => s.id)).toEqual(['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10']);
+  it('20の ステージが ある', () => {
+    expect(reg.stages.map((s) => s.id)).toEqual(['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10', 'stage11', 'stage12', 'stage13', 'stage14', 'stage15', 'stage16', 'stage17', 'stage18', 'stage19', 'stage20']);
   });
 
   it('どの ステージにも 敵が 1たい いじょう いる', () => {

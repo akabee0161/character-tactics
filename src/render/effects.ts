@@ -9,6 +9,8 @@ export const HEAL_BEAM_DURATION = 0.3;
 export const DEFEAT_DURATION = 0.5;
 export const BOND_PULSE_DURATION = 0.3;
 export const SPAWN_DURATION = 0.5;
+/** 大魔法の着弾の光 */
+export const SPELL_BLAST_DURATION = 0.5;
 /** 倒れた仲間が消えるまでの点滅（画面の時間の秒） */
 export const FALLEN_BLINK_DURATION = 2.5;
 const BLINK_STEP = 0.15;
@@ -46,7 +48,8 @@ type EffectBody =
   }
   | { kind: 'defeat'; pos: Vec2; ttl: number }
   | { kind: 'bondPulse'; pos: Vec2; ttl: number }
-  | { kind: 'spawn'; pos: Vec2; ttl: number };
+  | { kind: 'spawn'; pos: Vec2; ttl: number }
+  | { kind: 'spellBlast'; pos: Vec2; radius: number; ttl: number };
 
 /** 滑っている最中のユニットの見た目の位置。計算の位置は先に行き先に着いている */
 export type Dash = { from: Vec2; to: Vec2; elapsed: number; duration: number; lift: number };
@@ -78,6 +81,18 @@ export function displayPos(state: EffectState, uid: string, pos: Vec2): Vec2 {
   if (!d) return pos;
   const s = Math.min(1, d.elapsed / d.duration);
   return { x: d.from.x + (d.to.x - d.from.x) * s, y: d.from.y + (d.to.y - d.from.y) * s };
+}
+
+/** 押された直後にずらす幅（px）。KNOCKBACK_DURATION の間に 0 へ戻る */
+const KNOCKBACK_PX = 6;
+
+/** 体を描く足もとの位置。滑る技の途中の位置に、押された直後のずれを足す。描く順もこの y で決める */
+export function displayFoot(state: EffectState, uid: string, pos: Vec2): Vec2 {
+  const p = displayPos(state, uid, pos);
+  const kb = state.knockback.get(uid);
+  if (!kb) return p;
+  const shift = (kb.ttl / KNOCKBACK_DURATION) * KNOCKBACK_PX;
+  return { x: p.x + kb.dir.x * shift, y: p.y + kb.dir.y * shift };
 }
 
 /** 飛んでいる間の持ち上げ（px。足元の影は持ち上げない） */
@@ -176,6 +191,8 @@ export function spawnEffects(state: EffectState, events: SimEvent[]): void {
       state.items.push({ kind: 'bondPulse', pos: { ...ev.pos }, ttl: BOND_PULSE_DURATION });
     } else if (ev.type === 'enemySpawned') {
       state.items.push({ kind: 'spawn', pos: { ...ev.pos }, ttl: SPAWN_DURATION });
+    } else if (ev.type === 'spellLanded') {
+      state.items.push({ kind: 'spellBlast', pos: { ...ev.pos }, radius: ev.radius, ttl: SPELL_BLAST_DURATION });
     }
   }
 }

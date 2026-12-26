@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BOND_PULSE_DURATION, DAMAGE_TEXT_DURATION, DEFEAT_DURATION, HEAL_BEAM_DURATION,
   HEAL_RING_DURATION, HEAL_TEXT_DURATION, HIT_EFFECT_DURATION, HP_BAR_CATCHUP_RATE,
-  FALLEN_BLINK_DURATION, READY_GLOW_PERIOD, cancelDash, displayPos, isBlinkVisible, readyGlowAlpha,
+  FALLEN_BLINK_DURATION, READY_GLOW_PERIOD, SPELL_BLAST_DURATION, KNOCKBACK_DURATION, cancelDash, displayFoot, displayPos, isBlinkVisible, readyGlowAlpha,
   makeEffectState, resetEffects, spawnEffects, syncDisplayedHp, tickEffects,
 } from './effects';
 import type { EffectState } from './effects';
@@ -225,6 +225,15 @@ describe('技の見た目（skillFx）', () => {
     expect(ids).toHaveLength(12);
   });
 
+  it('体を描く足もとは、押された直後のずれを含む。描く順も同じ値を使う', () => {
+    const state = makeEffectState();
+    expect(displayFoot(state, 'e1', { x: 100, y: 315 })).toEqual({ x: 100, y: 315 });
+    state.knockback.set('e1', { ttl: KNOCKBACK_DURATION, dir: { x: 0, y: 1 } });
+    expect(displayFoot(state, 'e1', { x: 100, y: 315 })).toEqual({ x: 100, y: 321 });
+    state.dash.set('e1', { from: { x: 0, y: 300 }, to: { x: 100, y: 340 }, elapsed: 1, duration: 2, lift: 0 });
+    expect(displayFoot(state, 'e1', { x: 100, y: 340 })).toEqual({ x: 50, y: 326 });
+  });
+
   it('駆け抜けるは dash を始め、displayPos は半分の時刻で中点', () => {
     const state = makeEffectState();
     spawnEffects(state, [skillEvent('kakenukeru', { fromPos: { x: 0, y: 0 }, toPos: { x: 100, y: 0 } })]);
@@ -368,5 +377,14 @@ describe('倒れた仲間の点滅', () => {
     spawnEffects(state, [{ type: 'unitRetired', uid: 'p1', defId: 'roran' }]);
     resetEffects(state);
     expect(state.fallen.size).toBe(0);
+  });
+});
+
+describe('大魔法の着弾', () => {
+  it('spellLanded から、同じ場所と大きさの spellBlast が 1 つ増える', () => {
+    const state = makeEffectState();
+    spawnEffects(state, [{ type: 'spellLanded', pos: { x: 10, y: 20 }, radius: 48 }]);
+    expect(SPELL_BLAST_DURATION).toBe(0.5);
+    expect(state.items).toEqual([{ kind: 'spellBlast', pos: { x: 10, y: 20 }, radius: 48, ttl: SPELL_BLAST_DURATION }]);
   });
 });

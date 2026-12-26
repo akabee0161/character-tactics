@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { terrainImages } from './schema/terrain';
 import { testRegistry } from '../core/testing';
-import { MAX_MEMBERS, MAX_PARTY } from './limits';
+import { MAX_PARTY } from './limits';
+import type { IntroLine } from './schema/stage-events';
 import { buildRegistry, lookupDef, lookupSpeaker, skillParam } from './registry';
 
 const UNIT = {
@@ -253,7 +255,7 @@ describe('lookupDef', () => {
 describe('growth', () => {
   it('assets/growth.json を読んで registry に入れる', () => {
     const reg = testRegistry();
-    expect(reg.growth.maxLevel).toBe(30);
+    expect(reg.growth.maxLevel).toBe(60);
     expect(reg.growth.xpPerLevel).toBe(8);
     expect(reg.growth.assistRatio).toBe(0.5);
   });
@@ -360,18 +362,26 @@ describe('legend の タイルの そんざい', () => {
     'assets/stages/stage1.json': {
       ...STAGE,
       mapRows: ['TTTT', 'T..T', 'T..T', 'TTTT'],
-      legend: { '.': { tile: null, walkable: true }, T: { tile: 'tile-tree.png', walkable: false } },
+      legend: { '.': { terrain: null, walkable: true }, T: { terrain: 'tree', walkable: false } },
     },
   });
 
   it('assets/images に ない タイルを弾く', () => {
     const r = buildRegistry(withLegend(), KNOWN_SKILLS, []);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors[0]?.path).toBe('legend.T.tile');
+    if (!r.ok) expect(r.errors[0]?.path).toBe('legend.T.terrain');
+  });
+
+  it('屋外の 地形は、地面と 立つ物の 絵が 欠けていたら 弾く', () => {
+    const r = buildRegistry(withLegend(), KNOWN_SKILLS, terrainImages('tree').filter((n) => n !== 'stand-tree_0.png'));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors[0]?.path).toBe('legend.T.terrain');
+    expect(r.errors[0]?.reason).toContain('stand-tree_0.png');
   });
 
   it('ある タイルなら通る', () => {
-    const r = buildRegistry(withLegend(), KNOWN_SKILLS, ['tile-tree.png']);
+    const r = buildRegistry(withLegend(), KNOWN_SKILLS, terrainImages('tree'));
     expect(r.ok).toBe(true);
   });
 });
@@ -446,8 +456,8 @@ describe('本文の {id} の置き換え', () => {
 });
 
 describe('実アセットのステージ', () => {
-  it('10本ある', () => {
-    expect(testRegistry().stages.length).toBe(10);
+  it('20本ある', () => {
+    expect(testRegistry().stages.length).toBe(20);
   });
 
   it('order は昇順で 重複しない', () => {
@@ -456,17 +466,52 @@ describe('実アセットのステージ', () => {
     expect(new Set(orders).size).toBe(orders.length);
   });
 
-  it('ガルム戦が いちばん最後', () => {
+  it('話の終わりは ステージ 20 だけに あり、「つづく」は どこにも 無い', () => {
+    const reg = testRegistry();
+    // 画面に出る文を見る。text が無い行は、lineId の指す文を出す
+    const shown = (l: IntroLine) => l.text ?? (l.lineId === null ? '' : (reg.lines.get(l.lineId) ?? ''));
+    const outroHas = (word: string) => reg.stages.filter((s) => (s.outro ?? []).some((l) => shown(l).includes(word))).map((s) => s.id);
+    expect(outroHas('つづく')).toEqual([]);
+    expect(outroHas('ゲームクリア')).toEqual(['stage20']);
+  });
+
+  it('ステージ 11 以降は、敵の数と種類の決まりを守る', () => {
+    const late = testRegistry().stages.filter((s) => s.order >= 110);
+    let prev = { enemyLevel: 0, expectedLevel: 0 };
+    for (const s of late) {
+      expect(s.enemies.length, s.id).toBeLessThanOrEqual(16);
+      for (const w of s.waves) {
+        expect(w.enemies.length, s.id).toBeLessThanOrEqual(8);
+        for (const e of w.enemies) expect(e.defId, s.id).not.toMatch(/-\d+$/);
+      }
+      const ids = [...s.enemies, ...s.waves.flatMap((w) => w.enemies)].map((e) => e.defId);
+      const bow = ids.some((id) => id.startsWith('yumihei'));
+      const mage = ids.some((id) => id.startsWith('majinaishi'));
+      expect(bow && mage, `${s.id} は 弓兵と まじない師を 混ぜない`).toBe(false);
+      const first = s.enemies.map((e) => e.defId);
+      for (const kind of new Set(first.map((id) => id.replace(/-\d+$/, '')))) {
+        const looks = first.filter((id) => id.replace(/-\d+$/, '') === kind);
+        if (looks.length >= 2) expect(new Set(looks).size, `${s.id} の ${kind} の 見た目`).toBeGreaterThanOrEqual(2);
+      }
+      first.forEach((id, i) => expect(id, `${s.id} の 同じ 見た目が 続く`).not.toBe(first[i + 1]));
+      expect(s.enemyLevel, s.id).toBeGreaterThanOrEqual(prev.enemyLevel);
+      expect(s.expectedLevel, s.id).toBeGreaterThanOrEqual(prev.expectedLevel);
+      prev = s;
+    }
+  });
+
+  it('ガルム戦は 10 番目', () => {
     const stages = testRegistry().stages;
-    expect(stages[stages.length - 1]!.id).toBe('stage10');
+    expect(stages[9]!.id).toBe('stage10');
   });
 });
 
 describe('実アセットの仲間', () => {
   const reg = testRegistry();
 
-  it('仲間は 15 人', () => {
-    expect(reg.units.size).toBe(MAX_MEMBERS);
+  it('仲間の定義が読み込めて、どの仲間もキーの id が定義の id と同じ（人数は固定しない。仲間は JSON を足すだけで増やせる）', () => {
+    expect(reg.units.size).toBeGreaterThan(0);
+    for (const [id, def] of reg.units) expect(def.id, `units のキー ${id}`).toBe(id);
   });
 
   it('どの仲間も、伸びが 0.5 以上の能力を 1 つ以上持つ（育てても強くならない仲間を作らない）', () => {
@@ -596,12 +641,13 @@ describe('buildRegistry: joins / persuasions / villages', () => {
     return base({ joins }, extra);
   };
 
-  it('roster と加入しうる仲間の合計が 15 人を超えるとエラー', () => {
-    const r = withJoins(MAX_MEMBERS);
-    expect(reasons(r).some((s) => s.includes(`${MAX_MEMBERS} 人を こえている`))).toBe(true);
+  it('roster と加入しうる仲間の合計が 16 人以上でも、人数の上限のエラーにならない', () => {
+    for (const n of [15, 16, 30]) {
+      expect(reasons(withJoins(n)).some((s) => s.includes('人を こえている')), `${n} 人の加入`).toBe(false);
+    }
   });
 
-  it('合計が 8 人を超えても 15 人以内ならエラーにならない', () => {
+  it('合計が 8 人を超えてもエラーにならない', () => {
     const r = withJoins(MAX_PARTY);
     expect(reasons(r).some((s) => s.includes('人を こえている'))).toBe(false);
   });
@@ -738,5 +784,59 @@ describe('村人の予約 id', () => {
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.errors.some((e) => e.file === 'assets/npcs/visitor.json' && e.path === 'id')).toBe(true);
+  });
+});
+
+describe('buildRegistry: barred', () => {
+  const ALLY5 = { ...INES, id: 'ally05', name: 'ごにん' };
+  const build = (extra: Record<string, unknown>) => {
+    const r = buildRegistry(files({
+      'assets/units/ally05.json': ALLY5,
+      'assets/stages/stage1.json': { ...STAGE, ...extra },
+    }), KNOWN_SKILLS);
+    return r.ok ? [] : r.errors.map((e) => `${e.path}: ${e.reason}`);
+  };
+
+  it('units にある、出撃しない仲間は書ける', () => {
+    expect(build({ barred: ['ally05'] })).toEqual([]);
+  });
+
+  it('units にない id はエラー', () => {
+    expect(build({ barred: ['nobody'] })).toContain('barred[0]: units に ない id: nobody');
+  });
+
+  it('roster か joins にいる仲間はエラー', () => {
+    expect(build({ barred: ['roran'] })).toContain('barred[0]: 出撃する 仲間は barred に かけない: roran');
+    const joins = [{ unitId: 'ally05', level: 1, talk: [{ text: 'x' }] }];
+    expect(build({ joins, barred: ['ally05'] })).toContain('barred[0]: 出撃する 仲間は barred に かけない: ally05');
+  });
+
+  it('説得・村の加入で 加わる仲間も エラー', () => {
+    const recruit = { unitId: 'ally05', level: 1, talk: [{ text: 'x' }] };
+    const persuasions = [{ ...recruit, foeId: 'nofoe', pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' }, persuader: 'roran' }];
+    const villages = [{ id: 'v1', col: 0, row: 0, effect: { type: 'recruit', ...recruit } }];
+    const want = 'barred[0]: 出撃する 仲間は barred に かけない: ally05';
+    expect(build({ persuasions, barred: ['ally05'] })).toContain(want);
+    expect(build({ villages, barred: ['ally05'] })).toContain(want);
+  });
+});
+
+describe('仲間のガルム（ally17）', () => {
+  const reg = testRegistry();
+
+  it('48px の絵を敵のガルムと共有し、ステージ 10 には出撃できない', () => {
+    const ally = reg.units.get('ally17')!;
+    const foe = reg.enemies.get('garum')!;
+    expect(ally.sprites.map).toEqual(foe.sprites.map);
+    expect(ally.sprites.map!.frame).toBe(48);
+    expect(ally.skillId).toBe('tatakiwari');
+    expect(reg.stages.find((s) => s.id === 'stage10')!.barred).toEqual(['ally17']);
+  });
+
+  it('ステージ 11 の開始時に、想定レベルで加わり、会話がある', () => {
+    const stage = reg.stages.find((s) => s.id === 'stage11')!;
+    const j = stage.joins.find((x) => x.unitId === 'ally17')!;
+    expect(j.level).toBe(stage.expectedLevel);
+    expect(j.talk.length).toBeGreaterThanOrEqual(1);
   });
 });

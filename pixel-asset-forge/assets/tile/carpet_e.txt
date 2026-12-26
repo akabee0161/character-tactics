@@ -1,0 +1,22 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# じゅうたんの帯
+# map: D=fabric_red_shadow G=fabric_trim_base R=fabric_red_base Y=fabric_trim_hi
+# map: s=ground_floor_shadow
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss
+RRRRRDRRGYGRRDss

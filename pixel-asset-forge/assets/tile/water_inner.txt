@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 浅瀬の上に重ねる深い水のふち
+# map: w=water_surface_base W=water_surface_hi x=water_surface_shadow
+...wwwwwwwwwww..
+w.w.wwwwwwwwwww.
+wwwwwwwwwwwwxxww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwWWwwwwwww
+wwwwwwwwwwwwwwww
+wwwwWWwwWWwwwwww
+wwwwwwwwwwwwwxxw
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwWWwwwwwwww
+.wwwwwwwwwwwWWww
+..w.wwwwwxxww.w.

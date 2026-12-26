@@ -1,0 +1,22 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 砂利の地面。gravel の石の位置を変えた物
+# map: d=ground_dirt_base h=ground_dirt_hi r=rock_base R=rock_hi
+# map: q=rock_shadow
+hhhhhhdhhhhhhhhh
+hhhhhhhhhhhhhhhd
+hhhhhhhhhhhhhhhh
+hhhhhhhhhdhhhhhh
+hhhhhhhhhhhhRrhh
+hhhhhhhhhhhhrqhh
+hhhhhRrhhhhhhhhh
+hhhhhrqhhrrhhhhh
+hhhhhhhhhhqhhrrh
+hhhhhhhrrhhhhhqh
+hhhhhhhdqhhhhhhh
+hRrhhhhhhhhhhdhh
+hrqhhhhhhhhhrrhh
+hhhhhhhhhhhhhqhh
+hhrrhhhhhhhhhhhh
+hhhqhhhhhhhhhhhh

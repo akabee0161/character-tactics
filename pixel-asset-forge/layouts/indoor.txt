@@ -1,0 +1,16 @@
+# 屋内の床と壁の全点（tools/tilemap.py --layout layouts/indoor.txt）。ゲームでの重ね方は types/tile/SPEC.md
+wall_top_0 wall_top_1 wall_top_2 wall_top_joint_v wall_top_joint_h wall_top_edge_h wall_top_edge_v wall_top_edge_outer wall_top_edge_inner . . .
+wall_top_0 wall_top_1 wall_top_2 wall_top_0 wall_top_1 wall_top_2 wall_top_0 wall_top_1 wall_top_2 wall_top_0 wall_top_1 wall_top_2
+wall_high_0 wall_high_1 wall_high_2 wall_pier_high wall_high_0 wall_high_2 wall_high_1 wall_high_0 wall_pier_high wall_high_2 wall_high_1 wall_high_0
+wall_mid_0 wall_mid_1 wall_mid_2 wall_pier_mid wall_mid_1 wall_mid_0 wall_mid_2 wall_mid_1 wall_pier_mid wall_mid_0 wall_mid_2 wall_mid_1
+wall_base_0 wall_base_1 wall_base_2 wall_pier_base wall_base_2 wall_base_0 wall_base_1 wall_base_2 wall_pier_base wall_base_1 wall_base_0 wall_base_2
+floor_0_0 floor_1_1 floor_2_0 floor_0_1 floor_1_0 floor_2_1 floor_0_0 floor_0_1 floor_1_1 floor_0_0 floor_2_1 floor_0_0
+floor_0_1 floor_0_0 floor_0_1 floor_2_0 floor_0_1 floor_1_1 floor_0_0 floor_2_0 floor_0_1 floor_0_0 floor_1_0 floor_0_1
+floor_joint_0 floor_joint_8 deco_floor_0 deco_floor_1 deco_floor_2 deco_floor_3 . . . . . .
+floor_edge_h floor_edge_v floor_edge_outer floor_edge_inner bridge_side wall_end_w wall_end_e . . . . .
+wall_low_0 wall_low_1 wall_low_2 wall_low_0 wall_low_2 wall_low_1 wall_low_0 wall_low_1 . . . .
+floor_0_0 carpet_w carpet_e floor_0_1 carpet_w carpet_m carpet_m carpet_e floor_2_0 magic_ring_nw magic_ring_ne floor_0_0
+floor_1_0 carpet_w carpet_e floor_0_0 carpet_w carpet_m carpet_m carpet_e floor_0_1 magic_ring_sw magic_ring_se floor_0_1
+floor_0_1 carpet_end_w carpet_end_e floor_1_1 carpet_end_w carpet_end_m carpet_end_m carpet_end_e floor_0_0 floor_0_0 floor_1_1 floor_0_0
+carpet_small_nw carpet_small_ne . carpet_big_nw carpet_big_ne . . . . . . .
+carpet_small_sw carpet_small_se . carpet_big_sw carpet_big_se . . . . . . .

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Registry } from '../engine/registry';
-import type { EnemyDef, MapSheet, UnitDef } from '../engine/schema';
+import type { MapSheet } from '../engine/schema/sprites';
+import type { EnemyDef, UnitDef } from '../engine/schema/units';
 import { DIRS, STATES } from '../render/anim';
 import { FOOT_INSET } from '../render/sprites';
 import { CELL_PAD, LABEL_H, layoutUnitView, pickViewEntries } from './unit-view-layout';

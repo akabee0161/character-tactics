@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  validateBondsFile, validateEnemyDef, validateGrowthFile, validateLinesFile, validateNpcDef, validateSkillsFile, VISITOR_SPEAKER,
-  validateStageDef, validateUnitDef,
-} from './schema';
+import { validateBondsFile, validateGrowthFile, validateLinesFile, validateSkillsFile } from './schema/data-files';
+import { validateStageDef } from './schema/stage';
+import { VISITOR_SPEAKER } from './schema/stage-events';
+import { validateEnemyDef, validateNpcDef, validateUnitDef } from './schema/units';
 
 const VALID_UNIT = {
   id: 'roran', name: 'ロラン', role: 'たて',
@@ -656,8 +656,8 @@ describe('validateStageDef', () => {
 
 describe('validateStageDef: legend', () => {
   const LEGEND = {
-    '.': { tile: 'tile-plain.png', walkable: true },
-    T: { tile: 'tile-tree.png', walkable: false },
+    '.': { terrain: 'plain', walkable: true },
+    T: { terrain: 'tree', walkable: false },
   };
 
   it('legend の キーで mapRows を書ける', () => {
@@ -665,7 +665,7 @@ describe('validateStageDef: legend', () => {
       ...VALID_STAGE, mapRows: ['TTTT', 'T..T', 'T..T', 'TTTT'], legend: LEGEND,
     });
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.value.legend?.T).toEqual({ tile: 'tile-tree.png', walkable: false });
+    if (r.ok) expect(r.value.legend?.T).toEqual({ terrain: 'tree', walkable: false });
   });
 
   it('legend を 省略すると legend は undefined で、. と # で書ける', () => {
@@ -674,9 +674,17 @@ describe('validateStageDef: legend', () => {
     if (r.ok) expect(r.value.legend).toBeUndefined();
   });
 
-  it('tile は null でもよい', () => {
+  it('知らない terrain は エラー', () => {
     const r = validateStageDef('stages/x.json', {
-      ...VALID_STAGE, legend: { '.': { tile: null, walkable: true }, '#': { tile: null, walkable: false } },
+      ...VALID_STAGE, legend: { '.': { terrain: 'tile-plain.png', walkable: true }, '#': { terrain: null, walkable: false } },
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[0]?.path).toBe('legend...terrain');
+  });
+
+  it('terrain は null でもよい', () => {
+    const r = validateStageDef('stages/x.json', {
+      ...VALID_STAGE, legend: { '.': { terrain: null, walkable: true }, '#': { terrain: null, walkable: false } },
     });
     expect(r.ok).toBe(true);
   });
@@ -711,7 +719,7 @@ describe('validateStageDef: legend', () => {
 
   it('キーが 2もじ いじょうなら弾く', () => {
     const r = validateStageDef('stages/x.json', {
-      ...VALID_STAGE, legend: { ...LEGEND, TT: { tile: null, walkable: false } },
+      ...VALID_STAGE, legend: { ...LEGEND, TT: { terrain: null, walkable: false } },
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe('legend.TT');
@@ -719,7 +727,7 @@ describe('validateStageDef: legend', () => {
 
   it('えもじの ように row[x] で 1もじとして とりだせない キーは弾く', () => {
     const r = validateStageDef('stages/x.json', {
-      ...VALID_STAGE, legend: { ...LEGEND, '😀': { tile: null, walkable: false } },
+      ...VALID_STAGE, legend: { ...LEGEND, '😀': { terrain: null, walkable: false } },
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe('legend.😀');
@@ -727,7 +735,7 @@ describe('validateStageDef: legend', () => {
 
   it('walkable が 真偽値で なければ弾く', () => {
     const r = validateStageDef('stages/x.json', {
-      ...VALID_STAGE, legend: { ...LEGEND, T: { tile: 'tile-tree.png', walkable: 'no' } },
+      ...VALID_STAGE, legend: { ...LEGEND, T: { terrain: 'tree', walkable: 'no' } },
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe('legend.T.walkable');
@@ -737,10 +745,10 @@ describe('validateStageDef: legend', () => {
     const r = validateStageDef('stages/x.json', {
       ...VALID_STAGE,
       mapRows: ['FFFF', 'F..F', 'F..F', 'FFFF'],
-      legend: { ...LEGEND, F: { tile: 'tile-forest.png', walkable: true, speed: 0.5 } },
+      legend: { ...LEGEND, F: { terrain: 'forest', walkable: true, speed: 0.5 } },
     });
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.value.legend?.F).toEqual({ tile: 'tile-forest.png', walkable: true, speed: 0.5 });
+    if (r.ok) expect(r.value.legend?.F).toEqual({ terrain: 'forest', walkable: true, speed: 0.5 });
   });
 
   it('speed を 省略すると speed は はいらない', () => {
@@ -755,7 +763,7 @@ describe('validateStageDef: legend', () => {
     const r = validateStageDef('stages/x.json', {
       ...VALID_STAGE,
       mapRows: ['TTTT', 'T..T', 'T..T', 'TTTT'],
-      legend: { ...LEGEND, '.': { tile: null, walkable: true, speed: 1 } },
+      legend: { ...LEGEND, '.': { terrain: null, walkable: true, speed: 1 } },
     });
     expect(r.ok).toBe(true);
   });
@@ -764,7 +772,7 @@ describe('validateStageDef: legend', () => {
     const r = validateStageDef('stages/x.json', {
       ...VALID_STAGE,
       mapRows: ['TTTT', 'T..T', 'T..T', 'TTTT'],
-      legend: { ...LEGEND, '.': { tile: null, walkable: true, speed: 0.1 } },
+      legend: { ...LEGEND, '.': { terrain: null, walkable: true, speed: 0.1 } },
     });
     expect(r.ok).toBe(true);
   });
@@ -779,7 +787,7 @@ describe('validateStageDef: legend', () => {
     const r = validateStageDef('stages/x.json', {
       ...VALID_STAGE,
       mapRows: ['TTTT', 'T..T', 'T..T', 'TTTT'],
-      legend: { ...LEGEND, '.': { tile: null, walkable: true, speed } },
+      legend: { ...LEGEND, '.': { terrain: null, walkable: true, speed } },
     });
     expect(r.ok).toBe(false);
     if (!r.ok) {
@@ -792,7 +800,7 @@ describe('validateStageDef: legend', () => {
     const r = validateStageDef('stages/x.json', {
       ...VALID_STAGE,
       mapRows: ['TTTT', 'T..T', 'T..T', 'TTTT'],
-      legend: { ...LEGEND, T: { tile: 'tile-tree.png', walkable: false, speed: 0.5 } },
+      legend: { ...LEGEND, T: { terrain: 'tree', walkable: false, speed: 0.5 } },
     });
     expect(r.ok).toBe(false);
     if (!r.ok) {
@@ -1147,9 +1155,9 @@ describe('validateStageDef: joins / persuasions / villages', () => {
 
 describe('validateStageDef: darkness と light', () => {
   const LEGEND = {
-    '.': { tile: null, walkable: true },
-    '#': { tile: null, walkable: false },
-    C: { tile: null, walkable: false, light: 72 },
+    '.': { terrain: null, walkable: true },
+    '#': { terrain: null, walkable: false },
+    C: { terrain: null, walkable: false, light: 72 },
   };
   const ROWS = ['####', '#C.#', '#..#', '####'];
   const base = { ...VALID_STAGE, mapRows: ROWS, legend: LEGEND, darkness: 0.7 };
@@ -1171,7 +1179,7 @@ describe('validateStageDef: darkness と light', () => {
 
   it.each([[4], [200], [72.5]])('light が %s だと 弾く', (light) => {
     const r = validateStageDef('stages/x.json', {
-      ...base, legend: { ...LEGEND, C: { tile: null, walkable: false, light } },
+      ...base, legend: { ...LEGEND, C: { terrain: null, walkable: false, light } },
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors.some((e) => e.path === 'legend.C.light')).toBe(true);
@@ -1344,5 +1352,92 @@ describe('敵の定義に仲間だけの項目を書いたとき', () => {
   it('attack: heal はエラー（敵は回復専門にならない）', () => {
     const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, attack: 'heal' });
     expect(!r.ok && r.errors.some((e) => e.path === 'attack')).toBe(true);
+  });
+});
+
+describe('validateStageDef: barred', () => {
+  it('省略時は []、書けば読める', () => {
+    const none = validateStageDef('stages/x.json', VALID_STAGE);
+    expect(none.ok && none.value.barred).toEqual([]);
+    const one = validateStageDef('stages/x.json', { ...VALID_STAGE, barred: ['ally06'] });
+    expect(one.ok && one.value.barred).toEqual(['ally06']);
+  });
+
+  it('配列でなければ弾く', () => {
+    const r = validateStageDef('stages/x.json', { ...VALID_STAGE, barred: 'ally06' });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[0]?.path).toBe('barred');
+  });
+});
+
+describe('validateStageDef: static と boss', () => {
+  const boss = (over: Record<string, unknown> = {}) => ({ ...VALID_STAGE, victory: { type: 'boss', defId: 'narazumono' }, ...over });
+
+  it('ai: static を読む', () => {
+    const r = validateStageDef('stages/x.json', {
+      ...VALID_STAGE, enemies: [{ defId: 'narazumono', pos: { x: 80, y: 48 }, ai: { kind: 'static' } }],
+    });
+    expect(r.ok && r.value.enemies[0]!.ai).toEqual({ kind: 'static' });
+  });
+
+  it('victory: boss を読む', () => {
+    const r = validateStageDef('stages/x.json', boss());
+    expect(r.ok && r.value.victory).toEqual({ type: 'boss', defId: 'narazumono' });
+  });
+
+  it('boss の相手を説得の相手にも書くとエラー', () => {
+    const r = validateStageDef('stages/x.json', boss({
+      persuasions: [{
+        unitId: 'ally06', level: 3, talk: [{ speaker: 'roran', text: 'よろしく' }], foeId: 'narazumono',
+        pos: { x: 80, y: 48 }, ai: { kind: 'aggressive' }, persuader: 'mist',
+      }],
+    }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.map((e) => e.path)).toEqual(['victory.defId']);
+  });
+
+  it('boss の相手が最初の敵にいない・2 体いる・defId が無いとエラー', () => {
+    const enemy = VALID_STAGE.enemies[0]!;
+    const cases: [Record<string, unknown>, string][] = [
+      [boss({ victory: { type: 'boss', defId: 'garum' } }), 'victory.defId'],
+      [boss({ enemies: [enemy, enemy] }), 'victory.defId'],
+      [boss({ victory: { type: 'boss' } }), 'victory.defId'],
+      // 波にも同じ defId がいると、最初の 1 体を倒しても勝ちにならない
+      [boss({ waves: [{ at: 20, enemies: [{ defId: 'narazumono', pos: { x: 48, y: 48 } }] }] }), 'victory.defId'],
+    ];
+    for (const [raw, path] of cases) {
+      const r = validateStageDef('stages/x.json', raw);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.map((e) => e.path)).toContain(path);
+    }
+  });
+});
+
+describe('validateEnemyDef: spell（大魔法）', () => {
+  const spell = { radius: 48, interval: 8, warn: 3, power: 20 };
+
+  it('4 つの数字を読む', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, spell });
+    expect(r.ok && r.value.spell).toEqual(spell);
+  });
+
+  it('warn が interval 以上ならエラー（丸が 2 つ重なる）', () => {
+    const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, spell: { ...spell, warn: 8 } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.map((e) => e.path)).toContain('spell.warn');
+  });
+
+  it('0 以下の数字はエラー', () => {
+    for (const key of ['radius', 'interval', 'warn', 'power'] as const) {
+      const r = validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, spell: { ...spell, [key]: 0 } });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.map((e) => e.path)).toContain(`spell.${key}`);
+    }
+  });
+
+  it('仲間の定義には書けない', () => {
+    const r = validateUnitDef('units/x.json', { ...VALID_UNIT, spell });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.map((e) => e.path)).toContain('spell');
   });
 });

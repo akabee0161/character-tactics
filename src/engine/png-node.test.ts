@@ -40,7 +40,7 @@ function makePng(
   filters: number[],
   opts: { colorType?: number; depth?: number; interlace?: number; idatParts?: number } = {},
 ): Buffer {
-  const bpp = 4;
+  const bpp = opts.colorType === 2 ? 3 : 4;
   const stride = w * bpp;
   const raw: number[] = [];
   for (let y = 0; y < h; y++) {
@@ -99,8 +99,25 @@ describe('readPng', () => {
     expect(Array.from(r.data)).toEqual(PIX3);
   });
 
-  it('色の型 2（RGB）は形式のエラーで止まる', () => {
-    expect(() => readPng(makePng(3, 3, PIX3, [0], { colorType: 2 }))).toThrow(/対応していない/);
+  it('色の型 2（RGB。ブラウザのスクリーンショット）も読め、不透明（A = 255）の RGBA にして返す', () => {
+    const rgb = Array.from({ length: 3 * 3 * 3 }, (_, i) => (i * 29 + 5) % 256);
+    const r = readPng(makePng(3, 3, rgb, [0, 1, 2, 4], { colorType: 2 }));
+    expect(r.width).toBe(3);
+    expect(r.height).toBe(3);
+    const expected: number[] = [];
+    for (let p = 0; p < 9; p++) expected.push(rgb[p * 3]!, rgb[p * 3 + 1]!, rgb[p * 3 + 2]!, 255);
+    expect(Array.from(r.data)).toEqual(expected);
+  });
+
+  it('色の型 2 に透明色（tRNS）があれば、不透明として返さずエラーで止まる', () => {
+    const rgb = Array.from({ length: 3 * 3 * 3 }, (_, i) => i);
+    const png = makePng(3, 3, rgb, [0], { colorType: 2 });
+    const withTrns = Buffer.concat([png.subarray(0, 33), chunk('tRNS', Buffer.from([0, 1, 0, 2, 0, 3])), png.subarray(33)]);
+    expect(() => readPng(withTrns)).toThrow(/tRNS/);
+  });
+
+  it('色の型 0（グレー）は形式のエラーで止まる', () => {
+    expect(() => readPng(makePng(3, 3, PIX3, [0], { colorType: 0 }))).toThrow(/対応していない/);
   });
 
   it('PNG の署名が無ければ止まる', () => {

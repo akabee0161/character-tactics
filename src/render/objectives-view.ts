@@ -1,4 +1,5 @@
-import type { StageDef, Vec2 } from '../engine/schema';
+import type { Vec2 } from '../engine/schema/base';
+import type { StageDef } from '../engine/schema/stage';
 import { lockedIds } from '../core/sortie';
 import type { Unit } from '../core/types';
 

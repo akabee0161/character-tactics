@@ -7,7 +7,7 @@ import { beginBattle, canPlaceAt, createBattleState, freeStartSpot, makeEnemyUni
 import { initialSortie } from './sortie';
 import { testRegistry } from './testing';
 import type { Registry } from '../engine/registry';
-import type { StageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
 import type { BattleState, CharProgress } from './types';
 
 function fresh(): { reg: Registry; stage: StageDef; state: BattleState } {
@@ -541,5 +541,17 @@ describe('回復専門の仲間 ally16 とオルトの入れ替え', () => {
   it('オルト（ally13）は仲間にいない。ステージ 7 の加入は ally11 だけ', () => {
     expect(reg.units.has('ally13')).toBe(false);
     expect(reg.stages.find((s) => s.id === 'stage7')!.joins.map((j) => j.unitId)).toEqual(['ally11']);
+  });
+});
+
+describe('createBattleState: ガルムの加入（ステージ 11）', () => {
+  it('すでに仲間なら 2 人にならず、レベルも加わるときの値へ戻らない', () => {
+    const reg = testRegistry();
+    const stage = reg.stages.find((s) => s.id === 'stage11')!;
+    const party = { units: { ally17: { level: 40, xp: 0 } }, members: ['ally17'], claimed: [] };
+    const state = createBattleState(reg, stage, party, 1);
+    const garum = state.units.filter((u) => u.side === 'player' && u.defId === 'ally17');
+    expect(garum).toHaveLength(1);
+    expect(garum[0]!.level).toBe(40);
   });
 });

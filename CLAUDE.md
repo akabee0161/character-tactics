@@ -21,6 +21,8 @@ npm run hits -- <stageId> # そのステージの敵を、想定レベルの仲�
 npm run balance:report -- <json>... # balance の --json の結果を集計して表を出す
 # GitHub Actions の balance は手で始めたときだけ流れる（Actions の画面の Run workflow。ステージごと・通しの束ごとに並べて動かし、表を job summary に出す）
 npm run unit-view # ユニットの絵をゲームの描画で描き、シートと画素で照らし合わせる（CHROME が要る。README「ユニットの絵を確かめる」）
+npm run shots   # 全画面の撮影（`?shot`。CHROME が要る。`-- --out <dir>` で出力先。台本は tools/shots-scenario.ts。README「全画面の撮影と画素の比べ」）
+npm run shots:compare -- <a> <b> # 撮った 2 つのフォルダを画素で比べる（終了コード 0 = 全画面で一致）
 ```
 
 ## テスト方針
@@ -37,7 +39,7 @@ npm run unit-view # ユニットの絵をゲームの描画で描き、シート
 - `pixel-asset-forge/` の確認の道具は、依頼者が絵を1枚ずつ確かめなくて済むように作っている。道具で落ちたら、道具に従って絵を直して通す。直してよいか、道具の判定を変えてよいかを、途中で依頼者に聞かない
 - `pixel-asset-forge/ISSUES.md` に記録済みの原因で落ちたときは、絵を変えず、ISSUES.md に記録して、その記録を添えて完成品を見せる
 - 依頼者には、道具に従って直し終えた完成品を見せる。詳しくは `pixel-asset-forge/CLAUDE.md` の「確認の道具で落ちたら、道具に従って絵を直す」
-- `ground-tiles.json`（リポジトリ直下）は、ステージで歩けるタイル（`assets/stages/*.json` の凡例で `walkable: true` のタイル）の、`build/` からのパスの一覧。ステージに歩けるタイルを足したら、ここにも足す。`pixel-asset-forge/` で `.venv/bin/python tools/ground_check.py ../ground-tiles.json`（`../` は forge から見たリポジトリ直下）が、ユニットの輪郭の色がこれらのタイルの主な色から離れているかを見る（2026-11-29 依頼者）
+- `ground-tiles.json`（リポジトリ直下）は、ステージの歩ける地面に敷くタイル（`assets/stages/*.json` の凡例で `walkable: true` の地形の地面の絵）の、`build/` からのパスの一覧。歩ける地面の絵を足したら、ここにも足す。`pixel-asset-forge/` で `.venv/bin/python tools/ground_check.py ../ground-tiles.json`（`../` は forge から見たリポジトリ直下）が、ユニットの輪郭の色がこれらのタイルの主な色から離れているかを見る（2026-11-29 依頼者）
 
 ## イラストの道具
 

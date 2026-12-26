@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EnemyDef } from '../engine/schema';
+import type { EnemyDef } from '../engine/schema/units';
 import { hasThreatWithinMelee } from './combat';
 import { MELEE_RANGE, MIN_SEPARATION } from './constants';
 import { distance, fitsAt, isWalkableAt, speedAt } from './field';
@@ -33,6 +33,7 @@ const STAGE: StageDef = {
   mapRows: ['..........', '..........', '..........'],
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
+  barred: [],
   enemyLevel: 1,
   expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },
@@ -57,6 +58,7 @@ const AI_STAGE: StageDef = {
   mapRows: Array.from({ length: 15 }, () => '.'.repeat(30)),
   placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
   roster: ['roran', 'ines', 'mist', 'gau'],
+  barred: [],
   enemyLevel: 1,
   expectedLevel: 1,
   parTimes: { gold: 10, silver: 20, bronze: 30 },
@@ -968,7 +970,7 @@ describe('飛行', () => {
   it('森のマスでも速さが落ちない（ロランは 60px/秒）', () => {
     const forest: StageDef = {
       ...STAGE, mapRows: ['FFFFFFFFFF', 'FFFFFFFFFF', 'FFFFFFFFFF'], enemies: [],
-      legend: { '.': { tile: null, walkable: true }, F: { tile: null, walkable: true, speed: 0.5 } },
+      legend: { '.': { terrain: null, walkable: true }, F: { terrain: null, walkable: true, speed: 0.5 } },
     };
     const { state: s } = fresh(forest);
     const u = fly(s);
@@ -989,8 +991,8 @@ describe('飛行', () => {
 
 describe('森', () => {
   const FOREST_LEGEND = {
-    '.': { tile: null, walkable: true },
-    F: { tile: null, walkable: true, speed: 0.5 },
+    '.': { terrain: null, walkable: true },
+    F: { terrain: null, walkable: true, speed: 0.5 },
   };
   const ALL_FOREST: StageDef = {
     ...STAGE, mapRows: ['FFFFFFFFFF', 'FFFFFFFFFF', 'FFFFFFFFFF'], legend: FOREST_LEGEND,
@@ -1182,5 +1184,35 @@ describe('波の出る場所に味方がいる', () => {
     expect(distance(a!, spot)).toBeGreaterThan(MELEE_RANGE);
     expect(distance(b!, spot)).toBeGreaterThan(MELEE_RANGE);
     expect(distance(a!, b!)).toBeGreaterThan(MELEE_RANGE);
+  });
+});
+
+describe('動かない敵（static）', () => {
+  function withStatic(): { s: BattleState; foe: Unit; tank: Unit } {
+    const { state: s } = fresh(AI_STAGE);
+    const tank = unitOf(s, 'roran');
+    const foe = spawnEnemy(s, 'narazumono', { x: 320, y: 200 });
+    foe.ai!.def = { kind: 'static' };
+    return { s, foe, tank };
+  }
+
+  it('引きつけられても動かない', () => {
+    const { s, foe, tank } = withStatic();
+    tank.pos = { x: 280, y: 200 };
+    tank.tauntUntil = 100;
+    for (let i = 0; i < 120; i++) step(s, [], 1 / 60);
+    expect(foe.pos).toEqual({ x: 320, y: 200 });
+    expect(foe.goalPos).toBeNull();
+  });
+
+  it('射程内の仲間は攻撃する', () => {
+    const { s, foe, tank } = withStatic();
+    tank.pos = { x: 320 - foe.range, y: 200 };
+    let attacked = false;
+    for (let i = 0; i < 300 && !attacked; i++) {
+      step(s, [], 1 / 60);
+      attacked = s.events.some((e) => e.type === 'attack' && e.uid === foe.uid);
+    }
+    expect(attacked).toBe(true);
   });
 });

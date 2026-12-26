@@ -1122,5 +1122,193 @@
   "rowan_shadow": {
     "hex": "#5e3a20",
     "note": "杖の木（暗）（ally16 の設定シート CP0、2026-12-14。顔から測り、probe_colors.py で輪郭・肌・互いと測った。HARD 0 件）"
+  },
+  "dusk_violet_hi": {
+    "hex": "#664a8c",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_violet_base": {
+    "hex": "#44306a",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_violet_shadow": {
+    "hex": "#2c1b44",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_skin_hi": {
+    "hex": "#b08470",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_skin_base": {
+    "hex": "#8c6656",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "dusk_skin_shadow": {
+    "hex": "#62473f",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "silver_beard_hi": {
+    "hex": "#f4f0fc",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "silver_beard_base": {
+    "hex": "#cfc8e4",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "silver_beard_shadow": {
+    "hex": "#9b92bd",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "ember_eye_hi": {
+    "hex": "#ff5a45",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "ember_eye_base": {
+    "hex": "#a02c30",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "blood_orb_glow": {
+    "hex": "#ffe0d0",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "blood_orb_hi": {
+    "hex": "#f58a86",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "blood_orb_base": {
+    "hex": "#d03440",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "blood_orb_shadow": {
+    "hex": "#8a2036",
+    "note": "boss01（魔法使いのボス）の色。顔の絵から取り、紫は依頼者の指定で暗くした。probe_colors.py で隣り合う色と測った（HARD・WARN 0 件、2026-12-22）"
+  },
+  "grasslt_hi": {
+    "hex": "#67a544",
+    "note": "草の葉（明）"
+  },
+  "grasslt_base": {
+    "hex": "#569539",
+    "note": "明るい草"
+  },
+  "grasslt_shadow": {
+    "hex": "#427a30",
+    "note": "明るい草の葉（陰）"
+  },
+  "mud_base": {
+    "hex": "#7e7060",
+    "note": "干潟の泥（中）"
+  },
+  "mudlt_base": {
+    "hex": "#6d6256",
+    "note": "濡れて暗い泥"
+  },
+  "mud_shadow": {
+    "hex": "#5e5246",
+    "note": "干潟の泥（暗）"
+  },
+  "fw_shore_shadow": {
+    "hex": "#58b0cc",
+    "note": "淡水の浅瀬の水（暗）"
+  },
+  "fw_shore_hi": {
+    "hex": "#c4f0f4",
+    "note": "淡水の浅瀬の水（明）"
+  },
+  "blossom_pink": {
+    "hex": "#e8a0b8",
+    "note": "桃色の花"
+  },
+  "broadleaf_ink": {
+    "hex": "#0f3024",
+    "note": "広葉樹の葉の縁"
+  },
+  "broadleaf_lit": {
+    "hex": "#58a85c",
+    "note": "広葉樹の葉（日の当たる所）"
+  },
+  "broadleaf_dark": {
+    "hex": "#17493a",
+    "note": "広葉樹の葉（陰）"
+  },
+  "cliff_shadow": {
+    "hex": "#51495c",
+    "note": "崖（暗）"
+  },
+  "undergrowth_base": {
+    "hex": "#2e6336",
+    "note": "ステージの遅くなる森の下草（地形の見た目 工程 1）。probe_colors.py で草・葉・輪郭と測った（HARD・WARN 0 件、2026-12-25）"
+  },
+  "undergrowth_hi": {
+    "hex": "#428448",
+    "note": "ステージの遅くなる森の下草（地形の見た目 工程 1）。probe_colors.py で草・葉・輪郭と測った（HARD・WARN 0 件、2026-12-25）"
+  },
+  "undergrowth_shadow": {
+    "hex": "#21492a",
+    "note": "ステージの遅くなる森の下草（地形の見た目 工程 1）。probe_colors.py で草・葉・輪郭と測った（HARD・WARN 0 件、2026-12-25）"
+  },
+  "floor_gap": {
+    "hex": "#786e60",
+    "note": "敷石の目地"
+  },
+  "floor_low": {
+    "hex": "#8a7f70",
+    "note": "敷石（暗い石）"
+  },
+  "floor_mid": {
+    "hex": "#9e9384",
+    "note": "敷石（明るい石）"
+  },
+  "floor_rise": {
+    "hex": "#ada08d",
+    "note": "敷石の明るい線"
+  },
+  "floor_glint": {
+    "hex": "#b4a794",
+    "note": "明るい石の明るい線"
+  },
+  "stone_black": {
+    "hex": "#2c303b",
+    "note": "冷たい灰の最も暗い線"
+  },
+  "stone_deep": {
+    "hex": "#565d6a",
+    "note": "冷たい灰（暗と最暗の間）"
+  },
+  "stone_mid": {
+    "hex": "#858d9a",
+    "note": "冷たい灰（中と暗の間）"
+  },
+  "stone_dim": {
+    "hex": "#959eab",
+    "note": "冷たい灰（中のやや暗）"
+  },
+  "stone_pale": {
+    "hex": "#a9b2bd",
+    "note": "冷たい灰（中のやや明）"
+  },
+  "stone_light": {
+    "hex": "#c0c7d0",
+    "note": "冷たい灰（明と中の間）"
+  },
+  "carpet_deep": {
+    "hex": "#6e1a2a",
+    "note": "深紅（中と暗の間）"
+  },
+  "candle_hi": {
+    "hex": "#f6eedb",
+    "note": "ろうそくの明"
+  },
+  "candle_shadow": {
+    "hex": "#cbbd9d",
+    "note": "ろうそくの暗"
+  },
+  "orchid_glint": {
+    "hex": "#ffd8fa",
+    "note": "紫の最も明るい光"
+  },
+  "gold_dark": {
+    "hex": "#5a4212",
+    "note": "金色の最暗"
   }
 }

@@ -23,3 +23,9 @@ export function imageFor(cache: ImageCache, name: string | null): CanvasImageSou
   if (!img || !img.complete || img.naturalWidth === 0) return null;
   return img;
 }
+
+/** 全部の画像が読み終わった（失敗したものも含めて、もう待たなくてよい）か。撮影が読み込みを待つのに使う */
+export function allLoaded(cache: ImageCache): boolean {
+  for (const img of cache.byName.values()) if (!img.complete) return false;
+  return true;
+}

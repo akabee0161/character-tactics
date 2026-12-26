@@ -79,3 +79,23 @@ describe('出撃の決め方', () => {
     expect(sortieProgress(stage('stage8'), party, 'ines')).toEqual({ level: 6, xp: 3 });
   });
 });
+
+describe('barred（出撃できない仲間）', () => {
+  const barred = { ...stage('stage10'), barred: ['ally06'] };
+  it('barred の仲間は候補に出ない', () => {
+    expect(sortieCandidates(reg, barred, M9)).not.toContain('ally06');
+  });
+  it('前回の出撃に barred の仲間がいても、空いた枠はほかの仲間で埋まる', () => {
+    const prev = ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally06'];
+    const got = initialSortie(reg, barred, M9, prev);
+    expect(got).not.toContain('ally06');
+    expect(got).toHaveLength(MAX_PARTY);
+  });
+  it('実際のステージ 10 は、前回の出撃に ガルムが いても 外して 8 人に する', () => {
+    const members = [...M9, 'ally17'];
+    const prev = ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally07', 'ally09', 'ally17'];
+    const got = initialSortie(reg, stage('stage10'), members, prev);
+    expect(got).not.toContain('ally17');
+    expect(got).toHaveLength(MAX_PARTY);
+  });
+});

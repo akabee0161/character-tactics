@@ -1,0 +1,236 @@
+import { describe, expect, it } from 'vitest';
+import { TAP_SLOP } from '../shared/input';
+import { ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { maxScroll } from '../shared/scroll';
+import { openOverlay } from '../shared/overlay-layer';
+import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
+import { partyIds } from '../../core/party';
+import { newSave } from '../../save/save';
+import { testRegistry } from '../shared/test-app';
+import { enterSelect } from './scene';
+
+function selectApp() {
+  const app = makeTestApp();
+  enterSelect(app);
+  return app;
+}
+
+/** ステージ 1 の枠の左上寄り（「敵を 見る」の外） */
+const STAGE1 = inside(stageSlot(0), 20, 20);
+
+describe('ステージ選択', () => {
+  it('ステージの枠で押して離すと、そのステージが始まる（ステージ 1 は開始の会話から）', () => {
+    const app = selectApp();
+    tap(app, STAGE1);
+    expect(app.scene).toBe('talk');
+    expect(app.session?.stageId).toBe('stage1');
+  });
+
+  it('一覧で指を動かして離すと、送るだけでステージは始まらない', () => {
+    const app = selectApp();
+    expect(maxScroll(stageListContentH(app.reg.stages.length), STAGE_LIST_VIEW.h)).toBeGreaterThan(0);
+    const from = inside(STAGE_LIST_VIEW, 100, 300);
+    const to = { x: from.x, y: from.y - (TAP_SLOP + 1) };
+    pointer(app, 'down', from);
+    pointer(app, 'move', to);
+    pointer(app, 'up', to);
+    expect(app.scene).toBe('select');
+    expect(app.session).toBeNull();
+    expect(app.select.scrollY).toBe(TAP_SLOP + 1);
+  });
+
+  it('仲間の枠で札が開き、開いている間は一覧を押してもステージは始まらない', () => {
+    const app = selectApp();
+    tap(app, inside(rosterSlot(0, 0)));
+    expect(app.overlay?.kind).toBe('card');
+    tap(app, STAGE1);
+    expect(app.scene).toBe('select');
+    expect(app.session).toBeNull();
+  });
+
+  it('一覧を送っている途中に重ねる物を開くと、送りは終わる', () => {
+    const app = selectApp();
+    pointer(app, 'down', STAGE1);
+    expect(app.select.drag).not.toBeNull();
+    openOverlay(app, { kind: 'card', card: { name: 'x' } as never, back: null });
+    expect(app.select.drag).toBeNull();
+  });
+
+  it('1 本目の指で送っている間に 2 本目で押しても、送りは続き、2 本目は何も始めない', () => {
+    const app = selectApp();
+    const from = inside(STAGE_LIST_VIEW, 100, 300);
+    pointer(app, 'down', from, 1);
+    pointer(app, 'down', inside(rosterSlot(0, 0)), 2);
+    expect(app.overlay).toBeNull();
+    pointer(app, 'down', STAGE1, 2);
+    pointer(app, 'up', STAGE1, 2);
+    expect(app.session).toBeNull();
+    expect(app.select.drag?.pointerId).toBe(1);
+    pointer(app, 'move', { x: from.x, y: from.y - 30 }, 1);
+    expect(app.select.scrollY).toBe(30);
+  });
+
+  it('指が取り消されたら送りを終える', () => {
+    const app = selectApp();
+    pointer(app, 'down', STAGE1);
+    pointer(app, 'cancel', STAGE1);
+    expect(app.select.drag).toBeNull();
+  });
+});
+
+describe('仲間の一覧の縦送り（18 人）', () => {
+  const app18 = () => {
+    const app = makeTestApp({ allies: 18 });
+    enterSelect(app);
+    return app;
+  };
+  const SLIDE = TAP_SLOP + 1;
+  /** 仲間の一覧の上で、dy だけ縦に動かして離す（上へ動かすと一覧は下へ送られる） */
+  const slide = (app: ReturnType<typeof app18>, from: { x: number; y: number }, dy: number) => {
+    const to = { x: from.x, y: from.y + dy };
+    pointer(app, 'down', from);
+    pointer(app, 'move', to);
+    pointer(app, 'up', to);
+  };
+
+  it('仲間は 18 人並び、送れる量は 0 より大きい', () => {
+    const app = app18();
+    expect(partyIds(app.reg, app.save.members)).toHaveLength(18);
+    expect(rosterScrollMax(18)).toBeGreaterThan(0);
+    expect(app.select.rosterScroll).toBe(0);
+  });
+
+  it('一覧を TAP_SLOP + 1 以上動かして離すと、札は開かず、送りの量が変わる', () => {
+    const app = app18();
+    slide(app, inside(ROSTER_VIEW, 100, 100), -SLIDE);
+    expect(app.overlay).toBeNull();
+    expect(app.select.rosterScroll).toBe(SLIDE);
+    expect(app.select.scrollY).toBe(0);
+  });
+
+  it('送れる量より先へは送れず、上へも戻りすぎない', () => {
+    const app = app18();
+    slide(app, inside(ROSTER_VIEW, 100, 200), -200);
+    expect(app.select.rosterScroll).toBe(rosterScrollMax(18));
+    slide(app, inside(ROSTER_VIEW, 100, 10), 200);
+    expect(app.select.rosterScroll).toBe(0);
+  });
+
+  it('送った後に 16 人目の枠の位置で押して離すと、16 人目の札が開く', () => {
+    const app = app18();
+    const max = rosterScrollMax(18);
+    slide(app, inside(ROSTER_VIEW, 100, 200), -200);
+    expect(app.select.rosterScroll).toBe(max);
+    tap(app, inside(rosterSlot(15, max)));
+    expect(app.overlay?.kind).toBe('card');
+    const id = partyIds(app.reg, app.save.members)[15]!;
+    expect(app.overlay?.kind === 'card' && app.overlay.card.name).toBe(app.reg.units.get(id)!.name);
+  });
+
+  it('送っていない状態では、見える範囲の外にある 16 人目の枠の位置を押しても札は開かない', () => {
+    const app = app18();
+    tap(app, inside(rosterSlot(15, 0)));
+    expect(app.overlay).toBeNull();
+  });
+
+  it('ほとんど動かさずに離したときは送りが変わらず札が開く（動きが TAP_SLOP 以内）', () => {
+    const app = app18();
+    const from = inside(rosterSlot(0, 0));
+    slide(app, from, -TAP_SLOP);
+    expect(app.overlay?.kind).toBe('card');
+  });
+
+  it('仲間の一覧を送っている間に、2 本目の指でステージを押しても何も始まらない', () => {
+    const app = app18();
+    const from = inside(ROSTER_VIEW, 100, 100);
+    pointer(app, 'down', from, 1);
+    pointer(app, 'down', STAGE1, 2);
+    pointer(app, 'up', STAGE1, 2);
+    expect(app.session).toBeNull();
+    pointer(app, 'move', { x: from.x, y: from.y - 30 }, 1);
+    expect(app.select.rosterScroll).toBe(30);
+  });
+
+  it('入り直すと仲間の一覧も一番上へ戻る', () => {
+    const app = app18();
+    slide(app, inside(ROSTER_VIEW, 100, 200), -200);
+    enterSelect(app);
+    expect(app.select.rosterScroll).toBe(0);
+  });
+});
+
+describe('一覧の見える範囲の外では離しても何も起きない', () => {
+  const app18 = () => {
+    const app = makeTestApp({ allies: 18 });
+    enterSelect(app);
+    return app;
+  };
+
+  it('仲間の一覧: 範囲の中で押して、下の外（見えていない 17 人目の枠の上）で離しても、札は開かない', () => {
+    const app = app18();
+    const x = 270;
+    pointer(app, 'down', { x, y: ROSTER_VIEW.y + ROSTER_VIEW.h - 2 });
+    pointer(app, 'up', { x, y: ROSTER_VIEW.y + ROSTER_VIEW.h + 6 });
+    expect(rosterSlot(16, 0).y).toBeGreaterThanOrEqual(ROSTER_VIEW.y + ROSTER_VIEW.h);
+    expect(app.overlay).toBeNull();
+  });
+
+  it('仲間の一覧: 送り終えた後、範囲の中で押して、上の外（送り出された 1 人目の枠の上）で離しても、札は開かない', () => {
+    const app = app18();
+    pointer(app, 'down', inside(ROSTER_VIEW, 100, 200));
+    pointer(app, 'move', inside(ROSTER_VIEW, 100, 0));
+    pointer(app, 'up', inside(ROSTER_VIEW, 100, 0));
+    expect(app.select.rosterScroll).toBe(rosterScrollMax(18));
+    const hidden = rosterSlot(0, app.select.rosterScroll);
+    expect(hidden.y + hidden.h).toBeLessThanOrEqual(ROSTER_VIEW.y);
+    pointer(app, 'down', { x: 100, y: ROSTER_VIEW.y + 2 });
+    pointer(app, 'up', { x: 100, y: ROSTER_VIEW.y - 5 });
+    expect(app.overlay).toBeNull();
+  });
+
+  it('仲間の一覧: 横に大きく動かして隣の枠の上で離しても、札は開かない', () => {
+    const app = app18();
+    const a = inside(rosterSlot(0, 0));
+    const b = inside(rosterSlot(1, 0));
+    pointer(app, 'down', a);
+    pointer(app, 'move', b);
+    pointer(app, 'up', b);
+    expect(app.overlay).toBeNull();
+  });
+
+  it('ステージの一覧: 範囲の中で押して、外で離しても、ステージは始まらない', () => {
+    const save = { ...newSave(testRegistry()), clearedStageIds: testRegistry().stages.map((s) => s.id) };
+    const app = makeTestApp({ save });
+    enterSelect(app);
+    const x = stageSlot(6).x + 20;
+    pointer(app, 'down', { x, y: STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h - 2 });
+    pointer(app, 'up', { x, y: STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h + 6 });
+    expect(app.scene).toBe('select');
+    expect(app.session).toBeNull();
+  });
+});
+
+describe('一度 TAP_SLOP を超えて動かしたら、開始点へ戻って離してもタップにしない', () => {
+  it('仲間の一覧: 送ってから開始点へ戻して離しても、札は開かない', () => {
+    const app = makeTestApp({ allies: 18 });
+    enterSelect(app);
+    const from = inside(ROSTER_VIEW, 100, 200);
+    pointer(app, 'down', from);
+    pointer(app, 'move', { x: from.x, y: from.y - 40 });
+    pointer(app, 'move', from);
+    pointer(app, 'up', from);
+    expect(app.overlay).toBeNull();
+  });
+
+  it('ステージの一覧: 送ってから開始点へ戻して離しても、ステージは始まらない', () => {
+    const app = makeTestApp();
+    enterSelect(app);
+    const from = STAGE1;
+    pointer(app, 'down', from);
+    pointer(app, 'move', { x: from.x, y: from.y - 40 });
+    pointer(app, 'move', from);
+    pointer(app, 'up', from);
+    expect(app.scene).toBe('select');
+    expect(app.session).toBeNull();
+  });
+});

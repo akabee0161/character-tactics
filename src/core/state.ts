@@ -4,7 +4,9 @@ import { makeFieldCache } from './fields';
 import { makeRng } from './rng';
 import { skillParam } from '../engine/registry';
 import type { Registry } from '../engine/registry';
-import type { AiDef, EnemyDef, StageDef, StatGrowth, UnitDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
+import type { AiDef } from '../engine/schema/stage-rules';
+import type { EnemyDef, StatGrowth, UnitDef } from '../engine/schema/units';
 import { NO_BONUS } from './types';
 import type { BattleState, Grid, PartyProgress, StatBonus, Unit, Vec2 } from './types';
 
@@ -184,6 +186,8 @@ export function createBattleState(
     wavesSpawned: 0,
     projectiles: [],
     nextProjectileId: 1,
+    spell: null,
+    nextSpellAt: null,
     joined,
     benchedRecruits: joinEntries
       .filter((e) => !entries.some((x) => x.defId === e.defId))
@@ -281,4 +285,6 @@ export function beginBattle(state: BattleState): void {
   state.time = 0;
   state.phase = 'battle';
   state.projectiles = [];
+  state.spell = null;
+  state.nextSpellAt = null;
 }

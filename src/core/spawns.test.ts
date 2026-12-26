@@ -5,7 +5,7 @@ import { distance, isWalkableAt } from './field';
 import { beginBattle, createBattleState } from './state';
 import { testRegistry } from './testing';
 import type { BattleState, CharProgress, StageDef } from './types';
-import type { WaveDef } from '../engine/schema';
+import type { WaveDef } from '../engine/schema/stage-rules';
 
 const wave = (at: number): WaveDef => ({ at, enemies: [{ defId: 'narazumono', pos: { x: 0, y: 0 } }] });
 
@@ -40,6 +40,7 @@ describe('spawnPos（波の出る場所に味方がいるとき）', () => {
     mapRows: ['..........', '..........', '..........'],
     placement: { minY: 0, starts: [{ x: 16, y: 16 }] },
     roster: ['roran', 'ines', 'mist', 'gau'],
+    barred: [],
     enemyLevel: 1, expectedLevel: 1,
     parTimes: { gold: 10, silver: 20, bronze: 30 },
     enemies: [], waves: [], joins: [], persuasions: [], villages: [],

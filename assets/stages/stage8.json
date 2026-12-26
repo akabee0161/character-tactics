@@ -29,11 +29,11 @@
     "TTTTTTTTTTTTTTTT"
   ],
   "legend": {
-    ".": { "tile": "tile-dirt.png", "walkable": true },
-    "T": { "tile": "tile-tree.png", "walkable": false },
-    "E": { "tile": "tile-tent.png", "walkable": false },
-    "F": { "tile": "tile-campfire.png", "walkable": false, "light": 72 },
-    "L": { "tile": "tile-lamp.png", "walkable": false, "light": 40 }
+    ".": { "terrain": "dirt", "walkable": true },
+    "T": { "terrain": "tree", "walkable": false },
+    "E": { "terrain": "tent", "walkable": false },
+    "F": { "terrain": "campfire", "walkable": false, "light": 72 },
+    "L": { "terrain": "lamp", "walkable": false, "light": 40 }
   },
   "darkness": 0.72,
   "placement": {

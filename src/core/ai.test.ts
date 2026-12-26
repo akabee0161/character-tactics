@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AI_BEHAVIORS } from './ai';
 import { makeGrid } from './field';
-import type { AiDef } from '../engine/schema';
+import type { AiDef } from '../engine/schema/stage-rules';
 import type { Unit } from './types';
 
 // 横に長い部屋。真ん中に壁が1列ある
@@ -260,5 +260,22 @@ describe('飛行の仲間（歩けないマスの上）は追わない', () => {
     self.damagedBy = ['fly'];
     self.lastHitBy = 'fly';
     expect(run('sentry', self, [flyer]).mode).toBe('idle');
+  });
+});
+
+describe('static', () => {
+  const def: AiDef = { kind: 'static' };
+  const idle = { mode: 'idle', targetUid: null, goal: null };
+
+  it('目の前に仲間がいても動かない', () => {
+    const self = unit('e1', 64, 64, def);
+    expect(run('static', self, [unit('p1', 96, 64, null)])).toEqual(idle);
+  });
+
+  it('攻撃された後でも動かない', () => {
+    const self = unit('e1', 64, 64, def);
+    self.damagedBy = ['p1'];
+    self.lastHitBy = 'p1';
+    expect(run('static', self, [unit('p1', 96, 64, null)])).toEqual(idle);
   });
 });

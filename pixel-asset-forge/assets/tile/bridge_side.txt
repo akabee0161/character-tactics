@@ -1,0 +1,22 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# 床のすぐ南の水に重ねる石の側面と、水に落ちる影
+# map: d=ground_floor_dark g=ground_floor_gap l=ground_floor_low r=ground_floor_rise
+# map: s=ground_floor_shadow w=water_surface_shadow
+rrrrrrrrrrrrrrrr
+lllllllsllllllls
+lggggggslggggggs
+lggggggslggggggs
+lggggggslggggggs
+lggggggslggggggs
+dddddddddddddddd
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+www..wwwwww..www
+w.....w.w.....w.
+................
+................
+................
+................

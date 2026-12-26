@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateEnemyDef } from './schema';
-import type { EnemyDef } from './schema';
+import { validateEnemyDef } from './schema/units';
+import type { EnemyDef } from './schema/units';
 
 const DIR = 'assets/enemies';
 

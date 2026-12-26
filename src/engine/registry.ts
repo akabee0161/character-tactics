@@ -1,13 +1,15 @@
-import { MAX_MEMBERS } from './limits';
 import { fillNames } from './names';
-import {
-  validateBondsFile, validateEnemyDef, validateGrowthFile, validateLinesFile, validateNpcDef,
-  validateSkillsFile, validateStageDef, validateUnitDef, VISITOR_SPEAKER,
-} from './schema';
-import type {
-  BondDef, EnemyDef, GrowthDef, IntroLine, NpcDef, RecruitDef, SkillDef, Sprites, StageDef, UnitDef, Validated,
-  ValidationError,
-} from './schema';
+import { validateBondsFile, validateGrowthFile, validateLinesFile, validateSkillsFile } from './schema/data-files';
+import type { BondDef, GrowthDef, SkillDef } from './schema/data-files';
+import type { Sprites } from './schema/sprites';
+import { validateStageDef } from './schema/stage';
+import type { StageDef } from './schema/stage';
+import { VISITOR_SPEAKER } from './schema/stage-events';
+import type { IntroLine, RecruitDef } from './schema/stage-events';
+import { validateEnemyDef, validateNpcDef, validateUnitDef } from './schema/units';
+import type { EnemyDef, NpcDef, UnitDef } from './schema/units';
+import type { Validated, ValidationError } from './schema/validate';
+import { terrainImages } from './schema/terrain';
 
 export type Registry = {
   units: Map<string, UnitDef>;
@@ -26,7 +28,7 @@ export type Registry = {
 
 /**
  * growth.json が無い・壊れているときの仮値。errors が積まれた時点でゲームは
- * 起動しないので実際には使われない（schema.ts のヘルパと同じ流儀）
+ * 起動しないので実際には使われない（schema/validate.ts のヘルパと同じ流儀）
  */
 const FALLBACK_GROWTH: GrowthDef = {
   maxLevel: 1, xpPerLevel: 1, enemyLevelXp: 0,
@@ -205,8 +207,9 @@ export function buildRegistry(
     const file = `assets/stages/${stage.id}.json`;
     const roster = new Set(stage.roster);
     for (const [key, entry] of Object.entries(stage.legend ?? {})) {
-      if (entry.tile !== null && !images.has(entry.tile)) {
-        errors.push({ file, path: `legend.${key}.tile`, reason: `assets/images/ に ない ファイル: ${entry.tile}` });
+      const wanted = entry.terrain === null ? [] : terrainImages(entry.terrain);
+      for (const image of wanted.filter((n) => !images.has(n))) {
+        errors.push({ file, path: `legend.${key}.terrain`, reason: `assets/images/ に ない ファイル: ${image}` });
       }
     }
     if (sawGrowth && stage.expectedLevel > reg.growth.maxLevel) {
@@ -215,6 +218,18 @@ export function buildRegistry(
         reason: `expectedLevel が growth.json の maxLevel（${reg.growth.maxLevel}）を こえている: ${stage.expectedLevel}`,
       });
     }
+    const joinIds = new Set([
+      ...stage.joins.map((j) => j.unitId),
+      ...stage.persuasions.map((p) => p.unitId),
+      ...stage.villages.flatMap((v) => (v.effect.type === 'recruit' ? [v.effect.recruit.unitId] : [])),
+    ]);
+    stage.barred.forEach((defId, i) => {
+      if (!reg.units.has(defId)) {
+        errors.push({ file, path: `barred[${i}]`, reason: `units に ない id: ${defId}` });
+      } else if (roster.has(defId) || joinIds.has(defId)) {
+        errors.push({ file, path: `barred[${i}]`, reason: `出撃する 仲間は barred に かけない: ${defId}` });
+      }
+    });
     stage.roster.forEach((defId, i) => {
       if (!reg.units.has(defId)) {
         errors.push({ file, path: `roster[${i}]`, reason: `units に ない id: ${defId}` });
@@ -291,13 +306,6 @@ export function buildRegistry(
         errors.push({ file, path: `villages[${i}].npc`, reason: `npcs に ない id: ${v.npc}` });
       }
       checkLines(`villages[${i}].talk`, v.talk, true);
-    });
-  }
-
-  if (recruitedAt.size + rosterAll.size > MAX_MEMBERS) {
-    errors.push({
-      file: 'assets/stages/', path: 'roster',
-      reason: `roster の なかま（${rosterAll.size}）と くわわる なかま（${recruitedAt.size}）の ごうけいが ${MAX_MEMBERS} 人を こえている`,
     });
   }
 

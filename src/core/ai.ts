@@ -1,6 +1,6 @@
 import { nearestWithin } from './combat';
 import { distance, hasLineOfSight, isWalkableAt } from './field';
-import type { AiDef } from '../engine/schema';
+import type { AiDef } from '../engine/schema/stage-rules';
 import type { AiState, Grid, Unit, Vec2 } from './types';
 
 /** 帰還先に着いたとみなす距離 */
@@ -65,6 +65,9 @@ function settleAt(self: Unit, goal: Vec2): AiDecision {
 }
 
 export const AI_BEHAVIORS: Record<AiDef['kind'], AiBehavior> = {
+  // 持ち場から動かない。攻撃は交戦（射程内の相手）がそのまま行う
+  static: () => IDLE,
+
   sentry: (ctx) => {
     const def = ctx.self.ai?.def;
     if (def?.kind !== 'sentry') return IDLE;

@@ -1,0 +1,21 @@
+# type: tile
+# size: 16x16
+# light: upper-left
+# magic_circle の床を透明にした線の絵
+# map: I=magic_base J=magic_shadow K=magic_dark i=magic_hi
+................
+............KKKK
+.........KKKIIII
+........KKIIIIII
+......KKIIIII...
+.....KKIII.....i
+....KKIII...JJJI
+....KIII..JJ..i.
+...KIII..JJ...I.
+..KKII..J....I..
+..KII.iiIiIIIIII
+..KII..i....I...
+.KIII.JI...I....
+.KII..J.I..I....
+.KII..J.I.I...ii
+.KII..J..II...ii

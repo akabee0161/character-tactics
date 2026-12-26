@@ -1,0 +1,92 @@
+{
+  "id": "stage11",
+  "order": 110,
+  "name": "砦の 裏道",
+  "cell": 32,
+  "mapRows": [
+    "WWWWWWWWWWWWWWWW",
+    "W......rr......W",
+    "W......rr......W",
+    "W.RR...rr...RR.W",
+    "W.RR...rr...RR.W",
+    "W......rr......W",
+    "WWWWWW.rrrrrr..W",
+    "wwwwww.rrrrrr..W",
+    "W..........rr..W",
+    "W.RR.......rr..W",
+    "W.RR..RR...rr..W",
+    "W.....RR...rr..W",
+    "W..rrrrrrrrrr.VW",
+    "W..rr.....WWWWWW",
+    "W..rr.....wwwwww",
+    "W..rr..........W",
+    "W..rrrrrr......W",
+    "W......rr......W",
+    "W......rr......W",
+    "W......rr......W",
+    "W......rr......W",
+    "W......rr......W",
+    "WWWWWWWWWWWWWWWW"
+  ],
+  "legend": {
+    ".": {"terrain":"plain","walkable":true},
+    "r": {"terrain":"dirt","walkable":true},
+    "R": {"terrain":"rock","walkable":false},
+    "W": {"terrain":"wall-top","walkable":false},
+    "w": {"terrain":"wall-face","walkable":false},
+    "V": {"terrain":"village","walkable":false}
+  },
+  "placement": {"minY":528,"starts":[{"x":144,"y":656},{"x":240,"y":656},{"x":144,"y":592},{"x":240,"y":592}]},
+  "enemyLevel": 8,
+  "expectedLevel": 15,
+  "parTimes": {"gold":89,"silver":102,"bronze":122},
+  "roster": ["roran","ines","mist","gau"],
+  "enemies": [
+    {"defId":"narazumono","pos":{"x":208,"y":144},"ai":{"kind":"guard","post":{"x":208,"y":144},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi","pos":{"x":272,"y":176},"ai":{"kind":"guard","post":{"x":272,"y":176},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-2","pos":{"x":336,"y":144},"ai":{"kind":"guard","post":{"x":336,"y":144},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-3","pos":{"x":144,"y":80},"ai":{"kind":"guard","post":{"x":144,"y":80},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi-2","pos":{"x":336,"y":272},"ai":{"kind":"guard","post":{"x":336,"y":272},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-4","pos":{"x":240,"y":304},"ai":{"kind":"guard","post":{"x":240,"y":304},"leash":2,"sightRange":140}},
+    {"defId":"narazumono-5","pos":{"x":400,"y":368},"ai":{"kind":"guard","post":{"x":400,"y":368},"leash":2,"sightRange":140}},
+    {"defId":"tatemochi","pos":{"x":176,"y":400},"ai":{"kind":"guard","post":{"x":176,"y":400},"leash":2,"sightRange":140}}
+  ],
+  "waves": [
+    {"at":8,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":80}}]},
+    {"at":12,"enemies":[{"defId":"narazumono","pos":{"x":48,"y":528}},{"defId":"narazumono","pos":{"x":48,"y":528}}]},
+    {"at":16,"enemies":[{"defId":"tatemochi","pos":{"x":240,"y":80}}]},
+    {"at":20,"enemies":[{"defId":"narazumono","pos":{"x":48,"y":528}}]},
+    {"at":24,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":80}}]},
+    {"at":28,"enemies":[{"defId":"tatemochi","pos":{"x":48,"y":528}}]},
+    {"at":32,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":80}}]},
+    {"at":36,"enemies":[{"defId":"narazumono","pos":{"x":48,"y":528}}]},
+    {"at":40,"enemies":[{"defId":"tatemochi","pos":{"x":240,"y":80}}]},
+    {"at":44,"enemies":[{"defId":"narazumono","pos":{"x":48,"y":528}},{"defId":"narazumono","pos":{"x":48,"y":528}}]},
+    {"at":48,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":80}}]},
+    {"at":52,"enemies":[{"defId":"tatemochi","pos":{"x":48,"y":528}}]},
+    {"at":56,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":80}}]},
+    {"at":60,"enemies":[{"defId":"narazumono","pos":{"x":48,"y":528}},{"defId":"narazumono","pos":{"x":48,"y":528}}]},
+    {"at":64,"enemies":[{"defId":"tatemochi","pos":{"x":240,"y":80}}]},
+    {"at":68,"enemies":[{"defId":"narazumono","pos":{"x":48,"y":528}}]},
+    {"at":72,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":80}}]},
+    {"at":76,"enemies":[{"defId":"tatemochi","pos":{"x":48,"y":528}}]},
+    {"at":80,"enemies":[{"defId":"narazumono","pos":{"x":240,"y":80}}]},
+    {"at":84,"enemies":[{"defId":"narazumono","pos":{"x":48,"y":528}}]},
+    {"at":88,"enemies":[{"defId":"tatemochi","pos":{"x":240,"y":80}}]}
+  ],
+  "victory": {"type":"reach","pos":{"x":240,"y":48},"radius":40,"by":"any"},
+  "defeat": [{"type":"unitLost","defIds":["roran"]}],
+  "intro": [
+    {"text":"砦の 裏に、 細い 道が つづいて いた。"},
+    {"speaker":"gau","text":"この道、 ずっと 奥まで\nつづいて いるぞ。"}
+  ],
+  "outro": [
+    {"speaker":"roran","text":"ザルバの 手下が こんなに……。\n急ごう！"}
+  ],
+  "villages": [
+    {"id":"v1","col":14,"row":12,"text":"村の 人に 手当てを してもらい、 みんなの HPが 全部 回復した！","npc":"npc01","talk":[{"speaker":"npc01","text":"裏道を 通る 人は めずらしい。\n休んで いきなさい。"},{"speaker":"$visitor","text":"助かります。"}],"effect":{"type":"heal"}}
+  ],
+  "joins": [
+    {"unitId":"ally17","level":15,"talk":[{"speaker":"ally17","text":"おれは 大魔法使い ザルバに\n操られて いた。"},{"speaker":"ally17","text":"あいつを 止めたい。\n一緒に 戦わせて くれ！"},{"speaker":"roran","text":"もちろん！ よろしく、{ally17}！"},{"text":"{ally17}が 仲間に 加わった！"}]}
+  ]
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_LEGEND } from '../engine/schema';
-import type { StageDef, VillageDef } from '../engine/schema';
+import type { StageDef } from '../engine/schema/stage';
+import type { VillageDef } from '../engine/schema/stage-events';
+import { DEFAULT_LEGEND } from '../engine/schema/stage-map';
 import { MAX_PARTY } from './constants';
 import {
   completeRecruit, isVisiting, rewardKey, updatePersuasions, updateVillages, VILLAGE_DONE_TEXT,
@@ -23,7 +24,7 @@ function fresh(villages: VillageDef[], claimedBefore: string[] = [], members: st
   const stage: StageDef = {
     ...base,
     mapRows,
-    legend: { ...DEFAULT_LEGEND, V: { tile: null, walkable: false } },
+    legend: { ...DEFAULT_LEGEND, V: { terrain: null, walkable: false } },
     villages,
   };
   const progress: Record<string, { level: number; xp: number }> = {};
