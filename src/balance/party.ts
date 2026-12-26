@@ -65,6 +65,14 @@ export function membersBefore(reg: Registry, stage: StageDef): string[] {
 }
 
 /**
+ * 通しの測定を始めるセーブ。測るボットはアイテムを取りに行かないので、ガルム用の 3 つを持たせておく
+ * （ステージ 10 に勝つと真相を見た扱いになり、11 以降を遊び手と同じ状態で測れる）
+ */
+export function throughStartSave(reg: Registry): SaveData {
+  return { ...newSave(reg), items: [...GARUM_ITEMS] };
+}
+
+/**
  * stage に想定レベルで挑むときのセーブ。仲間は membersBefore、前のステージは全部クリア済み。
  * 仲間全員のレベルを level + d（d はシードで −1・0・+1 から選ぶ。下限 1・上限 maxLevel）、経験値 0 にする
  */

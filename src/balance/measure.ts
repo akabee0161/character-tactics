@@ -9,10 +9,9 @@ import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema/stage';
 import { runBattle } from './bot';
 import type { BattleOutcome } from './bot';
-import { expectedSave, randomSortie } from './party';
+import { expectedSave, randomSortie, throughStartSave } from './party';
 import { partyIds } from '../core/party';
 import { applyStageClear } from '../save/progression';
-import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
 
 /**
@@ -287,7 +286,7 @@ export function countReplays(reg: Registry, prev: StageDef, save: SaveData, targ
 }
 
 /**
- * newSave から stages（省略時は reg.stages）の順に 1 本通す。勝てばセーブを持ち越し、負け・時間切れならセーブを変えず
+ * throughStartSave から stages（省略時は reg.stages）の順に 1 本通す。勝てばセーブを持ち越し、負け・時間切れならセーブを変えず
  * 同じ編成で同じステージをやり直す（最大 MAX_ATTEMPTS 回）。勝てなければそこで打ち切る（最後の要素が cleared:false）。
  * 各ステージの編成は randomSortie(reg, stage, save.members, seed * 100 + i)（i はステージの番号）で 1 回だけ選ぶ。
  * 戦いのシードは seed * 100 + 試行番号（0 始まり）。
@@ -295,7 +294,7 @@ export function countReplays(reg: Registry, prev: StageDef, save: SaveData, targ
  */
 export function playThrough(reg: Registry, seed: number, stages: readonly StageDef[] = reg.stages): ThroughRun[] {
   const runs: ThroughRun[] = [];
-  let save: SaveData = newSave(reg);
+  let save: SaveData = throughStartSave(reg);
   for (let i = 0; i < stages.length; i++) {
     const stage = stages[i]!;
     const avgLevelOnArrival = averageLevel(reg, save);
