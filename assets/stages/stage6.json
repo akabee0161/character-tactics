@@ -131,18 +131,43 @@
     }
   ],
   "intro": [
-    { "text": "塔の中はうす暗く、風の音だけがする。" },
-    { "speaker": "mist", "text": "魔法の気配がする…。\n遠距離攻撃に気を付けましょう。" },
-    { "speaker": "roran", "text": "一気に近づくぞ。\n止まっていると遠くから攻撃される！" },
-    {"speaker": "mist", "text": "塔にいる魔法使いの女の子……\n昔の友だちかもしれません"}
+    { "text": "塔の中はうす暗く、\n風の音だけがする。" },
+    { "speaker": "ally12", "text": "……いる。\n窓のかげに、一人、二人……、たくさん。" },
+    { "speaker": "ines", "text": "止まると、遠くからねらわれるわ。\n足を動かして。" },
+    { "speaker": "mist", "text": "昔の友だちの{ally06}が、\nこの塔にいるかもしれません。" },
+    { "speaker": "mist", "text": "見つけたら、私が近くで話してみますね。\nきっと、聞いてくれます。" },
+    { "speaker": "mist", "text": "それと、右の廊下から\n古い本のにおいがしますよ。" },
+    { "speaker": "gau", "text": "鼻がいいんだな……。\nパンだけじゃなかったのか。" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "まだ先がある！進むぞ！" }
+    { "speaker": "ally10", "text": "みなさん、足が速いですね。\n二回ほど、置いていかれました。" },
+    { "speaker": "ally10", "text": "怒ってはいませんよ。\nええ、少しも。" },
+    { "speaker": "gau", "text": "笑ってるのに、怖いぜ……。" },
+    { "speaker": "ally09", "text": "ここは天井が低くてかなわん！\n三回も頭をぶつけたぞ。" },
+    { "speaker": "ally06", "text": "{mist}、行きますわよ。\n同じ失敗は、二度としませんわ。", "when": {"member": ["ally06"]} },
+    { "speaker": "mist", "text": "{ally06}……。\n今は会えなくても、また来ますからね。", "when": {"notMember": ["ally06"]} },
+    { "speaker": "roran", "text": "出口だ。\nみんな、外の空気を吸おう。" }
   ],
   "persuasions": [
-    {"unitId": "ally06", "level": 11, "foeId": "ally06-foe", "pos": {"x": 448, "y": 496}, "ai": {"kind": "sentry", "sightRange": 150}, "persuader": "mist", "talk": [{"speaker": "mist", "text": "{ally06}、私です。{mist}です"}, {"speaker": "ally06", "text": "{mist}……？　私、だまされていたのね。\n一緒に戦わせて！"}, {"text": "{ally06}が仲間に加わった！"}]}
+    { "unitId": "ally06", "level": 11, "foeId": "ally06-foe", "pos": {"x": 448, "y": 496}, "ai": {"kind": "sentry", "sightRange": 150}, "persuader": "mist", "talk": [
+      { "speaker": "mist", "text": "{ally06}。\nまた帽子が曲がっていますよ。" },
+      { "speaker": "ally06", "text": "曲がっているのは、いつもあなたの……。\n……{mist}？" },
+      { "speaker": "mist", "text": "はい。迎えに来ました。" },
+      { "speaker": "ally06", "text": "霧の中から、声がしたのです。\n「この塔を守れ」と……。" },
+      { "speaker": "ally06", "text": "だれの声かも、分かりませんのに。\nわたくしとしたことが……。" },
+      { "speaker": "mist", "text": "私も、よく寝ぼけますよ。\nさあ、行きましょう。" },
+      { "text": "{ally06}が仲間に加わった！" }
+    ] }
   ],
   "joins": [
-    {"unitId": "ally10", "level": 11, "talk": [{"speaker": "ally10", "text": "塔の魔力から皆を守る\n結界なら得意だよ。"}, {"speaker": "roran", "text": "ありがたい。よろしく、{ally10}！"}, {"text": "{ally10}が仲間に加わった！"}]}
+    { "unitId": "ally10", "level": 11, "talk": [
+      { "text": "塔の入り口で、\n若い神官が座って祈っていた。" },
+      { "speaker": "ally10", "text": "みなさんも、祈りましょう。\nそれから、逃げましょう。" },
+      { "speaker": "roran", "text": "逃げないよ。\n僕たちは、この先へ行くんだ。" },
+      { "speaker": "ally10", "text": "おや、そうですか。\nでは、結界を張りながらついていきます。" },
+      { "speaker": "ally10", "text": "大丈夫。結界が破れても、\n痛いのは一瞬です。" },
+      { "speaker": "gau", "text": "それ、大丈夫って言わないぜ！" },
+      { "text": "{ally10}が仲間に加わった！" }
+    ] }
   ]
 }

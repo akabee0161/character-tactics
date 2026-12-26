@@ -124,17 +124,33 @@
   "victory": { "type": "annihilate" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
-    { "speaker": "gau", "text": "奥から増援が来るぞ。\nもたもたしてられない！" },
-    { "speaker": "roran", "text": "止まったら敵に囲まれる。\n一気に駆け抜けよう！" }
+    { "speaker": "gau", "text": "抜け道は……、だめだ。\n全部、石でふさがれてるぜ。" },
+    { "speaker": "ines", "text": "じゃあ、正面からね。" },
+    { "speaker": "ally12", "text": "……来る。奥から、たくさん。" },
+    { "speaker": "roran", "text": "囲まれる前に動こう。\n近い敵から、順番に倒すんだ。" },
+    { "speaker": "ally16", "text": "無理をしたら、おこるからね。\n痛いときは、すぐ下がること。" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "抜けた！" },
-    { "speaker": "ines", "text": "この先はガルムの領地ね。いよいよ本番よ。" }
+    { "speaker": "ally11", "text": "ねえ、空から見たんだけどさ。\nガルムの砦、夜だけ真っ黒なんだよ。" },
+    { "speaker": "ally09", "text": "夜は、どこでも黒いもんだな。" },
+    { "speaker": "ally11", "text": "ちがうの！\n月が出てても、砦だけ見えないの！" },
+    { "speaker": "ally10", "text": "それは不思議ですね。\n念のため、長めに祈っておきます。" },
+    { "speaker": "ally06", "text": "塔の霧に、似ていますわ。\n……いやな感じがしますの。", "when": {"member": ["ally06"]} },
+    { "speaker": "ines", "text": "ここから先は、ガルムの領地よ。\n気を引きしめなさい。" },
+    { "speaker": "roran", "text": "うん。\n……もうすぐ、会えるんだ。" }
   ],
   "villages": [
     {"id": "v1", "col": 2, "row": 6, "text": "{visitor}は戦い方を教わり、経験値が入った！", "npc": "npc05", "talk": [{"speaker": "npc05", "text": "関所を越えるなら、戦い方を教えよう。"}, {"speaker": "npc05", "text": "止まらずに、敵を引きつけて戦うことじゃ。"}, {"speaker": "$visitor", "text": "勉強になります！"}], "effect": {"type": "xp", "amount": 10}}
   ],
   "joins": [
-    {"unitId": "ally11", "level": 12, "talk": [{"speaker": "ally11", "text": "関所の上を飛んでいたら、\n皆が見えたんだ！　僕も行く！"}, {"speaker": "roran", "text": "空から頼むよ。よろしく、{ally11}！"}, {"text": "{ally11}が仲間に加わった！"}]}
+    { "unitId": "ally11", "level": 12, "talk": [
+      { "text": "空から、翼のある子どもが\n落ちるように降りてきた。" },
+      { "speaker": "ally11", "text": "いたた……。\nねえねえ、王子って何する人？" },
+      { "speaker": "roran", "text": "えっ。ええと……。" },
+      { "text": "ロランは、少しの間考えた。" },
+      { "speaker": "roran", "text": "困っている人を助ける人、かな。\n……そうなりたいんだ。" },
+      { "speaker": "ally11", "text": "じゃあ、ボクも王子やる！" },
+      { "text": "{ally11}が仲間に加わった！" }
+    ] }
   ]
 }

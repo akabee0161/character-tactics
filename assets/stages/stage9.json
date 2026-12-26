@@ -115,18 +115,37 @@
   "victory": { "type": "annihilate" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
-    { "text": "大きな門が、道の先をふさいでいる。" },
-    { "speaker": "ines", "text": "この門の向こうにガルムがいるわ。" },
-    { "speaker": "roran", "text": "みんな、最後まで気を抜くな！" }
+    { "text": "大きな門が、\n道の先をふさいでいる。" },
+    { "speaker": "ally07", "text": "こ、怖くなんかないぞ！\nひざが勝手に笑ってるだけだ！", "when": {"member": ["ally07"]} },
+    { "speaker": "ally12", "text": "……門の上。こっちを見てる。" },
+    { "speaker": "ally06", "text": "霧も出ていますわ。\n足もとに気をつけて。", "when": {"member": ["ally06"]} },
+    { "speaker": "ally05", "text": "盾は俺がやります。\n王子は、前だけ見ていてください。" },
+    { "speaker": "roran", "text": "ガルム！　話をしに来たんだ！\nお願いだ、ここを開けて！" },
+    { "speaker": "ally11", "text": "……だれも、返事しないね。" },
+    { "speaker": "ines", "text": "だったら、自分たちで開けるまでよ。" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "門が開いたぞ！" },
-    { "text": "その奥に、ガルムの姿が見えた。" }
+    { "text": "重い音を立てて、門が開いた。" },
+    { "speaker": "ally15", "text": "うつむくな。槍がぶれるよ。" },
+    { "speaker": "roran", "text": "……僕のは、剣だよ。" },
+    { "speaker": "gau", "text": "笑えるなら平気だな。\n先頭は、おいらに任せろ！" },
+    { "speaker": "ines", "text": "調子に乗らないの。\n……背中は、私が見ててあげるわ。" },
+    { "speaker": "mist", "text": "帰りのパンも、ちゃんとありますよ。" },
+    { "speaker": "ally08", "text": "旗も上げたよ！\nどこからでも、よく見えるように！", "when": {"member": ["ally08"]} },
+    { "speaker": "roran", "text": "行こう。\nガルムに、会いに行くんだ。" }
   ],
   "villages": [
     {"id": "v1", "col": 3, "row": 12, "text": "{visitor}の守りが1上がった！", "npc": "npc06", "talk": [{"speaker": "npc06", "text": "門の向こうは大変だろう。丈夫な服をあげよう。"}, {"speaker": "$visitor", "text": "ありがとうございます。"}], "effect": {"type": "stat", "stat": "guard", "amount": 1}}
   ],
   "joins": [
-    {"unitId": "ally15", "level": 14, "talk": [{"speaker": "ally15", "text": "ガルムの門前まで来たのか。\n私の槍も連れて行って。"}, {"speaker": "roran", "text": "一緒に行こう。よろしく、{ally15}！"}, {"text": "{ally15}が仲間に加わった！"}]}
+    { "unitId": "ally15", "level": 14, "talk": [
+      { "text": "門の前に、女の騎士が一人。\n槍の先を、ロランに向けた。" },
+      { "speaker": "ally15", "text": "私は{ally15}。ガルム団長の一番弟子だ。\n通りたいなら、構えてみな。" },
+      { "text": "ロランは、黙って剣を構えた。" },
+      { "speaker": "ally15", "text": "……その構え、ガルム団長と同じだ。" },
+      { "speaker": "ally15", "text": "あの夜、ガルム団長は泣いていた。\n剣を抜く前に、泣いていたんだよ。" },
+      { "speaker": "ally15", "text": "わけを聞くまで帰れないね。\n王子も弟子なら、私の弟分だ。行くよ。" },
+      { "text": "{ally15}が仲間に加わった！" }
+    ] }
   ]
 }

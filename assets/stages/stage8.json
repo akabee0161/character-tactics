@@ -207,18 +207,42 @@
     }
   ],
   "intro": [
-    { "text": "たき火がいくつもともっている。" },
-    { "speaker": "gau", "text": "見張りだらけだ。\n一度気づかれたら全部こちらに来るぞ。" },
-    { "speaker": "mist", "text": "できるだけ見つからないように進みたいですね。"},
-    {"speaker": "gau", "text": "野営地に昔世話になったやつがいるらしい"}
+    { "text": "夜の野営地に、\nたき火がいくつもともっている。" },
+    { "speaker": "ally11", "text": "暗いよう。\nボク、夜は全然見えないんだ。" },
+    { "speaker": "ally10", "text": "朝まで守り切れば、敵は引きあげます。\n朝が来なかったら、祈りましょう。" },
+    { "speaker": "gau", "text": "なあ。ここに、昔パンをくれた\n旗持ちがいるんだ。{ally08}っていう。" },
+    { "speaker": "gau", "text": "見つけたら、おいらが近くで話す。\nきっと、分かってくれるぜ。" },
+    { "speaker": "gau", "text": "お、左の奥に旗が見えるぞ。\nあれ、騎士団の旗じゃないか？" },
+    { "speaker": "roran", "text": "分かった。\nみんな、明かりのそばを離れないで。" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "次はガルムの本拠地だ。" }
+    { "text": "空が明るくなり、\n敵は引きあげていった。" },
+    { "speaker": "ally14", "text": "……ガルム団長は、\n歌が下手でしてな。" },
+    { "speaker": "gau", "text": "急に何の話だよ！？" },
+    { "speaker": "ally14", "text": "夜の見張りで歌うと、\n寝ている者が全員起きるのです。" },
+    { "speaker": "ally08", "text": "すっごく下手だったよね！\nあたし、旗で耳をふさいでたもん！", "when": {"member": ["ally08"]} },
+    { "text": "みんなが、どっと笑った。\nロランも、旅に出て初めて笑った。" },
+    { "speaker": "ally05", "text": "見張りは俺が代わります。\nガンツ副団長は、寝てください。" }
   ],
   "persuasions": [
-    {"unitId": "ally08", "level": 13, "foeId": "ally08-foe", "pos": {"x": 240, "y": 368}, "ai": {"kind": "sentry", "sightRange": 90}, "persuader": "gau", "talk": [{"speaker": "gau", "text": "{ally08}！　こんなところで何してるんだ"}, {"speaker": "ally08", "text": "{gau}……！　もうガルムの手下はやめる。\n力を貸すよ！"}, {"text": "{ally08}が仲間に加わった！"}]}
+    { "unitId": "ally08", "level": 13, "foeId": "ally08-foe", "pos": {"x": 240, "y": 368}, "ai": {"kind": "sentry", "sightRange": 90}, "persuader": "gau", "talk": [
+      { "speaker": "gau", "text": "{ally08}！　ほら、パン。\n半分やるよ。" },
+      { "speaker": "ally08", "text": "……ガウ？\nガウ、ちゃんと食べてる？" },
+      { "speaker": "gau", "text": "食べてるから、分けてやれるんだぜ。\n昔のお返しだ。" },
+      { "text": "{ally08}はパンをかじって、\nぽろぽろと泣き出した。" },
+      { "speaker": "ally08", "text": "泣いてない！　泣いてないよ！\n……あたしの旗、王子のために上げる！" },
+      { "text": "{ally08}が仲間に加わった！" }
+    ] }
   ],
   "joins": [
-    {"unitId": "ally14", "level": 13, "talk": [{"speaker": "ally14", "text": "夜の野営地を守るのが俺の役目だ。\n今度は皆を守らせてくれ。"}, {"speaker": "roran", "text": "心強いよ。よろしく、{ally14}！"}, {"text": "{ally14}が仲間に加わった！"}]}
+    { "unitId": "ally14", "level": 13, "talk": [
+      { "text": "一人の騎士が、剣を地面に置き、\n王子の前にひざをついた。" },
+      { "speaker": "ally14", "text": "副団長の{ally14}です。\n自分が、ガルム団長を止めるべきでした。" },
+      { "speaker": "roran", "text": "立って、{ally14}。\n……止められなかったのは、僕も同じだよ。" },
+      { "speaker": "ally14", "text": "ガルム団長は、夜になると、\n砦の裏をじっと見張っていたのです。" },
+      { "speaker": "ally14", "text": "わけを聞いても、答えてくれませんでした。" },
+      { "speaker": "ally14", "text": "……左の奥に、騎士団の旗があります。\n置いていきたくは、ありませんな。" },
+      { "text": "{ally14}が仲間に加わった！" }
+    ] }
   ]
 }

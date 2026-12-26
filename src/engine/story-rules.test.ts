@@ -14,7 +14,7 @@ import type { IntroLine } from './schema/stage-events';
 
 const reg = testRegistry();
 /** 新しい物語で書き終えたステージ。工程 2・3 で増やす */
-const WRITTEN = ['stage1', 'stage10', 'stage11'];
+const WRITTEN = Array.from({ length: 11 }, (_, i) => `stage${i + 1}`);
 const written = reg.stages.filter((s) => WRITTEN.includes(s.id));
 const FIRST_FOUR = reg.stages[0]!.roster;
 const EVERYONE = [...reg.units.keys()];
@@ -55,12 +55,21 @@ const ctx = (phase: TalkContext['phase'], members: readonly string[], items: num
   phase, members: new Set(members), items: new Set(GARUM_ITEMS.slice(0, items)),
 });
 
+const stageNo = (stage: StageDef): number => Number(stage.id.slice('stage'.length));
+/** ステージ 2〜9 */
+const middle = reg.stages.filter((s) => stageNo(s) >= 2 && stageNo(s) <= 9);
+/** そのステージまでに必ず加わる仲間（開始の会話の時点では、同じステージの加入はまだ） */
+const forcedUntil = (stage: StageDef, including: boolean): string[] =>
+  reg.stages.filter((s) => stageNo(s) < stageNo(stage) || (including && s === stage)).flatMap((s) => s.joins.map((j) => j.unitId));
+
+/** 真相の後だけに出る行 */
+const afterTruth = (line: IntroLine): boolean =>
+  line.when?.garumItems === 'all' || (line.when?.phase?.every((p) => p === 'truth' || p === 'end') ?? false);
+
 describe('物語の決まり', () => {
   it('真相の前の会話に「ザルバ」が無い', () => {
     const until = reg.stages.findIndex((s) => s.id === 'stage10');
     const early = new Set(reg.stages.slice(0, until + 1).map((s) => s.id));
-    const afterTruth = (line: IntroLine): boolean =>
-      line.when?.garumItems === 'all' || (line.when?.phase?.every((p) => p === 'truth' || p === 'end') ?? false);
     const bad = allLines().filter((w) => early.has(w.stage.id) && textOf(w.line).includes('ザルバ') && !afterTruth(w.line));
     expect(bad.map((w) => w.at)).toEqual([]);
     for (const stage of reg.stages.slice(0, until + 1)) {
@@ -189,5 +198,60 @@ describe('物語の決まり', () => {
   it('ガルム用のアイテムは 4・6・8 にある', () => {
     expect(reg.stages.flatMap((st) => st.items.map((x) => [x.id, st.id])))
       .toEqual([['pendant', 'stage4'], ['book', 'stage6'], ['flag', 'stage8']]);
+  });
+
+  it('開始・終わりは 4〜8 行', () => {
+    for (const stage of middle) {
+      for (const all of [false, true]) {
+        const start = ctx('start', all ? EVERYONE : [...FIRST_FOUR, ...forcedUntil(stage, false)], 0);
+        const end = ctx('start', all ? EVERYONE : [...FIRST_FOUR, ...forcedUntil(stage, true)], 0);
+        const intro = pickStageIntro(reg, { ...stage, joins: [] }, start).length;
+        const outro = pickStageOutro(reg, stage, end).length;
+        for (const [at, n] of [['intro', intro], ['outro', outro]] as const) {
+          expect(n, `${stage.id} ${at} 全員=${all}`).toBeGreaterThanOrEqual(4);
+          expect(n, `${stage.id} ${at} 全員=${all}`).toBeLessThanOrEqual(8);
+        }
+      }
+    }
+  });
+
+  it('加わった仲間は、その後も話す', () => {
+    const recruitedAt = (id: string): number => stageNo(reg.stages.find((s) =>
+      [...s.joins, ...s.persuasions].some((j) => j.unitId === id)
+      || s.villages.some((v) => v.effect.type === 'recruit' && v.effect.recruit.unitId === id))!);
+    // ally14・08・15 は、11 以降の会話を書く工程 3 で見る
+    for (const id of ['ally05', 'ally16', 'ally07', 'ally09', 'ally12', 'ally06', 'ally10', 'ally11']) {
+      const from = recruitedAt(id);
+      const talks = middle.filter((s) => stageNo(s) >= from
+        && [...(stageNo(s) > from ? s.intro ?? [] : []), ...(s.outro ?? [])].some((l) => l.speaker === id));
+      expect(talks.length, `${id} が話すステージの数`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  const CLUES = [
+    { item: 'pendant', word: '光る', rumor: 'stage4' },
+    { item: 'book', word: '本', rumor: 'stage5' },
+    { item: 'flag', word: '旗', rumor: 'stage7' },
+  ] as const;
+  /** 誰がいても出る行のうち、最初の 4 人か村人が合言葉を言う行があるか */
+  const tells = (lines: IntroLine[] | undefined, word: string): boolean => (lines ?? []).some((l) =>
+    l.speaker !== null && (FIRST_FOUR.includes(l.speaker) || reg.npcs.has(l.speaker))
+    && textOf(l).includes(word) && !l.when?.member && !l.when?.visitor);
+
+  it('3 つのアイテムに、仲間の言葉とはっきりした手がかり', () => {
+    for (const { item, word } of CLUES) {
+      const stage = reg.stages.find((s) => s.items.some((x) => x.id === item))!;
+      expect(tells(stage.intro, word), `${item} 開始`).toBe(true);
+      const hint = stage.items.find((x) => x.id === item)!.hint;
+      expect(tells(hint, word), `${item} hint`).toBe(true);
+      expect(hint.map(textOf).join(), `${item} hint`).toContain(`『${stage.name}』`);
+    }
+  });
+
+  it.todo('3 つのアイテムに、村のうわさ');
+
+  it('真相の前に、操られているとは言わない', () => {
+    const bad = allLines().filter((w) => stageNo(w.stage) <= 10 && !afterTruth(w.line) && /操|あやつ/.test(textOf(w.line)));
+    expect(bad.map((w) => w.at)).toEqual([]);
   });
 });

@@ -548,11 +548,12 @@ describe('実アセットの仲間', () => {
   it.each([
     ['stage4', 'ally09'], ['stage5', 'ally12'], ['stage6', 'ally10'], ['stage7', 'ally11'],
     ['stage2', 'ally16'], ['stage8', 'ally14'], ['stage9', 'ally15'],
-  ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行）', (stageId, unitId) => {
+  ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行以上あり、最後が加入の知らせ）', (stageId, unitId) => {
     const stage = reg.stages.find((x) => x.id === stageId)!;
     const j = stage.joins.find((x) => x.unitId === unitId);
     expect(Number.isInteger(j?.level) && j!.level >= 1).toBe(true);
-    expect(j!.talk.length).toBe(3);
+    expect(j!.talk.length).toBeGreaterThanOrEqual(3);
+    expect(j!.talk.at(-1)).toMatchObject({ speaker: null, text: `${reg.units.get(unitId)!.name}が仲間に加わった！` });
   });
 
   it('ally09 は守備を無視し、ally11 は飛ぶ', () => {
