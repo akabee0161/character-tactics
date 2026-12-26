@@ -1,3 +1,4 @@
+import { unhousedVillages } from '../battle/marks';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -220,13 +221,16 @@ describe('立っている物', () => {
     }
   });
 
-  it('村は 1 つずつ id を 持ち、訪れると 絵が 変わる', () => {
+  it('家の絵のある村は 1 つずつ id を 持ち、訪れると 絵が 変わる', () => {
     const withVillages = stages.filter((s) => s.villages.length > 0);
-    expect(withVillages).toHaveLength(11);
+    expect(withVillages).toHaveLength(14);
     for (const stage of withVillages) {
       const ids = standsOf(stage).flatMap((s) => (s.village === undefined ? [] : [s.village]));
-      expect(ids.sort(), stage.id).toEqual(stage.villages.map((v) => v.id).sort());
+      expect(ids.sort(), stage.id).toEqual(stage.villages.filter((v) => !unhousedVillages(stage).includes(v)).map((v) => v.id).sort());
     }
+    // 塔の壁・テントなどの村は、家の絵の代わりに村人の顔の印を出す
+    expect(stages.flatMap((s) => unhousedVillages(s).map((v) => `${s.id}/${v.id}`)).sort())
+      .toEqual(['stage2/v1', 'stage6/v1', 'stage8/v1', 'stage9/v2']);
     const v = standsOf(byId('stage13')).find((s) => s.village !== undefined)!;
     expect(standImage(v, [])).toBe('stand-village');
     expect(standImage(v, ['v1'])).toBe('stand-village_visited');

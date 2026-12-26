@@ -163,7 +163,27 @@
     { "speaker": "mist", "text": "ロラン、考えごとですか？\nパンをかむと、頭が動きますよ。" }
   ],
   "villages": [
-    {"id": "v1", "col": 11, "row": 10, "text": "村の人に手当てをしてもらい、みんなのHPが全部回復した！", "npc": "npc03", "talk": [{"speaker": "npc03", "text": "ひどいけがだね。手当てをしてあげよう。"}, {"speaker": "$visitor", "text": "助かります。"}], "effect": {"type": "heal"}}
+    {
+      "id": "v1", "col": 11, "row": 10, "text": "村の人に手当てをしてもらい、みんなのHPが全部回復した！", "npc": "npc03",
+      "talk": [
+        { "speaker": "npc03", "text": "まあ、ロランさま。\nこんな森の中まで、よく来たねえ。", "when": {"visitor": ["roran"]} },
+        { "speaker": "npc03", "text": "おや、お仲間さん。\n森の道は、足にくるだろう。", "when": {"notVisitor": ["roran", "ally17"]} },
+        { "speaker": "npc03", "text": "……ガルムさま。\nその傷、いつからほうってあるんだい。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "これは、おれへの罰だ。\n手当ては、いらん。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "罰でも何でも、傷は傷だよ。\n治すのが、わたしの仕事さ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "兵が帰って、森も静かになったよ。\n……黒い霧は、まだ時々出るけどねえ。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "そうそう、薬草をつんでいて見たんだよ。\n森の奥で、何かが光るのをね。", "when": {"phase": ["start", "falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "あの霧は、ザルバの魔法だったのかい。\nガルムさまの心にも、薬がぬれたらねえ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
+        { "speaker": "ally09", "text": "がはは！　子どものころから、\nおまえさんの薬はよくしみるんだ！", "when": {"visitor": ["ally09"]} },
+        { "speaker": "ally16", "text": "その薬草、どこに生えているの？\nわたしにも教えてほしいな。", "when": {"visitor": ["ally16"]} },
+        { "speaker": "roran", "text": "ありがとう。\n一人で、森の奥まで行かないでね。", "when": {"visitor": ["roran"]} },
+        { "speaker": "$visitor", "text": "薬のにおいは、苦手だな……。", "when": {"visitor": ["gau", "ally05", "ally07", "ally15"]} },
+        { "speaker": "$visitor", "text": "この葉っぱ、いいにおい……。", "when": {"visitor": ["ines", "ally08", "ally11", "ally12"]} },
+        { "speaker": "$visitor", "text": "森のことに、くわしいのですね。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
+        { "speaker": "npc03", "text": "さあ、座って。\nみんなの手当てをしてあげよう。", "when": {"visit": false} }
+      ],
+      "effect": { "type": "heal" }
+    }
   ],
   "joins": [
     { "unitId": "ally09", "level": 7, "talk": [

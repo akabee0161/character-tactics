@@ -140,7 +140,29 @@
     { "speaker": "roran", "text": "うん。\n……もうすぐ、会えるんだ。" }
   ],
   "villages": [
-    {"id": "v1", "col": 2, "row": 6, "text": "{visitor}は戦い方を教わり、経験値が入った！", "npc": "npc05", "talk": [{"speaker": "npc05", "text": "関所を越えるなら、戦い方を教えよう。"}, {"speaker": "npc05", "text": "止まらずに、敵を引きつけて戦うことじゃ。"}, {"speaker": "$visitor", "text": "勉強になります！"}], "effect": {"type": "xp", "amount": 10}}
+    {
+      "id": "v1", "col": 2, "row": 6, "text": "{visitor}は戦い方を教わり、経験値が入った！", "npc": "npc05",
+      "talk": [
+        { "speaker": "npc05", "text": "ロランさま。\n大きくなられましたな。", "when": {"visitor": ["roran"]} },
+        { "speaker": "npc05", "text": "よう来たの、お仲間さん。\nここまで来るとは、大したものじゃ。", "when": {"notVisitor": ["roran", "ally17"]} },
+        { "speaker": "npc05", "text": "ガルムさま。\nよく、顔を見せてくださいましたな。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "……責めないのか、長老。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc05", "text": "責めても、時は戻らん。\nその足でこれからどこへ行くか、それだけじゃ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc05", "text": "ガルムさまは、王の座をうばったのに、\n玉座に一度も座っていないそうじゃ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc05", "text": "関所に、旅の人が戻ってきたぞ。\n玉座の話だけは、なぞのままじゃがの。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc05", "text": "それとな、騎士団の古い旗が、\n夜の野営地に残っていると聞いたぞ。", "when": {"phase": ["start", "falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc05", "text": "玉座に座らなかったのは、心のどこかで\nザルバに逆らっていたのじゃろうな。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
+        { "speaker": "roran", "text": "長老は、僕のことを知っているの？", "when": {"visitor": ["roran"]} },
+        { "speaker": "npc05", "text": "木に登って、下りられずに泣いておられた。\nガルムさまが、だいて下ろしたのじゃよ。", "when": {"visitor": ["roran"]} },
+        { "speaker": "ally11", "text": "ねえねえ、長老って何する人？\nどうして、そんなに物知りなの？", "when": {"visitor": ["ally11"]} },
+        { "speaker": "npc05", "text": "ほっほ。長く生きるのが仕事じゃよ。", "when": {"visitor": ["ally11"]} },
+        { "speaker": "$visitor", "text": "覚えておくよ、長老。", "when": {"visitor": ["gau", "ally05", "ally07", "ally09", "ally15"]} },
+        { "speaker": "$visitor", "text": "長老は、何でも知っているのね。", "when": {"visitor": ["ines", "ally08", "ally12", "ally16"]} },
+        { "speaker": "$visitor", "text": "とても、ためになるお話です。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
+        { "speaker": "npc05", "text": "どれ、戦い方を教えよう。\n止まらずに、敵を引きつけることじゃ。", "when": {"visit": false} }
+      ],
+      "effect": { "type": "xp", "amount": 10 }
+    }
   ],
   "joins": [
     { "unitId": "ally11", "level": 12, "talk": [

@@ -149,9 +149,24 @@
     {
       "id": "v1", "col": 2, "row": 9, "npc": "npc02",
       "talk": [
-        { "speaker": "npc02", "text": "川の向こうの敵にこまっているんだ。" },
-        { "speaker": "npc02", "text": "村に槍のうまい子がいるよ。会っていくかい？" },
-        { "speaker": "$visitor", "text": "会ってみます。" }
+        { "speaker": "npc02", "text": "ロランさま！\n川の村まで、よく来てくれました。", "when": {"visitor": ["roran"]} },
+        { "speaker": "npc02", "text": "やあ、お仲間さん。\n遠くまで、よく来てくれたな。", "when": {"notVisitor": ["roran", "ally07", "ally17"]} },
+        { "speaker": "npc02", "text": "おかえり！\n急に飛び出していくから、心配したんだぞ。", "when": {"visitor": ["ally07"]} },
+        { "speaker": "npc02", "text": "ガルムさま！？\nみんな、家に入れ！", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "……驚かせてすまん。\n水を一杯もらえたら、すぐに行く。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "……水くらい、好きなだけ飲んでいけよ。\nのどがかわくのは、だれだって同じだ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "川の向こうに兵がいて、\n魚もとりに行けないんだ。", "when": {"phase": ["start"], "visit": false, "notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "川の向こうの兵がいなくなって、\nやっと魚がとれるようになったよ。", "when": {"phase": ["start"], "visit": true, "notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "川に、魚が戻ってきたんだ。\n……朝の霧だけ、前より黒い気がするけどな。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "ガルムさまも、だまされていたのか。\n……ザルバのやつ、川に落ちればいいんだ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
+        { "speaker": "ally07", "text": "ご、ごめん。\nでもオレ、ちゃんと役に立ってるからな！", "when": {"visitor": ["ally07"]} },
+        { "speaker": "ally16", "text": "川の水は、わかしてから飲んでね。\nおなかをこわしちゃうよ。", "when": {"visitor": ["ally16"]} },
+        { "speaker": "roran", "text": "困ったことがあったら、いつでも呼んで。\n走ってくるから。", "when": {"visitor": ["roran"]} },
+        { "speaker": "$visitor", "text": "いい村だな。\n守りたくなるよ。", "when": {"visitor": ["gau", "ally05", "ally09", "ally15"]} },
+        { "speaker": "$visitor", "text": "水の音が、きれい……。", "when": {"visitor": ["ines", "ally08", "ally11", "ally12"]} },
+        { "speaker": "$visitor", "text": "よい村ですね。\n川の音が、心地よいです。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
+        { "speaker": "npc02", "text": "村に、槍のうまい子がいるんだ。\n会っていくかい？", "when": {"visit": false} },
+        { "speaker": "npc02", "text": "槍のうまいあの子なら、今は出かけているよ。\n戦いのとき、また来てくれ。", "when": {"visit": true, "notMember": ["ally07"]} }
       ],
       "effect": { "type": "recruit", "unitId": "ally07", "level": 6, "talk": [
         { "speaker": "ally07", "text": "話は聞いたぞ！\nオレ、王子の一番槍になる！" },
