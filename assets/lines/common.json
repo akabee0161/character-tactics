@@ -8,13 +8,13 @@
   "first:roran:boss01": "あれが ザルバ……。\nみんな、 行こう！",
   "first:mist:boss01": "すごい 魔力です……。\n気を つけて！",
   "first:ally17:boss01": "今度は おれが\n相手だ！",
-  "first:mist:garum": "わあ、 大きい人",
+  "first:mist:garum": "ガルムさん……？\n様子が 変です",
   "first:gau:narazumono": "よーし、\n一つ やるか！",
   "first:gau:tatemochi": "硬い！\n回り込めば いける？",
-  "first:gau:garum": "うわ、\n強そうなのが 来た！",
+  "first:gau:garum": "あれが 団長か！\nすごい 迫力だぜ",
 
-  "rival:roran:garum": "ガルム……\nまた 来たんだね",
-  "rival:ines:garum": "また あんたか！\n今度こそ 追い返す",
+  "rival:roran:garum": "ガルム……！\n目を さまして！",
+  "rival:ines:garum": "よくも ロランを……！\n許さないわ",
 
   "skill:roran": "ここは 通さない！",
   "skill:ines": "動かないで……\n今っ！",
@@ -43,6 +43,6 @@
 
   "stage:stage1:roran": "みんな、\n行くよ。 前に 進もう",
   "stage:stage1:gau": "任せて！\n先に 行ってみる！",
-  "stage:stage10:garum": "ここから 先は通さん",
-  "stage:stage10:roran": "今度は 僕たちが\n攻める 番だ"
+  "stage:stage10:garum": "……通さん",
+  "stage:stage10:roran": "ガルム、 止まって！\n僕が 相手だ"
 }

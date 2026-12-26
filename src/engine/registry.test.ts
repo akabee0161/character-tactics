@@ -466,13 +466,15 @@ describe('実アセットのステージ', () => {
     expect(new Set(orders).size).toBe(orders.length);
   });
 
-  it('話の終わりは ステージ 20 だけに あり、「つづく」は どこにも 無い', () => {
+  it('話の終わりは ステージ 20 と、ステージ 10 のアイテム不足の結末だけに あり、「つづく」は どこにも 無い', () => {
     const reg = testRegistry();
     // 画面に出る文を見る。text が無い行は、lineId の指す文を出す
     const shown = (l: IntroLine) => l.text ?? (l.lineId === null ? '' : (reg.lines.get(l.lineId) ?? ''));
     const outroHas = (word: string) => reg.stages.filter((s) => (s.outro ?? []).some((l) => shown(l).includes(word))).map((s) => s.id);
     expect(outroHas('つづく')).toEqual([]);
-    expect(outroHas('ゲームクリア')).toEqual(['stage20']);
+    expect(outroHas('ゲームクリア')).toEqual(['stage10', 'stage20']);
+    const falseEnd = reg.stages.find((s) => s.id === 'stage10')!.outro!.filter((l) => shown(l).includes('ゲームクリア'));
+    expect(falseEnd.map((l) => l.when?.garumItems)).toEqual(['short']);
   });
 
   it('ステージ 11 以降は、敵の数と種類の決まりを守る', () => {

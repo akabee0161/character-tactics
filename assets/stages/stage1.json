@@ -62,15 +62,34 @@
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
-    { "speaker": "roran", "text": "みんな、行くよ。\n敵を倒しながら先に進もう。" },
-    { "speaker": "ines", "text": "前はお願い。私は遠くから攻撃するわ。" },
-    { "speaker": "mist", "text": "傷付いたら私が回復します" },
-    { "speaker": "gau", "text": "みんなで固まって進めば大丈夫のはず！" }
+    { "text": "騎士団長 ガルムが、 王国を うらぎった。" },
+    { "text": "王は 帰らぬ 人と なり、\n王子ロランは、 三人の 仲間と 城を 抜け出した。" },
+    { "speaker": "ines", "text": "追っ手は いないわ。\n……ひとまずね。" },
+    { "speaker": "mist", "text": "お城を 出る とき、 パンも 持って きました。\n食べますか？" },
+    { "speaker": "gau", "text": "今かよ！？ ……一つ くれ。" },
+    { "speaker": "roran", "text": "ガルムは、 僕に 剣を 教えて くれた 人だ。\nどうして、 あんな ことを……。" },
+    { "speaker": "ines", "text": "考えるのは 後。 砦まで 行けば、 本人に 聞けるでしょ。\n前は お願い。 私は 後ろから ねらうわ。" },
+    { "speaker": "roran", "text": "……うん。 みんな、 行こう。\n危ない ときは、 僕の 後ろに いて。" },
+    { "speaker": "gau", "text": "王子が 一番 前に 出るのかよ！" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "よし、無事辿り着いた。次に進もう！" }
+    { "speaker": "gau", "text": "どうだ！ おいらの 足に ついて こられたか？" },
+    { "speaker": "ines", "text": "あんたが 速すぎるのよ。\n……全員 いるわね？" },
+    { "speaker": "mist", "text": "いますよ。 パンも 無事です。" },
+    { "speaker": "roran", "text": "よかった。\n……ガルム、 必ず 会いに 行くからね。" }
   ],
   "villages": [
-    {"id": "v1", "col": 3, "row": 4, "text": "{visitor}は 『ガルムの 砦は 北』と 教わった", "npc": "npc01", "talk": [{"speaker": "npc01", "text": "旅の 人かい？ この 先は 魔物が 多いよ。"}, {"speaker": "npc01", "text": "ガルムの 砦は 北だよ。 気を つけてね。"}, {"speaker": "$visitor", "text": "ありがとう。 行ってきます！"}], "effect": {"type": "talk"}}
+    {"id": "v1", "col": 3, "row": 4, "text": "{visitor}は 『ガルムの 砦は 北』と 教わった", "npc": "npc01", "talk": [
+      {"speaker": "npc01", "text": "まあ……、 ロランさま！\nよくぞ ご無事で！", "when": {"visitor": ["roran"]}},
+      {"speaker": "npc01", "text": "あなた、 ロランさまの お仲間ね？\n村の みんなで 応援して いるのよ。", "when": {"notVisitor": ["roran"]}},
+      {"speaker": "npc01", "text": "ガルムさまは、 やさしい 人だったのにねえ。\n祭りの 日には、 子どもを 肩車して くれて……。"},
+      {"speaker": "roran", "text": "……うん。 僕も、 乗せて もらった。", "when": {"visitor": ["roran"]}},
+      {"speaker": "ines", "text": "……人は 変わるのよ。\n悪い ほうにもね。", "when": {"visitor": ["ines"]}},
+      {"speaker": "mist", "text": "肩車。 高くて 気持ち よさそうですねえ。", "when": {"visitor": ["mist"]}},
+      {"speaker": "gau", "text": "あの おっかない 団長が？\n信じられないぜ。", "when": {"visitor": ["gau"]}},
+      {"speaker": "$visitor", "text": "そんな ことが あったのか……。", "when": {"notVisitor": ["roran", "ines", "mist", "gau", "ally06", "ally08", "ally10", "ally11", "ally12", "ally16"]}},
+      {"speaker": "$visitor", "text": "そんな ことが あったんですね……。", "when": {"visitor": ["ally06", "ally08", "ally10", "ally11", "ally12", "ally16"]}},
+      {"speaker": "npc01", "text": "今は、 北の 砦に いるそうよ。\nどうか 気を つけてね。"}
+    ], "effect": {"type": "talk"}}
   ]
 }
