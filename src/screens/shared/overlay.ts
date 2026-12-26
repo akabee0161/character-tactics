@@ -1,8 +1,8 @@
-import { sortieLimit, toggleSortie } from '../../core/sortie';
+import { toggleSortie } from '../../core/sortie';
 import type { Vec2 } from '../../core/types';
 import type { StageDef } from '../../engine/schema/stage';
 import { hitRect } from './hit';
-import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, STAT_CARD, enemyListRow, sortieSlot, sortieStrengthHit } from './layout';
+import { CARD_CLOSE_BTN, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, STAT_CARD, enemyListBox, enemyListRow, sortieSlot, sortieStrengthHit } from './layout';
 import type { StageEnemy, StatCard } from './stat-card';
 
 /** 画面に重ねて出す物。重ねている間は、下の画面に入力が届かない */
@@ -10,12 +10,24 @@ export type Overlay =
   | { kind: 'card'; card: StatCard; back: Overlay | null }
   | { kind: 'enemies'; title: string; enemies: StageEnemy[]; cards: StatCard[] }
   | {
-    kind: 'sortie'; stage: StageDef; candidates: string[]; chosen: string[]; message: string | null;
+    kind: 'sortie'; stage: StageDef; candidates: string[]; chosen: string[]; refusal: SortieRefusal | null;
     /** 枠の並びを縦に送った量。16 人目からの候補を見るために送る */
     scrollY: number;
     /** 枠の並びを指で送っている途中の状態。離す・取り消されると null に戻る */
     drag: ScrollDrag | null;
   };
+
+/** 入れ外しを断った理由と時刻（描画の時計、ミリ秒）。上限なら人数の丸、外せない人ならその枠が、赤くなってゆれる */
+export type SortieRefusal = { reason: 'full' | 'locked'; id: string; at: number };
+
+/** 断ったときに横にゆらす長さ（ミリ秒） */
+export const REFUSAL_SHAKE_MS = 300;
+
+/** 断った直後のゆれの量（px）。REFUSAL_SHAKE_MS を過ぎたら 0 */
+export function refusalShake(refusal: SortieRefusal, now: number): number {
+  const t = (now - refusal.at) / REFUSAL_SHAKE_MS;
+  return t < 0 || t >= 1 ? 0 : 7 * Math.sin(t * Math.PI * 4) * (1 - t);
+}
 
 /** 縦に送っている指。pointerId の指の動きだけを見る */
 export type ScrollDrag = {
@@ -26,9 +38,9 @@ export type ScrollDrag = {
 
 export type SortieOverlay = Extract<Overlay, { kind: 'sortie' }>;
 
-/** 開いた直後の出撃の一覧。送っていない・断りの文なし */
+/** 開いた直後の出撃の一覧。送っていない・断りなし */
 export function newSortieOverlay(stage: StageDef, candidates: string[], chosen: string[]): SortieOverlay {
-  return { kind: 'sortie', stage, candidates, chosen, message: null, scrollY: 0, drag: null };
+  return { kind: 'sortie', stage, candidates, chosen, refusal: null, scrollY: 0, drag: null };
 }
 
 export type OverlayTap =
@@ -52,21 +64,17 @@ export function overlayTap(o: Overlay, p: Vec2): OverlayTap {
     }
     return { type: 'none' };
   }
-  if (hitRect(ENEMY_LIST_CLOSE_BTN, p) || !hitRect(ENEMY_LIST, p)) return { type: 'close' };
+  if (hitRect(ENEMY_LIST_CLOSE_BTN, p) || !hitRect(enemyListBox(o.cards.length), p)) return { type: 'close' };
   for (let i = 0; i < o.cards.length; i++) {
     if (hitRect(enemyListRow(i), p)) return { type: 'open', card: o.cards[i]! };
   }
   return { type: 'none' };
 }
 
-/** 一覧で枠を押したときの結果。断られたら選んだ内容は変えず、理由を message に出す。入れ外しができたら message を消す */
-export function applySortieToggle(o: SortieOverlay, id: string, nameOf: (id: string) => string): SortieOverlay {
+/** 一覧で枠を押したときの結果。断られたら選んだ内容は変えず、理由を refusal に残す。入れ外しができたら消す。now は描画の時計 */
+export function applySortieToggle(o: SortieOverlay, id: string, now: number): SortieOverlay {
   const r = toggleSortie(o.stage, o.chosen, id, o.candidates);
-  const message =
-    r.refusal === 'locked' ? `${nameOf(id)}は 倒れたら 負けなので 外せない`
-    : r.refusal === 'full' ? `${sortieLimit(o.stage)} 人まで。先に 誰かを 外す`
-    : null;
-  return { ...o, chosen: r.chosen, message };
+  return { ...o, chosen: r.chosen, refusal: r.refusal === null ? null : { reason: r.refusal, id, at: now } };
 }
 
 /** 閉じた後に残る物。カードを閉じたら、開いた元の一覧（敵の一覧・出撃の一覧）へ戻る */

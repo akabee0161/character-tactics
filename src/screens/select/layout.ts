@@ -6,8 +6,8 @@ import type { Rect } from '../../core/types';
  */
 export const STAGE_LIST_VIEW: Rect = { x: 0, y: 140, w: 540, h: 480 };
 
-/** 音のあり・なし。見出しの右 */
-export const SOUND_BTN: Rect = { x: 400, y: 68, w: 116, h: 44 };
+/** 音のあり・なし（スピーカーの絵）。右上 */
+export const SOUND_BTN: Rect = { x: 456, y: 40, w: 60, h: 60 };
 
 /** ステージ選択ボタン。2れつ×なんぎょうの グリッド */
 export function stageSlot(index: number): Rect {
@@ -41,7 +41,7 @@ export function rosterScrollMax(count: number): number {
   return Math.max(0, last.y + last.h - (ROSTER_VIEW.y + ROSTER_VIEW.h));
 }
 
-/** ステージの枠の中の「敵を 見る」ボタン。下寄りの中央 */
+/** ステージの枠の中の、出る敵の顔と虫めがね（押すと敵の一覧）。下の段 */
 export function enemyBtnIn(slot: Rect): Rect {
-  return { x: slot.x + 50, y: slot.y + 72, w: 140, h: 36 };
+  return { x: slot.x + 8, y: slot.y + 74, w: 196, h: 40 };
 }

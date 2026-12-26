@@ -5,7 +5,7 @@ import { testRegistry } from '../../core/testing';
 import { newSave } from '../../save/save';
 
 describe('stageTapTarget', () => {
-  it('「敵を 見る」を押すと一覧、枠のほかの所は開始', () => {
+  it('敵の顔を押すと一覧、枠のほかの所は開始', () => {
     const reg = testRegistry(); const save = newSave(reg);
     const b = enemyBtnIn(stageSlot(0));
     expect(stageTapTarget(reg, save, { x: b.x + 5, y: b.y + 5 })).toEqual({ type: 'enemies', index: 0 });

@@ -76,7 +76,7 @@ export function drawBattle(
   drawEffects(ctx, effects);
   drawWaveWarnings(ctx, state);
   ctx.restore();
-  drawTopBar(ctx, state);
+  drawTopBar(ctx, { reg, images }, state);
   ctx.restore();
 }
 

@@ -7,7 +7,7 @@ import type { Scene } from '../shared/scene';
 import { enterSelect } from '../select/scene';
 import { drawResult } from './view';
 
-/** 勝った後の結果。レベルが上がった行を押すと、上がった能力の札が開く */
+/** 勝った後の結果。レベルが上がった行を押すと、上がった能力のカードが開く */
 export const resultScene: Scene = {
   draw(app, ctx, images) {
     const s = app.session;

@@ -63,14 +63,14 @@ export const SAVES: Record<string, object | null> = {
 const tap = (x: number, y: number): ShotStep => ({ tap: { x, y } });
 /** 会話を n 行読み進める（文字が出そろうのを待ってから押す） */
 const readTalk = (n: number): ShotStep[] => Array.from({ length: n }, () => [{ step: 120 }, tap(270, 800)] as ShotStep[]).flat();
-const CLOSE_CARD = tap(270, 724);
-const CONTINUE = tap(270, 658); // タイトルの「続きから」
+const CLOSE_CARD = tap(470, 170); // カードの ×
+const CONTINUE = tap(270, 535); // タイトルの「続きから」（大きいボタン）
 const STAGE1 = tap(80, 190);
 const STAGE2 = tap(340, 190);
 const STAGE3 = tap(80, 330);
 const STAGE8 = tap(400, 600);
-const SKIP = tap(450, 607); // 会話の「とばす」
-const START = tap(270, 822); // 配置の「始める」
+const SKIP = tap(450, 607); // 会話を飛ばす
+const START = tap(270, 822); // 配置の ▶（始める）
 
 export const SCENARIO: ShotStep[] = [
   // ここから、始めたばかりの旅（ステージ 1）
@@ -78,6 +78,12 @@ export const SCENARIO: ShotStep[] = [
   { step: 1 },
   { shot: 'title' },
   { save: 'start' },
+  { step: 1 },
+  { shot: 'title-continue' },
+  tap(270, 662), // 「最初から」
+  { step: 1 },
+  { shot: 'title-confirm' },
+  tap(165, 558), // 「もどる」
   CONTINUE,
   { step: 1 },
   { shot: 'select' },
@@ -85,10 +91,10 @@ export const SCENARIO: ShotStep[] = [
   { step: 1 },
   { shot: 'select-card' },
   CLOSE_CARD,
-  tap(140, 250), // ステージ 1 の「敵を 見る」
+  tap(140, 250), // ステージ 1 の敵の顔
   { step: 1 },
   { shot: 'select-enemies' },
-  tap(270, 682),
+  tap(470, 240), // 一覧の ×
   STAGE1,
   { step: 120 },
   { shot: 'talk' },
@@ -162,6 +168,18 @@ export const SCENARIO: ShotStep[] = [
   { drag: { from: { x: 270, y: 600 }, to: { x: 270, y: 150 } } },
   { step: 1 },
   { shot: 'select-end' }, // 20 本の一覧を一番下まで送った所
+  tap(100, 454), // ステージ 17 の敵の顔
+  { step: 1 },
+  { shot: 'select-enemies-many' },
+  tap(200, 310), // 1 行目（盾持ち）
+  { step: 1 },
+  { shot: 'enemy-card' },
+  CLOSE_CARD,
+  tap(470, 240), // 一覧の ×
+  tap(260, 845), // ピコ（飛行）
+  { step: 1 },
+  { shot: 'flying-card' },
+  CLOSE_CARD,
   tap(400, 560),
   { step: 120 },
   { shot: 'talk-boss' },
@@ -177,9 +195,13 @@ export const SCENARIO: ShotStep[] = [
   CONTINUE,
   STAGE2,
   { step: 1 },
-  tap(118, 822), // 「出撃を 選ぶ」
+  { shot: 'placement-reach' },
+  tap(98, 822), // 出撃を選ぶ
   { step: 1 },
   { shot: 'sortie' },
+  tap(400, 400), // 出ていない人を押して、上限で断られる
+  { step: 3 },
+  { shot: 'sortie-refused' },
 
   // 仲間が 18 人のとき（写した 2 人を足す）。仲間の一覧と出撃の一覧が縦に送れる
   { save: 'full18', allies: 18 },
@@ -195,7 +217,7 @@ export const SCENARIO: ShotStep[] = [
   CLOSE_CARD,
   STAGE2,
   { step: 1 },
-  tap(118, 822), // 「出撃を 選ぶ」
+  tap(98, 822), // 出撃を選ぶ
   { step: 1 },
   { shot: 'sortie18' },
   { drag: { from: { x: 270, y: 560 }, to: { x: 270, y: 300 } } },

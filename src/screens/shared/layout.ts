@@ -44,28 +44,33 @@ export function hpBarIn(slot: Rect): Rect {
 
 /** 能力の札（仲間・敵・レベルアップで共通）。画面の中ほどに重ねる */
 export const STAT_CARD: Rect = { x: 30, y: 130, w: 480, h: 640 };
-export const CARD_CLOSE_BTN: Rect = { x: 170, y: 696, w: 200, h: 56 };
+/** カードの右上の × */
+export const CARD_CLOSE_BTN: Rect = { x: 442, y: 142, w: 56, h: 56 };
+/** レベルアップのカードの下の ▶（戦闘に戻る） */
+export const LEVELUP_NEXT_BTN: Rect = { x: 170, y: 684, w: 200, h: 70 };
 
-/** ステージに出る敵の一覧。見出しの下に行を 64px ずつ並べ、下端の中央に閉じるボタン */
-export const ENEMY_LIST: Rect = { x: 30, y: 200, w: 480, h: 520 };
-export function enemyListRow(index: number): Rect {
-  return { x: ENEMY_LIST.x + 12, y: ENEMY_LIST.y + 64 + index * 64, w: ENEMY_LIST.w - 24, h: 60 };
+/** ステージに出る敵の一覧の行の間隔と、並べられる行の数の上限（ステージの敵の種類はこれ以下） */
+const ENEMY_ROW_STEP = 74;
+export const ENEMY_LIST_MAX_ROWS = 6;
+/** 敵の一覧の箱。見出しの下に行を並べ、高さは敵の種類の数に合わせる */
+export function enemyListBox(count: number): Rect {
+  return { x: 30, y: 200, w: 480, h: 86 + count * ENEMY_ROW_STEP };
 }
-export const ENEMY_LIST_CLOSE_BTN: Rect = { x: ENEMY_LIST.x + (ENEMY_LIST.w - 200) / 2, y: ENEMY_LIST.y + ENEMY_LIST.h - 64, w: 200, h: 52 };
-
-/** 敵の一覧に並べられる行の数。最後の行の下端が「閉じる」ボタンに届かない最大の行数（ステージの敵の種類はこれ以下） */
-export const ENEMY_LIST_MAX_ROWS: number =
-  Math.floor((ENEMY_LIST_CLOSE_BTN.y - (enemyListRow(0).y + enemyListRow(0).h)) / 64) + 1;
+export function enemyListRow(index: number): Rect {
+  return { x: 48, y: 278 + index * ENEMY_ROW_STEP, w: 444, h: 66 };
+}
+/** 敵の一覧の右上の × */
+export const ENEMY_LIST_CLOSE_BTN: Rect = { x: 442, y: 212, w: 56, h: 56 };
 
 /**
- * 出撃の一覧。見出し・説明の下に 3 列の枠の並び（見える範囲は SORTIE_LIST_VIEW）、その下に断りの文、下寄りの中央に「決める」。
- * 15 枠（5 行）までは収まり、16 人目からは枠の並びだけを縦に送る（見出し・断りの文・「決める」は動かない）
+ * 出撃の一覧。見出し（上限の数の丸）の下に 3 列の枠の並び（見える範囲は SORTIE_LIST_VIEW）、下寄りの中央に「決める」。
+ * 15 枠（5 行）までは収まり、16 人目からは枠の並びだけを縦に送る（見出し・「決める」は動かない）
  */
-export const SORTIE_SHEET: Rect = { x: 12, y: 120, w: 516, h: 640 };
-export const SORTIE_LIST_VIEW: Rect = { x: SORTIE_SHEET.x + 2, y: SORTIE_SHEET.y + 84, w: SORTIE_SHEET.w - 4, h: 418 };
+export const SORTIE_SHEET: Rect = { x: 12, y: 110, w: 516, h: 660 };
+export const SORTIE_LIST_VIEW: Rect = { x: SORTIE_SHEET.x + 2, y: 178, w: SORTIE_SHEET.w - 4, h: 484 };
 /** 出撃の一覧の枠。scrollY は縦に送った量（送らなければ 0）。見える範囲の外にある枠は、押しても当たらない */
 export function sortieSlot(index: number, scrollY = 0): Rect {
-  return { x: SORTIE_SHEET.x + 8 + (index % 3) * 168, y: SORTIE_SHEET.y + 90 + Math.floor(index / 3) * 80 - scrollY, w: 160, h: 74 };
+  return { x: SORTIE_SHEET.x + 8 + (index % 3) * 168, y: 184 + Math.floor(index / 3) * 94 - scrollY, w: 160, h: 88 };
 }
 /** 候補が count 人のとき、縦に送れる最大の量。収まるなら 0。最後の枠の下に 6px の余白を残す */
 export function sortieScrollMax(count: number): number {
@@ -73,19 +78,17 @@ export function sortieScrollMax(count: number): number {
   const last = sortieSlot(count - 1, 0);
   return Math.max(0, last.y + last.h + 6 - (SORTIE_LIST_VIEW.y + SORTIE_LIST_VIEW.h));
 }
-/** 枠の右下の「強さ」ボタン（押すとその仲間のカード） */
+/** 枠の右下の虫めがね（押すとその仲間のカード） */
 export function sortieStrengthBtn(slot: Rect): Rect {
-  return { x: slot.x + slot.w - 58, y: slot.y + slot.h - 32, w: 52, h: 26 };
+  return { x: slot.x + slot.w - 50, y: slot.y + slot.h - 40, w: 44, h: 34 };
 }
 /**
- * 「強さ」ボタンの当たり判定。見た目（sortieStrengthBtn、52×26）は小さいので、上・左・下に広げる。
+ * 虫めがねの当たり判定。見た目（sortieStrengthBtn、44×34）は小さいので、上・左・下に広げる。
  * 枠の右下の半分程度までにとどめ、枠そのもの（入れる・外す）を押せる場所を残す。枠の中に収まる
  */
 export function sortieStrengthHit(slot: Rect): Rect {
   const w = 80;
-  const h = 44;
+  const h = 50;
   return { x: slot.x + slot.w - w, y: slot.y + slot.h - h, w, h };
 }
-/** 断りの文を出す行（枠の並びの見える範囲 SORTIE_LIST_VIEW の下と「決める」の間）の中心の y */
-export const SORTIE_MESSAGE_Y = 642;
-export const SORTIE_DECIDE_BTN: Rect = { x: SORTIE_SHEET.x + (SORTIE_SHEET.w - 200) / 2, y: 690, w: 200, h: 56 };
+export const SORTIE_DECIDE_BTN: Rect = { x: SORTIE_SHEET.x + (SORTIE_SHEET.w - 200) / 2, y: 682, w: 200, h: 72 };

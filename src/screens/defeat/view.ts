@@ -1,14 +1,21 @@
-import { LOGICAL_W } from '../../render/viewport';
+import { lookupDef } from '../../engine/registry';
+import type { Registry } from '../../engine/registry';
+import { drawGrayFace } from '../../render/gray-face';
+import { drawIcon } from '../../render/icons';
+import type { ImageCache } from '../../render/images';
 import { RETRY_BTN, TO_SELECT_BTN } from './layout';
-import { INK, button, clear } from '../shared/widgets';
+import { clear, envOf, iconButton } from '../shared/widgets';
 
-export function drawDefeat(ctx: CanvasRenderingContext2D): void {
+/** 負け。灰色で傾いたロランの顔と割れた盾。回る矢印で挑み直し、地図でステージ選択へ */
+export function drawDefeat(ctx: CanvasRenderingContext2D, reg: Registry, images: ImageCache): void {
   clear(ctx);
-  ctx.fillStyle = INK;
-  ctx.font = '32px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('仲間を 守れなかった', LOGICAL_W / 2, 320);
-  ctx.textAlign = 'left';
-  button(ctx, RETRY_BTN, 'もう一度', true, true);
-  button(ctx, TO_SELECT_BTN, 'ステージを 選ぶ');
+  ctx.save();
+  ctx.translate(270, 320);
+  ctx.rotate((-8 * Math.PI) / 180);
+  drawGrayFace(ctx, images, lookupDef(reg, 'roran')?.sprites.face ?? null, -120, -120, 240);
+  ctx.restore();
+  drawIcon(ctx, 'brokenShield', 330, 370, 110, '#8fc3f0');
+  const env = envOf(reg, images);
+  iconButton(ctx, env, RETRY_BTN, [{ icon: 'retry', size: 54 }], 'main');
+  iconButton(ctx, env, TO_SELECT_BTN, [{ icon: 'map', size: 46 }]);
 }

@@ -17,7 +17,7 @@ describe('ステージ選択のレイアウト', () => {
     expect(STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h).toBeLessThanOrEqual(rosterSlot(0, 0).y - 24);
   });
 
-  it('「敵を 見る」はステージの枠の内側', () => {
+  it('敵の顔はステージの枠の内側', () => {
     expect(rectInside(enemyBtnIn(stageSlot(0)), stageSlot(0))).toBe(true);
   });
 });

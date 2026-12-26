@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { applySortieToggle, closeOverlay, newSortieOverlay, overlayTap } from './overlay';
+import { REFUSAL_SHAKE_MS, applySortieToggle, closeOverlay, newSortieOverlay, overlayTap, refusalShake } from './overlay';
 import type { SortieOverlay } from './overlay';
 import { initialSortie, sortieCandidates } from '../../core/sortie';
 import type { Rect } from '../../core/types';
 import type { Overlay } from './overlay';
-import { CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, STAT_CARD, enemyListRow, sortieScrollMax, sortieSlot, sortieStrengthBtn, sortieStrengthHit } from './layout';
+import { CARD_CLOSE_BTN, ENEMY_LIST_CLOSE_BTN, SORTIE_DECIDE_BTN, SORTIE_LIST_VIEW, STAT_CARD, enemyListBox, enemyListRow, sortieScrollMax, sortieSlot, sortieStrengthBtn, sortieStrengthHit } from './layout';
 import { enemyCard } from './stat-card';
 import { testRegistry } from '../../core/testing';
 
@@ -24,12 +24,12 @@ describe('overlayTap', () => {
     expect(overlayTap(list, { x: r.x + 5, y: r.y + 5 })).toEqual({ type: 'open', card });
   });
 
-  it('敵の一覧は、行の無い所は何も起きず、閉じるボタンと外で閉じる', () => {
+  it('敵の一覧は、行の無い所（見出し）は何も起きず、× と箱の外で閉じる', () => {
     const list: Overlay = { kind: 'enemies', title: 't', enemies: [{ defId: 'tatemochi', name: '盾持ち', count: 1 }], cards: [card] };
-    const empty = enemyListRow(1);
-    expect(overlayTap(list, { x: empty.x + 5, y: empty.y + 5 })).toEqual({ type: 'none' });
+    const box = enemyListBox(1);
+    expect(overlayTap(list, { x: box.x + 20, y: box.y + 20 })).toEqual({ type: 'none' });
     expect(overlayTap(list, { x: ENEMY_LIST_CLOSE_BTN.x + 5, y: ENEMY_LIST_CLOSE_BTN.y + 5 })).toEqual({ type: 'close' });
-    expect(overlayTap(list, { x: ENEMY_LIST.x - 10, y: ENEMY_LIST.y + 10 })).toEqual({ type: 'close' });
+    expect(overlayTap(list, { x: box.x + 20, y: box.y + box.h + 10 })).toEqual({ type: 'close' });
   });
 });
 
@@ -47,10 +47,8 @@ describe('出撃の一覧', () => {
   const stage = reg.stages.find((s) => s.id === 'stage8')!;
   const M9 = ['ally05', 'ally07', 'ally09', 'ally12', 'ally10', 'ally06', 'ally11', 'ally16'];
   const candidates = sortieCandidates(reg, stage, M9);
-  const make = (chosen: string[], message: string | null = null): SortieOverlay =>
-    ({ ...newSortieOverlay(stage, candidates, chosen), message });
+  const make = (chosen: string[]): SortieOverlay => newSortieOverlay(stage, candidates, chosen);
   const full = initialSortie(reg, stage, M9, []);
-  const nameOf = (id: string) => reg.units.get(id)!.name;
   const center = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 
   it('枠を押すと toggle、強さを押すと strength', () => {
@@ -93,25 +91,31 @@ describe('出撃の一覧', () => {
     const slot = sortieSlot(candidates.length);
     expect(overlayTap(make(full), center(slot))).toEqual({ type: 'none' });
   });
-  it('上限（説得のあるステージは 7 人）で入れようとすると、上限の人数入りの断りの文', () => {
-    const o = applySortieToggle(make(full), 'ally12', nameOf);
+  it('上限（説得のあるステージは 7 人）で入れようとすると、断りの理由は full', () => {
+    const o = applySortieToggle(make(full), 'ally12', 1000);
     expect(o.chosen).toEqual(full);
-    expect(o.message).toBe('7 人まで。先に 誰かを 外す');
+    expect(o.refusal).toEqual({ reason: 'full', id: 'ally12', at: 1000 });
   });
-  it('外せない仲間を外そうとすると名前入りの断りの文', () => {
-    const o = applySortieToggle(make(full), 'roran', nameOf);
+  it('外せない仲間を外そうとすると断りの理由は locked', () => {
+    const o = applySortieToggle(make(full), 'roran', 1000);
     expect(o.chosen).toEqual(full);
-    expect(o.message).toBe(`${nameOf('roran')}は 倒れたら 負けなので 外せない`);
+    expect(o.refusal).toEqual({ reason: 'locked', id: 'roran', at: 1000 });
   });
-  it('入れ直すと断りの文が消える', () => {
-    const refused = applySortieToggle(make(full), 'ally12', nameOf);
-    const removed = applySortieToggle(refused, 'gau', nameOf);
-    expect(removed.message).toBeNull();
+  it('入れ直すと断りの理由が消える', () => {
+    const refused = applySortieToggle(make(full), 'ally12', 1000);
+    const removed = applySortieToggle(refused, 'gau', 1000);
+    expect(removed.refusal).toBeNull();
     expect(removed.chosen).not.toContain('gau');
-    expect(applySortieToggle(removed, 'ally12', nameOf).chosen).toContain('ally12');
+    expect(applySortieToggle(removed, 'ally12', 1000).chosen).toContain('ally12');
+  });
+  it('断ったときのゆれは、始めと REFUSAL_SHAKE_MS の後は 0、その間は動く', () => {
+    const r = { reason: 'full', id: 'x', at: 1000 } as const;
+    expect(refusalShake(r, 1000)).toBe(0);
+    expect(Math.abs(refusalShake(r, 1000 + REFUSAL_SHAKE_MS / 8))).toBeGreaterThan(3);
+    expect(refusalShake(r, 1000 + REFUSAL_SHAKE_MS)).toBe(0);
   });
   it('カードを閉じると、選択中の一覧に戻る', () => {
-    const o = applySortieToggle(make(full), 'gau', nameOf);
+    const o = applySortieToggle(make(full), 'gau', 1000);
     const back = closeOverlay({ kind: 'card', card, back: o });
     expect(back).toBe(o);
     expect((back as SortieOverlay).chosen).toEqual(o.chosen);

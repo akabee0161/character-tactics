@@ -16,7 +16,7 @@ function selectApp() {
   return app;
 }
 
-/** ステージ 1 の枠の左上寄り（「敵を 見る」の外） */
+/** ステージ 1 の枠の左上寄り（敵の顔の外） */
 const STAGE1 = inside(stageSlot(0), 20, 20);
 
 describe('ステージ選択', () => {

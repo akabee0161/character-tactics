@@ -1,13 +1,14 @@
 import { lookupSpeaker } from '../../engine/registry';
 import type { Registry } from '../../engine/registry';
 import { fallbackDef } from '../../render/def-fallback';
+import { bob, drawIcon } from '../../render/icons';
 import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace } from '../../render/sprites';
 import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
 import { TALK_BODY_X, TALK_FONT, TALK_LINE_H, TALK_PAD, TALK_WINDOW } from '../shared/layout';
 import { SKIP_BTN } from './layout';
-import { button, panel } from '../shared/widgets';
-import { currentSpeaker, pageCount, visibleLines } from '../shared/talk-state';
+import { envOf, iconButton, panel } from '../shared/widgets';
+import { currentSpeaker, visibleLines } from '../shared/talk-state';
 import type { TalkState } from '../shared/talk-state';
 
 /** 会話フェーズのウィンドウ。背景のマップは呼び出し側が先に描いておく */
@@ -21,7 +22,7 @@ export function drawTalk(
   ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
   ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-  if (canSkip) button(ctx, SKIP_BTN, '飛ばす');
+  if (canSkip) iconButton(ctx, envOf(reg, images), SKIP_BTN, [{ icon: 'skip', size: 34 }]);
 
   const r = TALK_WINDOW;
   panel(ctx, r, '#f7f3e6');
@@ -44,13 +45,6 @@ export function drawTalk(
     ctx.fillText(line, bodyX, r.y + 74 + i * TALK_LINE_H);
   });
 
-  ctx.font = '18px sans-serif';
-  ctx.fillStyle = '#666';
-  ctx.textAlign = 'right';
-  if (pageCount(state) > 1) {
-    ctx.fillText(`${state.page + 1} / ${pageCount(state)}`, r.x + r.w - 20, r.y + r.h - 18);
-  } else {
-    ctx.fillText('タップで次へ', r.x + r.w - 20, r.y + r.h - 18);
-  }
-  ctx.textAlign = 'left';
+  // 押すと続く印
+  drawIcon(ctx, 'down', r.x + r.w - 50, r.y + r.h - 48 + bob(8), 32, '#8c6a1c');
 }

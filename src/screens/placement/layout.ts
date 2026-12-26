@@ -1,8 +1,8 @@
 import type { Rect } from '../../core/types';
 
-/** 配置の場面の上段。出撃を選べるときだけ、左を「出撃を 選ぶ」・右を「始める」に分ける（合わせて MESSAGE_BAR の幅） */
-export const SORTIE_BTN: Rect = { x: 8, y: 788, w: 220, h: 68 };
-export const START_BTN: Rect = { x: 236, y: 788, w: 296, h: 68 };
+/** 配置の場面の上段。出撃を選べるときだけ、左を出撃を選ぶ・右を始める（▶）に分ける（合わせて MESSAGE_BAR の幅） */
+export const SORTIE_BTN: Rect = { x: 8, y: 788, w: 180, h: 68 };
+export const START_BTN: Rect = { x: 196, y: 788, w: 336, h: 68 };
 
 /** 配置の画面の勝ちの条件の札（守り切る・殲滅）。マップの一番上に置く（x は左右中央）。高さと幅 */
 export const CONDITION_CARD_H = 64;
