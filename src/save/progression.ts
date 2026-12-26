@@ -4,7 +4,7 @@ import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
 import { ITEM_IDS, LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
-import type { StoryPhase, TalkContext } from '../core/story';
+import type { ItemId, StoryPhase, TalkContext } from '../core/story';
 import { pickVisitTalk, talkKey, visitKey } from '../core/dialogue';
 import { partyIds } from '../core/party';
 import type { SaveData } from './save';
@@ -42,12 +42,14 @@ export function showsKeyItems(save: SaveData): boolean {
   return save.items.length > 0 || storyPhase(save) !== 'start';
 }
 
-/** 会話の条件を見るための状況。joined はこの戦闘で加わった仲間（まだセーブに無い） */
-export function talkContextOf(reg: Registry, save: SaveData, joined: readonly string[] = []): TalkContext {
+/** 会話の条件を見るための状況。joined・found はこの戦闘で加わった仲間と拾ったアイテム（まだセーブに無い） */
+export function talkContextOf(
+  reg: Registry, save: SaveData, joined: readonly string[] = [], found: readonly ItemId[] = [],
+): TalkContext {
   return {
     phase: storyPhase(save),
     members: new Set(partyIds(reg, [...save.members, ...joined])),
-    items: new Set(save.items),
+    items: new Set([...save.items, ...found]),
   };
 }
 

@@ -46,8 +46,8 @@ function interrupt(app: App, s: BattleSession, it: Interrupt): void {
     goTo(app, 'levelup');
     return;
   }
-  // この戦闘で加わった仲間も話せる
-  const ctx = talkContextOf(reg, app.save, s.battle.joined);
+  // この戦闘で加わった仲間も話せる。この戦闘で拾ったアイテムも持っている扱い
+  const ctx = talkContextOf(reg, app.save, s.battle.joined, s.battle.itemsFound);
   if (it.kind === 'village') {
     startEventTalk(app, pickVillageTalk(reg, stage, it.villageId, it.visitorDefId, ctx), false, visitKey(stage, it.villageId, it.visitorDefId, ctx));
     return;

@@ -56,9 +56,9 @@ export const SAVES: Record<string, object | null> = {
     members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17', 'shot-ally17', 'shot-ally18'],
     units: {},
   },
-  /** ステージ 4（光るペンダント）の手前。バルドの加入まで済んでいて、開始の会話を飛ばせる */
+  /** ステージ 4（光るペンダント）の手前。バルドの加入まで済んでいる */
   item4: {
-    ...base, clearedStageIds: ['stage1', 'stage2', 'stage3'], readIntroStageIds: ['stage4'], members: ['ally05', 'ally16', 'ally07', 'ally09'],
+    ...base, clearedStageIds: ['stage1', 'stage2', 'stage3'], readIntroStageIds: [], members: ['ally05', 'ally16', 'ally07', 'ally09'],
     units: { roran: lv(10), ines: lv(10), mist: lv(10), gau: lv(10) },
   },
   /** ステージ 6（暗い塔の中の、光る本）の手前 */
@@ -254,7 +254,7 @@ export const SCENARIO: ShotStep[] = [
   CONTINUE,
   tap(340, 330),
   { step: 1 },
-  SKIP,
+  ...readTalk(5), // 開始の会話 5 行
   { step: 1 },
   { shot: 'item-field' },
   { save: 'item6' },

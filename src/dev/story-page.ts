@@ -47,12 +47,12 @@ function sectionsOf(reg: Registry | null, stage: StageDef): Section[] {
   const name = (id: string | null): string => (id === null || reg === null ? '' : nameOf(reg, id));
   return [
     { kind: 'main', title: '開始', note: '', lines: place(stage, 'intro', stage.intro) },
-    ...stage.joins.map((j): Section => ({ kind: 'join', title: `加入: ${name(j.unitId)}`, note: '', lines: place(stage, `joins.${j.unitId}`, j.talk) })),
+    ...stage.joins.map((j): Section => ({ kind: 'join', title: `加入: ${name(j.unitId)}`, note: 'まだ仲間でないとき', lines: place(stage, `joins.${j.unitId}`, j.talk) })),
     ...stage.villages.map((v): Section => ({
       kind: 'village', title: `村: ${name(v.npc)}`, note: EFFECT_LABEL[v.effect.type],
       lines: [
         ...place(stage, `villages.${v.id}`, v.talk),
-        ...(v.effect.type === 'recruit' ? place(stage, `villages.${v.id}.recruit`, v.effect.recruit.talk) : []),
+        ...(v.effect.type === 'recruit' ? place(stage, `villages.${v.id}.recruit`, v.effect.recruit.talk.map((l) => ({ ...l, when: { ...l.when, visit: false } }))) : []),
         ...(v.text === null ? [] : place(stage, `villages.${v.id}.text`, [{ speaker: null, text: v.text, lineId: null, when: { visit: false } }])),
       ],
     })),
@@ -124,7 +124,7 @@ export function storyPage(reg: Registry, from: number, to: number, faces: Readon
 <title>ロランと 誓いの 騎士団 会話の通し読み（${from}〜${to}）</title><style>${CSS}
 ${faceCss}</style></head><body><nav>${nav}</nav><main>
 <h1>会話の通し読み（ステージ ${from}〜${to}）</h1>
-<p class="lead">札は、その行が出る条件です。札の無い行はいつも出ます。</p>
+<p class="lead">札は、その行が出る条件です。見出しの横の説明は、その会話ぜんたいの条件や効果です。札も説明も無い行はいつも出ます。</p>
 ${body}${hasTruth ? '' : hintHtml}
 </main></body></html>
 `;

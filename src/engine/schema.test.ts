@@ -1484,7 +1484,8 @@ describe('会話の行の when', () => {
     expect(read({ intro: bad }).ok, 'intro').toBe(false);
     expect(read({ outro: bad }).ok, 'outro').toBe(false);
     expect(read({ joins: [{ unitId: 'ally05', level: 1, talk: bad }] }).ok, 'joins').toBe(false);
-    expect(read({ items: [{ id: 'pendant', col: 1, row: 1, talk: bad, hint: [line({})] }] }).ok, 'items').toBe(false);
+    const item = read({ items: [{ id: 'pendant', col: 1, row: 1, talk: bad, hint: [{ text: 'あ' }] }] });
+    expect(item.ok ? [] : item.errors.map((x) => x.path)).toEqual(['items[0].talk[0].when.visit']);
     const errs = makeCtx('x.json');
     expect(readTalk(errs, 'talk', [line({ visit: false })], true)[0]!.when).toEqual({ visit: false });
     expect(errs.errors).toEqual([]);

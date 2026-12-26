@@ -34,6 +34,14 @@ describe('会話の通し読みのページ', () => {
     expect(storyPage(reg, 1, 10)).toContain('セラがいない');
   });
 
+  it('加入の会話にも、いつ出るかが付く', () => {
+    const html = storyPage(reg, 3, 3);
+    const recruit = [...html.matchAll(/data-at="stage3 villages\.v1\.recruit\[\d+\]".*?<p>/g)].map((m) => m[0]);
+    expect(recruit.length).toBeGreaterThan(0);
+    for (const line of recruit) expect(line).toContain('戦いの途中だけ');
+    expect(storyPage(reg, 4, 4)).toMatch(/加入: [^<]+<small>まだ仲間でないとき<\/small>/);
+  });
+
   it('文の < や & が、そのまま HTML にならない', () => {
     const intro = [{ speaker: 'gau', text: '<b>a</b> & "b"\n次', lineId: null }];
     const html = storyPage(own({ intro }), 1, 1);
