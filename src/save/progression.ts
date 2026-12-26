@@ -5,7 +5,7 @@ import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
 import { GARUM_ITEMS, ITEM_IDS, LAST_STAGE, TRUTH_STAGE, ZARUBA_ITEMS, hasAllGarumItems } from '../core/story';
 import type { ItemId, StoryPhase, TalkContext } from '../core/story';
-import { pickVisitTalk, talkKey, villageCaller, visitKey } from '../core/dialogue';
+import { pickVisitTalk, talkKey, visitKey } from '../core/dialogue';
 import { partyIds } from '../core/party';
 import type { SaveData } from './save';
 
@@ -88,11 +88,22 @@ export function canVisit(save: SaveData, stage: StageDef): boolean {
   return stage.villages.length > 0 && save.clearedStageIds.includes(stage.id);
 }
 
+function visitUnreadBy(reg: Registry, save: SaveData, stage: StageDef, villageId: string, who: string): boolean {
+  const ctx = talkContextOf(reg, save);
+  return pickVisitTalk(reg, stage, villageId, who, ctx).length > 0 && !save.readTalks.includes(visitKey(stage, villageId, who, ctx));
+}
+
+/**
+ * 戦わずに村をたずねるときに村人と話す仲間。ガルムだけは会話が違うので、仲間にいれば、まずガルムが 1 度たずねる。
+ * 読んだ後はロラン（ガルムのままだと、進み具合で変わる話やアイテムのうわさを聞けなくなる）
+ */
+export function visitCaller(reg: Registry, save: SaveData, stage: StageDef, villageId: string): string {
+  return save.members.includes('ally17') && visitUnreadBy(reg, save, stage, villageId, 'ally17') ? 'ally17' : 'roran';
+}
+
 /** 村に、まだ読んでいない会話があるか */
 export function visitUnread(reg: Registry, save: SaveData, stage: StageDef, villageId: string): boolean {
-  const ctx = talkContextOf(reg, save);
-  const id = villageCaller(ctx.members);
-  return pickVisitTalk(reg, stage, villageId, id, ctx).length > 0 && !save.readTalks.includes(visitKey(stage, villageId, id, ctx));
+  return visitUnreadBy(reg, save, stage, villageId, visitCaller(reg, save, stage, villageId));
 }
 
 export type XpGain = {
@@ -179,7 +190,8 @@ export function applyStageClear(
       units,
       members: [...save.members, ...battle.joined.filter((id) => !save.members.includes(id))],
       claimed: [...save.claimed, ...battle.claimed.filter((id) => !save.claimed.includes(id))],
-      items: ITEM_IDS.filter((id) => save.items.includes(id) || battle.itemsFound.includes(id)),
+      // 20 に勝ったら 6 つともそろった扱い（読み込み直したときの save.ts の reconcileStory と同じ）
+      items: ITEM_IDS.filter((id) => stageId === LAST_STAGE || save.items.includes(id) || battle.itemsFound.includes(id)),
       // 10 の結末は、勝った時点の所持で決まる（10 の中では手に入らない）
       truthSeen: save.truthSeen || (stageId === TRUTH_STAGE && hasAllGarumItems(save.items)),
     },

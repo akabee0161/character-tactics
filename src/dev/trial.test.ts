@@ -34,6 +34,10 @@ describe('trialSave のアイテム', () => {
     const s = trialSave(reg, '?trial=stage11')!;
     expect([s.truthSeen, s.items.length]).toEqual([true, 3]);
   });
+  it('20 の試遊は、指定が無ければ 6 つとも持ち、&items=garum で霧のあるザルバになる', () => {
+    expect(trialSave(reg, '?trial=stage20')!.items).toHaveLength(6);
+    expect(trialSave(reg, '?trial=stage20&items=garum')!.items).toEqual(['pendant', 'book', 'flag']);
+  });
   it('持ち物を ID で選べる。知らない名前は数えない', () => {
     expect(trialSave(reg, '?trial=stage20&items=garum,bell,nashi')!.items).toEqual(['pendant', 'book', 'flag', 'bell']);
     expect(trialSave(reg, '?trial=stage20&items=zaruba')!.items).toEqual(['water', 'bell', 'stone']);

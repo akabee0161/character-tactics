@@ -137,9 +137,9 @@
         { "speaker": "npc04", "text": "……貸しな。\n村を守る剣なら、話は別だ。", "when": {"visitor": ["ally17"]} },
         { "speaker": "npc04", "text": "おう、ロランさま、お仲間さん！\n火を落とさずに待ってたぜ。", "when": {"notVisitor": ["ally17"]} },
         { "speaker": "ally09", "text": "がはは！　わしの斧もたのむ。\n木の汁で、べたべただ！", "when": {"notVisitor": ["ally17"]} },
-        { "speaker": "npc04", "text": "森の中で、鈴の音がするんだとよ。\n霧が、よけて通るって話だ。", "when": {"notVisitor": ["ally17"], "notItem": ["bell"]} },
         { "speaker": "npc04", "text": "武器ばかり、たのまれる。\nおれは、なべが作りてえんだ。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
         { "speaker": "npc04", "text": "やっと、なべの注文が来たぜ。\n腕が鳴るってもんよ！", "when": {"notVisitor": ["ally17"], "phase": ["end"]} },
+        { "speaker": "npc04", "text": "そういや、森で鈴の音がするんだとよ。\n霧が、よけて通るって話だ。", "when": {"notVisitor": ["ally17"], "notItem": ["bell"]} },
         { "speaker": "npc04", "text": "さあ、武器を貸しな。\nといでやるぜ！", "when": {"notVisitor": ["ally17"], "visit": false} }
       ],
       "effect": {"type": "powerUp", "amount": 3}

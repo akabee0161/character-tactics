@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyStageClear, canSkipIntro, canVisit, hintedItems, isStageUnlocked, keyItems, markTalkRead, showsKeyItems, storyPhase, talkContextOf, visibleStageCount, visitUnread } from './progression';
-import { villageCaller, visitKey } from '../core/dialogue';
+import { applyStageClear, canSkipIntro, canVisit, hintedItems, isStageUnlocked, keyItems, markTalkRead, showsKeyItems, storyPhase, talkContextOf, visibleStageCount, visitCaller, visitUnread } from './progression';
+import { visitKey } from '../core/dialogue';
 import { applyXp } from '../core/progress';
 import { newSave } from './save';
 import type { SaveData } from './save';
@@ -455,9 +455,33 @@ describe('村をたずねる', () => {
     expect(canVisit(save, stage('stage10'))).toBe(false); // 村が無い
   });
 
-  it('たずねるのはロラン。ガルムが仲間にいればガルム', () => {
-    expect(villageCaller(new Set(['roran', 'gau']))).toBe('roran');
-    expect(villageCaller(new Set(['roran', 'ally17']))).toBe('ally17');
+  it('たずねるのはロラン。ガルムが仲間なら、まずガルムの話を 1 度読み、その後はロラン', () => {
+    const s = stage('stage17');
+    let save: SaveData = { ...newSave(reg), clearedStageIds: ['stage17'], truthSeen: true };
+    expect(visitCaller(reg, save, s, 'v1')).toBe('roran');
+    save = { ...save, members: ['ally17'] };
+    expect(visitCaller(reg, save, s, 'v1')).toBe('ally17');
+    save = markTalkRead(save, visitKey(s, 'v1', 'ally17', talkContextOf(reg, save)));
+    expect([visitCaller(reg, save, s, 'v1'), visitUnread(reg, save, s, 'v1')]).toEqual(['roran', true]);
+    save = markTalkRead(save, visitKey(s, 'v1', 'roran', talkContextOf(reg, save)));
+    expect([visitCaller(reg, save, s, 'v1'), visitUnread(reg, save, s, 'v1')]).toEqual(['roran', false]);
+  });
+
+  it('11 以降の村は、20 をクリアすると、どこも新しい話がある', () => {
+    const cleared = reg.stages.map((s) => s.id).filter((id) => id !== 'stage20');
+    // 11 の村は、試作で決めた会話のまま
+    for (const s of reg.stages.filter((x) => Number(x.id.slice(5)) > 11)) for (const v of s.villages) {
+      let save: SaveData = { ...newSave(reg), clearedStageIds: cleared, truthSeen: true, members: ['ally17'] };
+      for (const who of ['ally17', 'roran']) save = markTalkRead(save, visitKey(s, v.id, who, talkContextOf(reg, save)));
+      expect(visitUnread(reg, save, s, v.id), `${s.id} ${v.id}`).toBe(false);
+      expect(visitUnread(reg, { ...save, clearedStageIds: [...cleared, 'stage20'] }, s, v.id), `${s.id} ${v.id}`).toBe(true);
+    }
+  });
+
+  it('20 に勝ったら、アイテムは 6 つともそろった扱い（読み込み直したときと同じ）', () => {
+    const save: SaveData = { ...newSave(reg), truthSeen: true, items: ['pendant', 'book', 'flag', 'water'] };
+    const battle = createBattleState(reg, stage('stage20'), save, 1);
+    expect(applyStageClear(reg, save, 'stage20', battle).save.items).toHaveLength(6);
   });
 
   it('一度読めば未読でなくなり、ガルムが加わると新しい会話でまた未読になる', () => {

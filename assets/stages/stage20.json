@@ -68,7 +68,7 @@
   "intro": [
     { "text": "あの日の戦いを、思い出す……。", "when": {"phase": ["end"]} },
     { "speaker": "boss01", "text": "よくぞここまで来たな、王子。" },
-    { "speaker": "boss01", "text": "よい駒であったぞ、あの騎士は。\nおかげで、国中がわしを強くした。" },
+    { "speaker": "boss01", "text": "よい駒であったぞ、あの騎士は。\nおかげで、国中の恐れが、\nわしの力になった。" },
     { "speaker": "ally17", "text": "……もう、駒にはならん。" },
     { "text": "黒い霧が、\nザルバの体をぶ厚くつつんだ。", "when": {"zarubaItems": "short"} },
     { "speaker": "mist", "text": "剣も魔法も、はじかれます！\n霧を晴らす物が、足りません……。", "when": {"zarubaItems": "short"} },

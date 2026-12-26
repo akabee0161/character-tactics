@@ -158,7 +158,8 @@
         { "speaker": "npc02", "text": "川に、魚が戻ってきたんだ。\n……朝の霧だけ、前より黒い気がするけどな。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
         { "speaker": "npc02", "text": "ガルムさまも、だまされていたのか。\n……ザルバのやつ、川に落ちればいいんだ。", "when": {"phase": ["truth"], "notVisitor": ["ally17"]} },
         { "speaker": "npc02", "text": "ガルムさまも、だまされていたのか。\n……朝の霧も、もう真っ白だよ。", "when": {"phase": ["end"], "notVisitor": ["ally17"]} },
-        { "speaker": "roran", "text": "分かった。\n兵は、僕たちが追い返すよ。", "when": {"visit": false, "notVisitor": ["ally17"]} },
+        { "speaker": "roran", "text": "分かった。\n兵は、僕たちが追い返すよ。", "when": {"phase": ["start"], "visit": false, "notVisitor": ["ally17"]} },
+        { "speaker": "roran", "text": "残っている兵は、\n僕たちが追い返すよ。", "when": {"phase": ["falseEnd", "truth", "end"], "visit": false, "notVisitor": ["ally17"]} },
         { "speaker": "ally16", "text": "川の水は、わかしてから飲んでね。\nおなかをこわしちゃうよ。", "when": {"visit": true, "notVisitor": ["ally17"]} },
         { "speaker": "npc02", "text": "村に、槍のうまい子がいるんだ。\n会っていくかい？", "when": {"visit": false} },
         { "speaker": "npc02", "text": "槍のうまいあの子なら、今は出かけているよ。\n戦いのとき、また来てくれ。", "when": {"notMember": ["ally07"], "visit": true} }

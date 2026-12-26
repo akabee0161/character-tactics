@@ -158,7 +158,7 @@
         { "speaker": "npc04", "text": "ロランさま、お仲間さん！\nあのときは、助かったぜ。", "when": {"notVisitor": ["ally17"], "visit": true} },
         { "speaker": "ally05", "text": "けがは、ないか。", "when": {"notVisitor": ["ally17"]} },
         { "speaker": "npc04", "text": "おうよ。つえは全部、\nすぐ折れるように作ってやった！", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
-        { "speaker": "npc04", "text": "なのに、一番奥の光る石だけは、\nだれもさわれねえんだとさ。", "when": {"notVisitor": ["ally17"], "notItem": ["stone"]} },
+        { "speaker": "npc04", "text": "そういや、奥に光る石があってな。\n手下どもは、まぶしがってたぜ。", "when": {"notVisitor": ["ally17"], "notItem": ["stone"]} },
         { "speaker": "npc04", "text": "今は、このテントでなべを直してる。\n旅の人が、喜んでくれるぜ。", "when": {"notVisitor": ["ally17"], "phase": ["end"]} }
       ],
       "effect": {"type": "talk"}

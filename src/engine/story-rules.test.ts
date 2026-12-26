@@ -315,7 +315,7 @@ describe('物語の決まり', () => {
   });
 
   it('もう持っているアイテムを、まだあるとは言わない', () => {
-    const word = { pendant: /光る|光った|宝さがし/, book: /本のにおい|鼻がいい|光る本/, flag: /旗が見える|古い旗/, water: /水がきらきら|くんでも|洗い流す水/, bell: /鈴|鳴らして/, stone: /光る石|まぶしい石/ } as const;
+    const word = { pendant: /光る|光った|宝さがし/, book: /本のにおい|鼻がいい|光る本/, flag: /旗が見える|古い旗/, water: /水がきらきら|くんでも|洗い流す水|水とか/, bell: /鈴|鳴らして/, stone: /光る石|まぶしい石/ } as const;
     const where = { pendant: ['stage4', 'stage4'], book: ['stage6', 'stage5'], flag: ['stage8', 'stage7'], water: ['stage12', 'stage11'], bell: ['stage14', 'stage13'], stone: ['stage16', 'stage15'] } as const;
     for (const item of ITEM_IDS) {
       const [field, rumor] = where[item].map((id) => reg.stages.find((s) => s.id === id)!) as [StageDef, StageDef];
@@ -323,6 +323,7 @@ describe('物語の決まり', () => {
         const c: TalkContext = { phase, members: new Set(EVERYONE), items: new Set([item]) };
         const texts = [
           ...pickStageIntro(reg, field, c),
+          ...pickStageOutro(reg, field, c),
           ...[rumor, field].flatMap((st) => st.villages.flatMap((v) => EVERYONE.flatMap((who) => pickVisitTalk(reg, st, v.id, who, c)))),
         ].map((l) => l.text.replaceAll('\n', ''));
         expect(texts.filter((t) => word[item].test(t)), `${item} ${phase}`).toEqual([]);

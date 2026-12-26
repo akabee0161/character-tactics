@@ -111,13 +111,17 @@
     {
       "id": "v1", "col": 2, "row": 10, "text": "{visitor}は話を聞いた", "npc": "npc02",
       "talk": [
-        { "speaker": "npc02", "text": "ガ、ガルムさま……！\nおれ、何も見てません！", "when": {"visitor": ["ally17"]} },
-        { "speaker": "ally17", "text": "……おれも、だれも見ていない。\n早く、安全な所へ行け。", "when": {"visitor": ["ally17"]} },
-        { "speaker": "npc02", "text": "え……。\n逃がして、くれるんですか？", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "ガ、ガルムさま……！\nおれ、何も見てません！", "when": {"visitor": ["ally17"], "visit": false} },
+        { "speaker": "ally17", "text": "……おれも、だれも見ていない。\n早く、安全な所へ行け。", "when": {"visitor": ["ally17"], "visit": false} },
+        { "speaker": "npc02", "text": "え……。\n逃がして、くれるんですか？", "when": {"visitor": ["ally17"], "visit": false} },
+        { "speaker": "npc02", "text": "ガ、ガルムさま……！\nおれ、橋を直してるだけです！", "when": {"visitor": ["ally17"], "visit": true} },
+        { "speaker": "ally17", "text": "……そうか。\nこの石を、運べばいいのか。", "when": {"visitor": ["ally17"], "visit": true} },
+        { "speaker": "npc02", "text": "え……。\n手伝って、くれるんですか？", "when": {"visitor": ["ally17"], "visit": true} },
         { "speaker": "npc02", "text": "ロランさま、お仲間さん！\nおれ、橋を直しに来たんです。", "when": {"notVisitor": ["ally17"]} },
         { "speaker": "ally11", "text": "橋って、飛べない人が渡る物？\nべんりだね！", "when": {"notVisitor": ["ally17"]} },
         { "speaker": "npc02", "text": "この先の野営地に、夜でも昼みたいに\n光る石があるらしいですよ。", "when": {"notVisitor": ["ally17"], "notItem": ["stone"]} },
-        { "speaker": "npc02", "text": "でも、兵が多くて……。\nこの柱から、はなれられません。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
+        { "speaker": "npc02", "text": "でも、兵が多くて……。\nこの柱から、はなれられません。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"], "visit": false} },
+        { "speaker": "npc02", "text": "兵がいなくなったので、\nこれから、石を集めるところです。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"], "visit": true} },
         { "speaker": "npc02", "text": "やっと、直し始めました！\nもう、だれも落ちませんよ。", "when": {"notVisitor": ["ally17"], "phase": ["end"]} }
       ],
       "effect": {"type": "talk"}

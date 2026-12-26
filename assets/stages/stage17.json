@@ -112,10 +112,12 @@
       "id": "v1", "col": 3, "row": 13, "text": "{visitor}の魔法防御が1上がった！", "npc": "npc06",
       "talk": [
         { "speaker": "npc06", "text": "ガルムさま。……そのよろい、\n留めひもが、すり切れていますよ。", "when": {"visitor": ["ally17"]} },
-        { "speaker": "ally17", "text": "いい。\nもう、直すほどの物ではない。", "when": {"visitor": ["ally17"]} },
-        { "speaker": "npc06", "text": "いいえ。ひもは、\nぬい直せば、前より強くなります。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "いい。\nもう、直すほどの物ではない。", "when": {"visitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
+        { "speaker": "ally17", "text": "……たのめるか。\nこれからも、着る物だ。", "when": {"visitor": ["ally17"], "phase": ["end"]} },
+        { "speaker": "npc06", "text": "いいえ。ひもは、\nぬい直せば、前より強くなります。", "when": {"visitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
+        { "speaker": "npc06", "text": "ええ、よろこんで。\n前よりも、強くぬいますね。", "when": {"visitor": ["ally17"], "phase": ["end"]} },
         { "speaker": "npc06", "text": "ロランさま、お仲間さん。\nまあ、よくここまで……。", "when": {"notVisitor": ["ally17"]} },
-        { "speaker": "roran", "text": "こんな門の前に、\n住んでいるんですか？", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "roran", "text": "こんな門の前に、\n住んでいるの？", "when": {"notVisitor": ["ally17"]} },
         { "speaker": "npc06", "text": "ここは、もとは花の村でした。\n門ができて、みんな逃げたんです。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
         { "speaker": "npc06", "text": "花の種を、まいたんです。\n春には、また花の村になりますよ。", "when": {"notVisitor": ["ally17"], "phase": ["end"]} },
         { "speaker": "npc06", "text": "塔の魔法は、こわいですよ。\nこのお守りを、持っていって。", "when": {"notVisitor": ["ally17"], "visit": false} }

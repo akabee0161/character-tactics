@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyDamage, mistRate } from './damage';
 import { pickDialogue } from './dialogue';
 import { skillHit } from './skills';
-import { MIST_RAGE_FROM, MIST_RAGE_STEP, mistRage } from './spell';
+import { MIST_RAGE_FROM, MIST_RAGE_STEP, mistRage, updateSpell } from './spell';
 import { createBattleState } from './state';
 import { testRegistry } from './testing';
 import { GARUM_ITEMS, ZARUBA_ITEMS } from './story';
@@ -67,6 +67,19 @@ describe('ザルバの黒い霧の守り', () => {
     expect(rage(['water', 'bell'], MIST_RAGE_FROM)).toBe(1);
     expect(rage(['water', 'bell'], MIST_RAGE_FROM + MIST_RAGE_STEP * 2)).toBe(3);
     expect(rage(ZARUBA_ITEMS, 9999)).toBe(1);
+  });
+
+  it('強くなった分は、実際に出る大魔法の丸の広さと威力に掛かる', () => {
+    const cast = (items: readonly string[]) => {
+      const { state } = battle(items);
+      state.time = MIST_RAGE_FROM + MIST_RAGE_STEP;
+      state.nextSpellAt = state.time;
+      updateSpell(state);
+      return [state.spell!.radius, state.spell!.power];
+    };
+    const { radius, power } = reg.enemies.get('boss01')!.spell!;
+    expect(cast(ZARUBA_ITEMS)).toEqual([radius, power]);
+    expect(cast(['water'])).toEqual([radius * 2, power * 2]);
   });
 
   it('はじいたことを、命中のしるしと、1 回だけのセリフで伝える', () => {

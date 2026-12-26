@@ -12,7 +12,7 @@
 - 依頼者が通し読みのページ（11〜20）で、人物らしさ・筋・量を確かめる
 - develop に入れて、プレビューで黒い霧の守りと、アイテムの見つけやすさを確かめる
 - 公開（説明文にザルバと 11 以降を出さない）
-- 試す URL の後ろ: `?trial=stage10`（アイテム不足の結末）・`?trial=stage10&items=garum`（真相の結末）・`?trial=stage20`（霧のあるザルバ）・`?trial=stage20&items=zaruba`（霧の無いザルバ）
+- 試す URL の後ろ: `?trial=stage10`（アイテム不足の結末）・`?trial=stage10&items=garum`（真相の結末）・`?trial=stage20&items=garum`（霧のあるザルバ）・`?trial=stage20`（霧の無いザルバ）
 
 作業: 地形の見た目の作り直し
 工程:

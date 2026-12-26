@@ -13,8 +13,8 @@ import { applySortieToggle, closeOverlay, overlayTap } from './overlay';
 import type { Overlay, SortieOverlay } from './overlay';
 import { drawVisit } from './visit-view';
 import { startStoryTalk } from '../story-talk/scene';
-import { pickVisitTalk, villageCaller, visitKey } from '../../core/dialogue';
-import { talkContextOf } from '../../save/progression';
+import { pickVisitTalk, visitKey } from '../../core/dialogue';
+import { talkContextOf, visitCaller } from '../../save/progression';
 import { cardFromDef } from './stat-card';
 import type { StatCard } from './stat-card';
 import type { App } from './app';
@@ -61,7 +61,7 @@ export function decideSortie(app: App, o: SortieOverlay): void {
 /** 戦わずに村をたずねる。会話だけで、効果は起きない */
 function startVisit(app: App, stage: StageDef, villageId: string): void {
   const ctx = talkContextOf(app.reg, app.save);
-  const caller = villageCaller(ctx.members);
+  const caller = visitCaller(app.reg, app.save, stage, villageId);
   const lines = pickVisitTalk(app.reg, stage, villageId, caller, ctx);
   if (lines.length > 0) startStoryTalk(app, lines, visitKey(stage, villageId, caller, ctx));
 }

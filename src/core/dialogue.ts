@@ -165,11 +165,6 @@ export function pickVisitTalk(
   return village ? villagerLines(reg, village, visitorDefId, ctx, true) : [];
 }
 
-/** 戦わずに村をたずねるときに村人と話す仲間。ガルムだけは会話が違うので、仲間にいればガルム */
-export function villageCaller(members: ReadonlySet<string>): string {
-  return members.has('ally17') ? 'ally17' : 'roran';
-}
-
 /**
  * 村をたずねた会話を覚える鍵。出る行の番号を付けるので、同じ会話になる仲間どうしは同じ鍵になる。
  * アイテムを取ってうわさの行が減っただけでは「まだ読んでいない」に戻さないよう、持ち物は見ない
