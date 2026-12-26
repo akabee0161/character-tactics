@@ -226,15 +226,16 @@
         { "speaker": "npc04", "text": "ガルムさま……。\nあんたの注文で、何百本も打たされたよ。", "when": {"visitor": ["ally17"]} },
         { "speaker": "ally17", "text": "……すまん。\nその腕を、ひどいことに使わせた。", "when": {"visitor": ["ally17"]} },
         { "speaker": "npc04", "text": "昔は、一本ずつほめてくれたのにな。\n……次の一本は、ちゃんと見に来てくれよ。", "when": {"visitor": ["ally17"]} },
-        { "speaker": "npc04", "text": "前の注文には、使う人の名前まであった。\nそれが急に、数だけになったんだ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc04", "text": "今は、なべやくわを打っているよ。\n……あの数だけの注文、だれの字だったんだろうな。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc04", "text": "あの注文は、ザルバの仕業だったのか。\n怒る相手を、まちがえるところだったよ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
         { "speaker": "ally05", "text": "あんたに直してもらった盾だ。\nおかげで、まだへこまん。", "when": {"visitor": ["ally05"]} },
         { "speaker": "ally15", "text": "私の槍も、あんたが打ったんだよ。\n手になじむ。いい槍だ。", "when": {"visitor": ["ally15"]} },
-        { "speaker": "roran", "text": "つらかったね。\n……好きな物を打てる国に、必ず戻すよ。", "when": {"visitor": ["roran"]} },
+        { "speaker": "roran", "text": "つらかったね。\n……好きな物を打てる国に、必ず戻すよ。", "when": {"phase": ["start", "falseEnd", "truth"], "visitor": ["roran"]} },
+        { "speaker": "roran", "text": "つらかったね。\n今は、好きな物を打ってほしいな。", "when": {"phase": ["end"], "visitor": ["roran"]} },
         { "speaker": "$visitor", "text": "そりゃ、ひどい話だな。", "when": {"visitor": ["gau", "ally07", "ally09"]} },
         { "speaker": "$visitor", "text": "その手、大事にしてね。", "when": {"visitor": ["ines", "ally08", "ally11", "ally12", "ally16"]} },
-        { "speaker": "$visitor", "text": "どうか、お体を大事に。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} }
+        { "speaker": "$visitor", "text": "どうか、お体を大事に。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
+        { "speaker": "npc04", "text": "前の注文には、使う人の名前まであった。\nそれが急に、数だけになったんだ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "今は、なべやくわを打っているよ。\n……あの数だけの注文、だれの字だったんだろうな。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "あの注文は、ザルバの仕業だったのか。\n怒る相手を、まちがえるところだったよ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} }
       ],
       "effect": { "type": "talk" }
     }

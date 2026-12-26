@@ -1492,6 +1492,12 @@ describe('会話の行の when', () => {
     expect(errs.errors.map((x) => x.path)).toEqual(['talk[0].when.visit']);
   });
 
+  it('notItem はどの会話にも書けて、知らないアイテムはエラー', () => {
+    const r = read({ intro: [line({ notItem: ['pendant'] })] });
+    expect(r.ok && r.value.intro?.[0]?.when).toEqual({ notItem: ['pendant'] });
+    expect(read({ intro: [line({ notItem: ['nashi'] })] }).ok).toBe(false);
+  });
+
   it('notMember はどの会話にも書ける', () => {
     const r = read({ intro: [line({ notMember: ['ally06'] })] });
     expect(r.ok && r.value.intro?.[0]?.when).toEqual({ notMember: ['ally06'] });

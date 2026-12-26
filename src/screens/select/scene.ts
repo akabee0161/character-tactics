@@ -1,5 +1,5 @@
 import { partyIds } from '../../core/party';
-import { pickItemHints } from '../../core/dialogue';
+import { pickFalseEndTalk } from '../../core/dialogue';
 import { GARUM_ITEMS } from '../../core/story';
 import { storyPhase, talkContextOf, visibleStageCount } from '../../save/progression';
 import { hitRect } from '../shared/hit';
@@ -53,7 +53,7 @@ export const selectScene: Scene = {
     const item = GARUM_ITEMS.find((_, i) => hitRect(itemSlot(i), p));
     if (item !== undefined) {
       if (storyPhase(app.save) !== 'falseEnd') return;
-      const lines = pickItemHints(app.reg, talkContextOf(app.reg, app.save), item);
+      const lines = pickFalseEndTalk(app.reg, talkContextOf(app.reg, app.save), item);
       if (lines.length > 0) startStoryTalk(app, lines, null);
       return;
     }

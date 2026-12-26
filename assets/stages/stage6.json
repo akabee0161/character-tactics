@@ -136,8 +136,8 @@
     { "speaker": "ines", "text": "止まると、遠くからねらわれるわ。\n足を動かして。" },
     { "speaker": "mist", "text": "昔の友だちの{ally06}が、\nこの塔にいるかもしれません。", "when": {"notMember": ["ally06"]} },
     { "speaker": "mist", "text": "見つけたら、私が近くで話してみますね。\nきっと、聞いてくれます。", "when": {"notMember": ["ally06"]} },
-    { "speaker": "mist", "text": "それと、右の廊下から\n古い本のにおいがしますよ。" },
-    { "speaker": "gau", "text": "鼻がいいんだな……。\nパンだけじゃなかったのか。" }
+    { "speaker": "mist", "text": "それと、右の廊下から\n古い本のにおいがしますよ。", "when": {"notItem": ["book"]} },
+    { "speaker": "gau", "text": "鼻がいいんだな……。\nパンだけじゃなかったのか。", "when": {"notItem": ["book"]} }
   ],
   "outro": [
     { "speaker": "ally10", "text": "みなさん、足が速いですね。\n二回ほど、置いていかれました。" },

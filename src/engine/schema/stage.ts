@@ -3,7 +3,7 @@ import type { StageItemDef } from './stage-items';
 import { footCorners } from '../footprint';
 import { CELL_PX } from './base';
 import type { Vec2 } from './base';
-import { readIntroLine, readJoins, readPersuasions, readVillages } from './stage-events';
+import { readIntroLine, readTalk, readJoins, readPersuasions, readVillages } from './stage-events';
 import type { IntroLine, PersuasionDef, RecruitDef, VillageDef } from './stage-events';
 import { DEFAULT_LEGEND, MAX_DARKNESS, isWalkableCell, readLegend, readMapRows } from './stage-map';
 import type { Legend } from './stage-map';
@@ -45,6 +45,8 @@ export type StageDef = {
   defeat: DefeatCond[];
   intro?: IntroLine[];
   outro?: IntroLine[];
+  /** 不足の結末の後、アイテムが 3 つそろったときの話（もう一度このステージへ）。ステージ 10 だけ */
+  returnTalk?: IntroLine[];
   /** 開始時にすでに加わっている仲間 */
   joins: RecruitDef[];
   persuasions: PersuasionDef[];
@@ -201,6 +203,8 @@ export function validateStageDef(file: string, raw: unknown): Validated<StageDef
     const outroRaw = requireArray(ctx, 'outro', o.outro) ?? [];
     stage.outro = outroRaw.map((item, i) => readIntroLine(ctx, `outro[${i}]`, item));
   }
+
+  if (o.returnTalk !== undefined) stage.returnTalk = readTalk(ctx, 'returnTalk', o.returnTalk);
 
   return finish(ctx, stage);
 }

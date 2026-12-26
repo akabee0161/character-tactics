@@ -143,15 +143,15 @@
         { "speaker": "npc06", "text": "いらっしゃい、ガルムさま。\n……服が、穴だらけじゃありませんか。", "when": {"visitor": ["ally17"]} },
         { "speaker": "ally17", "text": "おれには、これで十分だ。", "when": {"visitor": ["ally17"]} },
         { "speaker": "npc06", "text": "だめです。\n人を守る人が、そんな服では困ります。", "when": {"visitor": ["ally17"]} },
-        { "speaker": "npc06", "text": "門の兵が、服を取りに来ないのです。\nみんな、ぼんやりしていて……。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc06", "text": "門の兵たちも、目が覚めたようです。\n……でも、何も覚えていないと言うのです。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc06", "text": "兵たちも、ガルムさまも、\nザルバの霧の中にいたのですね。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
         { "speaker": "ines", "text": "そこの服、かわいい……。\nち、違うわよ！　見てただけ！", "when": {"visitor": ["ines"]} },
         { "speaker": "ally10", "text": "白い服を一着、お願いします。\n汚れても、怒りませんから。", "when": {"visitor": ["ally10"]} },
         { "speaker": "roran", "text": "お店が開いて、よかった。\n今度、みんなで見に来るね。", "when": {"visitor": ["roran"]} },
         { "speaker": "$visitor", "text": "服は、動きやすいのが一番だな。", "when": {"visitor": ["gau", "ally05", "ally07", "ally09", "ally15"]} },
         { "speaker": "$visitor", "text": "きれいな服が、いっぱい……。", "when": {"visitor": ["ally08", "ally11", "ally12", "ally16"]} },
         { "speaker": "$visitor", "text": "すてきなお店ですね。", "when": {"visitor": ["mist", "ally06", "ally14"]} },
+        { "speaker": "npc06", "text": "門の兵が、服を取りに来ないのです。\nみんな、ぼんやりしていて……。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc06", "text": "門の兵たちも、目が覚めたようです。\n……でも、何も覚えていないと言うのです。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc06", "text": "兵たちも、ガルムさまも、\nザルバの霧の中にいたのですね。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
         { "speaker": "npc06", "text": "丈夫な服を作りました。\nどうか、着ていってください。", "when": {"visit": false} }
       ],
       "effect": { "type": "stat", "stat": "guard", "amount": 1 }
@@ -164,15 +164,15 @@
         { "speaker": "npc01", "text": "ガルムさま……。\nお水、いつも残していましたね。", "when": {"visitor": ["ally17"]} },
         { "speaker": "ally17", "text": "……のどを、通らなかった。\n水は、うまかったんだ。", "when": {"visitor": ["ally17"]} },
         { "speaker": "npc01", "text": "じゃあ今度は、残さず飲んでくださいね。", "when": {"visitor": ["ally17"]} },
-        { "speaker": "npc01", "text": "ガルムさまは、いつも一人だったわ。\n部屋の鏡を、布でかくしていたの。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc01", "text": "今は、砦のそうじをしているの。\n……布をかけた鏡は、怖くてそのままよ。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc01", "text": "だから、鏡を見られなかったのね。\n……私、怖がってばかりで悪いことをしたわ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
-        { "speaker": "ally14", "text": "……自分は、すぐ近くにおりました。\n気づくべきでした。", "when": {"visitor": ["ally14"]} },
-        { "speaker": "ally15", "text": "鏡を？　ガルム団長は毎朝、\n鏡の前で剣の構えを直す人だったのに。", "when": {"visitor": ["ally15"]} },
-        { "speaker": "roran", "text": "一人で、いたんだね……。\n話してくれて、ありがとう。", "when": {"visitor": ["roran"]} },
         { "speaker": "$visitor", "text": "水は重かっただろう。\nよくがんばったな。", "when": {"visitor": ["gau", "ally05", "ally07", "ally09"]} },
         { "speaker": "$visitor", "text": "無事に出られて、よかった……。", "when": {"visitor": ["ines", "ally08", "ally11", "ally12", "ally16"]} },
-        { "speaker": "$visitor", "text": "つらいお仕事でしたね。", "when": {"visitor": ["mist", "ally06", "ally10"]} }
+        { "speaker": "$visitor", "text": "つらいお仕事でしたね。", "when": {"visitor": ["mist", "ally06", "ally10"]} },
+        { "speaker": "npc01", "text": "ガルムさまは、いつも一人だったわ。\n部屋の鏡を、布でかくしていたの。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc01", "text": "今は、砦のそうじをしているの。\n……布をかけた鏡は、怖くてそのままよ。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc01", "text": "ガルムさまは、部屋の鏡をかくしていたの。\n操られた顔を、見たくなかったのね。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
+        { "speaker": "ally14", "text": "……自分は、すぐ近くにおりました。\n気づくべきでした。", "when": {"visitor": ["ally14"]} },
+        { "speaker": "ally15", "text": "鏡を？　ガルム団長は毎朝、\n鏡の前で剣の構えを直す人だったのに。", "when": {"visitor": ["ally15"]} },
+        { "speaker": "roran", "text": "そうだったんだね……。\n話してくれて、ありがとう。", "when": {"visitor": ["roran"]} }
       ],
       "effect": { "type": "talk" }
     }

@@ -72,6 +72,11 @@ export const SAVES: Record<string, object | null> = {
     ...base, clearedStageIds: Array.from({ length: 10 }, (_, i) => `stage${i + 1}`), readIntroStageIds: [], items: ['pendant'],
     members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16'], units: {},
   },
+  /** 10 をアイテム不足でクリアした後に、3 つそろえた。10 がもう一度金色になる */
+  allItems: {
+    ...base, clearedStageIds: Array.from({ length: 10 }, (_, i) => `stage${i + 1}`), readIntroStageIds: [], items: ['pendant', 'book', 'flag'],
+    members: ['ally05', 'ally07', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16'], units: {},
+  },
   /** 全員 Lv1 のままステージ 3 へ。負ける */
   weak: { ...base, clearedStageIds: ['stage1', 'stage2'], readIntroStageIds: ['stage3'], units: {}, members: [] },
 };
@@ -293,4 +298,14 @@ export const SCENARIO: ShotStep[] = [
   ...Array.from({ length: 5 }, () => [{ step: 600 }, tap(270, 400)] as ShotStep[]).flat(),
   { step: 600 },
   { shot: 'defeat' },
+
+  // 3 つそろった後。10 の枠が次に行く枠と同じ見た目になり、だいじなものを押すと 10 へ戻る話が出る
+  { save: 'allItems' },
+  CONTINUE,
+  { drag: { from: { x: 270, y: 600 }, to: { x: 270, y: 160 } } },
+  { step: 1 },
+  { shot: 'select-return' },
+  tap(180, 70),
+  { step: 120 },
+  { shot: 'return-talk' },
 ];

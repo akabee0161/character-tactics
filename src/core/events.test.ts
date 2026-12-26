@@ -94,6 +94,18 @@ describe('updateVillages', () => {
     expect(s.events).toEqual([]);
   });
 
+  it('2 つの村に同時に着いたら 1 tick に 1 つずつ（会話は 1 tick に 1 つしか出せない）', () => {
+    const s = fresh([village({ type: 'talk' }), { ...village({ type: 'talk' }), id: 'v2' }]);
+    placeAll(s, FAR);
+    players(s)[0]!.pos = { ...NEAR };
+    updateVillages(s);
+    expect(s.visited).toEqual(['v1']);
+    s.events = [];
+    updateVillages(s);
+    expect(s.visited).toEqual(['v1', 'v2']);
+    expect(s.events).toHaveLength(1);
+  });
+
   it('倒れた味方は訪れない', () => {
     const s = fresh([village({ type: 'talk' })]);
     placeAll(s, FAR);

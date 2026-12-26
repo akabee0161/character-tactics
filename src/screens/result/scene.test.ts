@@ -72,6 +72,16 @@ describe('アイテムが足りずに 10 に勝った後', () => {
     expect([app.scene, app.select.scrollY]).toEqual(['select', 0]);
   });
 
+  it('不足の結末の後、アイテムのあるステージに勝って 3 つそろうと、10 へもう一度行く話が出る', () => {
+    const all = ['pendant', 'book', 'flag'] as SaveData['items'];
+    const app = after(7, { clearedStageIds: ['stage8', 'stage10'], items: all });
+    expect(app.scene).toBe('storyTalk');
+    expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『ガルムの最後』');
+    // アイテムの無いステージと、10 より前では出ない
+    expect(after(4, { clearedStageIds: ['stage5', 'stage10'], items: all }).scene).toBe('select');
+    expect(after(7, { clearedStageIds: ['stage8'], items: all }).scene).toBe('select');
+  });
+
   it('真相を見た後と、ほかのステージでは、すぐ選択へ', () => {
     expect(after(9, { clearedStageIds: ['stage10'], truthSeen: true, items: ['pendant', 'book', 'flag'] }).scene).toBe('select');
     expect(after(3, { clearedStageIds: ['stage4', 'stage10'] }).scene).toBe('select');

@@ -164,5 +164,10 @@
     { "speaker": "garum", "text": "おれはずっと、\nあの道を守らされていたんだ。", "when": { "garumItems": "all" } },
     { "speaker": "ines", "text": "じゃあ、本当の敵は……。", "when": { "garumItems": "all" } },
     { "speaker": "roran", "text": "まだ、終わっていなかったんだ。", "when": { "garumItems": "all" } }
+  ],
+  "returnTalk": [
+    { "speaker": "mist", "text": "見てください。\n三つの宝物が、光っていますよ。" },
+    { "speaker": "ines", "text": "全部、ガルムの物ね。\n……何かを、伝えたいみたい。" },
+    { "speaker": "roran", "text": "『ガルムの最後』に、もう一度行こう。\nこの三つを、ガルムに見せたいんだ。" }
   ]
 }

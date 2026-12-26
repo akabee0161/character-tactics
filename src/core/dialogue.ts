@@ -2,7 +2,7 @@ import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import { VISITOR_SPEAKER } from '../engine/schema/stage-events';
 import type { IntroLine, ItemId, RecruitDef, VillageDef } from '../engine/schema/stage-events';
-import { GARUM_ITEMS, matchesWhen } from './story';
+import { GARUM_ITEMS, TRUTH_STAGE, hasAllGarumItems, matchesWhen } from './story';
 import type { TalkContext } from './story';
 import type { Speaker, SimEvent, StageDef } from './types';
 
@@ -105,6 +105,12 @@ export function pickItemHints(reg: Registry, ctx: TalkContext, only?: ItemId): T
     .flatMap((item) => pickTalk(reg, item.hint, ctx));
 }
 
+/** 10 をアイテム不足でクリアした後の話。まだの物の手がかり（only を渡すとその 1 つだけ）、そろっていれば 10 へもう一度行く話 */
+export function pickFalseEndTalk(reg: Registry, ctx: TalkContext, only?: ItemId): TalkLine[] {
+  if (!hasAllGarumItems(ctx.items)) return pickItemHints(reg, ctx, only);
+  return pickTalk(reg, reg.stages.find((s) => s.id === TRUTH_STAGE)?.returnTalk, ctx);
+}
+
 /** 村の出来事が戦闘を止める会話になるか（初めて受け取るときだけ。受け取り済み・すでに仲間の村は止めない） */
 export function villageStops(ev: Extract<SimEvent, { type: 'villageVisited' }>): boolean {
   return ev.fresh;
@@ -146,10 +152,14 @@ export function pickVisitTalk(
   return village ? villagerLines(reg, village, visitorDefId, ctx, true) : [];
 }
 
-/** 村をたずねた会話を覚える鍵。出る行の番号を付けるので、同じ会話になる仲間どうしは同じ鍵になる */
+/**
+ * 村をたずねた会話を覚える鍵。出る行の番号を付けるので、同じ会話になる仲間どうしは同じ鍵になる。
+ * アイテムを取ってうわさの行が減っただけでは「まだ読んでいない」に戻さないよう、持ち物は見ない
+ */
 export function visitKey(stage: StageDef, villageId: string, visitorDefId: string, ctx: TalkContext): string {
   const lines = stage.villages.find((v) => v.id === villageId)?.talk ?? [];
-  const shown = lines.flatMap((l, i) => (matchesWhen(l.when, ctx, visitorDefId, true) ? [i] : []));
+  const noItems = { ...ctx, items: new Set<ItemId>() };
+  const shown = lines.flatMap((l, i) => (matchesWhen(l.when, noItems, visitorDefId, true) ? [i] : []));
   return `${stage.id}/${villageId}:${shown.join(',')}`;
 }
 

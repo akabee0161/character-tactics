@@ -79,7 +79,7 @@ function applyVillage(state: BattleState, u: Unit, v: VillageDef): void {
   state.events.push({ type: 'villageVisited', uid: u.uid, defId: u.defId, villageId: v.id, text, fresh });
 }
 
-/** 生きている味方を state.units の順に見て、まだ訪れていない村に着いた最初の 1 人に効果を出す */
+/** 生きている味方を state.units の順に見て、まだ訪れていない村に着いた最初の 1 人に効果を出す。1 tick に 1 つまで（重なると片方の会話が出ない） */
 export function updateVillages(state: BattleState): void {
   for (const v of state.stage.villages) {
     if (state.visited.includes(v.id)) continue;
@@ -91,6 +91,7 @@ export function updateVillages(state: BattleState): void {
     if (!visitor) continue;
     state.visited.push(v.id);
     applyVillage(state, visitor, v);
+    return;
   }
 }
 

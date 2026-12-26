@@ -31,6 +31,7 @@ export function whenLabels(reg: Registry, when: TalkWhen | undefined): string[] 
   if (when.phase) out.push(when.phase.map((p) => PHASE_LABEL[p]).join('・'));
   if (when.member) out.push(`${names(when.member)}がいる`);
   if (when.notMember) out.push(`${names(when.notMember)}がいない`);
+  if (when.notItem) out.push(`${when.notItem.map((id) => ITEM_LABEL[id]).join('・')}をまだ持っていない`);
   if (when.garumItems) out.push(when.garumItems === 'all' ? 'アイテムが 3 つそろっている' : 'アイテムが足りない');
   if (when.visitor) out.push(`${names(when.visitor)}がたずねた`);
   if (when.notVisitor) out.push(`${names(when.notVisitor)}以外がたずねた`);
@@ -63,7 +64,10 @@ function sectionsOf(reg: Registry | null, stage: StageDef): Section[] {
   ];
 }
 
-const hintLines = (stage: StageDef): Placed[] => stage.items.flatMap((it) => place(stage, `items.${it.id}.hint`, it.hint));
+const hintLines = (stage: StageDef): Placed[] => [
+  ...stage.items.flatMap((it) => place(stage, `items.${it.id}.hint`, it.hint)),
+  ...place(stage, 'returnTalk', stage.returnTalk),
+];
 
 /** そのステージの会話の行すべて */
 export function linesOf(stage: StageDef): Placed[] {
@@ -107,7 +111,7 @@ export function storyPage(reg: Registry, from: number, to: number, faces: Readon
   const stages = reg.stages.slice(from - 1, to);
   const hints = stages.flatMap(hintLines);
   const hintHtml = hints.length === 0 ? '' : sectionHtml(reg, {
-    kind: 'hint', title: 'アイテムが足りないときの手がかり', note: `${GARUM_ITEMS.length} つのうち、足りない物だけが出る`, lines: hints,
+    kind: 'hint', title: '10 をアイテム不足でクリアした後の話', note: `${GARUM_ITEMS.length} つのうち足りない物の手がかりだけが出る。そろったら、10 へ戻る話が出る`, lines: hints,
   });
   const hasTruth = stages.some((s) => s.id === TRUTH_STAGE);
   const body = stages.map((s, i) =>

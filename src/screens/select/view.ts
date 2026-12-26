@@ -1,7 +1,7 @@
 import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR } from '../../core/clear-time';
 import type { Rank } from '../../core/clear-time';
 import { partyIds } from '../../core/party';
-import { GARUM_ITEMS } from '../../core/story';
+import { GARUM_ITEMS, TRUTH_STAGE } from '../../core/story';
 import type { Rect } from '../../core/types';
 import type { Registry } from '../../engine/registry';
 import type { StageDef } from '../../engine/schema/stage';
@@ -12,7 +12,7 @@ import type { InlineEnv, InlinePart } from '../../render/inline';
 import { itemIcon } from '../../render/item-icon';
 import { GOAL_ICON } from '../../render/objective';
 import { drawRoleBadge } from '../../render/sprites';
-import { canVisit, isStageUnlocked, showsKeyItems, storyPhase, visibleStageCount, visitUnread } from '../../save/progression';
+import { canVisit, isStageUnlocked, shouldReturnToTruth, showsKeyItems, storyPhase, visibleStageCount, visitUnread } from '../../save/progression';
 import type { SaveData } from '../../save/save';
 import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, itemSlot, rosterScrollMax, rosterSlot, stageListContentH, stageSlot, visitBtnIn } from './layout';
 import { drawMoreChevrons, drawScrollBar } from '../shared/scroll-hint';
@@ -61,13 +61,14 @@ export function drawStageSelect(
   drawRoster(ctx, reg, save, images, rosterScroll);
 }
 
-/** 「だいじなもの」の 3 つの枠。まだの物は「？」。押すと手がかりが読める枠だけ、縁を金色にする */
+/** 「だいじなもの」の 3 つの枠。まだの物は「？」。押すと仲間の話が読める枠（足りない物の手がかり、そろった後は 3 つとも）は、縁を金色にする */
 function drawKeyItems(ctx: CanvasRenderingContext2D, env: InlineEnv, save: SaveData): void {
   const hinted = storyPhase(save) === 'falseEnd';
   GARUM_ITEMS.forEach((id, i) => {
     const r = itemSlot(i);
     const has = save.items.includes(id);
-    roundPanel(ctx, r, has ? '#4a3a18' : '#18222c', !has && hinted ? GOLD : '#5a6673', !has && hinted ? 3 : 2);
+    const talks = hinted && (!has || shouldReturnToTruth(save));
+    roundPanel(ctx, r, has ? '#4a3a18' : '#18222c', talks ? GOLD : '#5a6673', talks ? 3 : 2);
     if (has) drawIcon(ctx, itemIcon(id), r.x + 12, r.y + 12, 36, GOLD);
     else drawInline(ctx, env, [{ text: '？', px: 32, color: hinted ? GOLD : MUTED, bold: true }], { x: r.x + r.w / 2, cy: r.y + r.h / 2, align: 'center' });
   });
@@ -76,13 +77,15 @@ function drawKeyItems(ctx: CanvasRenderingContext2D, env: InlineEnv, save: SaveD
 /** 行けるステージの枠。上から、勝ちの条件の絵と名前、メダルと記録（まだなら動く ▼）、出る敵の顔 */
 function drawStageSlot(ctx: CanvasRenderingContext2D, env: InlineEnv, save: SaveData, stage: StageDef, r: Rect): void {
   const cleared = save.clearedStageIds.includes(stage.id);
-  roundPanel(ctx, r, '#2c4a63', cleared ? INK : GOLD, cleared ? 2 : 4);
+  // クリア済みでも、もう一度行くと続きが開く 10 は、次に行く枠と同じ見た目にする
+  const next = !cleared || (stage.id === TRUTH_STAGE && shouldReturnToTruth(save));
+  roundPanel(ctx, r, '#2c4a63', next ? GOLD : INK, next ? 4 : 2);
   drawInline(
     ctx, env, [{ icon: GOAL_ICON[stage.victory.type], size: 24, color: GOLD }, { text: stage.name, px: 21, color: INK }],
     { x: r.x + 12, cy: r.y + 24, maxW: r.w - 24 },
   );
   if (cleared) drawInline(ctx, env, recordParts(save, stage), { x: r.x + 12, cy: r.y + 56 });
-  else drawIcon(ctx, 'down', r.x + 12, r.y + 40 + bob(), 26, GOLD);
+  if (next) drawIcon(ctx, 'down', cleared ? r.x + r.w - 38 : r.x + 12, r.y + 40 + bob(), 26, GOLD);
 
   const withVisit = canVisit(save, stage);
   const b = enemyBtnIn(r, withVisit);

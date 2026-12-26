@@ -89,9 +89,11 @@
         { "speaker": "npc01", "text": "あなた、ロランさまのお仲間ね？\n村のみんなで応援しているのよ。", "when": {"notVisitor": ["roran", "ally17"]} },
         { "speaker": "npc01", "text": "ガルムさまは、やさしい人だったのにねえ。\n祭りの日には、子どもを肩車してくれて……。", "when": {"notVisitor": ["ally17"]} },
         { "speaker": "roran", "text": "……うん。僕も、乗せてもらった。", "when": {"visitor": ["roran"]} },
-        { "speaker": "ines", "text": "……人は変わるのよ。\n悪いほうにもね。", "when": {"visitor": ["ines"]} },
+        { "speaker": "ines", "text": "……人は変わるのよ。\n悪いほうにもね。", "when": {"phase": ["start", "falseEnd"], "visitor": ["ines"]} },
+        { "speaker": "ines", "text": "……変わってなんか、いなかったのよ。\nそれだけは、よかったわ。", "when": {"phase": ["truth", "end"], "visitor": ["ines"]} },
         { "speaker": "mist", "text": "肩車。高くて気持ちよさそうですねえ。", "when": {"visitor": ["mist"]} },
-        { "speaker": "gau", "text": "あのおっかないガルムが？\n信じられないぜ。", "when": {"visitor": ["gau"]} },
+        { "speaker": "gau", "text": "あのおっかないガルムが？\n信じられないぜ。", "when": {"phase": ["start", "falseEnd"], "visitor": ["gau"]} },
+        { "speaker": "gau", "text": "今度、おいらも頼んでみるぜ。\n高い所は、好きだからな。", "when": {"phase": ["truth", "end"], "visitor": ["gau"]} },
         { "speaker": "ally14", "text": "……ええ。\nガルム団長は、そういう人でした。", "when": {"visitor": ["ally14"]} },
         { "speaker": "ally15", "text": "ガルム団長は昔から、子どもに弱いんだ。", "when": {"visitor": ["ally15"]} },
         { "speaker": "ally08", "text": "あたしも乗せてもらったよ！\nすっごく高いの！", "when": {"visitor": ["ally08"]} },
@@ -111,15 +113,15 @@
         { "speaker": "npc02", "text": "ガ、ガルムさま！？\nこっちに来ないでくれ！", "when": {"visitor": ["ally17"]} },
         { "speaker": "ally17", "text": "……ここで止まる。\n剣も抜かん。安心してくれ。", "when": {"visitor": ["ally17"]} },
         { "speaker": "npc02", "text": "……城の門で、毎朝あいさつしてくれたよな。\nあれは、うそじゃなかったんだろ？", "when": {"visitor": ["ally17"]} },
+        { "speaker": "$visitor", "text": "そうか……。大変だったな。", "when": {"visitor": ["ally05", "ally07", "ally09", "ally15"]} },
+        { "speaker": "$visitor", "text": "無事に逃げられて、よかった……。", "when": {"visitor": ["ines", "ally11", "ally12", "ally16"]} },
+        { "speaker": "$visitor", "text": "ご無事で何よりです。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
         { "speaker": "npc02", "text": "あの夜、城の空が真っ黒になってさ。\nでも、雲なんて一つも無かったんだ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
         { "speaker": "npc02", "text": "もうすぐ、城の仕事に戻れるんだ。\n……空が黒かったわけは、分からないままさ。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
         { "speaker": "npc02", "text": "あの黒い空は、ザルバの霧だったのか。\n……ガルムさまも、あの中にいたんだな。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
         { "speaker": "gau", "text": "おいらも、あの夜は城に忍び込んでた。\n暗すぎて、つぼにぶつかったんだぜ。", "when": {"visitor": ["gau"]} },
         { "speaker": "ally08", "text": "あたし、旗を持ったまま動けなかった。\nあんな夜、もういやだよ！", "when": {"visitor": ["ally08"]} },
-        { "speaker": "roran", "text": "あの夜のことは、僕も忘れられないよ。\n……生きていてくれて、よかった。", "when": {"visitor": ["roran"]} },
-        { "speaker": "$visitor", "text": "そうか……。大変だったな。", "when": {"visitor": ["ally05", "ally07", "ally09", "ally15"]} },
-        { "speaker": "$visitor", "text": "無事に逃げられて、よかった……。", "when": {"visitor": ["ines", "ally11", "ally12", "ally16"]} },
-        { "speaker": "$visitor", "text": "ご無事で何よりです。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} }
+        { "speaker": "roran", "text": "あの夜のことは、僕も忘れられないよ。\n……生きていてくれて、よかった。", "when": {"visitor": ["roran"]} }
       ],
       "effect": { "type": "talk" }
     }

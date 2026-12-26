@@ -150,8 +150,8 @@
     { "text": "森に入った。\n木が高くて、空が見えない。" },
     { "speaker": "mist", "text": "気配がたくさんしますねえ。\nパンのにおいで、ばれたんでしょうか。" },
     { "speaker": "roran", "text": "全部と戦わなくていい。\n避けながら進もう。" },
-    { "speaker": "gau", "text": "なあ、森の左の奥に、\n何か光る物が見えたぜ！" },
-    { "speaker": "ines", "text": "こんな時に、宝さがし？\n……まあ、寄るなら急ぎなさいよ。" }
+    { "speaker": "gau", "text": "なあ、森の左の奥に、\n何か光る物が見えたぜ！", "when": {"notItem": ["pendant"]} },
+    { "speaker": "ines", "text": "こんな時に、宝さがし？\n……まあ、寄るなら急ぎなさいよ。", "when": {"notItem": ["pendant"]} }
   ],
   "outro": [
     { "speaker": "ally09", "text": "……待て。聞こえるか？" },
@@ -171,15 +171,16 @@
         { "speaker": "npc03", "text": "……ガルムさま。\nその傷、いつからほうってあるんだい。", "when": {"visitor": ["ally17"]} },
         { "speaker": "ally17", "text": "これは、おれへの罰だ。\n手当ては、いらん。", "when": {"visitor": ["ally17"]} },
         { "speaker": "npc03", "text": "罰でも何でも、傷は傷だよ。\n治すのが、わたしの仕事さ。", "when": {"visitor": ["ally17"]} },
-        { "speaker": "npc03", "text": "兵が帰って、森も静かになったよ。\n……黒い霧は、まだ時々出るけどねえ。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc03", "text": "そうそう、薬草をつんでいて見たんだよ。\n森の奥で、何かが光るのをね。", "when": {"phase": ["start", "falseEnd"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc03", "text": "あの霧は、ザルバの魔法だったのかい。\nガルムさまの心にも、薬がぬれたらねえ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
         { "speaker": "ally09", "text": "がはは！　子どものころから、\nおまえさんの薬はよくしみるんだ！", "when": {"visitor": ["ally09"]} },
-        { "speaker": "ally16", "text": "その薬草、どこに生えているの？\nわたしにも教えてほしいな。", "when": {"visitor": ["ally16"]} },
+        { "speaker": "ally16", "text": "いろんな薬草があるね。\nわたしにも教えてほしいな。", "when": {"visitor": ["ally16"]} },
         { "speaker": "roran", "text": "ありがとう。\n一人で、森の奥まで行かないでね。", "when": {"visitor": ["roran"]} },
         { "speaker": "$visitor", "text": "薬のにおいは、苦手だな……。", "when": {"visitor": ["gau", "ally05", "ally07", "ally15"]} },
         { "speaker": "$visitor", "text": "この葉っぱ、いいにおい……。", "when": {"visitor": ["ines", "ally08", "ally11", "ally12"]} },
         { "speaker": "$visitor", "text": "森のことに、くわしいのですね。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
+        { "speaker": "npc03", "text": "森の木を、兵が切っていってねえ。\n根が残れば、また生えるけどね。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "兵が帰って、森も静かになったよ。\n……黒い霧は、まだ時々出るけどねえ。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "そうそう、薬草をつんでいて見たんだよ。\n森の奥で、何かが光るのをね。", "when": {"notItem": ["pendant"], "phase": ["start", "falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "あの霧は、ザルバの魔法だったのかい。\nガルムさまの心にも、薬がぬれたらねえ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
         { "speaker": "npc03", "text": "さあ、座って。\nみんなの手当てをしてあげよう。", "when": {"visit": false} }
       ],
       "effect": { "type": "heal" }

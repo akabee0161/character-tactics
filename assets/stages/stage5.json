@@ -221,9 +221,6 @@
         { "speaker": "npc04", "text": "その剣……、ガルムさまだね。\n顔より先に、刃で分かったよ。", "when": {"visitor": ["ally17"]} },
         { "speaker": "ally17", "text": "人を傷つけた剣だ。\nといでもらう資格は、ない。", "when": {"visitor": ["ally17"]} },
         { "speaker": "npc04", "text": "剣に罪は無いさ。\n今度は、守るために使ってやってくれ。", "when": {"visitor": ["ally17"]} },
-        { "speaker": "npc04", "text": "石切り場も、やっと静かになった。\n……石が夜だけ黒くくもるのは、何でだろうな。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc04", "text": "塔に石を運んだやつが、言っていたよ。\n右の廊下の先に、文字の光る本があるって。", "when": {"phase": ["start", "falseEnd"], "notVisitor": ["ally17"]} },
-        { "speaker": "npc04", "text": "ザルバに使われていたとはな。\nガルムさまの剣も、泣いていたろうよ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
         { "speaker": "ines", "text": "私の弓も見てくれる？\n……べ、別に、ほめてほしいわけじゃないわ。", "when": {"visitor": ["ines"]} },
         { "speaker": "ally12", "text": "……家族は、元気？", "when": {"visitor": ["ally12"]} },
         { "speaker": "npc04", "text": "ああ。今朝も、畑で笑っていたよ。", "when": {"visitor": ["ally12"]} },
@@ -231,6 +228,10 @@
         { "speaker": "$visitor", "text": "さすが、いい仕事だな。", "when": {"visitor": ["gau", "ally05", "ally07", "ally09", "ally15"]} },
         { "speaker": "$visitor", "text": "すごい、ぴかぴかだね！", "when": {"visitor": ["ally08", "ally11", "ally16"]} },
         { "speaker": "$visitor", "text": "見事なお仕事ですね。", "when": {"visitor": ["mist", "ally06", "ally10", "ally14"]} },
+        { "speaker": "npc04", "text": "兵に、道具を持っていかれてね。\nやっと、仕事が始められたよ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "石切り場も、やっと静かになった。\n……石が夜だけ黒くくもるのは、何でだろうな。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "塔に石を運んだやつが、言っていたよ。\n右の廊下の先に、文字の光る本があるって。", "when": {"notItem": ["book"], "phase": ["start", "falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "ザルバに使われていたとはな。\nガルムさまの剣も、泣いていたろうよ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
         { "speaker": "npc04", "text": "武器を見せてくれ。\nよく切れるように、といであげよう。", "when": {"visit": false} }
       ],
       "effect": { "type": "powerUp", "amount": 2 }

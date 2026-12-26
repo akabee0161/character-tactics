@@ -283,6 +283,15 @@ describe('だいじなものの枠', () => {
     expect(app.scene).toBe('select');
   });
 
+  it('不足の結末の後に 3 つそろったら、どの枠を押しても、10 へもう一度行く話が出る', () => {
+    for (const i of [0, 1, 2]) {
+      const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant', 'book', 'flag'] });
+      tap(app, inside(itemSlot(i)));
+      expect(app.scene).toBe('storyTalk');
+      expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『ガルムの最後』');
+    }
+  });
+
   it('10 のクリア前と、真相の後は、押しても何も起きない', () => {
     for (const over of [{}, { items: ['pendant' as const] }, { truthSeen: true, items: ['pendant' as const, 'book' as const, 'flag' as const] }]) {
       const app = withSave(over);

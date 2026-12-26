@@ -32,6 +32,11 @@ export function storyPhase(save: SaveData): StoryPhase {
   return save.clearedStageIds.includes(TRUTH_STAGE) ? 'falseEnd' : 'start';
 }
 
+/** 不足の結末の後にアイテムが 3 つそろい、10 にもう一度勝てば真相が開く所か */
+export function shouldReturnToTruth(save: SaveData): boolean {
+  return storyPhase(save) === 'falseEnd' && hasAllGarumItems(save.items);
+}
+
 /** ステージ選択に「だいじなもの」の枠を出すか。最初の 1 つを取るか、10 をクリアするまでは、集める物があることを見せない */
 export function showsKeyItems(save: SaveData): boolean {
   return save.items.length > 0 || storyPhase(save) !== 'start';

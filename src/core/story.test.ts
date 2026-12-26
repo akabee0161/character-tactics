@@ -24,6 +24,13 @@ describe('matchesWhen', () => {
     expect(matchesWhen({ phase: ['start'], member: ['ally06'] }, ctx, null)).toBe(false);
   });
 
+  it('notItem は、その中のどれかを持っていたら出さない', () => {
+    const has = { ...ctx, items: new Set(['pendant'] as const) };
+    expect(matchesWhen({ notItem: ['pendant'] }, { ...ctx, items: new Set() }, null)).toBe(true);
+    expect(matchesWhen({ notItem: ['book'] }, has, null)).toBe(true);
+    expect(matchesWhen({ notItem: ['book', 'pendant'] }, has, null)).toBe(false);
+  });
+
   it('notMember・visit は、書いた条件どおりに行を出し分ける', () => {
     expect(matchesWhen({ notMember: ['ally06', 'ally07'] }, ctx, null)).toBe(true);
     expect(matchesWhen({ notMember: ['ally06', 'roran'] }, ctx, null)).toBe(false);

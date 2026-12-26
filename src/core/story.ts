@@ -24,6 +24,7 @@ export function matchesWhen(when: TalkWhen | undefined, ctx: TalkContext, visito
   if (when.phase && !when.phase.includes(ctx.phase)) return false;
   if (when.member && !when.member.every((id) => ctx.members.has(id))) return false;
   if (when.notMember && when.notMember.some((id) => ctx.members.has(id))) return false;
+  if (when.notItem && when.notItem.some((id) => ctx.items.has(id))) return false;
   if (when.garumItems && (when.garumItems === 'all') !== hasAllGarumItems(ctx.items)) return false;
   if (when.visitor && (visitor === null || !when.visitor.includes(visitor))) return false;
   if (when.notVisitor && visitor !== null && when.notVisitor.includes(visitor)) return false;

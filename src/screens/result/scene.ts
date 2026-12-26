@@ -5,19 +5,24 @@ import { cardFromGain } from '../shared/stat-card';
 import { drawOverlay, openOverlay, tapOverlay } from '../shared/overlay-layer';
 import type { App } from '../shared/app';
 import type { Scene } from '../shared/scene';
-import { pickItemHints } from '../../core/dialogue';
-import { TRUTH_STAGE } from '../../core/story';
+import { pickFalseEndTalk } from '../../core/dialogue';
+import { TRUTH_STAGE, hasAllGarumItems } from '../../core/story';
 import { storyPhase, talkContextOf } from '../../save/progression';
 import { startStoryTalk } from '../story-talk/scene';
 import { enterSelect } from '../select/scene';
 import { drawResult } from './view';
 
-/** ステージ選択へ戻る。アイテムが足りずに 10 に勝った後は、足りない物のある場所を仲間が話してから */
+/**
+ * ステージ選択へ戻る。10 をアイテム不足でクリアした後は、仲間の話をはさむ:
+ * 10 に勝った後は足りない物のある場所、アイテムのあるステージに勝って 3 つそろっていれば 10 へもう一度行く話
+ */
 function leaveResult(app: App): void {
   const stageId = app.session?.stageId;
   enterSelect(app);
-  if (stageId === TRUTH_STAGE && storyPhase(app.save) === 'falseEnd') {
-    startStoryTalk(app, pickItemHints(app.reg, talkContextOf(app.reg, app.save)), null);
+  if (storyPhase(app.save) !== 'falseEnd') return;
+  const hasItem = app.reg.stages.some((s) => s.id === stageId && s.items.length > 0);
+  if (stageId === TRUTH_STAGE || (hasItem && hasAllGarumItems(app.save.items))) {
+    startStoryTalk(app, pickFalseEndTalk(app.reg, talkContextOf(app.reg, app.save)), null);
   }
 }
 

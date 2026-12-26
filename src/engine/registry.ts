@@ -289,6 +289,7 @@ export function buildRegistry(
     };
     checkLines('intro', stage.intro);
     checkLines('outro', stage.outro);
+    checkLines('returnTalk', stage.returnTalk);
 
     const checkRecruit = (path: string, r: RecruitDef): void => {
       if (!reg.units.has(r.unitId)) {
@@ -364,6 +365,7 @@ export function buildRegistry(
     };
     fillLines('intro', stage.intro);
     fillLines('outro', stage.outro);
+    fillLines('returnTalk', stage.returnTalk);
     stage.joins.forEach((j, i) => fillLines(`joins[${i}].talk`, j.talk));
     stage.persuasions.forEach((p, i) => fillLines(`persuasions[${i}].talk`, p.talk));
     stage.items.forEach((item, i) => {
