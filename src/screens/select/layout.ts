@@ -6,6 +6,9 @@ import type { Rect } from '../../core/types';
  */
 export const STAGE_LIST_VIEW: Rect = { x: 0, y: 140, w: 540, h: 480 };
 
+/** 音のあり・なし。見出しの右 */
+export const SOUND_BTN: Rect = { x: 400, y: 68, w: 116, h: 44 };
+
 /** ステージ選択ボタン。2れつ×なんぎょうの グリッド */
 export function stageSlot(index: number): Rect {
   const col = index % 2;

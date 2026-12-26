@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { recruitUnitIds } from '../core/party';
 import { MAX_PARTY } from '../core/constants';
 import { lockedIds, sortieCandidates } from '../core/sortie';
-import { expectedSave, membersBefore, randomSortie } from './party';
+import { expectedSave, membersBefore, randomSortie, throughStartSave } from './party';
+import { createBattleState } from '../core/state';
+import { applyStageClear, isStageUnlocked } from '../save/progression';
 import { partyIds } from '../core/party';
 import { testRegistry } from '../core/testing';
 
@@ -186,5 +188,16 @@ describe('ボットの編成にだけ入れない仲間（BOT_EXCLUDED）', () =
     const members = membersBefore(reg, s);
     const picks = Array.from({ length: 40 }, (_, i) => randomSortie(reg, s, members, i + 1));
     expect(picks.some((p) => p.includes('ally11'))).toBe(true);
+  });
+});
+
+describe('throughStartSave', () => {
+  it('ガルム用の 3 つを持って始まり、ステージ 10 に勝つと 11 が開く', () => {
+    const save = throughStartSave(reg);
+    expect([save.items, save.truthSeen, save.clearedStageIds]).toEqual([['pendant', 'book', 'flag'], false, []]);
+    const stage10 = reg.stages.find((s) => s.id === 'stage10')!;
+    const after = applyStageClear(reg, save, 'stage10', createBattleState(reg, stage10, save, 1)).save;
+    expect(after.truthSeen).toBe(true);
+    expect(isStageUnlocked(reg, after, reg.stages.indexOf(stage10) + 1)).toBe(true);
   });
 });

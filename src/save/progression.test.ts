@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { applyStageClear, canSkipIntro, hasReadIntro, isStageUnlocked, markIntroRead } from './progression';
+import { applyStageClear, canSkipIntro, isStageUnlocked, markTalkRead, storyPhase, talkContextOf } from './progression';
 import { applyXp } from '../core/progress';
 import { newSave } from './save';
+import type { SaveData } from './save';
 import { beginBattle, createBattleState } from '../core/state';
 import { testRegistry } from '../core/testing';
 import type { Registry } from '../engine/registry';
@@ -206,30 +207,22 @@ describe('applyStageClear: クリアボーナス', () => {
   });
 });
 
-describe('既読の きろく', () => {
+describe('読んだ会話の記録', () => {
   const reg = testRegistry();
 
-  it('きろくが なければ みどく', () => {
-    expect(hasReadIntro(newSave(reg), 'stage1')).toBe(false);
-  });
-
-  it('きろくすると きどくに なる', () => {
-    const s = markIntroRead(newSave(reg), 'stage1');
-    expect(hasReadIntro(s, 'stage1')).toBe(true);
-    expect(hasReadIntro(s, 'stage2')).toBe(false);
-  });
-
-  it('おなじ ステージを 2ど きろくしても ふえない', () => {
-    const once = markIntroRead(newSave(reg), 'stage1');
-    const twice = markIntroRead(once, 'stage1');
-    expect(twice.readIntroStageIds).toEqual(['stage1']);
-    expect(twice).toBe(once);  // 変化がなければ同じ参照を返す
-  });
-
-  it('もとの セーブを かきかえない', () => {
+  it('記録すると増え、同じ鍵なら同じ参照を返し、元は書き換えない', () => {
     const before = newSave(reg);
-    markIntroRead(before, 'stage1');
-    expect(before.readIntroStageIds).toEqual([]);
+    const once = markTalkRead(before, 'stage1/intro');
+    expect(once.readTalks).toEqual(['stage1/intro']);
+    expect(markTalkRead(once, 'stage1/intro')).toBe(once);
+    expect(before.readTalks).toEqual([]);
+  });
+
+  it('会話の状況は、最初の 4 人・仲間・この戦闘で加わった仲間と、進み具合とアイテム', () => {
+    const c = talkContextOf(reg, { ...newSave(reg), members: ['ally05'], items: ['book'] }, ['ally06']);
+    expect([...c.members].sort()).toEqual(['ally05', 'ally06', 'gau', 'ines', 'mist', 'roran']);
+    expect([...c.items]).toEqual(['book']);
+    expect(c.phase).toBe('start');
   });
 });
 
@@ -299,19 +292,19 @@ describe('canSkipIntro', () => {
   const stage = { ...base, joins: [join] };
 
   it('既読でも、開始時の加入の会話が未読（まだ仲間でない）なら飛ばせない', () => {
-    const s = markIntroRead(newSave(reg), stage.id);
-    expect(canSkipIntro(s, stage)).toBe(false);
+    const s = markTalkRead(newSave(reg), `${stage.id}/intro`);
+    expect(canSkipIntro(s, stage, talkContextOf(reg, s))).toBe(false);
   });
 
   it('既読で加入済みなら飛ばせる。未読なら飛ばせない', () => {
-    const read = markIntroRead(newSave(reg), stage.id);
-    expect(canSkipIntro({ ...read, members: ['ally05'] }, stage)).toBe(true);
-    expect(canSkipIntro({ ...newSave(reg), members: ['ally05'] }, stage)).toBe(false);
+    const read = markTalkRead(newSave(reg), `${stage.id}/intro`);
+    expect(canSkipIntro({ ...read, members: ['ally05'] }, stage, talkContextOf(reg, { ...read, members: ['ally05'] }))).toBe(true);
+    expect(canSkipIntro({ ...newSave(reg), members: ['ally05'] }, stage, talkContextOf(reg, { ...newSave(reg), members: ['ally05'] }))).toBe(false);
   });
 
   it('加入の会話が無いステージは既読だけで飛ばせる', () => {
-    const s = markIntroRead(newSave(reg), base.id);
-    expect(canSkipIntro(s, { ...base, joins: [] })).toBe(true);
+    const s = markTalkRead(newSave(reg), `${base.id}/intro`);
+    expect(canSkipIntro(s, { ...base, joins: [] }, talkContextOf(reg, s))).toBe(true);
   });
 });
 
@@ -364,10 +357,35 @@ describe('applyStageClear: xpRate', () => {
 });
 
 describe('ステージ 10 をクリア済みのセーブ', () => {
-  it('ステージ 11 が開いている', () => {
+  it('真相を見ていれば、ステージ 11 が開いている', () => {
     const reg = testRegistry();
     const cleared = Array.from({ length: 10 }, (_, i) => `stage${i + 1}`);
     expect(reg.stages[10]?.id).toBe('stage11');
-    expect(isStageUnlocked(reg, { ...newSave(reg), clearedStageIds: cleared }, 10)).toBe(true);
+    expect(isStageUnlocked(reg, { ...newSave(reg), clearedStageIds: cleared, truthSeen: true }, 10)).toBe(true);
+  });
+});
+
+describe('アイテムと真相', () => {
+  const reg = testRegistry();
+  const index11 = reg.stages.findIndex((s) => s.id === 'stage11');
+  const clear = (stageId: string, over: Partial<SaveData>) =>
+    applyStageClear(reg, { ...newSave(reg), ...over }, stageId, battleWith()).save;
+
+  it('10 をクリアしても、真相を見るまで 11 は開かない', () => {
+    const save = { ...newSave(reg), clearedStageIds: ['stage10'] };
+    expect(isStageUnlocked(reg, save, index11)).toBe(false);
+    expect(isStageUnlocked(reg, { ...save, truthSeen: true }, index11)).toBe(true);
+  });
+  it('10 のクリアで truthSeen が立つのは 3 つそろっているときだけ', () => {
+    expect(clear('stage10', { items: ['pendant', 'book'] }).truthSeen).toBe(false);
+    expect(clear('stage10', { items: ['pendant', 'book', 'flag'] }).truthSeen).toBe(true);
+    expect(clear('stage9', { items: ['pendant', 'book', 'flag'] }).truthSeen).toBe(false);
+  });
+  it('進み具合', () => {
+    const s = newSave(reg);
+    expect(storyPhase(s)).toBe('start');
+    expect(storyPhase({ ...s, clearedStageIds: ['stage10'] })).toBe('falseEnd');
+    expect(storyPhase({ ...s, clearedStageIds: ['stage10'], truthSeen: true })).toBe('truth');
+    expect(storyPhase({ ...s, clearedStageIds: ['stage10', 'stage20'], truthSeen: true })).toBe('end');
   });
 });

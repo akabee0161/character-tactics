@@ -13,6 +13,10 @@ export type StatGrowth = { maxHp: number; power: number; guard: number; resist: 
 
 export const STAT_GROWTH_KEYS = ['maxHp', 'power', 'guard', 'resist', 'speed'] as const;
 
+/** 会話の文字送りの音の高さ。高さの値と鳴らし方は src/audio/ */
+export const BLIP_KINDS = ['deep', 'low', 'high', 'child'] as const;
+export type BlipKind = (typeof BLIP_KINDS)[number];
+
 export type UnitDef = {
   id: string;
   name: string;
@@ -38,6 +42,8 @@ export type UnitDef = {
   growth: StatGrowth;
   skillId: string | null;
   color: string;
+  /** 会話の音の高さ。持たない話し手は鳴らさない */
+  blip?: BlipKind;
   sprites: Sprites;
 };
 
@@ -87,6 +93,13 @@ function readXpRate(ctx: Ctx, v: unknown): number {
   return n;
 }
 
+/** 省略できる。書いていなければ項目を付けない */
+function readBlip(ctx: Ctx, v: unknown): { blip?: BlipKind } {
+  if (v === undefined) return {};
+  const blip = requireEnum(ctx, 'blip', v, BLIP_KINDS);
+  return blip === null ? {} : { blip };
+}
+
 function readUnitFields(ctx: Ctx, o: Record<string, unknown>): UnitDef {
   return {
     id: requireString(ctx, 'id', o.id) ?? '',
@@ -108,6 +121,7 @@ function readUnitFields(ctx: Ctx, o: Record<string, unknown>): UnitDef {
     skillId: o.skillId === null ? null : requireString(ctx, 'skillId', o.skillId),
     color: requireString(ctx, 'color', o.color) ?? '#000000',
     sprites: readSprites(ctx, o.sprites),
+    ...readBlip(ctx, o.blip),
   };
 }
 
@@ -147,6 +161,7 @@ export function validateEnemyDef(file: string, raw: unknown): Validated<EnemyDef
  */
 export type NpcDef = {
   id: string; name: string; color: string; sprites: { face: string | null; faceSmall: string | null };
+  blip?: BlipKind;
 };
 
 export function validateNpcDef(file: string, raw: unknown): Validated<NpcDef> {
@@ -168,5 +183,6 @@ export function validateNpcDef(file: string, raw: unknown): Validated<NpcDef> {
     name: requireString(ctx, 'name', o.name) ?? '',
     color: requireString(ctx, 'color', o.color) ?? '#000000',
     sprites: { face, faceSmall },
+    ...readBlip(ctx, o.blip),
   });
 }

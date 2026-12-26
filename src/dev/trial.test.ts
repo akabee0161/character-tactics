@@ -24,3 +24,14 @@ describe('trialSave', () => {
     for (const search of ['?trial=nashi', '?trial=', '', '?shot']) expect(trialSave(reg, search), search).toBeNull();
   });
 });
+
+describe('trialSave のアイテム', () => {
+  it('&items=garum でガルム用の 3 つを持って始まる', () => {
+    expect(trialSave(reg, '?trial=stage10')!.items).toEqual([]);
+    expect(trialSave(reg, '?trial=stage10&items=garum')!.items).toEqual(['pendant', 'book', 'flag']);
+  });
+  it('11 以降の試遊は真相を見た後', () => {
+    const s = trialSave(reg, '?trial=stage11')!;
+    expect([s.truthSeen, s.items.length]).toEqual([true, 3]);
+  });
+});

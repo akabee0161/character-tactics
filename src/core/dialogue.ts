@@ -2,6 +2,8 @@ import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import { VISITOR_SPEAKER } from '../engine/schema/stage-events';
 import type { IntroLine, RecruitDef } from '../engine/schema/stage-events';
+import { matchesWhen } from './story';
+import type { TalkContext } from './story';
 import type { Speaker, SimEvent, StageDef } from './types';
 
 export type DialogueRequest = { uid: string; speaker: Speaker; lineId: string; text: string };
@@ -70,10 +72,13 @@ export function pickDialogue(reg: Registry, events: SimEvent[]): DialogueRequest
 /** 会話フェーズが読む1行。speaker が null なら地の文 */
 export type TalkLine = { speaker: string | null; text: string };
 
-/** intro / outro の共通部分。片方だけ直して食い違うことがないように1本にする */
-function pickTalk(reg: Registry, lines: IntroLine[] | undefined): TalkLine[] {
+/** 会話の共通部分。条件に合う行だけを出す。片方だけ直して食い違うことがないように1本にする */
+function pickTalk(
+  reg: Registry, lines: IntroLine[] | undefined, ctx: TalkContext, visitor: string | null = null,
+): TalkLine[] {
   const out: TalkLine[] = [];
   for (const line of lines ?? []) {
+    if (!matchesWhen(line.when, ctx, visitor)) continue;
     // 検証で片方だけが埋まることは保証済み。lines に無い lineId も検証で弾かれている
     const text = line.text ?? (line.lineId === null ? undefined : reg.lines.get(line.lineId));
     if (text === undefined) continue;
@@ -83,8 +88,8 @@ function pickTalk(reg: Registry, lines: IntroLine[] | undefined): TalkLine[] {
 }
 
 /** 加わる会話 */
-export function pickRecruitTalk(reg: Registry, recruit: RecruitDef): TalkLine[] {
-  return pickTalk(reg, recruit.talk);
+export function pickRecruitTalk(reg: Registry, recruit: RecruitDef, ctx: TalkContext): TalkLine[] {
+  return pickTalk(reg, recruit.talk, ctx);
 }
 
 /** 村の出来事が戦闘を止める会話になるか（初めて受け取るときだけ。受け取り済み・すでに仲間の村は止めない） */
@@ -97,31 +102,43 @@ export function villageStops(ev: Extract<SimEvent, { type: 'villageVisited' }>):
  * それ以外は何が起きたかの 1 行（text。地の文）が続く。$visitor は訪れた仲間、{visitor} はその名前
  */
 export function pickVillageTalk(
-  reg: Registry, stage: StageDef, villageId: string, visitorDefId: string,
+  reg: Registry, stage: StageDef, villageId: string, visitorDefId: string, ctx: TalkContext,
 ): TalkLine[] {
   const village = stage.villages.find((v) => v.id === villageId);
   if (!village) return [];
   const visitorName = lookupDef(reg, visitorDefId)?.name ?? visitorDefId;
   const fill = (text: string): string => text.replaceAll('{visitor}', () => visitorName);
-  const out: TalkLine[] = pickTalk(reg, village.talk).map((l) => ({
+  const out: TalkLine[] = pickTalk(reg, village.talk, ctx, visitorDefId).map((l) => ({
     speaker: l.speaker === VISITOR_SPEAKER ? visitorDefId : l.speaker,
     text: fill(l.text),
   }));
-  if (village.effect.type === 'recruit') out.push(...pickRecruitTalk(reg, village.effect.recruit));
+  if (village.effect.type === 'recruit') out.push(...pickRecruitTalk(reg, village.effect.recruit, ctx));
   else if (village.text !== null) out.push({ speaker: null, text: fill(village.text) });
   return out;
 }
 
 /** ステージ開始時の会話。intro の後に、まだ仲間でない joins の加入の会話が続く */
-export function pickStageIntro(reg: Registry, stage: StageDef, members: readonly string[]): TalkLine[] {
-  const out = pickTalk(reg, stage.intro);
+export function pickStageIntro(reg: Registry, stage: StageDef, ctx: TalkContext): TalkLine[] {
+  const out = pickTalk(reg, stage.intro, ctx);
   for (const j of stage.joins ?? []) {
-    if (!members.includes(j.unitId)) out.push(...pickRecruitTalk(reg, j));
+    if (!ctx.members.has(j.unitId)) out.push(...pickRecruitTalk(reg, j, ctx));
   }
   return out;
 }
 
 /** 敵の本拠地に到達したときの会話 */
-export function pickStageOutro(reg: Registry, stage: StageDef): TalkLine[] {
-  return pickTalk(reg, stage.outro);
+export function pickStageOutro(reg: Registry, stage: StageDef, ctx: TalkContext): TalkLine[] {
+  return pickTalk(reg, stage.outro, ctx);
+}
+
+/**
+ * 読んだ会話を覚える鍵。条件を持つ行がある会話は、出る行の番号を付ける（中身が変わった会話は初めてになる）。
+ * 加入の会話（joins）は数えない。飛ばせるのは加入を済ませた後だけなので、数えると初回と 2 回目で鍵が変わる
+ */
+export function talkKey(stage: StageDef, kind: 'intro' | 'outro', ctx: TalkContext): string {
+  const base = `${stage.id}/${kind}`;
+  const lines = stage[kind] ?? [];
+  if (!lines.some((l) => l.when !== undefined)) return base;
+  const shown = lines.flatMap((l, i) => (matchesWhen(l.when, ctx, null) ? [i] : []));
+  return `${base}:${shown.join(',')}`;
 }

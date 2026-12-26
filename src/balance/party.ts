@@ -7,6 +7,7 @@ import type { StageDef } from '../engine/schema/stage';
 import { makeRng, nextFloat } from '../core/rng';
 import { partyIds } from '../core/party';
 import { lockedIds, sortieCandidates, sortieLimit } from '../core/sortie';
+import { GARUM_ITEMS, TRUTH_STAGE } from '../core/story';
 import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
 
@@ -64,6 +65,14 @@ export function membersBefore(reg: Registry, stage: StageDef): string[] {
 }
 
 /**
+ * 通しの測定を始めるセーブ。測るボットはアイテムを取りに行かないので、ガルム用の 3 つを持たせておく
+ * （ステージ 10 に勝つと真相を見た扱いになり、11 以降を遊び手と同じ状態で測れる）
+ */
+export function throughStartSave(reg: Registry): SaveData {
+  return { ...newSave(reg), items: [...GARUM_ITEMS] };
+}
+
+/**
  * stage に想定レベルで挑むときのセーブ。仲間は membersBefore、前のステージは全部クリア済み。
  * 仲間全員のレベルを level + d（d はシードで −1・0・+1 から選ぶ。下限 1・上限 maxLevel）、経験値 0 にする
  */
@@ -73,6 +82,11 @@ export function expectedSave(reg: Registry, stage: StageDef, level: number, seed
   for (const s of reg.stages) {
     if (s.id === stage.id) break;
     save.clearedStageIds.push(s.id);
+    // 10 より先へ進んでいるなら、ガルムの呪いを解いて真相を見た後
+    if (s.id === TRUTH_STAGE) {
+      save.truthSeen = true;
+      save.items = [...GARUM_ITEMS];
+    }
   }
   const rng = makeRng(seed);
   for (const id of partyIds(reg, save.members)) {

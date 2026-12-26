@@ -3,31 +3,49 @@ import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
+import { LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
+import type { StoryPhase, TalkContext } from '../core/story';
+import { talkKey } from '../core/dialogue';
+import { partyIds } from '../core/party';
 import type { SaveData } from './save';
 
 export function isStageUnlocked(reg: Registry, save: SaveData, index: number): boolean {
   if (index < 0 || index >= reg.stages.length) return false;
   if (index === 0) return true;
   const prev = reg.stages[index - 1];
-  return prev !== undefined && save.clearedStageIds.includes(prev.id);
+  if (prev === undefined || !save.clearedStageIds.includes(prev.id)) return false;
+  // 10 の次は、真相の結末を見るまで開かない
+  return prev.id !== TRUTH_STAGE || save.truthSeen;
 }
 
-export function hasReadIntro(save: SaveData, stageId: string): boolean {
-  return save.readIntroStageIds.includes(stageId);
+/** 物語の進み具合。会話の条件が読む */
+export function storyPhase(save: SaveData): StoryPhase {
+  if (save.clearedStageIds.includes(LAST_STAGE)) return 'end';
+  if (save.truthSeen) return 'truth';
+  return save.clearedStageIds.includes(TRUTH_STAGE) ? 'falseEnd' : 'start';
+}
+
+/** 会話の条件を見るための状況。joined はこの戦闘で加わった仲間（まだセーブに無い） */
+export function talkContextOf(reg: Registry, save: SaveData, joined: readonly string[] = []): TalkContext {
+  return {
+    phase: storyPhase(save),
+    members: new Set(partyIds(reg, [...save.members, ...joined])),
+    items: new Set(save.items),
+  };
 }
 
 /**
- * 導入の会話の「とばす」を出せるか。既読で、かつ開始時の加入の会話（joins）がすべて読み終わっている（仲間になっている）こと。
+ * 開始の会話の「飛ばす」を出せるか。同じ中身を読んだことがあり、かつ開始時の加入の会話（joins）がすべて読み終わっている（仲間になっている）こと。
  * 未読の加入の会話は導入につながっているので、飛ばすと仲間の加入を見ずに済んでしまう
  */
-export function canSkipIntro(save: SaveData, stage: StageDef): boolean {
-  return hasReadIntro(save, stage.id) && stage.joins.every((j) => save.members.includes(j.unitId));
+export function canSkipIntro(save: SaveData, stage: StageDef, ctx: TalkContext): boolean {
+  return save.readTalks.includes(talkKey(stage, 'intro', ctx)) && stage.joins.every((j) => save.members.includes(j.unitId));
 }
 
 /** 変化がなければ同じ参照を返す。呼び出し側が無駄な writeSave をしなくて済む */
-export function markIntroRead(save: SaveData, stageId: string): SaveData {
-  if (save.readIntroStageIds.includes(stageId)) return save;
-  return { ...save, readIntroStageIds: [...save.readIntroStageIds, stageId] };
+export function markTalkRead(save: SaveData, key: string): SaveData {
+  if (save.readTalks.includes(key)) return save;
+  return { ...save, readTalks: [...save.readTalks, key] };
 }
 
 export type XpGain = {
@@ -114,6 +132,8 @@ export function applyStageClear(
       units,
       members: [...save.members, ...battle.joined.filter((id) => !save.members.includes(id))],
       claimed: [...save.claimed, ...battle.claimed.filter((id) => !save.claimed.includes(id))],
+      // 10 の結末は、勝った時点の所持で決まる（10 の中では手に入らない）
+      truthSeen: save.truthSeen || (stageId === TRUTH_STAGE && hasAllGarumItems(save.items)),
     },
     gains,
   };

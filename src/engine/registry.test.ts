@@ -466,13 +466,15 @@ describe('実アセットのステージ', () => {
     expect(new Set(orders).size).toBe(orders.length);
   });
 
-  it('話の終わりは ステージ 20 だけに あり、「つづく」は どこにも 無い', () => {
+  it('話の終わりは ステージ 20 と、ステージ 10 のアイテム不足の結末だけに あり、「つづく」は どこにも 無い', () => {
     const reg = testRegistry();
     // 画面に出る文を見る。text が無い行は、lineId の指す文を出す
     const shown = (l: IntroLine) => l.text ?? (l.lineId === null ? '' : (reg.lines.get(l.lineId) ?? ''));
     const outroHas = (word: string) => reg.stages.filter((s) => (s.outro ?? []).some((l) => shown(l).includes(word))).map((s) => s.id);
     expect(outroHas('つづく')).toEqual([]);
-    expect(outroHas('ゲームクリア')).toEqual(['stage20']);
+    expect(outroHas('ゲームクリア')).toEqual(['stage10', 'stage20']);
+    const falseEnd = reg.stages.find((s) => s.id === 'stage10')!.outro!.filter((l) => shown(l).includes('ゲームクリア'));
+    expect(falseEnd.map((l) => l.when?.garumItems)).toEqual(['short']);
   });
 
   it('ステージ 11 以降は、敵の数と種類の決まりを守る', () => {
@@ -838,5 +840,35 @@ describe('仲間のガルム（ally17）', () => {
     const j = stage.joins.find((x) => x.unitId === 'ally17')!;
     expect(j.level).toBe(stage.expectedLevel);
     expect(j.talk.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('会話の when の id', () => {
+  it('member・visitor・notVisitor が units に無いとエラー', () => {
+    const line = (when: unknown) => ({ speaker: null, text: 'あ', when });
+    const village = {
+      id: 'v1', col: 0, row: 0, text: '回復した', effect: { type: 'heal' },
+      talk: [line({ visitor: ['nashi'] }), line({ notVisitor: ['roran', 'nashi'] })],
+    };
+    const r = buildRegistry(files({
+      'assets/stages/stage1.json': { ...STAGE, intro: [line({ member: ['nashi'] })], villages: [village] },
+    }), KNOWN_SKILLS);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors.map((e) => e.path)).toEqual([
+      'intro[0].when.member', 'villages[0].talk[0].when.visitor', 'villages[0].talk[1].when.notVisitor',
+    ]);
+  });
+});
+
+describe('会話の音の高さ', () => {
+  it('仲間・村人の全員と、話す敵 4 体に blip がある', () => {
+    const reg = testRegistry();
+    const speakers = [...reg.units.keys(), ...reg.npcs.keys(), 'garum', 'boss01', 'ally06-foe', 'ally08-foe'];
+    const missing = speakers.filter((id) => lookupSpeaker(reg, id)?.blip === undefined);
+    expect(missing).toEqual([]);
+    expect(lookupSpeaker(reg, 'garum')?.blip).toBe('deep');
+    expect(lookupSpeaker(reg, 'ally11')?.blip).toBe('child');
+    expect(lookupSpeaker(reg, 'npc01')?.blip).toBe('high');
   });
 });

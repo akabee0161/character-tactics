@@ -1,11 +1,11 @@
 import { partyIds } from '../../core/party';
 import { hitRect } from '../shared/hit';
-import { ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
+import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
 import { clampScroll, isTap, maxScroll } from '../shared/scroll';
 import { stageTapTarget } from './select-tap';
 import { allyCardFromSave, enemyCard, stageEnemies } from '../shared/stat-card';
 import type { App } from '../shared/app';
-import { goTo } from '../shared/app';
+import { goTo, toggleSound } from '../shared/app';
 import { drawOverlay, openOverlay, tapOverlay } from '../shared/overlay-layer';
 import type { Scene } from '../shared/scene';
 import { beginStage } from '../shared/session';
@@ -30,7 +30,7 @@ function stageScrollMax(app: App): number {
  */
 export const selectScene: Scene = {
   draw(app, ctx, images) {
-    drawStageSelect(ctx, app.reg, app.save, images, app.select.scrollY, app.select.rosterScroll);
+    drawStageSelect(ctx, app.reg, app.save, images, app.select.scrollY, app.select.rosterScroll, app.soundOn);
     drawOverlay(app, ctx, images);
   },
 
@@ -41,6 +41,10 @@ export const selectScene: Scene = {
     }
     // 1 本目の指で一覧を送っている間は、2 本目の指で新しい操作を始めない（マップの操作と同じ）
     if (app.select.drag !== null) return;
+    if (hitRect(SOUND_BTN, p)) {
+      toggleSound(app);
+      return;
+    }
     if (hitRect(ROSTER_VIEW, p)) {
       app.select.drag = { target: 'roster', pointerId, startX: p.x, startY: p.y, startScrollY: app.select.rosterScroll, moved: false };
       app.services.capture(pointerId);

@@ -14,6 +14,7 @@
   "growth": { "maxHp": 1, "power": 0.6, "guard": 0.1, "resist": 0.6, "speed": 0 },
   "skillId": null,
   "color": "#8a5ac8",
+  "blip": "high",
   "sprites": {
     "role": "role-magic.png",
     "face": "ally06-face.png",

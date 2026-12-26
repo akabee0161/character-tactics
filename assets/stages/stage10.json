@@ -131,13 +131,38 @@
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 24, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran", "mist"] }],
   "intro": [
-    { "speaker": "garum", "text": "暴れまわってくれたな。\nしかしそれもここで終わりだ！" },
-    { "speaker": "roran", "text": "お前こそ、ここで終わりだ！" }
+    { "text": "あの 日の 戦いを、 思い出す……。", "when": { "phase": ["truth", "end"] } },
+    { "text": "砦の 一番 奥に、\n黒い よろいの 騎士が 立って いた。" },
+    { "speaker": "roran", "text": "ガルム！\n……僕だ。 ロランだよ。" },
+    { "speaker": "garum", "text": "……………。" },
+    { "speaker": "ally14", "text": "団長！ 自分です、 ガンツです！\n……だめだ。 聞こえて いない。" },
+    { "speaker": "garum", "text": "……通さん。" },
+    { "speaker": "ines", "text": "話を 聞くのは、 倒してからよ。\nロラン、 できる？" },
+    { "speaker": "roran", "text": "……うん。\n父上の ために。 この 国の ために！" }
   ],
   "outro": [
-    { "speaker": "garum", "text": "……まさか、\nきさまらに敗れるとは" },
-    { "text": "ガルムの 体から 黒い 霧が 抜けて いく……。" },
-    { "speaker": "garum", "text": "おれは…… 何を して いたんだ？" },
-    { "speaker": "roran", "text": "操られて いたのか……。\nいったい、 誰に？" }
+    { "text": "ガルムの 剣が、 音を 立てて 落ちた。", "when": { "garumItems": "short" } },
+    { "speaker": "garum", "text": "これで……、 いい……。", "when": { "garumItems": "short" } },
+    { "speaker": "roran", "text": "ガルム？ 待って！", "when": { "garumItems": "short" } },
+    { "text": "黒い 霧が ガルムを 包む。\n霧が 晴れると、 そこには だれも いなかった。", "when": { "garumItems": "short" } },
+    { "speaker": "ines", "text": "勝った……のよね？", "when": { "garumItems": "short" } },
+    { "speaker": "gau", "text": "勝ったさ！\nおいらたち、 王国を 取り戻したんだ！", "when": { "garumItems": "short" } },
+    { "text": "こうして 王国に 平和が 戻り、\nロランの 旅は 終わった。", "when": { "garumItems": "short" } },
+    { "speaker": "mist", "text": "ロラン、 うれしく ないんですか？", "when": { "garumItems": "short" } },
+    { "speaker": "roran", "text": "ガルムは、 最後に 笑って いたんだ。\n……どうしてだろう。", "when": { "garumItems": "short" } },
+    { "text": "ゲームクリア！\nおめでとう！", "when": { "garumItems": "short" } },
+    { "text": "ガルムの 剣が、 音を 立てて 落ちた。", "when": { "garumItems": "all" } },
+    { "speaker": "roran", "text": "ガルム、 これを 見て！", "when": { "garumItems": "all" } },
+    { "text": "誓いの ペンダントが 光り、\n書の 文字が 浮かび上がる。", "when": { "garumItems": "all" } },
+    { "text": "古い 旗が、 風も ないのに はためいた。\nガルムの 体から、 黒い 霧が 抜けて いく……。", "when": { "garumItems": "all" } },
+    { "speaker": "garum", "text": "……王子？\nここは……。 おれは、 何を して いた？", "when": { "garumItems": "all" } },
+    { "speaker": "ally14", "text": "団長！ 気が つかれましたか！", "when": { "garumItems": "all" } },
+    { "speaker": "garum", "text": "……思い出した。\nこの 手で、 おれは 王を……。", "when": { "garumItems": "all" } },
+    { "speaker": "roran", "text": "…………。", "when": { "garumItems": "all" } },
+    { "speaker": "mist", "text": "この 霧は 魔法です。\nだれかが、 ガルムさんを 操って いたんです。", "when": { "garumItems": "all" } },
+    { "speaker": "garum", "text": "大魔法使い、 ザルバ。\n砦の 裏の 道の 先、 黒い 塔に いる。", "when": { "garumItems": "all" } },
+    { "speaker": "garum", "text": "おれは ずっと、\nあの 道を 守らされて いたんだ。", "when": { "garumItems": "all" } },
+    { "speaker": "ines", "text": "じゃあ、 本当の 敵は……。", "when": { "garumItems": "all" } },
+    { "speaker": "roran", "text": "まだ、 終わって いなかったんだ。", "when": { "garumItems": "all" } }
   ]
 }
