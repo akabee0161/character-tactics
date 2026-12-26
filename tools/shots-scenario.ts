@@ -32,7 +32,7 @@ export const SAVES: Record<string, object | null> = {
   /** ステージ 11（ガルムが加わる）の手前。全員 Lv20 */
   garum11: {
     ...base, clearedStageIds: ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10'],
-    readIntroStageIds: ['stage11'], members: ['ally14'], truthSeen: true,
+    readIntroStageIds: ['stage11'], members: ['ally14', 'ally15'], truthSeen: true,
     units: { roran: lv(20), ines: lv(20), mist: lv(20), gau: lv(20) },
   },
   /** ステージ 20（ボス戦）の手前。仲間は全員 Lv24 */
@@ -92,7 +92,7 @@ export const SCENARIO: ShotStep[] = [
   STAGE1,
   { step: 120 },
   { shot: 'talk' },
-  ...readTalk(4),
+  ...readTalk(10), // 始まりの会話 9 行（1 行は 2 ページ）
   { step: 1 },
   { shot: 'placement' },
   tap(36, 898), // 顔の枠の 1 人目
@@ -120,11 +120,11 @@ export const SCENARIO: ShotStep[] = [
   { drag: { from: { x: 158, y: 692 }, to: { x: 126, y: 200 } } },
   { step: 720 },
   { shot: 'village' },
-  ...readTalk(4),
+  ...readTalk(7), // 村の会話（訪れる仲間で 6〜7 回）
   { drag: { from: { x: 126, y: 200 }, to: { x: 254, y: 98 } } },
   { step: 200 },
   { shot: 'outro' },
-  ...readTalk(1),
+  ...readTalk(4),
   { step: 1 },
   { shot: 'result' },
 
@@ -148,7 +148,7 @@ export const SCENARIO: ShotStep[] = [
   { step: 1 },
   tap(140, 450),
   { step: 1 },
-  ...readTalk(6), // 始まりの会話 2 行とガルムの加入の会話 4 行
+  ...readTalk(11), // 始まりの会話 3 行とガルムの加入の会話 8 行
   { step: 1 },
   START,
   { step: 120 },
