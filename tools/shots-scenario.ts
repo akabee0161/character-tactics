@@ -32,12 +32,12 @@ export const SAVES: Record<string, object | null> = {
   /** ステージ 11（ガルムが加わる）の手前。全員 Lv20 */
   garum11: {
     ...base, clearedStageIds: ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10'],
-    readIntroStageIds: ['stage11'], members: ['ally14'],
+    readIntroStageIds: ['stage11'], members: ['ally14'], truthSeen: true,
     units: { roran: lv(20), ines: lv(20), mist: lv(20), gau: lv(20) },
   },
   /** ステージ 20（ボス戦）の手前。仲間は全員 Lv24 */
   boss20: {
-    ...base, clearedStageIds: Array.from({ length: 19 }, (_, i) => `stage${i + 1}`), readIntroStageIds: ['stage20'],
+    ...base, clearedStageIds: Array.from({ length: 19 }, (_, i) => `stage${i + 1}`), readIntroStageIds: ['stage20'], truthSeen: true,
     members: ['ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17'],
     units: Object.fromEntries(
       ['roran', 'ines', 'mist', 'gau', 'ally05', 'ally06', 'ally07', 'ally08', 'ally09', 'ally10', 'ally11', 'ally12', 'ally14', 'ally15', 'ally16', 'ally17']

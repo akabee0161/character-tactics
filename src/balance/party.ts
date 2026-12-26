@@ -7,6 +7,7 @@ import type { StageDef } from '../engine/schema/stage';
 import { makeRng, nextFloat } from '../core/rng';
 import { partyIds } from '../core/party';
 import { lockedIds, sortieCandidates, sortieLimit } from '../core/sortie';
+import { GARUM_ITEMS, TRUTH_STAGE } from '../core/story';
 import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
 
@@ -73,6 +74,11 @@ export function expectedSave(reg: Registry, stage: StageDef, level: number, seed
   for (const s of reg.stages) {
     if (s.id === stage.id) break;
     save.clearedStageIds.push(s.id);
+    // 10 より先へ進んでいるなら、ガルムの呪いを解いて真相を見た後
+    if (s.id === TRUTH_STAGE) {
+      save.truthSeen = true;
+      save.items = [...GARUM_ITEMS];
+    }
   }
   const rng = makeRng(seed);
   for (const id of partyIds(reg, save.members)) {

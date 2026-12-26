@@ -3,13 +3,24 @@ import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
+import { LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
+import type { StoryPhase } from '../core/story';
 import type { SaveData } from './save';
 
 export function isStageUnlocked(reg: Registry, save: SaveData, index: number): boolean {
   if (index < 0 || index >= reg.stages.length) return false;
   if (index === 0) return true;
   const prev = reg.stages[index - 1];
-  return prev !== undefined && save.clearedStageIds.includes(prev.id);
+  if (prev === undefined || !save.clearedStageIds.includes(prev.id)) return false;
+  // 10 の次は、真相の結末を見るまで開かない
+  return prev.id !== TRUTH_STAGE || save.truthSeen;
+}
+
+/** 物語の進み具合。会話の条件が読む */
+export function storyPhase(save: SaveData): StoryPhase {
+  if (save.clearedStageIds.includes(LAST_STAGE)) return 'end';
+  if (save.truthSeen) return 'truth';
+  return save.clearedStageIds.includes(TRUTH_STAGE) ? 'falseEnd' : 'start';
 }
 
 export function hasReadIntro(save: SaveData, stageId: string): boolean {
@@ -114,6 +125,8 @@ export function applyStageClear(
       units,
       members: [...save.members, ...battle.joined.filter((id) => !save.members.includes(id))],
       claimed: [...save.claimed, ...battle.claimed.filter((id) => !save.claimed.includes(id))],
+      // 10 の結末は、勝った時点の所持で決まる（10 の中では手に入らない）
+      truthSeen: save.truthSeen || (stageId === TRUTH_STAGE && hasAllGarumItems(save.items)),
     },
     gains,
   };

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { applyStageClear, canSkipIntro, hasReadIntro, isStageUnlocked, markIntroRead } from './progression';
+import { applyStageClear, canSkipIntro, hasReadIntro, isStageUnlocked, markIntroRead, storyPhase } from './progression';
 import { applyXp } from '../core/progress';
 import { newSave } from './save';
+import type { SaveData } from './save';
 import { beginBattle, createBattleState } from '../core/state';
 import { testRegistry } from '../core/testing';
 import type { Registry } from '../engine/registry';
@@ -364,10 +365,35 @@ describe('applyStageClear: xpRate', () => {
 });
 
 describe('ステージ 10 をクリア済みのセーブ', () => {
-  it('ステージ 11 が開いている', () => {
+  it('真相を見ていれば、ステージ 11 が開いている', () => {
     const reg = testRegistry();
     const cleared = Array.from({ length: 10 }, (_, i) => `stage${i + 1}`);
     expect(reg.stages[10]?.id).toBe('stage11');
-    expect(isStageUnlocked(reg, { ...newSave(reg), clearedStageIds: cleared }, 10)).toBe(true);
+    expect(isStageUnlocked(reg, { ...newSave(reg), clearedStageIds: cleared, truthSeen: true }, 10)).toBe(true);
+  });
+});
+
+describe('アイテムと真相', () => {
+  const reg = testRegistry();
+  const index11 = reg.stages.findIndex((s) => s.id === 'stage11');
+  const clear = (stageId: string, over: Partial<SaveData>) =>
+    applyStageClear(reg, { ...newSave(reg), ...over }, stageId, battleWith()).save;
+
+  it('10 をクリアしても、真相を見るまで 11 は開かない', () => {
+    const save = { ...newSave(reg), clearedStageIds: ['stage10'] };
+    expect(isStageUnlocked(reg, save, index11)).toBe(false);
+    expect(isStageUnlocked(reg, { ...save, truthSeen: true }, index11)).toBe(true);
+  });
+  it('10 のクリアで truthSeen が立つのは 3 つそろっているときだけ', () => {
+    expect(clear('stage10', { items: ['pendant', 'book'] }).truthSeen).toBe(false);
+    expect(clear('stage10', { items: ['pendant', 'book', 'flag'] }).truthSeen).toBe(true);
+    expect(clear('stage9', { items: ['pendant', 'book', 'flag'] }).truthSeen).toBe(false);
+  });
+  it('進み具合', () => {
+    const s = newSave(reg);
+    expect(storyPhase(s)).toBe('start');
+    expect(storyPhase({ ...s, clearedStageIds: ['stage10'] })).toBe('falseEnd');
+    expect(storyPhase({ ...s, clearedStageIds: ['stage10'], truthSeen: true })).toBe('truth');
+    expect(storyPhase({ ...s, clearedStageIds: ['stage10', 'stage20'], truthSeen: true })).toBe('end');
   });
 });

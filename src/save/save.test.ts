@@ -340,3 +340,36 @@ describe('オルト（ally13）を外したあとの古いセーブ', () => {
     expect(s.clearedStageIds).toEqual(raw.clearedStageIds);
   });
 });
+
+describe('loadSave のアイテムと真相', () => {
+  const reg = testRegistry();
+  const load = (over: Record<string, unknown>) => {
+    const raw = { version: SAVE_VERSION, clearedStageIds: [], units: {}, ...over };
+    return loadSave(memoryStorage(JSON.stringify(raw)), reg)!;
+  };
+
+  it('items は知っている ID だけを重複なしで読む', () => {
+    expect(load({ items: ['pendant', 'nashi', 'pendant', 1] }).items).toEqual(['pendant']);
+  });
+  it('項目の無い旧セーブは、アイテムなし・真相を見ていない', () => {
+    const s = load({ clearedStageIds: ['stage10'] });
+    expect([s.items, s.truthSeen]).toEqual([[], false]);
+  });
+  it('ガルムが仲間にいる旧セーブは、真相を見た扱いで 3 つを持つ', () => {
+    const s = load({ members: ['ally17'] });
+    expect([s.items, s.truthSeen]).toEqual([['pendant', 'book', 'flag'], true]);
+  });
+  it('11 以降をクリア済みの旧セーブも、真相を見た扱い', () => {
+    expect(load({ clearedStageIds: ['stage10', 'stage11'] }).truthSeen).toBe(true);
+  });
+  it('20 をクリア済みなら 6 つ全部を持つ', () => {
+    expect(load({ clearedStageIds: ['stage20'] }).items).toHaveLength(6);
+  });
+  it('書いて読み直しても同じ', () => {
+    const st = memoryStorage();
+    writeSave(st, { ...newSave(reg), items: ['book'], truthSeen: true });
+    const s = loadSave(st, reg)!;
+    expect(s.truthSeen).toBe(true);
+    expect(s.items).toEqual(['pendant', 'book', 'flag']);
+  });
+});
