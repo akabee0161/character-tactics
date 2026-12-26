@@ -1,5 +1,5 @@
 // 会話の通し読みのページ（npm run story:page）。1 つで完結する HTML を作る。ゲームの画面からは使わない
-import { GARUM_ITEMS, TRUTH_STAGE } from '../core/story';
+import { GARUM_ITEMS, LAST_STAGE, TRUTH_STAGE, ZARUBA_ITEMS } from '../core/story';
 import type { ItemId, StoryPhase } from '../core/story';
 import { lookupSpeaker } from '../engine/registry';
 import type { Registry } from '../engine/registry';
@@ -33,6 +33,7 @@ export function whenLabels(reg: Registry, when: TalkWhen | undefined): string[] 
   if (when.notMember) out.push(`${names(when.notMember)}がいない`);
   if (when.notItem) out.push(`${when.notItem.map((id) => ITEM_LABEL[id]).join('・')}をまだ持っていない`);
   if (when.garumItems) out.push(when.garumItems === 'all' ? 'アイテムが 3 つそろっている' : 'アイテムが足りない');
+  if (when.zarubaItems) out.push(when.zarubaItems === 'all' ? '霧を破る物が 3 つそろっている' : '霧を破る物が足りない');
   if (when.visitor) out.push(`${names(when.visitor)}がたずねた`);
   if (when.notVisitor) out.push(`${names(when.notVisitor)}以外がたずねた`);
   if (when.visit !== undefined) out.push(when.visit ? '戦わずにたずねた' : '戦いの途中だけ');
@@ -109,14 +110,19 @@ p{margin:0}.narration{color:var(--muted)}.narration .body{padding-left:56px}.lea
 /** from〜to 番目のステージの会話を並べたページ。faces は話し手の ID → 顔の絵の URL（data URI）。無ければ顔は空の枠 */
 export function storyPage(reg: Registry, from: number, to: number, faces: ReadonlyMap<string, string> = new Map()): string {
   const stages = reg.stages.slice(from - 1, to);
-  const hints = stages.flatMap(hintLines);
-  const hintHtml = hints.length === 0 ? '' : sectionHtml(reg, {
-    kind: 'hint', title: '10 をアイテム不足でクリアした後の話', note: `${GARUM_ITEMS.length} つのうち足りない物の手がかりだけが出る。そろったら、10 へ戻る話が出る`, lines: hints,
+  const isGarum = (s: StageDef): boolean => s.id === TRUTH_STAGE || s.items.some((i) => (GARUM_ITEMS as readonly string[]).includes(i.id));
+  const garumHtml = sectionHtml(reg, {
+    kind: 'hint', title: '10 をアイテム不足でクリアした後の話', note: `${GARUM_ITEMS.length} つのうち足りない物の手がかりだけが出る。そろったら、10 へ戻る話が出る`,
+    lines: stages.filter(isGarum).flatMap(hintLines),
   });
-  const hasTruth = stages.some((s) => s.id === TRUTH_STAGE);
+  const mistHtml = sectionHtml(reg, {
+    kind: 'hint', title: '20 でアイテムが足りずに負けた後の話', note: `ロランとイネスの話の後に、${ZARUBA_ITEMS.length} つのうち足りない物の手がかりだけが出る`,
+    lines: stages.filter((s) => !isGarum(s)).sort((a, b) => Number(b.id === LAST_STAGE) - Number(a.id === LAST_STAGE)).flatMap(hintLines),
+  });
+  const has = (id: string): boolean => stages.some((s) => s.id === id);
   const body = stages.map((s, i) =>
     `<h2 id="s${from + i}">${from + i}. ${esc(s.name)}</h2>${sectionsOf(reg, s).map((x) => sectionHtml(reg, x)).join('\n')}`
-    + (s.id === TRUTH_STAGE ? hintHtml : '')).join('\n');
+    + (s.id === TRUTH_STAGE ? garumHtml : s.id === LAST_STAGE ? mistHtml : '')).join('\n');
   const nav = stages.map((_, i) => `<a href="#s${from + i}">${from + i}</a>`).join('');
   const faceCss = [...faces].map(([id, url]) => `.f-${id}{background-image:url(${url})}`).join('\n');
   return `<!DOCTYPE html>
@@ -125,7 +131,7 @@ export function storyPage(reg: Registry, from: number, to: number, faces: Readon
 ${faceCss}</style></head><body><nav>${nav}</nav><main>
 <h1>会話の通し読み（ステージ ${from}〜${to}）</h1>
 <p class="lead">札は、その行が出る条件です。見出しの横の説明は、その会話ぜんたいの条件や効果です。札も説明も無い行はいつも出ます。</p>
-${body}${hasTruth ? '' : hintHtml}
+${body}${has(TRUTH_STAGE) ? '' : garumHtml}${has(LAST_STAGE) ? '' : mistHtml}
 </main></body></html>
 `;
 }

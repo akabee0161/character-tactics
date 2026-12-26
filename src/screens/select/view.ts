@@ -1,7 +1,7 @@
 import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR } from '../../core/clear-time';
 import type { Rank } from '../../core/clear-time';
 import { partyIds } from '../../core/party';
-import { GARUM_ITEMS, TRUTH_STAGE } from '../../core/story';
+import { TRUTH_STAGE } from '../../core/story';
 import type { Rect } from '../../core/types';
 import type { Registry } from '../../engine/registry';
 import type { StageDef } from '../../engine/schema/stage';
@@ -12,7 +12,7 @@ import type { InlineEnv, InlinePart } from '../../render/inline';
 import { itemIcon } from '../../render/item-icon';
 import { GOAL_ICON } from '../../render/objective';
 import { drawRoleBadge } from '../../render/sprites';
-import { canVisit, isStageUnlocked, shouldReturnToTruth, showsKeyItems, storyPhase, visibleStageCount, visitUnread } from '../../save/progression';
+import { canVisit, hintedItems, isStageUnlocked, keyItems, shouldReturnToTruth, showsKeyItems, visibleStageCount, visitUnread } from '../../save/progression';
 import type { SaveData } from '../../save/save';
 import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, enemyBtnIn, itemSlot, rosterScrollMax, rosterSlot, stageListContentH, stageSlot, visitBtnIn } from './layout';
 import { drawMoreChevrons, drawScrollBar } from '../shared/scroll-hint';
@@ -61,16 +61,17 @@ export function drawStageSelect(
   drawRoster(ctx, reg, save, images, rosterScroll);
 }
 
-/** 「だいじなもの」の 3 つの枠。まだの物は「？」。押すと仲間の話が読める枠（足りない物の手がかり、そろった後は 3 つとも）は、縁を金色にする */
+/** 「だいじなもの」の枠。まだの物は「？」。押すと仲間の話が読める枠（hintedItems）は、縁を金色にする */
 function drawKeyItems(ctx: CanvasRenderingContext2D, env: InlineEnv, save: SaveData): void {
-  const hinted = storyPhase(save) === 'falseEnd';
-  GARUM_ITEMS.forEach((id, i) => {
-    const r = itemSlot(i);
+  const ids = keyItems(save);
+  const hinted = hintedItems(save);
+  ids.forEach((id, i) => {
+    const r = itemSlot(i, ids.length);
     const has = save.items.includes(id);
-    const talks = hinted && (!has || shouldReturnToTruth(save));
+    const talks = hinted.includes(id);
     roundPanel(ctx, r, has ? '#4a3a18' : '#18222c', talks ? GOLD : '#5a6673', talks ? 3 : 2);
-    if (has) drawIcon(ctx, itemIcon(id), r.x + 12, r.y + 12, 36, GOLD);
-    else drawInline(ctx, env, [{ text: '？', px: 32, color: hinted ? GOLD : MUTED, bold: true }], { x: r.x + r.w / 2, cy: r.y + r.h / 2, align: 'center' });
+    if (has) drawIcon(ctx, itemIcon(id), r.x + r.w / 2 - 18, r.y + r.h / 2 - 18, 36, GOLD);
+    else drawInline(ctx, env, [{ text: '？', px: 32, color: talks ? GOLD : MUTED, bold: true }], { x: r.x + r.w / 2, cy: r.y + r.h / 2, align: 'center' });
   });
 }
 

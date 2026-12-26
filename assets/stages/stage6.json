@@ -132,7 +132,7 @@
   ],
   "intro": [
     { "text": "塔の中はうす暗く、\n風の音だけがする。" },
-    { "speaker": "ally12", "text": "……いる。\n窓のかげに、一人、二人……、たくさん。" },
+    { "speaker": "ally12", "text": "……いる。\n壁のかげに、一人、二人……、たくさん。" },
     { "speaker": "ines", "text": "止まると、遠くからねらわれるわ。\n足を動かして。" },
     { "speaker": "mist", "text": "昔の友だちの{ally06}が、\nこの塔にいるかもしれません。", "when": {"notMember": ["ally06"]} },
     { "speaker": "mist", "text": "見つけたら、私が近くで話してみますね。\nきっと、聞いてくれます。", "when": {"notMember": ["ally06"]} },
@@ -163,21 +163,15 @@
     {
       "id": "v1", "col": 4, "row": 12, "text": "{visitor}は話を聞いた", "npc": "npc03",
       "talk": [
-        { "speaker": "npc03", "text": "ロランさま！　来てくれたのかい。\n森で、兵につかまってしまってねえ。", "when": {"visitor": ["roran"]} },
-        { "speaker": "npc03", "text": "お仲間さんかい。助かったよ。\n森で、兵につかまってしまってねえ。", "when": {"notVisitor": ["roran", "ally17"]} },
         { "speaker": "npc03", "text": "ガルムさま……。\nわたしを塔に入れたのは、あんたかい？", "when": {"visitor": ["ally17"]} },
         { "speaker": "ally17", "text": "おれの名で、したことだ。\n……おれのせいだと、思ってくれ。", "when": {"visitor": ["ally17"]} },
         { "speaker": "npc03", "text": "言い訳をしないところは、昔のままだねえ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "ロランさま！　来てくれたのかい。\n森で、兵につかまってしまってねえ。", "when": {"notVisitor": ["ally17"]} },
         { "speaker": "npc03", "text": "ずっと、薬を作らされていたんだ。\n命令する人の顔は、一度も見ていないよ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
         { "speaker": "npc03", "text": "もう、変な薬を作らなくていいんだね。\n……あの声の人は、どこへ行ったんだろう。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
         { "speaker": "npc03", "text": "あの声が、ザルバだったのかい。\nガルムさまも、逆らえなかったんだねえ。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
-        { "speaker": "mist", "text": "そのお薬、パンにぬれますか？", "when": {"visitor": ["mist"]} },
-        { "speaker": "npc03", "text": "ぬれないよ！\n絶対に、食べないでおくれ。", "when": {"visitor": ["mist"]} },
-        { "speaker": "ally06", "text": "わたくしも、あの声に従ってしまいましたの。\n……おつらかったでしょう。", "when": {"visitor": ["ally06"]} },
-        { "speaker": "roran", "text": "もう大丈夫だよ。\nだれにも、こんなことはさせない。", "when": {"visitor": ["roran"]} },
-        { "speaker": "$visitor", "text": "顔も見せないなんて、ずるいやつだ。", "when": {"visitor": ["gau", "ally05", "ally07", "ally09", "ally15"]} },
-        { "speaker": "$visitor", "text": "もう、怖くないからね。", "when": {"visitor": ["ines", "ally08", "ally11", "ally12", "ally16"]} },
-        { "speaker": "$visitor", "text": "ご無事で、本当によかったです。", "when": {"visitor": ["ally10", "ally14"]} }
+        { "speaker": "mist", "text": "そのお薬、パンにぬれますか？", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "ぬれないよ！\n絶対に、食べないでおくれ。", "when": {"notVisitor": ["ally17"]} }
       ],
       "effect": { "type": "talk" }
     }

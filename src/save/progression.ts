@@ -3,7 +3,7 @@ import { applyXp } from '../core/progress';
 import type { Registry } from '../engine/registry';
 import type { StageDef } from '../engine/schema/stage';
 import type { BattleState,CharProgress, StatBonus } from '../core/types';
-import { ITEM_IDS, LAST_STAGE, TRUTH_STAGE, hasAllGarumItems } from '../core/story';
+import { GARUM_ITEMS, ITEM_IDS, LAST_STAGE, TRUTH_STAGE, ZARUBA_ITEMS, hasAllGarumItems } from '../core/story';
 import type { ItemId, StoryPhase, TalkContext } from '../core/story';
 import { pickVisitTalk, talkKey, visitKey } from '../core/dialogue';
 import { partyIds } from '../core/party';
@@ -42,6 +42,22 @@ export function showsKeyItems(save: SaveData): boolean {
   return save.items.length > 0 || storyPhase(save) !== 'start';
 }
 
+/** 「だいじなもの」の枠に並べる物。真相を見るまでは、続きに要る物があることを見せない */
+export function keyItems(save: SaveData): readonly ItemId[] {
+  return save.truthSeen ? ITEM_IDS : GARUM_ITEMS;
+}
+
+/**
+ * 今、押すと仲間の話が読める枠。10 をアイテム不足でクリアした後は足りないガルム用の物（そろえば 3 つとも、10 へもう一度行く話）、
+ * ザルバに会った（20 の開始の会話を読んだ）後は足りないザルバ用の物
+ */
+export function hintedItems(save: SaveData): readonly ItemId[] {
+  const missing = (ids: readonly ItemId[]): ItemId[] => ids.filter((id) => !save.items.includes(id));
+  if (storyPhase(save) === 'falseEnd') return shouldReturnToTruth(save) ? GARUM_ITEMS : missing(GARUM_ITEMS);
+  if (save.truthSeen && save.readTalks.some((key) => key.startsWith(`${LAST_STAGE}/intro`))) return missing(ZARUBA_ITEMS);
+  return [];
+}
+
 /** 会話の条件を見るための状況。joined・found はこの戦闘で加わった仲間と拾ったアイテム（まだセーブに無い） */
 export function talkContextOf(
   reg: Registry, save: SaveData, joined: readonly string[] = [], found: readonly ItemId[] = [],
@@ -72,12 +88,22 @@ export function canVisit(save: SaveData, stage: StageDef): boolean {
   return stage.villages.length > 0 && save.clearedStageIds.includes(stage.id);
 }
 
-/** 村に、まだ読んでいない会話があるか。visitorDefId を省略すると、今の仲間の誰かに残っているか */
-export function visitUnread(reg: Registry, save: SaveData, stage: StageDef, villageId: string, visitorDefId?: string): boolean {
+function visitUnreadBy(reg: Registry, save: SaveData, stage: StageDef, villageId: string, who: string): boolean {
   const ctx = talkContextOf(reg, save);
-  const visitors = visitorDefId === undefined ? [...ctx.members] : [visitorDefId];
-  return visitors.some((id) =>
-    pickVisitTalk(reg, stage, villageId, id, ctx).length > 0 && !save.readTalks.includes(visitKey(stage, villageId, id, ctx)));
+  return pickVisitTalk(reg, stage, villageId, who, ctx).length > 0 && !save.readTalks.includes(visitKey(stage, villageId, who, ctx));
+}
+
+/**
+ * 戦わずに村をたずねるときに村人と話す仲間。ガルムだけは会話が違うので、仲間にいれば、まずガルムが 1 度たずねる。
+ * 読んだ後はロラン（ガルムのままだと、進み具合で変わる話やアイテムのうわさを聞けなくなる）
+ */
+export function visitCaller(reg: Registry, save: SaveData, stage: StageDef, villageId: string): string {
+  return save.members.includes('ally17') && visitUnreadBy(reg, save, stage, villageId, 'ally17') ? 'ally17' : 'roran';
+}
+
+/** 村に、まだ読んでいない会話があるか */
+export function visitUnread(reg: Registry, save: SaveData, stage: StageDef, villageId: string): boolean {
+  return visitUnreadBy(reg, save, stage, villageId, visitCaller(reg, save, stage, villageId));
 }
 
 export type XpGain = {
@@ -164,7 +190,8 @@ export function applyStageClear(
       units,
       members: [...save.members, ...battle.joined.filter((id) => !save.members.includes(id))],
       claimed: [...save.claimed, ...battle.claimed.filter((id) => !save.claimed.includes(id))],
-      items: ITEM_IDS.filter((id) => save.items.includes(id) || battle.itemsFound.includes(id)),
+      // 20 に勝ったら 6 つともそろった扱い（読み込み直したときの save.ts の reconcileStory と同じ）
+      items: ITEM_IDS.filter((id) => stageId === LAST_STAGE || save.items.includes(id) || battle.itemsFound.includes(id)),
       // 10 の結末は、勝った時点の所持で決まる（10 の中では手に入らない）
       truthSeen: save.truthSeen || (stageId === TRUTH_STAGE && hasAllGarumItems(save.items)),
     },

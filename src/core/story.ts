@@ -15,6 +15,16 @@ export function hasAllGarumItems(items: Iterable<string>): boolean {
   return GARUM_ITEMS.every((id) => has.has(id));
 }
 
+/** 持っているザルバ用のアイテムの数（黒い霧の守りの弱まり方を決める） */
+export function zarubaItemCount(items: Iterable<string>): number {
+  const has = new Set(items);
+  return ZARUBA_ITEMS.filter((id) => has.has(id)).length;
+}
+
+export function hasAllZarubaItems(items: Iterable<string>): boolean {
+  return zarubaItemCount(items) === ZARUBA_ITEMS.length;
+}
+
 /** 会話の条件を見るための状況。セーブから作る（save/progression.ts の talkContextOf） */
 export type TalkContext = { phase: StoryPhase; members: ReadonlySet<string>; items: ReadonlySet<string> };
 
@@ -26,6 +36,7 @@ export function matchesWhen(when: TalkWhen | undefined, ctx: TalkContext, visito
   if (when.notMember && when.notMember.some((id) => ctx.members.has(id))) return false;
   if (when.notItem && when.notItem.some((id) => ctx.items.has(id))) return false;
   if (when.garumItems && (when.garumItems === 'all') !== hasAllGarumItems(ctx.items)) return false;
+  if (when.zarubaItems && (when.zarubaItems === 'all') !== hasAllZarubaItems(ctx.items)) return false;
   if (when.visitor && (visitor === null || !when.visitor.includes(visitor))) return false;
   if (when.notVisitor && visitor !== null && when.notVisitor.includes(visitor)) return false;
   if (when.visit !== undefined && when.visit !== visit) return false;

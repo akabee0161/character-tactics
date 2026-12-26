@@ -17,14 +17,17 @@ describe('ステージ選択のレイアウト', () => {
     expect(STAGE_LIST_VIEW.y + STAGE_LIST_VIEW.h).toBeLessThanOrEqual(rosterSlot(0, 0).y - 24);
   });
 
-  it('だいじなものの 3 つの枠は、見出しの中で重ならない', () => {
-    const slots = [0, 1, 2].map(itemSlot);
-    slots.forEach((r, i) => {
-      expect(inScreen(r)).toBe(true);
-      expect(r.y + r.h).toBeLessThanOrEqual(STAGE_LIST_VIEW.y);
-      expect(r.x).toBeGreaterThanOrEqual(64); // 左の地図の絵
-      for (const other of [SOUND_BTN, ...slots.slice(i + 1)]) expect(rectsOverlap(r, other)).toBe(false);
-    });
+  it('だいじなものの 3 つの枠も 6 つの枠も、見出しの中で重ならない', () => {
+    for (const count of [3, 6]) {
+      const slots = Array.from({ length: count }, (_, i) => itemSlot(i, count));
+      slots.forEach((r, i) => {
+        expect(inScreen(r)).toBe(true);
+        expect(Math.min(r.w, r.h)).toBeGreaterThanOrEqual(48);
+        expect(r.y + r.h).toBeLessThanOrEqual(STAGE_LIST_VIEW.y);
+        expect(r.x).toBeGreaterThanOrEqual(64); // 左の地図の絵
+        for (const other of [SOUND_BTN, ...slots.slice(i + 1)]) expect(rectsOverlap(r, other)).toBe(false);
+      });
+    }
   });
 
   it('敵の顔はステージの枠の内側', () => {

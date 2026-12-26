@@ -2,14 +2,14 @@ import { lookupDef } from '../engine/registry';
 import type { Registry } from '../engine/registry';
 import { VISITOR_SPEAKER } from '../engine/schema/stage-events';
 import type { IntroLine, ItemId, RecruitDef, VillageDef } from '../engine/schema/stage-events';
-import { GARUM_ITEMS, TRUTH_STAGE, hasAllGarumItems, matchesWhen } from './story';
+import { GARUM_ITEMS, LAST_STAGE, TRUTH_STAGE, ZARUBA_ITEMS, hasAllGarumItems, hasAllZarubaItems, matchesWhen } from './story';
 import type { TalkContext } from './story';
 import type { Speaker, SimEvent, StageDef } from './types';
 
 export type DialogueRequest = { uid: string; speaker: Speaker; lineId: string; text: string };
 
 /** 小さいほど先に表示する */
-const PRIORITY = ['village', 'rival', 'first', 'skill', 'levelup', 'pinch', 'win'] as const;
+const PRIORITY = ['mist', 'village', 'rival', 'first', 'skill', 'levelup', 'pinch', 'win'] as const;
 
 function ally(id: string): Speaker {
   return { side: 'ally', id };
@@ -39,6 +39,9 @@ export function pickDialogue(reg: Registry, events: SimEvent[]): DialogueRequest
         else push('first', make(reg, ev.uid, ally(ev.defId), `first:${ev.defId}:${ev.targetDefId}`));
         break;
       }
+      case 'mistBlocked':
+        push('mist', make(reg, ev.uid, ally(ev.defId), `mist:${ev.defId}`));
+        break;
       case 'skill':
         push('skill', make(reg, ev.uid, ally(ev.defId), `skill:${ev.defId}`));
         break;
@@ -97,9 +100,9 @@ export function pickItemTalk(reg: Registry, stage: StageDef, itemId: ItemId, ctx
   return pickTalk(reg, stage.items.find((i) => i.id === itemId)?.talk, ctx);
 }
 
-/** まだ持っていないガルム用アイテムの手がかりを、決まった順につなぐ。only を渡すとその 1 つだけ */
-export function pickItemHints(reg: Registry, ctx: TalkContext, only?: ItemId): TalkLine[] {
-  return GARUM_ITEMS
+/** ids のうちまだ持っていないアイテムの手がかりを、決まった順につなぐ。only を渡すとその 1 つだけ */
+export function pickItemHints(reg: Registry, ctx: TalkContext, only?: ItemId, ids: readonly ItemId[] = GARUM_ITEMS): TalkLine[] {
+  return ids
     .filter((id) => !ctx.items.has(id) && (only === undefined || only === id))
     .flatMap((id) => reg.stages.flatMap((s) => s.items.filter((i) => i.id === id)))
     .flatMap((item) => pickTalk(reg, item.hint, ctx));
@@ -109,6 +112,16 @@ export function pickItemHints(reg: Registry, ctx: TalkContext, only?: ItemId): T
 export function pickFalseEndTalk(reg: Registry, ctx: TalkContext, only?: ItemId): TalkLine[] {
   if (!hasAllGarumItems(ctx.items)) return pickItemHints(reg, ctx, only);
   return pickTalk(reg, reg.stages.find((s) => s.id === TRUTH_STAGE)?.returnTalk, ctx);
+}
+
+/**
+ * ザルバの黒い霧を破る物が足りないときの話。20 の returnTalk（霧を晴らす物を探しに行く話）の後に、足りない物の手がかりが続く。
+ * only を渡すとその 1 つの手がかりだけ。そろっていれば空
+ */
+export function pickMistHints(reg: Registry, ctx: TalkContext, only?: ItemId): TalkLine[] {
+  if (hasAllZarubaItems(ctx.items)) return [];
+  const lead = only === undefined ? pickTalk(reg, reg.stages.find((s) => s.id === LAST_STAGE)?.returnTalk, ctx) : [];
+  return [...lead, ...pickItemHints(reg, ctx, only, ZARUBA_ITEMS)];
 }
 
 /** 村の出来事が戦闘を止める会話になるか（初めて受け取るときだけ。受け取り済み・すでに仲間の村は止めない） */

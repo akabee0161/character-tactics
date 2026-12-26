@@ -188,6 +188,7 @@ export function createBattleState(
     nextProjectileId: 1,
     spell: null,
     nextSpellAt: null,
+    mistTold: false,
     joined,
     benchedRecruits: joinEntries
       .filter((e) => !entries.some((x) => x.defId === e.defId))

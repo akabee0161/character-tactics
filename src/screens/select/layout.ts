@@ -9,8 +9,9 @@ export const STAGE_LIST_VIEW: Rect = { x: 0, y: 140, w: 540, h: 480 };
 /** 音のあり・なし（スピーカーの絵）。右上 */
 export const SOUND_BTN: Rect = { x: 456, y: 40, w: 60, h: 60 };
 
-/** 「だいじなもの」の枠。見出しの地図の絵と音のボタンの間に 3 つ */
-export function itemSlot(i: number): Rect {
+/** 「だいじなもの」の枠。見出しの地図の絵と音のボタンの間に、3 つか 6 つ（count）並べる */
+export function itemSlot(i: number, count: number): Rect {
+  if (count > 3) return { x: 72 + i * 63, y: 43, w: 54, h: 54 };
   return { x: 150 + i * 76, y: 40, w: 60, h: 60 };
 }
 

@@ -21,5 +21,6 @@
     }
   },
   "xpReward": 40, "bowDamageCap": null, "fleeAtHpRatio": null,
+  "mistGuard": [0.1, 0.15, 0.2],
   "spell": { "radius": 48, "interval": 8, "warn": 3, "power": 28 }
 }

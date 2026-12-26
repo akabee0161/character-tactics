@@ -7,7 +7,7 @@ import type { StageDef } from '../engine/schema/stage';
 import { makeRng, nextFloat } from '../core/rng';
 import { partyIds } from '../core/party';
 import { lockedIds, sortieCandidates, sortieLimit } from '../core/sortie';
-import { GARUM_ITEMS, TRUTH_STAGE } from '../core/story';
+import { GARUM_ITEMS, ITEM_IDS, TRUTH_STAGE } from '../core/story';
 import { newSave } from '../save/save';
 import type { SaveData } from '../save/save';
 
@@ -65,15 +65,16 @@ export function membersBefore(reg: Registry, stage: StageDef): string[] {
 }
 
 /**
- * 通しの測定を始めるセーブ。測るボットはアイテムを取りに行かないので、ガルム用の 3 つを持たせておく
- * （ステージ 10 に勝つと真相を見た扱いになり、11 以降を遊び手と同じ状態で測れる）
+ * 通しの測定を始めるセーブ。測るボットはアイテムを取りに行かないので、6 つとも持たせておく
+ * （ステージ 10 に勝つと真相を見た扱いになり、20 のザルバは霧の守りが無い。11 以降を、集めた遊び手と同じ状態で測れる）
  */
 export function throughStartSave(reg: Registry): SaveData {
-  return { ...newSave(reg), items: [...GARUM_ITEMS] };
+  return { ...newSave(reg), items: [...ITEM_IDS] };
 }
 
 /**
  * stage に想定レベルで挑むときのセーブ。仲間は membersBefore、前のステージは全部クリア済み。
+ * 真相の後は、ガルム用の 3 つと、前のステージにあるザルバ用のアイテムを持っている扱い。
  * 仲間全員のレベルを level + d（d はシードで −1・0・+1 から選ぶ。下限 1・上限 maxLevel）、経験値 0 にする
  */
 export function expectedSave(reg: Registry, stage: StageDef, level: number, seed: number): SaveData {
@@ -87,6 +88,7 @@ export function expectedSave(reg: Registry, stage: StageDef, level: number, seed
       save.truthSeen = true;
       save.items = [...GARUM_ITEMS];
     }
+    if (save.truthSeen) save.items = ITEM_IDS.filter((id) => save.items.includes(id) || s.items.some((i) => i.id === id));
   }
   const rng = makeRng(seed);
   for (const id of partyIds(reg, save.members)) {

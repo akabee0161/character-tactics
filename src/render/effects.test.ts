@@ -34,6 +34,12 @@ describe('spawnEffects', () => {
     ]);
   });
 
+  it('黒い霧にはじかれた hit は、輪と数字の両方に mist が付く', () => {
+    const state = makeEffectState();
+    spawnEffects(state, [hitEvent({ mist: true })]);
+    expect(state.items.map((i) => [i.kind, 'mist' in i && i.mist])).toEqual([['hit', true], ['damageText', true]]);
+  });
+
   it('neraiuchi な hit は critical フラグが立つ', () => {
     const state = makeEffectState();
     spawnEffects(state, [hitEvent({ neraiuchi: true })]);
