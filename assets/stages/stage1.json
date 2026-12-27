@@ -15,7 +15,7 @@
     "...........rr...",
     "....FFFFFFFRrr..",
     "....FFFFFFF.rr..",
-    "..T.FFFFFFF.rr..",
+    "..V.FFFFFFF.rr..",
     "....FFFFFFFrr...",
     "..........rr....",
     ".........rr.....",
@@ -62,15 +62,51 @@
   "victory": { "type": "reach", "pos": { "x": 240, "y": 48 }, "radius": 40, "by": "any" },
   "defeat": [{ "type": "unitLost", "defIds": ["roran"] }],
   "intro": [
-    { "speaker": "roran", "text": "みんな、行くよ。\n敵を倒しながら先に進もう。" },
-    { "speaker": "ines", "text": "前はお願い。私は遠くから攻撃するわ。" },
-    { "speaker": "mist", "text": "傷付いたら私が回復します" },
-    { "speaker": "gau", "text": "みんなで固まって進めば大丈夫のはず！" }
+    { "text": "騎士団長ガルムが、王国をうらぎった。" },
+    { "text": "王は帰らぬ人となり、\n王子ロランは、三人の仲間と城を抜け出した。" },
+    { "speaker": "ines", "text": "追っ手はいないわ。\n……ひとまずね。" },
+    { "speaker": "mist", "text": "お城を出るとき、パンも持ってきました。\n食べますか？" },
+    { "speaker": "gau", "text": "今かよ！？　……一つくれ。" },
+    { "speaker": "roran", "text": "ガルムは、僕に剣を教えてくれた人だ。\nどうして、あんなことを……。" },
+    { "speaker": "ines", "text": "考えるのは後。砦まで行けば、本人に聞けるでしょ。\n前はお願い。私は後ろからねらうわ。" },
+    { "speaker": "roran", "text": "……うん。みんな、行こう。\n危ないときは、僕の後ろにいて。" },
+    { "speaker": "gau", "text": "王子が一番前に出るのかよ！" }
   ],
   "outro": [
-    { "speaker": "roran", "text": "よし、無事辿り着いた。次に進もう！" }
+    { "speaker": "gau", "text": "どうだ！　おいらの足についてこられたか？" },
+    { "speaker": "ines", "text": "あんたが速すぎるのよ。\n……全員いるわね？" },
+    { "speaker": "mist", "text": "いますよ。パンも無事です。" },
+    { "speaker": "roran", "text": "よかった。\n……ガルム、必ず会いに行くからね。" }
   ],
   "villages": [
-    {"id": "v1", "col": 3, "row": 4, "text": "{visitor}は 『ガルムの 砦は 北』と 教わった", "npc": "npc01", "talk": [{"speaker": "npc01", "text": "旅の 人かい？ この 先は 魔物が 多いよ。"}, {"speaker": "npc01", "text": "ガルムの 砦は 北だよ。 気を つけてね。"}, {"speaker": "$visitor", "text": "ありがとう。 行ってきます！"}], "effect": {"type": "talk"}}
+    {
+      "id": "v1", "col": 3, "row": 4, "text": "{visitor}は村の人と話した", "npc": "npc01",
+      "talk": [
+        { "speaker": "npc01", "text": "ガルムさま……！？\nどうして、ここに……。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "……すまん。\n顔を見せられる立場ではないな。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc01", "text": "うちの子を肩車してくれた、\nあのころのお顔ですよ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc01", "text": "ロランさまたちね！\nよくぞご無事で……。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc01", "text": "ガルムさまは、やさしい人だったのにねえ。\n祭りの日には、子どもを肩車してくれて……。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "roran", "text": "……うん。僕も、乗せてもらった。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc01", "text": "今は、北の砦にいるそうよ。\nどうか気をつけてね。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc01", "text": "今は、ゆっくり眠れるようになったわ。\n……でもね、時々、夜の風が泣いているの。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc01", "text": "悪いのは、ザルバだったのね。\n……ガルムさまに、石を投げなくてよかった。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} }
+      ],
+      "effect": { "type": "talk" }
+    },
+    {
+      "id": "v2", "col": 2, "row": 11, "text": "{visitor}は話を聞いた", "npc": "npc02",
+      "talk": [
+        { "speaker": "npc02", "text": "ガ、ガルムさま！？\nこっちに来ないでくれ！", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "……ここで止まる。\n剣も抜かん。安心してくれ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "……城の門で、毎朝あいさつしてくれたよな。\nあれは、うそじゃなかったんだろ？", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "ロランさま！　お仲間さんも！\nおれも、城から逃げてきたんだ。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "あの夜、城の空が真っ黒になってさ。\nでも、雲なんて一つも無かったんだ。", "when": {"phase": ["start"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "もうすぐ、城の仕事に戻れるんだ。\n……空が黒かったわけは、分からないままさ。", "when": {"phase": ["falseEnd"], "notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "あの黒い空は、ザルバの霧だったのか。\n……ガルムさまも、あの中にいたんだな。", "when": {"phase": ["truth", "end"], "notVisitor": ["ally17"]} },
+        { "speaker": "gau", "text": "おいらも、あの夜は城に忍び込んでた。\n暗すぎて、つぼにぶつかったんだぜ。", "when": {"notVisitor": ["ally17"]} }
+      ],
+      "effect": { "type": "talk" }
+    }
   ]
 }

@@ -49,7 +49,7 @@ function files(over: Record<string, unknown> = {}): Record<string, unknown> {
     'assets/units/ines.json': INES,
     'assets/enemies/narazumono.json': ENEMY,
     'assets/stages/stage1.json': STAGE,
-    'assets/skills.json': [{ id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 5 } }],
+    'assets/skills.json': [{ id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: { duration: 5 } }],
     'assets/bonds.json': [{ a: 'roran', b: 'ines', bonus: 2 }],
     'assets/lines/common.json': { 'skill:roran': 'ここは とおさない！' },
     'assets/growth.json': GROWTH,
@@ -106,8 +106,8 @@ describe('buildRegistry', () => {
   it('実装のない skillId を skills.json に書いたら弾く', () => {
     const r = buildRegistry(files({
       'assets/skills.json': [
-        { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 5 } },
-        { id: 'mihitsugen', label: 'みじっそう', summary: 'せつめい', params: {} },
+        { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: { duration: 5 } },
+        { id: 'mihitsugen', label: 'みじっそう', chips: [{ icon: 'clock' }], params: {} },
       ],
     }), KNOWN_SKILLS);
     expect(r.ok).toBe(false);
@@ -319,6 +319,21 @@ describe('sprites の ファイルの そんざい', () => {
     expect(r.errors[0]?.reason).toContain('nai.png');
   });
 
+  it('技の説明の クラスの絵（role:）は、ファイルが あれば とおり、なければ エラー', () => {
+    const withRoleChip = files({
+      'assets/skills.json': [
+        { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }, { icon: 'role:bow' }], params: { duration: 5 } },
+      ],
+    });
+    expect(buildRegistry(withRoleChip, KNOWN_SKILLS, ['role-bow.png']).ok).toBe(true);
+    const r = buildRegistry(withRoleChip, KNOWN_SKILLS, ['role-sword.png']);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors).toEqual([
+      { file: 'assets/skills.json', path: 'funbaru.chips[1].icon', reason: 'assets/images/ に ない ファイル: role-bow.png' },
+    ]);
+  });
+
   it('faceSmall の ファイルが ない と エラー（仲間・敵）', () => {
     const r = buildRegistry(
       withSprite({ face: 'a-face.png', faceSmall: 'a-face-small.png' }), KNOWN_SKILLS, ['a-face.png'],
@@ -466,13 +481,15 @@ describe('実アセットのステージ', () => {
     expect(new Set(orders).size).toBe(orders.length);
   });
 
-  it('話の終わりは ステージ 20 だけに あり、「つづく」は どこにも 無い', () => {
+  it('話の終わりは ステージ 20 と、ステージ 10 のアイテム不足の結末だけに あり、「つづく」は どこにも 無い', () => {
     const reg = testRegistry();
     // 画面に出る文を見る。text が無い行は、lineId の指す文を出す
     const shown = (l: IntroLine) => l.text ?? (l.lineId === null ? '' : (reg.lines.get(l.lineId) ?? ''));
     const outroHas = (word: string) => reg.stages.filter((s) => (s.outro ?? []).some((l) => shown(l).includes(word))).map((s) => s.id);
     expect(outroHas('つづく')).toEqual([]);
-    expect(outroHas('ゲームクリア')).toEqual(['stage20']);
+    expect(outroHas('ゲームクリア')).toEqual(['stage10', 'stage20']);
+    const falseEnd = reg.stages.find((s) => s.id === 'stage10')!.outro!.filter((l) => shown(l).includes('ゲームクリア'));
+    expect(falseEnd.map((l) => l.when?.garumItems)).toEqual(['short']);
   });
 
   it('ステージ 11 以降は、敵の数と種類の決まりを守る', () => {
@@ -531,11 +548,12 @@ describe('実アセットの仲間', () => {
   it.each([
     ['stage4', 'ally09'], ['stage5', 'ally12'], ['stage6', 'ally10'], ['stage7', 'ally11'],
     ['stage2', 'ally16'], ['stage8', 'ally14'], ['stage9', 'ally15'],
-  ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行）', (stageId, unitId) => {
+  ])('%s の joins に %s がある（1 以上の整数のレベルで、会話が 3 行以上あり、最後が加入の知らせ）', (stageId, unitId) => {
     const stage = reg.stages.find((x) => x.id === stageId)!;
     const j = stage.joins.find((x) => x.unitId === unitId);
     expect(Number.isInteger(j?.level) && j!.level >= 1).toBe(true);
-    expect(j!.talk.length).toBe(3);
+    expect(j!.talk.length).toBeGreaterThanOrEqual(3);
+    expect(j!.talk.at(-1)).toMatchObject({ speaker: null, text: `${reg.units.get(unitId)!.name}が仲間に加わった！` });
   });
 
   it('ally09 は守備を無視し、ally11 は飛ぶ', () => {
@@ -838,5 +856,69 @@ describe('仲間のガルム（ally17）', () => {
     const j = stage.joins.find((x) => x.unitId === 'ally17')!;
     expect(j.level).toBe(stage.expectedLevel);
     expect(j.talk.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('会話の when の id', () => {
+  it('member・visitor・notVisitor が units に無いとエラー', () => {
+    const line = (when: unknown) => ({ speaker: null, text: 'あ', when });
+    const village = {
+      id: 'v1', col: 0, row: 0, text: '回復した', effect: { type: 'heal' },
+      talk: [line({ visitor: ['nashi'] }), line({ notVisitor: ['roran', 'nashi'] })],
+    };
+    const r = buildRegistry(files({
+      'assets/stages/stage1.json': { ...STAGE, intro: [line({ member: ['nashi'] })], villages: [village] },
+    }), KNOWN_SKILLS);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors.map((e) => e.path)).toEqual([
+      'intro[0].when.member', 'villages[0].talk[0].when.visitor', 'villages[0].talk[1].when.notVisitor',
+    ]);
+  });
+});
+
+describe('会話の音の高さ', () => {
+  it('仲間・村人の全員と、話す敵 4 体に blip がある', () => {
+    const reg = testRegistry();
+    const speakers = [...reg.units.keys(), ...reg.npcs.keys(), 'garum', 'boss01', 'ally06-foe', 'ally08-foe'];
+    const missing = speakers.filter((id) => lookupSpeaker(reg, id)?.blip === undefined);
+    expect(missing).toEqual([]);
+    expect(lookupSpeaker(reg, 'garum')?.blip).toBe('foe');
+    expect(lookupSpeaker(reg, 'ally11')?.blip).toBe('child');
+    expect(lookupSpeaker(reg, 'npc01')?.blip).toBe('elderWoman');
+  });
+});
+
+describe('アイテム', () => {
+  const item = (over: Record<string, unknown> = {}) => ({
+    id: 'pendant', col: Math.floor(80 / 32), row: Math.floor(48 / 32), talk: [{ text: 'x' }], hint: [{ text: 'y' }], ...over,
+  });
+  const errorsOf = (over: Record<string, unknown>) => {
+    const r = buildRegistry(files(over), KNOWN_SKILLS);
+    return r.ok ? [] : r.errors.map((x) => `${x.file} ${x.path}`);
+  };
+
+  it('同じアイテムを 2 か所に置くとエラー', () => {
+    expect(errorsOf({ 'assets/stages/stage1.json': { ...STAGE, items: [item()] } })).toEqual([]);
+    expect(errorsOf({
+      'assets/stages/stage1.json': { ...STAGE, items: [item()] },
+      'assets/stages/stage2.json': { ...STAGE, id: 'stage2', order: STAGE.order + 10, items: [item()] },
+    })).toEqual(['assets/stages/stage2.json items[0].id']);
+  });
+
+  it('会話の話し手と条件の仲間を検査し、本文の {id} を名前にする', () => {
+    expect(errorsOf({ 'assets/stages/stage1.json': { ...STAGE, items: [item({
+      talk: [{ speaker: 'nashi', text: 'x' }], hint: [{ text: 'y', when: { member: ['nashi'] } }],
+    })] } })).toEqual(['assets/stages/stage1.json items[0].talk[0].speaker', 'assets/stages/stage1.json items[0].hint[0].when.member']);
+    const r = buildRegistry(files({ 'assets/stages/stage1.json': { ...STAGE, items: [item({ talk: [{ text: '{roran}だ' }] })] } }), KNOWN_SKILLS);
+    expect(r.ok && r.value.stages[0]!.items[0]!.talk[0]!.text).toBe('ロランだ');
+  });
+});
+
+describe('会話の条件の id', () => {
+  it('notMember に知らない id を書くと起動時エラー', () => {
+    const intro = [{ speaker: null, text: 'x', when: { notMember: ['nobody'] } }];
+    const r = buildRegistry(files({ 'assets/stages/stage1.json': { ...STAGE, intro } }), KNOWN_SKILLS, []);
+    expect(!r.ok && r.errors.some((e) => e.path === 'intro[0].when.notMember')).toBe(true);
   });
 });

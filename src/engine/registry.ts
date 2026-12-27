@@ -7,7 +7,7 @@ import type { StageDef } from './schema/stage';
 import { VISITOR_SPEAKER } from './schema/stage-events';
 import type { IntroLine, RecruitDef } from './schema/stage-events';
 import { validateEnemyDef, validateNpcDef, validateUnitDef } from './schema/units';
-import type { EnemyDef, NpcDef, UnitDef } from './schema/units';
+import type { BlipKind, EnemyDef, NpcDef, UnitDef } from './schema/units';
 import type { Validated, ValidationError } from './schema/validate';
 import { terrainImages } from './schema/terrain';
 
@@ -183,6 +183,16 @@ export function buildRegistry(
       errors.push({ file, path: 'sprites.map.sheet', reason: `assets/images/ に ない ファイル: ${sheet}` });
     }
   };
+  // 技の説明に出すクラスの絵（role:bow → role-bow.png）。無いと、カードのその記号だけが空白になる
+  for (const [id, def] of reg.skills) {
+    def.chips.forEach((chip, i) => {
+      if (!chip.icon.startsWith('role:')) return;
+      const name = `role-${chip.icon.slice('role:'.length)}.png`;
+      if (!images.has(name)) {
+        errors.push({ file: 'assets/skills.json', path: `${id}.chips[${i}].icon`, reason: `assets/images/ に ない ファイル: ${name}` });
+      }
+    });
+  }
   const npcFile = (id: string): string => reg.npcFiles.get(id) ?? `assets/npcs/${id}.json`;
   for (const [id, def] of reg.npcs) {
     if (reg.units.has(id) || reg.enemies.has(id)) {
@@ -202,6 +212,8 @@ export function buildRegistry(
   const rosterAll = new Set<string>();
   for (const stage of reg.stages) for (const id of stage.roster) rosterAll.add(id);
   const recruitedAt = new Map<string, string>();
+  /** 1 つのアイテムがあるのは、全ステージを通して 1 か所だけ */
+  const itemsSeen = new Set<string>();
 
   for (const stage of reg.stages) {
     const file = `assets/stages/${stage.id}.json`;
@@ -265,6 +277,11 @@ export function buildRegistry(
         } else if (line.speaker !== null && lookupSpeaker(reg, line.speaker) === null) {
           errors.push({ file, path: `${kind}[${i}].speaker`, reason: `しらない はなして: ${line.speaker}` });
         }
+        for (const key of ['member', 'notMember', 'visitor', 'notVisitor'] as const) {
+          for (const id of line.when?.[key] ?? []) {
+            if (!reg.units.has(id)) errors.push({ file, path: `${kind}[${i}].when.${key}`, reason: `units に ない id: ${id}` });
+          }
+        }
         if (line.lineId !== null && !reg.lines.has(line.lineId)) {
           errors.push({ file, path: `${kind}[${i}].lineId`, reason: `lines に ない id: ${line.lineId}` });
         }
@@ -272,6 +289,7 @@ export function buildRegistry(
     };
     checkLines('intro', stage.intro);
     checkLines('outro', stage.outro);
+    checkLines('returnTalk', stage.returnTalk);
 
     const checkRecruit = (path: string, r: RecruitDef): void => {
       if (!reg.units.has(r.unitId)) {
@@ -307,6 +325,12 @@ export function buildRegistry(
       }
       checkLines(`villages[${i}].talk`, v.talk, true);
     });
+    stage.items.forEach((item, i) => {
+      if (itemsSeen.has(item.id)) errors.push({ file, path: `items[${i}].id`, reason: `おなじ アイテムが 2 か所に ある: ${item.id}` });
+      itemsSeen.add(item.id);
+      checkLines(`items[${i}].talk`, item.talk);
+      checkLines(`items[${i}].hint`, item.hint);
+    });
   }
 
   reg.bonds.forEach((b, i) => {
@@ -341,8 +365,13 @@ export function buildRegistry(
     };
     fillLines('intro', stage.intro);
     fillLines('outro', stage.outro);
+    fillLines('returnTalk', stage.returnTalk);
     stage.joins.forEach((j, i) => fillLines(`joins[${i}].talk`, j.talk));
     stage.persuasions.forEach((p, i) => fillLines(`persuasions[${i}].talk`, p.talk));
+    stage.items.forEach((item, i) => {
+      fillLines(`items[${i}].talk`, item.talk);
+      fillLines(`items[${i}].hint`, item.hint);
+    });
     stage.villages.forEach((v, i) => {
       // 村の talk と text の {visitor} は、訪れた仲間が決まる実行時に置き換える
       const keep = ['visitor'];
@@ -366,7 +395,7 @@ export function lookupDef(reg: Registry, defId: string): UnitDef | EnemyDef | nu
 }
 
 /** 会話の話し手の名前と絵。仲間 → 敵 → 村人の順に引く。村人は絵の形（SpriteDef）にそろえて返す */
-export type Speaker = { name: string; color: string; role: string; sprites: Sprites };
+export type Speaker = { name: string; color: string; role: string; sprites: Sprites; blip?: BlipKind };
 
 export function lookupSpeaker(reg: Registry, id: string): Speaker | null {
   const def = lookupDef(reg, id);
@@ -374,7 +403,10 @@ export function lookupSpeaker(reg: Registry, id: string): Speaker | null {
   const npc = reg.npcs.get(id);
   if (npc === undefined) return null;
   const { face, faceSmall } = npc.sprites;
-  return { name: npc.name, color: npc.color, role: '', sprites: { role: null, face, faceSmall, map: null } };
+  return {
+    name: npc.name, color: npc.color, role: '', sprites: { role: null, face, faceSmall, map: null },
+    ...(npc.blip ? { blip: npc.blip } : {}),
+  };
 }
 
 export function skillParam(

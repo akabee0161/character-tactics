@@ -43,7 +43,7 @@ describe('spawnPos（波の出る場所に味方がいるとき）', () => {
     barred: [],
     enemyLevel: 1, expectedLevel: 1,
     parTimes: { gold: 10, silver: 20, bronze: 30 },
-    enemies: [], waves: [], joins: [], persuasions: [], villages: [],
+    enemies: [], waves: [], joins: [], persuasions: [], villages: [], items: [],
     victory: { type: 'reach', pos: { x: 304, y: 16 }, radius: 40, by: 'any' },
     defeat: [{ type: 'unitLost', defIds: ['roran'] }],
   };
@@ -128,11 +128,11 @@ describe('upcomingWarnings', () => {
     expect(upcomingWarnings(stage, 0, 16.9)).toEqual([]);
   });
 
-  it('警告の始まり（at − 3）で、波の全部の敵の場所を残り秒つきで返す', () => {
+  it('警告の始まり（at − 3）で、波の全部の敵と場所を残り秒つきで返す', () => {
     const w = upcomingWarnings(stage, 0, 17);
     expect(w).toEqual([
-      { pos: { x: 48, y: 304 }, secondsLeft: 3 },
-      { pos: { x: 464, y: 304 }, secondsLeft: 3 },
+      { defId: 'narazumono', pos: { x: 48, y: 304 }, secondsLeft: 3 },
+      { defId: 'yumihei', pos: { x: 464, y: 304 }, secondsLeft: 3 },
     ]);
     expect(upcomingWarnings(stage, 0, 19.5).map((x) => x.secondsLeft)).toEqual([0.5, 0.5]);
   });

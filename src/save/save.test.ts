@@ -90,32 +90,29 @@ describe('loadSave', () => {
   });
 });
 
-describe('readIntroStageIds', () => {
+describe('readTalks', () => {
   const reg = testRegistry();
+  const load = (over: Record<string, unknown>) =>
+    loadSave(memoryStorage(JSON.stringify({ version: SAVE_VERSION, clearedStageIds: [], units: {}, ...over })), reg)!;
 
-  it('あたらしい セーブでは からの はいれつ', () => {
-    expect(newSave(reg).readIntroStageIds).toEqual([]);
+  it('新しいセーブは空', () => {
+    expect(newSave(reg).readTalks).toEqual([]);
   });
 
-  it('readIntroStageIds の ない きゅうセーブも よめる（バージョンは あげない）', () => {
-    const old = { version: 3, clearedStageIds: ['stage1'], units: {} };
-    const loaded = loadSave(memoryStorage(JSON.stringify(old)), reg);
-    expect(loaded).not.toBeNull();
-    expect(loaded!.readIntroStageIds).toEqual([]);
-    expect(loaded!.clearedStageIds).toEqual(['stage1']);
+  it('旧セーブの既読とクリアを readTalks に引き継ぐ', () => {
+    expect(load({ readIntroStageIds: ['stage1'], clearedStageIds: ['stage2'] }).readTalks)
+      .toEqual(['stage1/intro', 'stage2/outro']);
   });
 
-  it('レジストリに ない ステージ id は すてる', () => {
-    const raw = { ...newSave(reg), readIntroStageIds: ['stage1', 'nonexistent'] };
-    const loaded = loadSave(memoryStorage(JSON.stringify(raw)), reg);
-    expect(loaded!.readIntroStageIds).toEqual(['stage1']);
+  it('readTalks があれば旧項目は見ない。知らないステージの鍵は捨てる', () => {
+    expect(load({ readTalks: ['stage1/intro', 'nashi/intro', 1], readIntroStageIds: ['stage2'] }).readTalks)
+      .toEqual(['stage1/intro']);
   });
 
   it('こわれた readIntroStageIds でも ほかの フィールドは のこる', () => {
-    const raw = { ...newSave(reg), readIntroStageIds: 'こわれている', clearedStageIds: ['stage1'] };
-    const loaded = loadSave(memoryStorage(JSON.stringify(raw)), reg)!;
-    expect(loaded.readIntroStageIds).toEqual([]);
-    expect(loaded.clearedStageIds).toEqual(['stage1']);
+    const s = load({ readIntroStageIds: 'こわれている', clearedStageIds: ['stage1'] });
+    expect(s.readTalks).toEqual(['stage1/outro']);
+    expect(s.clearedStageIds).toEqual(['stage1']);
   });
 });
 
@@ -338,5 +335,38 @@ describe('オルト（ally13）を外したあとの古いセーブ', () => {
     expect(s.sortie).toEqual(['roran']);
     expect(s.units.roran).toEqual({ level: 7, xp: 2 });
     expect(s.clearedStageIds).toEqual(raw.clearedStageIds);
+  });
+});
+
+describe('loadSave のアイテムと真相', () => {
+  const reg = testRegistry();
+  const load = (over: Record<string, unknown>) => {
+    const raw = { version: SAVE_VERSION, clearedStageIds: [], units: {}, ...over };
+    return loadSave(memoryStorage(JSON.stringify(raw)), reg)!;
+  };
+
+  it('items は知っている ID だけを重複なしで読む', () => {
+    expect(load({ items: ['pendant', 'nashi', 'pendant', 1] }).items).toEqual(['pendant']);
+  });
+  it('項目の無い旧セーブは、アイテムなし・真相を見ていない', () => {
+    const s = load({ clearedStageIds: ['stage10'] });
+    expect([s.items, s.truthSeen]).toEqual([[], false]);
+  });
+  it('ガルムが仲間にいる旧セーブは、真相を見た扱いで 3 つを持つ', () => {
+    const s = load({ members: ['ally17'] });
+    expect([s.items, s.truthSeen]).toEqual([['pendant', 'book', 'flag'], true]);
+  });
+  it('11 以降をクリア済みの旧セーブも、真相を見た扱い', () => {
+    expect(load({ clearedStageIds: ['stage10', 'stage11'] }).truthSeen).toBe(true);
+  });
+  it('20 をクリア済みなら 6 つ全部を持つ', () => {
+    expect(load({ clearedStageIds: ['stage20'] }).items).toHaveLength(6);
+  });
+  it('書いて読み直しても同じ', () => {
+    const st = memoryStorage();
+    writeSave(st, { ...newSave(reg), items: ['book'], truthSeen: true });
+    const s = loadSave(st, reg)!;
+    expect(s.truthSeen).toBe(true);
+    expect(s.items).toEqual(['pendant', 'book', 'flag']);
   });
 });

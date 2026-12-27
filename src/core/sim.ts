@@ -8,7 +8,7 @@ import {
   cellIndexAt, clampToMap, computeFlowField, distance, flowDirection, hasClearPath, isFullSpeedLine, resolveMoveDest,
   slideStep, speedAt,
 } from './field';
-import { updatePersuasions, updateVillages } from './events';
+import { updateItems, updatePersuasions, updateVillages } from './events';
 import { fieldToStatic, fieldToUnit } from './fields';
 import { cleanupRetired } from './retire';
 import { awardXpForEvents } from './growth';
@@ -122,6 +122,7 @@ export function step(state: BattleState, commands: SimCommand[], dt: number): vo
   resolveRemoval(state);
   updatePersuasions(state);
   updateVillages(state);
+  updateItems(state);
   awardXpForEvents(state);
   // 加入の会話が立った tick では勝敗を決めない（会話の後の tick で決める）
   if (state.pendingRecruit === null) updateObjectives(state);

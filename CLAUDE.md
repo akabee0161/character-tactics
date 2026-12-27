@@ -21,6 +21,7 @@ npm run hits -- <stageId> # そのステージの敵を、想定レベルの仲�
 npm run balance:report -- <json>... # balance の --json の結果を集計して表を出す
 # GitHub Actions の balance は手で始めたときだけ流れる（Actions の画面の Run workflow。ステージごと・通しの束ごとに並べて動かし、表を job summary に出す）
 npm run unit-view # ユニットの絵をゲームの描画で描き、シートと画素で照らし合わせる（CHROME が要る。README「ユニットの絵を確かめる」）
+npm run story:page # 会話の通し読みのページ（1 つの HTML）を書く（`-- --from 1 --to 20 --out <html>`。README「セリフ」）
 npm run shots   # 全画面の撮影（`?shot`。CHROME が要る。`-- --out <dir>` で出力先。台本は tools/shots-scenario.ts。README「全画面の撮影と画素の比べ」）
 npm run shots:compare -- <a> <b> # 撮った 2 つのフォルダを画素で比べる（終了コード 0 = 全画面で一致）
 ```
@@ -51,6 +52,7 @@ npm run shots:compare -- <a> <b> # 撮った 2 つのフォルダを画素で比
 - `docs/superpowers/`(specs / plans)は作成時点のログ。後から実装や運用が変わっても遡って更新しない
 - `docs/superpowers/ledgers/` は進捗台帳（`.superpowers/sdd/<計画>/progress.md`）の写し。これもログ。計画を終えたら、その計画の台帳をここに写してコミットする
 - 最新の状態を表す正典は README.md とこのファイル。実装・手順・制約が変わったら更新するのはこの2つ
+- 会話・セリフを書く・直すときは、先に `docs/story/` の 2 つ（`story.md`・`characters.md`）を読む。物語と人物の正典はここ
 
 ## ブランチとプレビュー
 

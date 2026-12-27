@@ -11,7 +11,7 @@ ankardo の `.claude/skills/new-game/SKILL.md` に対応する。
 ```json
 {
   "slug": "character-tactics",
-  "title": "とりでの なかまたち",
+  "title": "ロランと ちかいの きしだん",
   "description": "4人のなかまを動かして、島のとりでを守るシミュレーションゲーム。",
   "playUrl": "/play/character-tactics/",
   "genre": "simulation",

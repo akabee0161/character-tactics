@@ -4,6 +4,7 @@ import { levelupScene } from '../levelup/scene';
 import { placementScene } from '../placement/scene';
 import { resultScene } from '../result/scene';
 import { selectScene } from '../select/scene';
+import { storyTalkScene } from '../story-talk/scene';
 import { eventScene, outroScene, talkScene } from '../talk/scene';
 import { titleScene } from '../title/scene';
 import type { Scene, SceneId } from './scene';
@@ -18,6 +19,7 @@ export const SCENES: Record<SceneId, Scene> = {
   levelup: levelupScene,
   event: eventScene,
   outro: outroScene,
+  storyTalk: storyTalkScene,
   result: resultScene,
   defeat: defeatScene,
 };

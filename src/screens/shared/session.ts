@@ -1,4 +1,5 @@
-import { pickStageIntro } from '../../core/dialogue';
+import { pickStageIntro, talkKey } from '../../core/dialogue';
+import { canSkipIntro, talkContextOf } from '../../save/progression';
 import type { TalkLine } from '../../core/dialogue';
 import type { SimCommand } from '../../core/sim';
 import { initialSortie } from '../../core/sortie';
@@ -42,6 +43,10 @@ export type BattleSession = {
   /** 戦闘を止めて札を出す順番待ちのレベルアップ。先頭から 1 人ずつ出す */
   levelUps: LevelUpEvent[];
   talk: TalkState | null;
+  /** 今の開始・終わりの会話の鍵（読み終えたら覚える）。村・加入の会話の間は使わない */
+  talkKey: string | null;
+  /** 開始・終わりの会話を飛ばせるか。会話を始めるときに 1 度だけ決める */
+  talkSkippable: boolean;
   /** 'event' の会話が、加入の会話（true）か村の会話（false）か。村と説得が同じ tick に起きても取り違えない */
   eventTalkIsRecruit: boolean;
   effects: EffectState;
@@ -69,7 +74,8 @@ export function beginStage(app: App, index: number, retry: boolean): void {
   const battle = retry && retryStart !== null && retryStart.stageId === stage.id
     ? rebuildForSortie(reg, stage, save, seed, retryStart.sortie, retryStart.positions)
     : createBattleState(reg, stage, save, seed, initialSortie(reg, stage, save.members, save.sortie));
-  const talk = startTalk(app, pickStageIntro(reg, battle.stage, save.members));
+  const ctx = talkContextOf(reg, save);
+  const talk = startTalk(app, pickStageIntro(reg, battle.stage, ctx));
   app.session = {
     stageIndex: index,
     stageId: stage.id,
@@ -84,6 +90,8 @@ export function beginStage(app: App, index: number, retry: boolean): void {
     accumulator: 0,
     levelUps: [],
     talk,
+    talkKey: talkKey(battle.stage, 'intro', ctx),
+    talkSkippable: canSkipIntro(save, battle.stage, ctx),
     eventTalkIsRecruit: false,
     effects: makeEffectState(),
     anim: makeAnimStore(),

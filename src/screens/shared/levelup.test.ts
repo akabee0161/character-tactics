@@ -41,7 +41,7 @@ describe('levelUpCard', () => {
 
 describe('levelUpCard のセリフ', () => {
   it('レベルアップのカードにその仲間のセリフが入る', () => {
-    expect(levelUpCard(testRegistry(), lv('p1', 4, 5, 33, 34)).line).toBe('強く なった 気が する！');
+    expect(levelUpCard(testRegistry(), lv('p1', 4, 5, 33, 34)).line).toBe('強くなった気がする！');
   });
   it('セリフが無い仲間は null', () => {
     const reg = testRegistry();

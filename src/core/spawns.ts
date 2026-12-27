@@ -59,8 +59,8 @@ export function spawnPos(state: BattleState, pos: Vec2): Vec2 {
   return best ?? pos;
 }
 
-/** 波の警告の印 1 つ（出る場所と、出るまでの残り秒） */
-export type WaveWarning = { pos: Vec2; secondsLeft: number };
+/** 波の警告の印 1 つ（出る敵・出る場所・出るまでの残り秒） */
+export type WaveWarning = { defId: string; pos: Vec2; secondsLeft: number };
 
 /**
  * いま警告を出す波の、全部の敵の出る場所。まだ出ていない波（spawned 以降）で、
@@ -74,7 +74,7 @@ export function upcomingWarnings(
     const wave = stage.waves[i]!;
     if (time >= wave.at) continue;
     if (time < wave.at - warn) break; // 波は at の昇順。これ以降はまだ先
-    for (const e of wave.enemies) out.push({ pos: { ...e.pos }, secondsLeft: wave.at - time });
+    for (const e of wave.enemies) out.push({ defId: e.defId, pos: { ...e.pos }, secondsLeft: wave.at - time });
   }
   return out;
 }

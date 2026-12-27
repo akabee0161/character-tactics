@@ -1,7 +1,7 @@
 {
   "id": "stage18",
   "order": 180,
-  "name": "魔法陣の 間",
+  "name": "魔法陣の間",
   "cell": 32,
   "mapRows": [
     "tttttttttttttttt",
@@ -114,9 +114,22 @@
   "victory": {"type":"survive","seconds":200},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"speaker":"mist","text":"床の 魔法陣から\n敵が 出て きます！"}
+    { "text": "塔の中は、しんと冷えていた。\n床の魔法陣が、光っている。" },
+    { "speaker": "mist", "text": "床の魔法陣から、\n敵が出てきます！" },
+    { "speaker": "ally06", "text": "消し方なら、わかりますわ。\nただ、少し時間がかかりますの。", "when": {"member": ["ally06"]} },
+    { "speaker": "mist", "text": "消し方は、本で読みました。\nただ、少し時間がかかります。", "when": {"notMember": ["ally06"]} },
+    { "speaker": "ally14", "text": "時間なら、自分たちが。\n何分でも、守ってみせますぞ。" },
+    { "speaker": "boss01", "text": "……来たか、王子。\nもっと、こわがるがよい。" },
+    { "speaker": "boss01", "text": "おまえたちの恐れが、\nわしの魔力になるのだからな。" },
+    { "speaker": "gau", "text": "だ、だれがこわがるか！\n……ちょっとだけだぞ！" }
   ],
   "outro": [
-    {"speaker":"mist","text":"魔法陣が 消えました。\n上へ 行きましょう。"}
+    { "speaker": "mist", "text": "魔法陣が、全部消えました！" },
+    { "speaker": "ally06", "text": "ふふん。わたくしとミストなら、\n当然の結果ですわ。", "when": {"member": ["ally06"]} },
+    { "speaker": "ally17", "text": "おれの恐れも、\nザルバの力になっていたのか……。" },
+    { "speaker": "ally15", "text": "なら、もう恐れなきゃいい。\nガルム団長の横には、私がいる。" },
+    { "speaker": "ally05", "text": "俺もだ。" },
+    { "speaker": "ally14", "text": "自分もです！" },
+    { "speaker": "roran", "text": "行こう。\nもう、だれも一人にはしない。" }
   ]
 }

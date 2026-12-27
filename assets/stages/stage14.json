@@ -1,7 +1,7 @@
 {
   "id": "stage14",
   "order": 140,
-  "name": "まよいの 森",
+  "name": "まよいの森",
   "cell": 32,
   "mapRows": [
     "TTTTTTTTTTTTTTTT",
@@ -83,14 +83,57 @@
   ],
   "victory": {"type":"reach","pos":{"x":240,"y":48},"radius":40,"by":"any"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
+  "items": [
+    {
+      "id": "bell", "col": 10, "row": 9,
+      "talk": [
+        { "text": "木の枝に、\n小さな銀の鈴がかかっていた。" },
+        { "speaker": "ally12", "text": "……風もないのに、鳴ってる" },
+        { "speaker": "mist", "text": "霧払いの鈴です！\n霧が、この音をきらうんですよ。" },
+        { "speaker": "gau", "text": "ミストって、霧って意味だろ。\n逃げなくていいのか？" },
+        { "speaker": "mist", "text": "私は、好きな音ですよ。\nおやつの合図に、似ています。" },
+        { "text": "霧払いの鈴を手に入れた！" },
+        { "speaker": "mist", "text": "水と、鈴と、石。\nこれで、ザルバの霧を破れますよ！", "when": {"zarubaItems": "all"} }
+      ],
+      "hint": [
+        { "speaker": "gau", "text": "『まよいの森』の真ん中で、\n鈴が鳴ってたよな。" },
+        { "speaker": "gau", "text": "霧がきらう音なら、\nザルバの霧も、逃げるはずだぜ！" }
+      ]
+    }
+  ],
   "intro": [
-    {"speaker":"gau","text":"森の 中は 近いけど 歩きにくい。\n外の 道は 遠回りだな。"},
-    {"speaker":"mist","text":"道に まよわないで くださいね。"}
+    { "speaker": "gau", "text": "でっかい森だなあ。\n道は、外をぐるっと回ってるぜ。" },
+    { "speaker": "ally09", "text": "森の中を行けば近いぞ。\nだが、草が深くて足が重くなる。" },
+    { "speaker": "ally11", "text": "上から見てこようか？\n……あれ、ボクもまよいそう。" },
+    { "speaker": "mist", "text": "しーっ。……森の真ん中から、\nちりんと、鈴の音がします。", "when": {"notItem": ["bell"]} },
+    { "speaker": "ines", "text": "だれが鳴らしてるのよ、こんな所で。\n……こ、こわくなんかないわよ。", "when": {"notItem": ["bell"]} },
+    { "speaker": "roran", "text": "森の中か、外の道か。\nみんなで決めて進もう。" }
   ],
   "outro": [
-    {"speaker":"gau","text":"ふう、 やっと 森を 抜けたぞ。"}
+    { "speaker": "gau", "text": "ふう、やっと森を抜けたぜ！" },
+    { "speaker": "ally07", "text": "オレ、一番に抜けた！\n見てた？　今の見てた？", "when": {"member": ["ally07"]} },
+    { "speaker": "ally05", "text": "昔、この森で、\n三日まよった新兵がいた。" },
+    { "speaker": "gau", "text": "三日も！？　だれだよ、それ。" },
+    { "speaker": "ally14", "text": "……自分です。\nガルム団長が、見つけてくれました。" },
+    { "speaker": "ally17", "text": "泣いていたな。" },
+    { "speaker": "ally14", "text": "な、泣いてはおりません！" },
+    { "speaker": "roran", "text": "……ガルムは、昔から\nガルムだったんだね。" }
   ],
   "villages": [
-    {"id":"v1","col":1,"row":13,"text":"村の 人に 手当てを してもらい、 みんなの HPが 全部 回復した！","npc":"npc03","talk":[{"speaker":"npc03","text":"森で まよったのかい。\n少し 休んで おいき。"},{"speaker":"$visitor","text":"助かります。"}],"effect":{"type":"heal"}}
+    {
+      "id": "v1", "col": 1, "row": 13, "text": "村の人に手当てをしてもらい、みんなのHPが全部回復した！", "npc": "npc03",
+      "talk": [
+        { "speaker": "npc03", "text": "……ガルムさま。ずいぶん、\nねむれていない顔だねえ。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "目を閉じると、\nあの夜が見える。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "なら、よくねむれる草をあげよう。\n起きて、つぐなうためにね。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "おや、ロランさま、お仲間さん。\n森でまよったのかい。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "ines", "text": "まよってないわ。\nちょっと、遠回りしただけよ。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc03", "text": "森の真ん中だけ、霧が出ないんだ。\n鈴の音が、きらいなのかねえ。", "when": {"notVisitor": ["ally17"], "notItem": ["bell"]} },
+        { "speaker": "npc03", "text": "この森は、薬草の宝箱でね。\n霧さえ無ければ、いい所なんだよ。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
+        { "speaker": "npc03", "text": "霧がすっかり消えてね。\n薬草が、よく育つようになったよ。", "when": {"notVisitor": ["ally17"], "phase": ["end"]} },
+        { "speaker": "npc03", "text": "そこにおすわり。みんなまとめて、\n手当てしてあげるよ。", "when": {"notVisitor": ["ally17"], "visit": false} }
+      ],
+      "effect": {"type": "heal"}
+    }
   ]
 }

@@ -9,7 +9,7 @@ export type { StageDef } from '../engine/schema/stage';
 import type { Registry } from '../engine/registry';
 import type { AttackKind, StatKey, Vec2 } from '../engine/schema/base';
 import type { StageDef } from '../engine/schema/stage';
-import type { RecruitDef } from '../engine/schema/stage-events';
+import type { ItemId, RecruitDef } from '../engine/schema/stage-events';
 import type { AiDef } from '../engine/schema/stage-rules';
 import type { FieldCache } from './fields';
 
@@ -39,7 +39,7 @@ export const NO_BONUS: StatBonus = Object.freeze({ maxHp: 0, power: 0, guard: 0,
 export type CharProgress = { level: number; xp: number; bonus?: StatBonus };
 
 /** 出撃の元になる進行。SaveData はこれを満たす */
-export type PartyProgress = { units: Record<string, CharProgress>; members: string[]; claimed: string[] };
+export type PartyProgress = { units: Record<string, CharProgress>; members: string[]; claimed: string[]; items?: readonly string[] };
 
 /** 加わる会話の待ち。foeUid は説得の相手の uid（村や開始時の加入なら null） */
 /** village は村の加入のとき、どの村にどの仲間が訪れたか（説得は null） */
@@ -148,7 +148,10 @@ export type SimEvent =
   | { type: 'skill'; uid: string; defId: string; skillId: string; fromPos: Vec2; toPos: Vec2; aim: Vec2 | null; affected: Vec2[] }
   | { type: 'pinch'; uid: string; defId: string }
   | { type: 'hit'; targetUid: string; targetPos: Vec2; amount: number;
-      sourceUid: string; sourceDefId: string; attackKind: AttackKind; sourcePos: Vec2; neraiuchi: boolean }
+      sourceUid: string; sourceDefId: string; attackKind: AttackKind; sourcePos: Vec2; neraiuchi: boolean;
+      /** 黒い霧の守りに、ほとんどはじかれた */
+      mist?: true }
+  | { type: 'mistBlocked'; uid: string; defId: string }
   | { type: 'heal'; targetPos: Vec2; amount: number; sourceUid: string; sourceDefId: string; sourcePos: Vec2 }
   | { type: 'unitDefeated'; uid: string; defId: string; byUid: string | null; byDefId: string | null; pos: Vec2 }
   | { type: 'unitFled'; uid: string; defId: string; byUid: string | null; byDefId: string | null }
@@ -157,7 +160,8 @@ export type SimEvent =
   | { type: 'levelUp'; uid: string; defId: string; level: number; fromLevel: number; before: UnitStats; after: UnitStats }
   | { type: 'enemySpawned'; uid: string; defId: string; pos: Vec2 }
   | { type: 'spellLanded'; pos: Vec2; radius: number }
-  | { type: 'villageVisited'; uid: string; defId: string; villageId: string; text: string; fresh: boolean };
+  | { type: 'villageVisited'; uid: string; defId: string; villageId: string; text: string; fresh: boolean }
+  | { type: 'itemFound'; uid: string; defId: string; itemId: ItemId };
 
 /** 攻撃を出した時点で固定される攻撃側の値。近接も飛翔体も同じものを通す */
 export type HitSource = {
@@ -221,6 +225,8 @@ export type BattleState = {
   spell: PendingSpell | null;
   /** 次の予告を出すシム時刻。使い手が現れるまで null */
   nextSpellAt: number | null;
+  /** 黒い霧にはじかれたことを、もう伝えたか */
+  mistTold: boolean;
   /** このステージで加わった仲間の ID（クリアしたときだけセーブに残る） */
   joined: string[];
   /** 戦闘の途中で加わったが、場が埋まっていて出なかった仲間（クリアで units に加わったときのレベルを残す） */
@@ -229,6 +235,10 @@ export type BattleState = {
   claimed: string[];
   /** 訪れた村の id */
   visited: string[];
+  /** このステージで拾ったアイテム（クリアしたときだけセーブに残る） */
+  itemsFound: ItemId[];
+  /** 開始時点で持っているアイテム。戦場には出ない */
+  itemsBefore: ReadonlySet<string>;
   pendingRecruit: PendingRecruit | null;
   nextPlayerUid: number;
   /** 開始時点のセーブの claimed */

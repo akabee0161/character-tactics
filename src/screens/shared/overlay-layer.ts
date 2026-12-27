@@ -1,16 +1,20 @@
 import { sortieProgress } from '../../core/sortie';
 import { rebuildForSortie, statsForLevel } from '../../core/state';
 import type { Vec2 } from '../../core/types';
-import { lookupDef } from '../../engine/registry';
 import type { StageDef } from '../../engine/schema/stage';
+import { nowMs } from '../../render/clock';
 import type { ImageCache } from '../../render/images';
 import { drawEnemyList, drawSortieList, drawStatCard } from './card-view';
 import { hitRect } from './hit';
-import { SORTIE_LIST_VIEW, sortieScrollMax } from './layout';
+import { CARD_CLOSE_BTN, SORTIE_LIST_VIEW, sortieScrollMax } from './layout';
 import { clampScroll, isTap } from './scroll';
 import type { PointerIn } from './scene';
 import { applySortieToggle, closeOverlay, overlayTap } from './overlay';
 import type { Overlay, SortieOverlay } from './overlay';
+import { drawVisit } from './visit-view';
+import { startStoryTalk } from '../story-talk/scene';
+import { pickVisitTalk, visitKey } from '../../core/dialogue';
+import { talkContextOf, visitCaller } from '../../save/progression';
 import { cardFromDef } from './stat-card';
 import type { StatCard } from './stat-card';
 import type { App } from './app';
@@ -33,7 +37,7 @@ export function openOverlay(app: App, o: Overlay): void {
   }
 }
 
-/** 出撃の一覧の「強さ」で開くカード。出撃の候補の今の進行（レベル・能力の加算）から出す */
+/** 出撃の一覧の虫めがねで開くカード。出撃の候補の今の進行（レベル・能力の加算）から出す */
 export function sortieCard(app: App, stage: StageDef, id: string): StatCard {
   const def = app.reg.units.get(id)!;
   const p = sortieProgress(stage, app.save, id);
@@ -54,6 +58,20 @@ export function decideSortie(app: App, o: SortieOverlay): void {
   app.overlay = null;
 }
 
+/** 戦わずに村をたずねる。会話だけで、効果は起きない */
+function startVisit(app: App, stage: StageDef, villageId: string): void {
+  const ctx = talkContextOf(app.reg, app.save);
+  const caller = visitCaller(app.reg, app.save, stage, villageId);
+  const lines = pickVisitTalk(app.reg, stage, villageId, caller, ctx);
+  if (lines.length > 0) startStoryTalk(app, lines, visitKey(stage, villageId, caller, ctx));
+}
+
+/** 家のボタン。村が 1 つならすぐ会話、2 つ以上なら村人を選ぶ画面を開く */
+export function openVisit(app: App, stage: StageDef): void {
+  if (stage.villages.length === 1) startVisit(app, stage, stage.villages[0]!.id);
+  else openOverlay(app, { kind: 'visit', stage });
+}
+
 /** 重ねている物の上を押したときの処理 */
 export function tapOverlay(app: App, p: Vec2): void {
   const overlay = app.overlay;
@@ -61,10 +79,10 @@ export function tapOverlay(app: App, p: Vec2): void {
   const t = overlayTap(overlay, p);
   if (t.type === 'close') app.overlay = closeOverlay(overlay);
   else if (t.type === 'open') openOverlay(app, { kind: 'card', card: t.card, back: overlay });
-  else if (overlay.kind === 'sortie') {
-    // 出撃の一覧の枠に出す名前。定義が無い id は id のまま
-    const nameOf = (id: string): string => lookupDef(app.reg, id)?.name ?? id;
-    if (t.type === 'toggle') app.overlay = applySortieToggle(overlay, t.id, nameOf);
+  else if (overlay.kind === 'visit') {
+    if (t.type === 'village') startVisit(app, overlay.stage, t.id);
+  } else if (overlay.kind === 'sortie') {
+    if (t.type === 'toggle') app.overlay = applySortieToggle(overlay, t.id, nowMs());
     else if (t.type === 'strength') openOverlay(app, { kind: 'card', card: sortieCard(app, overlay.stage, t.id), back: overlay });
     else if (t.type === 'decide') decideSortie(app, overlay);
   }
@@ -112,9 +130,10 @@ export function overlayPointerCancel(app: App, { pointerId }: PointerIn): void {
 export function drawOverlay(app: App, ctx: CanvasRenderingContext2D, images: ImageCache): void {
   const overlay = app.overlay;
   if (!overlay) return;
-  if (overlay.kind === 'card') drawStatCard(ctx, app.reg, overlay.card, images, '閉じる');
+  if (overlay.kind === 'card') drawStatCard(ctx, app.reg, overlay.card, images, CARD_CLOSE_BTN);
   else if (overlay.kind === 'sortie') {
     const stage = overlay.stage;
     drawSortieList(ctx, app.reg, overlay, (id) => sortieProgress(stage, app.save, id).level, images);
-  } else drawEnemyList(ctx, app.reg, overlay, images);
+  } else if (overlay.kind === 'visit') drawVisit(ctx, app.reg, app.save, overlay, images);
+  else drawEnemyList(ctx, app.reg, overlay, images);
 }

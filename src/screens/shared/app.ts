@@ -1,11 +1,14 @@
 import type { Vec2 } from '../../core/types';
 import type { Registry } from '../../engine/registry';
 import type { ClearRecord, XpGain } from '../../save/progression';
+import type { TalkSound } from '../../audio/web-audio';
 import { newSave, writeSave } from '../../save/save';
+import { loadSoundOn, writeSoundOn } from '../../save/sound-setting';
 import type { SaveData, StorageLike } from '../../save/save';
+import { markTalkRead } from '../../save/progression';
 import type { DebugClock } from './debug';
 import type { Overlay } from './overlay';
-import type { Measure } from './talk-state';
+import type { Measure, TalkState } from './talk-state';
 import type { SceneId } from './scene';
 import type { BattleSession } from './session';
 
@@ -15,6 +18,8 @@ import type { BattleSession } from './session';
  */
 export type Services = {
   storage: StorageLike;
+  /** 音の設定の保存先。試遊では storage がメモリだけになるので、分けて持つ */
+  settings: StorageLike;
   /** 会話の文字幅（TALK_FONT で測る） */
   measure: Measure;
   /** 押した指の以後の入力を、キャンバスの外へ出ても受け取る */
@@ -24,6 +29,8 @@ export type Services = {
   /** ?debug のとき。戦闘の一時停止・コマ送り・スローが効く */
   debug: boolean;
   debugClock: DebugClock;
+  /** 会話の音。?shot では何もしない物を渡す */
+  sound: TalkSound;
 };
 
 /** ゲーム全体の状態。画面をまたいで使う物はここか、1 回の戦闘（BattleSession）に置く */
@@ -32,7 +39,11 @@ export type App = {
   save: SaveData;
   /** タイトルの「続きから」を押せるか。セーブを書けたことがあれば true */
   hasSave: boolean;
+  /** 音のあり・なし。開き直しても残る */
+  soundOn: boolean;
   scene: SceneId;
+  /** タイトルで、セーブを消す前の確認を出しているか */
+  confirmNew: boolean;
   /** 今の（または直前の）戦闘。最初のステージを始めるまでは null */
   session: BattleSession | null;
   /** 札や敵の一覧・出撃の一覧を重ねているとき。重ねている間は、下の画面に入力が届かない */
@@ -51,6 +62,8 @@ export type App = {
       moved: boolean;
     } | null;
   };
+  /** 戦わない会話（足りないアイテムの手がかり・村をたずねる）。readKey は読み終えたら覚える鍵 */
+  storyTalk: { talk: TalkState; readKey: string | null; retry: number | null } | null;
   /** 勝った後の結果の画面に出す物 */
   result: { gains: XpGain[]; clear: ClearRecord } | null;
   /** 「始める」を押したときの出撃と置き場所。負けて挑み直すとき、同じ出撃・同じ置き場所で始める */
@@ -63,10 +76,13 @@ export function createApp(reg: Registry, loaded: SaveData | null, services: Serv
     reg,
     save: loaded ?? newSave(reg),
     hasSave: loaded !== null,
+    soundOn: loadSoundOn(services.settings),
     scene: 'title',
+    confirmNew: false,
     session: null,
     overlay: null,
     select: { scrollY: 0, rosterScroll: 0, drag: null },
+    storyTalk: null,
     result: null,
     retryStart: null,
     services,
@@ -81,4 +97,18 @@ export function goTo(app: App, id: SceneId): void {
 /** セーブを書く。書けたら hasSave を true にする。書けない環境（容量・禁止）でも先へ進み、hasSave は前の値を保つ */
 export function persist(app: App): void {
   app.hasSave = writeSave(app.services.storage, app.save) || app.hasSave;
+}
+
+/** 読んだ会話を覚えてセーブに書く。key が null か、もう覚えていれば何もしない */
+export function rememberTalk(app: App, key: string | null): void {
+  if (key === null) return;
+  const next = markTalkRead(app.save, key);
+  if (next === app.save) return;
+  app.save = next;
+  persist(app);
+}
+
+export function toggleSound(app: App): void {
+  app.soundOn = !app.soundOn;
+  writeSoundOn(app.services.settings, app.soundOn);
 }

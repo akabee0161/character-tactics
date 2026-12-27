@@ -14,7 +14,8 @@ describe('結果のレイアウト', () => {
       expect(inScreen(r)).toBe(true);
       expect(r.y + r.h).toBeLessThanOrEqual(NEXT_BTN.y);
     }
-    expect(resultSlot(7).y + resultSlot(7).h).toBeLessThanOrEqual(450);
+    // 上のメダル・記録（y 270 まで）にかからない
+    expect(resultSlot(0).y).toBeGreaterThanOrEqual(280);
     expect(resultSlot(1).x).toBeGreaterThanOrEqual(resultSlot(0).x + resultSlot(0).w);
   });
 });

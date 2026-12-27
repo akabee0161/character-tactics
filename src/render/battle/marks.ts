@@ -1,9 +1,15 @@
+import { lookupSpeaker } from '../../engine/registry';
 import type { Registry } from '../../engine/registry';
+import { CELL_PX } from '../../engine/schema/base';
+import type { VillageDef } from '../../engine/schema/stage-events';
 import type { StageDef } from '../../engine/schema/stage';
 import type { BattleState } from '../../core/types';
 import { defOrFallback } from '../def-fallback';
 import { alertMarks } from '../objectives-view';
-import { bodyCenter, drawHalf } from '../sprites';
+import { bodyCenter, drawFace, drawHalf, faceImageFor } from '../sprites';
+import { drawGrayFace } from '../gray-face';
+import type { ImageCache } from '../images';
+import { terrainAt } from '../terrain/field';
 import { LOGICAL_W, mapToLogical } from '../viewport';
 import { COLORS } from './palette';
 import { UNIT_R } from './units';
@@ -24,6 +30,39 @@ export function drawPersuasionMarks(ctx: CanvasRenderingContext2D, reg: Registry
     ctx.fillRect(x + 2, y + 8, 3, 2); // 吹き出しの尾
     ctx.fillStyle = '#000';
     for (const dx of [2, 5, 8]) ctx.fillRect(x + dx, y + 3, 2, 2);
+  }
+}
+
+const VILLAGER_PX = 32;
+
+/** 家の絵が出ない村（塔の壁・テントなどに置いた村） */
+export function unhousedVillages(stage: StageDef): VillageDef[] {
+  return stage.villages.filter((v) => {
+    const t = terrainAt(stage, v.col, v.row);
+    return t !== 'village' && t !== 'village-gravel';
+  });
+}
+
+/** 家の絵が出ない村のマスに、村人の丸い顔を出す。訪れた後は灰色にする */
+export function drawVillagerMarks(ctx: CanvasRenderingContext2D, reg: Registry, state: BattleState, images: ImageCache): void {
+  for (const v of unhousedVillages(state.stage)) {
+    const def = v.npc === null ? null : lookupSpeaker(reg, v.npc);
+    if (!def) continue;
+    const p = mapToLogical({ x: (v.col + 0.5) * CELL_PX, y: (v.row + 0.5) * CELL_PX });
+    const r = VILLAGER_PX / 2;
+    const visited = state.visited.includes(v.id);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#16202a';
+    ctx.fill();
+    ctx.strokeStyle = visited ? '#5f6b76' : COLORS.goal;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.clip();
+    if (visited) drawGrayFace(ctx, images, faceImageFor(def.sprites, VILLAGER_PX), p.x - r, p.y - r, VILLAGER_PX);
+    else drawFace(ctx, p, r, def, images);
+    ctx.restore();
   }
 }
 

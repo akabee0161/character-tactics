@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { validateBondsFile, validateGrowthFile, validateLinesFile, validateSkillsFile } from './schema/data-files';
 import { validateStageDef } from './schema/stage';
-import { VISITOR_SPEAKER } from './schema/stage-events';
+import { VISITOR_SPEAKER, readTalk } from './schema/stage-events';
+import { makeCtx } from './schema/validate';
 import { validateEnemyDef, validateNpcDef, validateUnitDef } from './schema/units';
 
 const VALID_UNIT = {
@@ -258,44 +259,52 @@ describe('validateEnemyDef', () => {
 describe('validateSkillsFile', () => {
   it('id と label と params を読む', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 5 } },
-      { id: 'neraiuchi', label: 'ねらいうち', summary: 'せつめい', params: {} },
+      { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: { duration: 5 } },
+      { id: 'neraiuchi', label: 'ねらいうち', chips: [{ icon: 'clock' }], params: {} },
     ]);
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.value[0]?.params.duration).toBe(5);
   });
 
-  it('summary が無い技は弾く', () => {
+  it('chips が無い技は弾く', () => {
     const r = validateSkillsFile('skills.json', [{ id: 'a', label: 'A', params: { cooldown: 1 } }]);
     expect(r.ok).toBe(false);
   });
 
-  it('summary の {名前} が params に無ければ弾く', () => {
+  it('記号の {名前} が params に無ければ弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'a', label: 'A', summary: '{damage} ダメージ', params: { cooldown: 1 } },
+      { id: 'a', label: 'A', chips: [{ icon: 'sword', text: '{damage}' }], params: { cooldown: 1 } },
     ]);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].summary');
+    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].chips[0].text');
   });
 
-  it('params のキーにハイフンがあっても、summary で使える', () => {
+  it('params のキーにハイフンがあっても、記号で使える', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'a', label: 'A', summary: '{damage-rate} ダメージ', params: { 'damage-rate': 7, cooldown: 1 } },
+      { id: 'a', label: 'A', chips: [{ icon: 'sword', text: '{damage-rate}' }], params: { 'damage-rate': 7, cooldown: 1 } },
     ]);
     expect(r.ok).toBe(true);
   });
 
+  it('アイコンの名前に無い絵は弾く。クラスの絵（role:）は通す', () => {
+    const one = (icon: string) => validateSkillsFile('skills.json', [{ id: 'a', label: 'A', chips: [{ icon }], params: {} }]);
+    expect(one('role:bow').ok).toBe(true);
+    const r = one('naiyo');
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].chips[0].icon');
+  });
+
   it('継承プロパティ名（toString など）は params に無いキーとして弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'a', label: 'A', summary: '{toString}', params: { cooldown: 1 } },
+      { id: 'a', label: 'A', chips: [{ icon: 'sword', text: '{toString}' }], params: { cooldown: 1 } },
     ]);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].summary');
+    if (!r.ok) expect(r.errors[0]?.path).toBe('[0].chips[0].text');
   });
 
   it('params の値が数でなければ、その キーを path に含めて弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: { duration: 'ごびょう' } },
+      { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: { duration: 'ごびょう' } },
     ]);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe('[0].params.duration');
@@ -303,8 +312,8 @@ describe('validateSkillsFile', () => {
 
   it('id が重複したら弾く', () => {
     const r = validateSkillsFile('skills.json', [
-      { id: 'funbaru', label: 'ふんばる', summary: 'せつめい', params: {} },
-      { id: 'funbaru', label: 'べつ', summary: 'せつめい', params: {} },
+      { id: 'funbaru', label: 'ふんばる', chips: [{ icon: 'clock' }], params: {} },
+      { id: 'funbaru', label: 'べつ', chips: [{ icon: 'clock' }], params: {} },
     ]);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.reason).toContain('じゅうふく');
@@ -1439,5 +1448,105 @@ describe('validateEnemyDef: spell（大魔法）', () => {
     const r = validateUnitDef('units/x.json', { ...VALID_UNIT, spell });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors.map((e) => e.path)).toContain('spell');
+  });
+});
+
+describe('会話の行の when', () => {
+  const read = (extra: Record<string, unknown>) => validateStageDef('stages/x.json', { ...VALID_STAGE, ...extra });
+  const line = (when: unknown) => ({ speaker: null, text: 'あ', when });
+
+  it('書いた条件を読む。省略すると when を付けない', () => {
+    const when = { phase: ['start', 'truth'], member: ['roran'], garumItems: 'all' };
+    const r = read({ intro: [line(when), { speaker: null, text: 'い' }] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.intro![0]!.when).toEqual(when);
+    expect('when' in r.value.intro![1]!).toBe(false);
+  });
+
+  it('空・知らないキー・知らない値はエラー', () => {
+    for (const when of [{}, { foo: 1 }, { phase: ['nashi'] }, { phase: [] }, { garumItems: 'some' }, { member: [] }, 1]) {
+      expect(read({ intro: [line(when)] }).ok, JSON.stringify(when)).toBe(false);
+    }
+  });
+
+  it('visitor・notVisitor は村の talk にだけ書ける', () => {
+    for (const key of ['visitor', 'notVisitor']) {
+      const bad = [line({ [key]: ['roran'] })];
+      expect(read({ intro: bad }).ok, `intro ${key}`).toBe(false);
+      expect(read({ outro: bad }).ok, `outro ${key}`).toBe(false);
+      expect(read({ joins: [{ unitId: 'ally05', level: 1, talk: bad }] }).ok, `joins ${key}`).toBe(false);
+    }
+  });
+
+  it('visit は村の talk にだけ、true か false で書ける', () => {
+    const bad = [line({ visit: true })];
+    expect(read({ intro: bad }).ok, 'intro').toBe(false);
+    expect(read({ outro: bad }).ok, 'outro').toBe(false);
+    expect(read({ joins: [{ unitId: 'ally05', level: 1, talk: bad }] }).ok, 'joins').toBe(false);
+    const item = read({ items: [{ id: 'pendant', col: 1, row: 1, talk: bad, hint: [{ text: 'あ' }] }] });
+    expect(item.ok ? [] : item.errors.map((x) => x.path)).toEqual(['items[0].talk[0].when.visit']);
+    const errs = makeCtx('x.json');
+    expect(readTalk(errs, 'talk', [line({ visit: false })], true)[0]!.when).toEqual({ visit: false });
+    expect(errs.errors).toEqual([]);
+    readTalk(errs, 'talk', [line({ visit: 'yes' })], true);
+    expect(errs.errors.map((x) => x.path)).toEqual(['talk[0].when.visit']);
+  });
+
+  it('notItem はどの会話にも書けて、知らないアイテムはエラー', () => {
+    const r = read({ intro: [line({ notItem: ['pendant'] })] });
+    expect(r.ok && r.value.intro?.[0]?.when).toEqual({ notItem: ['pendant'] });
+    expect(read({ intro: [line({ notItem: ['nashi'] })] }).ok).toBe(false);
+  });
+
+  it('notMember はどの会話にも書ける', () => {
+    const r = read({ intro: [line({ notMember: ['ally06'] })] });
+    expect(r.ok && r.value.intro?.[0]?.when).toEqual({ notMember: ['ally06'] });
+  });
+});
+
+describe('validateStageDef: items', () => {
+  const LINE = [{ text: '光っている' }];
+  const ROOM = {
+    ...VALID_STAGE,
+    mapRows: ['########', '#......#', '#.#....#', '#......#', '#......#', '########'],
+    placement: { minY: 96, starts: [{ x: 48, y: 112 }] },
+    enemies: [],
+  };
+  const ITEM = { id: 'pendant', col: 4, row: 1, talk: LINE, hint: LINE };
+  const pathsOf = (items: unknown): string[] => {
+    const r = validateStageDef('stages/x.json', { ...ROOM, items });
+    return r.ok ? [] : r.errors.map((x) => x.path);
+  };
+
+  it('読める。省略すると []', () => {
+    const r = validateStageDef('stages/x.json', { ...ROOM, items: [ITEM] });
+    expect(r.ok && r.value.items).toEqual([
+      { ...ITEM, talk: [{ speaker: null, text: '光っている', lineId: null }], hint: [{ speaker: null, text: '光っている', lineId: null }] },
+    ]);
+    const none = validateStageDef('stages/x.json', ROOM);
+    expect(none.ok && none.value.items).toEqual([]);
+  });
+
+  it('歩けないマス・マップの外・配置の範囲・空の会話・知らない id・村の話し手は弾く', () => {
+    expect(pathsOf([{ ...ITEM, col: 2, row: 2 }])).toEqual(['items[0]']);
+    expect(pathsOf([{ ...ITEM, col: 40 }])).toEqual(['items[0]']);
+    expect(pathsOf([{ ...ITEM, row: 3 }])).toEqual(['items[0]']);
+    expect(pathsOf([{ ...ITEM, talk: [] }])).toEqual(['items[0].talk']);
+    expect(pathsOf([{ ...ITEM, hint: [] }])).toEqual(['items[0].hint']);
+    expect(pathsOf([{ ...ITEM, id: 'nashi' }])).toEqual(['items[0].id']);
+    expect(pathsOf([{ ...ITEM, talk: [{ speaker: VISITOR_SPEAKER, text: 'x' }] }])).toEqual(['items[0].talk[0].speaker']);
+  });
+});
+
+describe('validateEnemyDef: mistGuard（黒い霧の守り）', () => {
+  const read = (mistGuard: unknown) => validateEnemyDef('enemies/x.json', { ...VALID_ENEMY, mistGuard });
+  it('0〜1 の、増えていく 3 つの倍率だけを読む', () => {
+    const r = read([0, 0.1, 0.1]);
+    expect(r.ok && r.value.mistGuard).toEqual([0, 0.1, 0.1]);
+    for (const bad of [[0.1, 0.2], [0.3, 0.2, 0.4], [0.1, 0.2, 1.5], 0.1]) expect(read(bad).ok, JSON.stringify(bad)).toBe(false);
+  });
+  it('仲間には書けない', () => {
+    expect(validateUnitDef('units/x.json', { ...VALID_UNIT, mistGuard: [0, 0, 0] }).ok).toBe(false);
   });
 });

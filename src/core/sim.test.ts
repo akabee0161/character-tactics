@@ -41,7 +41,7 @@ const STAGE: StageDef = {
   waves: [],
   joins: [],
   persuasions: [],
-  villages: [],
+  villages: [], items: [],
   victory: { type: 'reach', pos: { x: 304, y: 16 }, radius: 40, by: 'any' },
   defeat: [{ type: 'unitLost', defIds: ['roran'] }],
 };
@@ -66,7 +66,7 @@ const AI_STAGE: StageDef = {
   waves: [],
   joins: [],
   persuasions: [],
-  villages: [],
+  villages: [], items: [],
   victory: { type: 'reach', pos: { x: 848, y: 240 }, radius: 40, by: 'any' },
   defeat: [{ type: 'unitLost', defIds: ['roran'] }],
 };

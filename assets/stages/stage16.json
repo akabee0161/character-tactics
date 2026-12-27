@@ -1,7 +1,7 @@
 {
   "id": "stage16",
   "order": 160,
-  "name": "魔法使いの 野営地",
+  "name": "魔法使いの野営地",
   "cell": 32,
   "mapRows": [
     "TTTTTTTTTTTTTTTT",
@@ -110,10 +110,58 @@
   ],
   "victory": {"type":"survive","seconds":200},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
+  "items": [
+    {
+      "id": "stone", "col": 7, "row": 3,
+      "talk": [
+        { "text": "たき火の間で、\n白い石が昼のように光っている。" },
+        { "speaker": "gau", "text": "まぶしっ！\nこれ、売ったらいくらになるかな。" },
+        { "speaker": "ally10", "text": "ガウさん。\nお祈りの時間を、のばしましょうか。" },
+        { "speaker": "gau", "text": "じょ、冗談だよ！" },
+        { "speaker": "mist", "text": "光の石ですね。\n悪い魔法を、照らして消すそうです。" },
+        { "text": "光の石を手に入れた！" },
+        { "speaker": "mist", "text": "水と、鈴と、石。\nこれで、ザルバの霧を破れますよ！", "when": {"zarubaItems": "all"} }
+      ],
+      "hint": [
+        { "speaker": "ines", "text": "『魔法使いの野営地』の、一番奥よ。\nたき火の間に、光る石があったわ。" },
+        { "speaker": "ines", "text": "あの光なら、\nザルバの霧も消せるでしょ。" }
+      ]
+    }
+  ],
   "intro": [
-    {"speaker":"mist","text":"まじない師が たくさん います。\n魔法に 強い 人を 前へ。"}
+    { "text": "暗い野営地に、\nたき火がいくつもゆれている。" },
+    { "speaker": "mist", "text": "まじない師が、たくさんいます。\n魔法に強い人を、前へ。" },
+    { "speaker": "ally06", "text": "ザルバの弟子たちですわ。\n……昔のわたくしと、同じですわね。", "when": {"member": ["ally06"]} },
+    { "speaker": "mist", "text": "セラは、もう違いますよ。\n帽子も、私よりまっすぐです。", "when": {"member": ["ally06"]} },
+    { "speaker": "ally10", "text": "大丈夫。待っていれば、\n敵の方から来てくれますよ。" },
+    { "speaker": "gau", "text": "一番奥のたき火の間に、\nやたらまぶしい石があるぜ！", "when": {"notItem": ["stone"]} },
+    { "speaker": "ines", "text": "見とれてないで。\nまずは、ここを守り切るわよ。" }
   ],
   "outro": [
-    {"speaker":"ally17","text":"この先が 塔の 門だ。"}
+    { "speaker": "ally15", "text": "まじない師は、みんな逃げたよ。" },
+    { "speaker": "ally08", "text": "ガウ、ちゃんと食べてる？\nたき火で、パンが焼けたよ！", "when": {"member": ["ally08"]} },
+    { "speaker": "gau", "text": "おう！　……へへ。\n昔も、こうやって分けてくれたよな。", "when": {"member": ["ally08"]} },
+    { "speaker": "mist", "text": "私のパンも、焼きたてです！" },
+    { "speaker": "ally16", "text": "はいはい。食べたら、腕を出して。\nけがを診るからね。" },
+    { "speaker": "ally17", "text": "……王子。この先が、塔の門だ。" },
+    { "speaker": "roran", "text": "うん。……ガルムも、食べて。" },
+    { "text": "ガルムは、パンを受け取って、\n長いこと見つめていた。" }
+  ],
+  "villages": [
+    {
+      "id": "v1", "col": 11, "row": 11, "text": "{visitor}は話を聞いた", "npc": "npc04",
+      "talk": [
+        { "speaker": "npc04", "text": "ガルムさまかよ……。\nあんたも、つかまってたんだってな。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "ally17", "text": "……おれは、\nつかまえる側にいた。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "心をしばられてたんだろ。\n縄より、ひでえ話じゃねえか。", "when": {"visitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "ロランさま、助かった！\nつえを作れって、つかまってたんだ。", "when": {"notVisitor": ["ally17"], "visit": false} },
+        { "speaker": "npc04", "text": "ロランさま、お仲間さん！\nあのときは、助かったぜ。", "when": {"notVisitor": ["ally17"], "visit": true} },
+        { "speaker": "ally05", "text": "けがは、ないか。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc04", "text": "おうよ。つえは全部、\nすぐ折れるように作ってやった！", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"]} },
+        { "speaker": "npc04", "text": "そういや、奥に光る石があってな。\n手下どもは、まぶしがってたぜ。", "when": {"notVisitor": ["ally17"], "notItem": ["stone"]} },
+        { "speaker": "npc04", "text": "今は、このテントでなべを直してる。\n旅の人が、喜んでくれるぜ。", "when": {"notVisitor": ["ally17"], "phase": ["end"]} }
+      ],
+      "effect": {"type": "talk"}
+    }
   ]
 }

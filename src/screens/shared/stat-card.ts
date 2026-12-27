@@ -1,9 +1,10 @@
-import { skillSummary } from '../../core/skill-summary';
+import { skillChips } from '../../core/skill-chips';
 import { statsForLevel } from '../../core/state';
 import type { AttackKind, CharProgress, StatKey, Unit, UnitStats } from '../../core/types';
 import { lookupDef } from '../../engine/registry';
 import type { Registry } from '../../engine/registry';
 import type { StageDef } from '../../engine/schema/stage';
+import type { Chip } from '../../engine/schema/data-files';
 import type { EnemyDef, UnitDef } from '../../engine/schema/units';
 import type { SaveData } from '../../save/save';
 import type { XpGain } from '../../save/progression';
@@ -25,13 +26,11 @@ export function statLabel(key: StatKey, attack: AttackKind): string {
 }
 /** 棒の長さの上限。仲間と敵で共通（同じ物差しで比べられるように）。上限レベル（growth.json の maxLevel）の仲間と、各ステージの敵が収まる値 */
 export const BAR_MAX: Record<StatKey, number> = { maxHp: 190, power: 70, guard: 70, resist: 60, speed: 100 };
-export const KIND_LABEL: Record<AttackKind, string> = { melee: '近接', bow: '弓', magic: '魔法', heal: '回復' };
-/** 攻撃の種類の色（札と、ステージ選択の仲間一覧の印で共通） */
-export const KIND_COLOR: Record<AttackKind, string> = { melee: '#e8c48a', bow: '#9fd38a', magic: '#c8a2ff', heal: '#6fd6c0' };
-export const KIND_NOTE: Record<AttackKind, string> = {
-  melee: '相手の 守備で 減る', bow: '相手の 守備で 減る', magic: '相手の 魔法防御で 減る',
-  heal: '敵を 攻撃しない。近くで 一番 弱っている 仲間を 回復する',
-};
+
+/** 攻撃が何で減るか（heal は攻撃せず仲間を治す）。guard は相手の守備、resist は魔法防御、pierce は守備を無視（斧） */
+export type AttackNote = 'guard' | 'resist' | 'pierce' | 'heal';
+/** ユニットの特徴。飛行（水や壁の上を越える）と、矢のダメージの上限（盾）。斧は AttackNote の pierce で分かる */
+export type Trait = { type: 'flying' } | { type: 'bowCap'; cap: number };
 
 export type StatCard = {
   defId: string;
@@ -40,16 +39,14 @@ export type StatCard = {
   level: number | null;
   /** 敵だけ。ステージに出る数。仲間は null */
   count: number | null;
-  role: string;
   attack: AttackKind;
   range: number;
-  /** ダメージがどちらの守りで減るか。斧（守備を無視）は別の文 */
-  note: string;
+  note: AttackNote;
   stats: UnitStats;
   /** レベルアップの札だけ。上がる前の値と見出しのレベル */
   before: { level: number; stats: UnitStats } | null;
-  skill: { label: string; summary: string } | null;
-  traits: string[];
+  skill: { label: string; chips: Chip[] } | null;
+  traits: Trait[];
   /** レベルアップのカードだけ。その仲間のレベルアップのセリフ。無ければ null */
   line: string | null;
 };
@@ -62,18 +59,17 @@ function defOf(reg: Registry, defId: string): UnitDef | EnemyDef {
   return def;
 }
 
-/** power はそのユニットの攻撃力（魔力）。技の一言の {damage}・{heal} に足す */
+/** power はそのユニットの攻撃力（魔力）。技の記号の {damage}・{heal} に足す */
 function skillOf(reg: Registry, skillId: string | null, power: number): StatCard['skill'] {
   if (skillId === null) return null;
   const skill = reg.skills.get(skillId);
-  return skill ? { label: skill.label, summary: skillSummary(skill, power, reg.growth.hpScale) } : null;
+  return skill ? { label: skill.label, chips: skillChips(skill, power, reg.growth.hpScale) } : null;
 }
 
-function traitsOf(flying: boolean, ignoresGuard: boolean, bowDamageCap: number | null): string[] {
-  const out: string[] = [];
-  if (flying) out.push('飛行: 水や 壁の 上を 飛んで 越える');
-  if (ignoresGuard) out.push('斧: 相手の 守備を 無視して 攻撃する');
-  if (bowDamageCap !== null) out.push(`盾: 矢の ダメージは ${bowDamageCap} まで`);
+function traitsOf(flying: boolean, bowDamageCap: number | null): Trait[] {
+  const out: Trait[] = [];
+  if (flying) out.push({ type: 'flying' });
+  if (bowDamageCap !== null) out.push({ type: 'bowCap', cap: bowDamageCap });
   return out;
 }
 
@@ -83,9 +79,9 @@ function capOf(def: UnitDef | EnemyDef): number | null {
 
 function baseCard(def: UnitDef | EnemyDef, stats: UnitStats, skill: StatCard['skill']): StatCard {
   return {
-    defId: def.id, name: def.name, level: null, count: null, role: def.role,
+    defId: def.id, name: def.name, level: null, count: null,
     attack: def.attack, range: def.range, note: noteOf(def.attack, def.ignoresGuard), stats, before: null, skill,
-    traits: traitsOf(def.flying === true, def.ignoresGuard, capOf(def)), line: null,
+    traits: traitsOf(def.flying === true, capOf(def)), line: null,
   };
 }
 
@@ -112,7 +108,7 @@ export function cardFromUnit(reg: Registry, unit: Unit, count: number | null): S
     level: unit.level,
     count,
     note: noteOf(unit.attack, unit.ignoresGuard),
-    traits: traitsOf(unit.flying, unit.ignoresGuard, unit.bowDamageCap),
+    traits: traitsOf(unit.flying, unit.bowDamageCap),
   };
 }
 
@@ -170,7 +166,18 @@ export function cardFromDef(reg: Registry, defId: string, stats: UnitStats): Sta
   return baseCard(def, stats, skillOf(reg, def.skillId, stats.power));
 }
 
-/** 攻撃がどちらの守りで減るか。斧は通常の近接・弓で守備を無視するので、守備で減るとは書かない */
-function noteOf(attack: AttackKind, ignoresGuard: boolean): string {
-  return ignoresGuard && attack !== 'magic' && attack !== 'heal' ? '相手の 守備に 関係なく 減る' : KIND_NOTE[attack];
+/** 届くマスの数を棒で見せるときの、棒の数（一番遠い弓・魔法が収まる） */
+export const REACH_MAX = 5;
+const CELL_PX = 32;
+
+/** 届く距離（px）を、マスの数（1〜REACH_MAX）に直す */
+export function reachCells(range: number): number {
+  return Math.min(REACH_MAX, Math.max(1, Math.round(range / CELL_PX)));
+}
+
+/** 斧は通常の近接・弓で守備を無視する */
+function noteOf(attack: AttackKind, ignoresGuard: boolean): AttackNote {
+  if (attack === 'heal') return 'heal';
+  if (attack === 'magic') return 'resist';
+  return ignoresGuard ? 'pierce' : 'guard';
 }

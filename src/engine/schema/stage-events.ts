@@ -2,8 +2,47 @@ import { STAT_KEYS } from './base';
 import type { StatKey, Vec2 } from './base';
 import { readAiDef } from './stage-rules';
 import type { AiDef } from './stage-rules';
-import { fail, requireArray, requireEnum, requireNumber, requireObject, requireString, requireVec2 } from './validate';
+import { fail, requireArray, requireBoolean, requireEnum, requireNumber, requireObject, requireString, requireVec2 } from './validate';
 import type { Ctx } from './validate';
+
+/** 初め／10 をクリア（アイテム不足）／真相の後／20 をクリア。core は engine を読めるので、実体はここに置く */
+export const STORY_PHASES = ['start', 'falseEnd', 'truth', 'end'] as const;
+export type StoryPhase = (typeof STORY_PHASES)[number];
+
+/** ガルムの呪いを解く 3 つ: ペンダント・書・旗 */
+export const GARUM_ITEMS = ['pendant', 'book', 'flag'] as const;
+/** ザルバの黒い霧の守りを破る 3 つ: 水・鈴・石 */
+export const ZARUBA_ITEMS = ['water', 'bell', 'stone'] as const;
+/** セーブや画面に並べる順 */
+export const ITEM_IDS = [...GARUM_ITEMS, ...ZARUBA_ITEMS] as const;
+export type ItemId = (typeof ITEM_IDS)[number];
+
+/** 村の talk にだけ書ける条件 */
+const VILLAGE_ONLY_KEYS: readonly string[] = ['visitor', 'notVisitor', 'visit'];
+const ITEM_STATES = ['all', 'short'] as const;
+const TALK_WHEN_KEYS = ['phase', 'member', 'notMember', 'notItem', 'garumItems', 'zarubaItems', 'visitor', 'notVisitor', 'visit'] as const;
+
+/** 会話の行を出す条件。書いた条件すべてに合う行だけを出す */
+export type TalkWhen = {
+  /** どれか */
+  phase?: StoryPhase[];
+  /** 全員が仲間にいる */
+  member?: string[];
+  /** この中の誰も仲間にいない */
+  notMember?: string[];
+  /** この中のどれも持っていない（取り終えた物を「まだある」と言わないために使う） */
+  notItem?: ItemId[];
+  /** ガルム用のアイテムが 3 つそろっているか */
+  garumItems?: (typeof ITEM_STATES)[number];
+  /** ザルバ用のアイテムが 3 つそろっているか */
+  zarubaItems?: (typeof ITEM_STATES)[number];
+  /** 村の talk だけ。訪れたのがこの中の誰か */
+  visitor?: string[];
+  /** 村の talk だけ。訪れたのがこの中の誰でもない */
+  notVisitor?: string[];
+  /** 村の talk だけ。true = 戦わずに訪ねたとき、false = 戦いの途中 */
+  visit?: boolean;
+};
 
 export type IntroLine = {
   /** null なら地の文。ネームプレートと顔の丸を出さない */
@@ -11,6 +50,8 @@ export type IntroLine = {
   /** text と lineId は排他。検証で片方だけが埋まることを保証する */
   text: string | null;
   lineId: string | null;
+  /** 省略した行は、いつでも出る */
+  when?: TalkWhen;
 };
 
 /** 仲間が加わるときの定義。talk は加わる会話（intro と同じ行） */
@@ -41,6 +82,36 @@ export type VillageDef = {
   effect: VillageEffect;
 };
 
+function readWhen(ctx: Ctx, path: string, v: unknown, allowVisitor: boolean): TalkWhen {
+  const out: TalkWhen = {};
+  const o = requireObject(ctx, path, v);
+  if (!o) return out;
+  const keys = Object.keys(o);
+  if (keys.length === 0) fail(ctx, path, '条件が 1 つも ない');
+  for (const key of keys) {
+    if (!(TALK_WHEN_KEYS as readonly string[]).includes(key)) fail(ctx, `${path}.${key}`, `しらない 条件: ${key}`);
+    else if (!allowVisitor && VILLAGE_ONLY_KEYS.includes(key)) {
+      fail(ctx, `${path}.${key}`, `${key} は 村の talk にだけ かける`);
+    }
+  }
+  const list = <T>(key: string, read: (p: string, item: unknown) => T | null): T[] => {
+    const arr = requireArray(ctx, `${path}.${key}`, o[key], { min: 1 }) ?? [];
+    return arr.map((item, i) => read(`${path}.${key}[${i}]`, item)).filter((x): x is T => x !== null);
+  };
+  const id = (p: string, item: unknown): string | null => requireString(ctx, p, item);
+  if (o.phase !== undefined) out.phase = list('phase', (p, item) => requireEnum(ctx, p, item, STORY_PHASES));
+  if (o.member !== undefined) out.member = list('member', id);
+  if (o.notMember !== undefined) out.notMember = list('notMember', id);
+  if (o.notItem !== undefined) out.notItem = list('notItem', (p, item) => requireEnum(ctx, p, item, ITEM_IDS));
+  for (const key of ['garumItems', 'zarubaItems'] as const) {
+    if (o[key] !== undefined) out[key] = requireEnum(ctx, `${path}.${key}`, o[key], ITEM_STATES) ?? 'all';
+  }
+  if (o.visitor !== undefined) out.visitor = list('visitor', id);
+  if (o.notVisitor !== undefined) out.notVisitor = list('notVisitor', id);
+  if (o.visit !== undefined) out.visit = requireBoolean(ctx, `${path}.visit`, o.visit) ?? false;
+  return out;
+}
+
 /**
  * text と lineId は排他にする。片方を優先する暗黙のルールを作ると、
  * 直したつもりが効いていない事故が起きるため、両方書いたらエラーにする。
@@ -63,6 +134,7 @@ export function readIntroLine(ctx: Ctx, path: string, v: unknown, allowVisitor =
     speaker,
     text: hasText ? requireString(ctx, `${path}.text`, o.text) : null,
     lineId: hasLineId ? requireString(ctx, `${path}.lineId`, o.lineId) : null,
+    ...(o.when === undefined ? {} : { when: readWhen(ctx, `${path}.when`, o.when, allowVisitor) }),
   };
 }
 

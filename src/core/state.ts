@@ -188,12 +188,15 @@ export function createBattleState(
     nextProjectileId: 1,
     spell: null,
     nextSpellAt: null,
+    mistTold: false,
     joined,
     benchedRecruits: joinEntries
       .filter((e) => !entries.some((x) => x.defId === e.defId))
       .map((e) => ({ defId: e.defId, level: e.level })),
     claimed: [],
     visited: [],
+    itemsFound: [],
+    itemsBefore: new Set(party.items ?? []),
     pendingRecruit: null,
     nextPlayerUid: roster.length + 1,
     claimedBefore: new Set(party.claimed),

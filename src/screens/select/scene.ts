@@ -1,12 +1,15 @@
 import { partyIds } from '../../core/party';
+import { pickFalseEndTalk, pickMistHints } from '../../core/dialogue';
+import { hintedItems, keyItems, showsKeyItems, talkContextOf, visibleStageCount } from '../../save/progression';
 import { hitRect } from '../shared/hit';
-import { ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
+import { startStoryTalk } from '../story-talk/scene';
+import { ROSTER_VIEW, SOUND_BTN, STAGE_LIST_VIEW, itemSlot, rosterScrollMax, rosterSlot, stageListContentH } from './layout';
 import { clampScroll, isTap, maxScroll } from '../shared/scroll';
 import { stageTapTarget } from './select-tap';
 import { allyCardFromSave, enemyCard, stageEnemies } from '../shared/stat-card';
 import type { App } from '../shared/app';
-import { goTo } from '../shared/app';
-import { drawOverlay, openOverlay, tapOverlay } from '../shared/overlay-layer';
+import { goTo, toggleSound } from '../shared/app';
+import { drawOverlay, openOverlay, openVisit, tapOverlay } from '../shared/overlay-layer';
 import type { Scene } from '../shared/scene';
 import { beginStage } from '../shared/session';
 import { drawStageSelect } from './view';
@@ -21,7 +24,7 @@ export function enterSelect(app: App): void {
 }
 
 function stageScrollMax(app: App): number {
-  return maxScroll(stageListContentH(app.reg.stages.length), STAGE_LIST_VIEW.h);
+  return maxScroll(stageListContentH(visibleStageCount(app.reg, app.save)), STAGE_LIST_VIEW.h);
 }
 
 /**
@@ -30,7 +33,7 @@ function stageScrollMax(app: App): number {
  */
 export const selectScene: Scene = {
   draw(app, ctx, images) {
-    drawStageSelect(ctx, app.reg, app.save, images, app.select.scrollY, app.select.rosterScroll);
+    drawStageSelect(ctx, app.reg, app.save, images, app.select.scrollY, app.select.rosterScroll, app.soundOn);
     drawOverlay(app, ctx, images);
   },
 
@@ -41,6 +44,18 @@ export const selectScene: Scene = {
     }
     // 1 本目の指で一覧を送っている間は、2 本目の指で新しい操作を始めない（マップの操作と同じ）
     if (app.select.drag !== null) return;
+    if (hitRect(SOUND_BTN, p)) {
+      toggleSound(app);
+      return;
+    }
+    const items = showsKeyItems(app.save) ? keyItems(app.save) : [];
+    const item = items.find((_, i) => hitRect(itemSlot(i, items.length), p));
+    if (item !== undefined) {
+      if (!hintedItems(app.save).includes(item)) return;
+      const lines = (app.save.truthSeen ? pickMistHints : pickFalseEndTalk)(app.reg, talkContextOf(app.reg, app.save), item);
+      if (lines.length > 0) startStoryTalk(app, lines, null);
+      return;
+    }
     if (hitRect(ROSTER_VIEW, p)) {
       app.select.drag = { target: 'roster', pointerId, startX: p.x, startY: p.y, startScrollY: app.select.rosterScroll, moved: false };
       app.services.capture(pointerId);
@@ -76,6 +91,8 @@ export const selectScene: Scene = {
     const target = stageTapTarget(app.reg, app.save, { x: p.x, y: p.y + app.select.scrollY });
     if (target.type === 'stage') {
       beginStage(app, target.index, false);
+    } else if (target.type === 'visit') {
+      openVisit(app, app.reg.stages[target.index]!);
     } else if (target.type === 'enemies') {
       const stage = app.reg.stages[target.index]!;
       const enemies = stageEnemies(app.reg, stage);

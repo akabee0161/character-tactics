@@ -5,8 +5,8 @@ import { inScreen, rectInside, rectsOverlap } from './test-app';
 import { FACE_PX } from '../../render/sprites';
 import { LOGICAL_H, LOGICAL_W, MAP_ORIGIN } from '../../render/viewport';
 import {
-  BOTTOM_PANEL_Y, CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN, MESSAGE_BAR, SORTIE_DECIDE_BTN, SORTIE_MESSAGE_Y,
-  SORTIE_LIST_VIEW, SORTIE_SHEET, STAT_CARD, TALK_WINDOW, enemyListRow, hpBarIn, portraitSlot, roleBadgeIn, sortieScrollMax, sortieSlot, sortieStrengthBtn,
+  BOTTOM_PANEL_Y, CARD_CLOSE_BTN, ENEMY_LIST_CLOSE_BTN, ENEMY_LIST_MAX_ROWS, LEVELUP_NEXT_BTN, MESSAGE_BAR, SORTIE_DECIDE_BTN,
+  SORTIE_LIST_VIEW, SORTIE_SHEET, STAT_CARD, TALK_WINDOW, enemyListBox, enemyListRow, hpBarIn, portraitSlot, roleBadgeIn, sortieScrollMax, sortieSlot, sortieStrengthBtn,
 } from './layout';
 
 
@@ -109,16 +109,16 @@ describe('FACE_PX', () => {
 
 describe('札と敵の一覧', () => {
   it('札・閉じるボタン・敵の一覧は画面に収まる', () => {
-    for (const r of [STAT_CARD, CARD_CLOSE_BTN, ENEMY_LIST, ENEMY_LIST_CLOSE_BTN]) expect(inScreen(r)).toBe(true);
+    for (const r of [STAT_CARD, CARD_CLOSE_BTN, enemyListBox(ENEMY_LIST_MAX_ROWS), ENEMY_LIST_CLOSE_BTN]) expect(inScreen(r)).toBe(true);
     expect(rectInside(CARD_CLOSE_BTN, STAT_CARD)).toBe(true);
-    expect(rectInside(ENEMY_LIST_CLOSE_BTN, ENEMY_LIST)).toBe(true);
+    expect(rectInside(LEVELUP_NEXT_BTN, STAT_CARD)).toBe(true);
+    expect(rectInside(ENEMY_LIST_CLOSE_BTN, enemyListBox(1))).toBe(true);
   });
 
-  it('敵の一覧は 6 行まで、閉じるボタンと重ならずに入る', () => {
-    // 今のステージで敵の名前は最大 5 種類（魔導士の塔）。1 行の余裕を持たせて 6 行
-    expect(rectInside(enemyListRow(5), ENEMY_LIST)).toBe(true);
-    expect(enemyListRow(5).y + enemyListRow(5).h).toBeLessThanOrEqual(ENEMY_LIST_CLOSE_BTN.y);
-    expect(enemyListRow(1).y).toBeGreaterThanOrEqual(enemyListRow(0).y + enemyListRow(0).h);
+  it('敵の一覧の行は、× の下から、敵の数に合わせた箱の中に重ならず並ぶ', () => {
+    expect(enemyListRow(0).y).toBeGreaterThanOrEqual(ENEMY_LIST_CLOSE_BTN.y + ENEMY_LIST_CLOSE_BTN.h);
+    for (let n = 1; n <= ENEMY_LIST_MAX_ROWS; n++) expect(rectInside(enemyListRow(n - 1), enemyListBox(n)), `${n} 行`).toBe(true);
+    expect(rectsOverlap(enemyListRow(0), enemyListRow(1))).toBe(false);
   });
 });
 
@@ -134,10 +134,6 @@ describe('出撃の一覧のレイアウト', () => {
       expect(rectsOverlap(slots[i]!, SORTIE_DECIDE_BTN)).toBe(false);
     }
     expect(rectInside(SORTIE_DECIDE_BTN, SORTIE_SHEET)).toBe(true);
-    // 断りの文の行は、15 枠の下・決めるボタンの上
-    const slotsBottom = Math.max(...slots.map((s) => s.y + s.h));
-    expect(SORTIE_MESSAGE_Y).toBeGreaterThan(slotsBottom);
-    expect(SORTIE_MESSAGE_Y).toBeLessThan(SORTIE_DECIDE_BTN.y);
   });
 });
 
@@ -146,13 +142,12 @@ describe('出撃の一覧の縦送り', () => {
     expect(sortieScrollMax(0)).toBe(0);
     expect(sortieScrollMax(15)).toBe(0);
     for (let i = 0; i < 15; i++) {
-      expect(sortieSlot(i, 0)).toEqual({ x: 20 + (i % 3) * 168, y: 210 + Math.floor(i / 3) * 80, w: 160, h: 74 });
+      expect(sortieSlot(i, 0)).toEqual({ x: 20 + (i % 3) * 168, y: 184 + Math.floor(i / 3) * 94, w: 160, h: 88 });
     }
   });
 
-  it('見える範囲はシートの中にあり、断りの文の行・「決める」にかからない', () => {
+  it('見える範囲はシートの中にあり、「決める」にかからない', () => {
     expect(rectInside(SORTIE_LIST_VIEW, SORTIE_SHEET)).toBe(true);
-    expect(SORTIE_LIST_VIEW.y + SORTIE_LIST_VIEW.h).toBeLessThanOrEqual(SORTIE_MESSAGE_Y);
     expect(SORTIE_LIST_VIEW.y + SORTIE_LIST_VIEW.h).toBeLessThanOrEqual(SORTIE_DECIDE_BTN.y);
     expect(rectsOverlap(SORTIE_LIST_VIEW, SORTIE_DECIDE_BTN)).toBe(false);
   });

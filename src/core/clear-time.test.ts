@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR, RANK_LABEL } from './clear-time';
+import { formatClearTime, hasTimeRank, rankFor, rankForFallen, RANK_COLOR } from './clear-time';
 
 const par = { gold: 60, silver: 90, bronze: 120 };
 
 describe('formatClearTime', () => {
-  it('1 分未満は秒だけ。端数は切り捨てる', () => {
-    expect(formatClearTime(48.9)).toBe('48秒');
-    expect(formatClearTime(0.4)).toBe('0秒');
+  it('1 分未満も 0: から始める。端数は切り捨てる', () => {
+    expect(formatClearTime(48.9)).toBe('0:48');
+    expect(formatClearTime(0.4)).toBe('0:00');
   });
-  it('1 分以上は分と秒。秒は 0 埋めしない', () => {
-    expect(formatClearTime(60.9)).toBe('1分0秒');
-    expect(formatClearTime(125)).toBe('2分5秒');
-    expect(formatClearTime(134.2)).toBe('2分14秒');
+  it('1 分以上は分:秒。秒は 2 桁', () => {
+    expect(formatClearTime(60.9)).toBe('1:00');
+    expect(formatClearTime(125)).toBe('2:05');
+    expect(formatClearTime(134.2)).toBe('2:14');
   });
 });
 
@@ -28,9 +28,8 @@ describe('rankFor', () => {
   });
 });
 
-describe('RANK_LABEL / RANK_COLOR', () => {
-  it('金・銀・銅の文字と色がある', () => {
-    expect(RANK_LABEL).toEqual({ gold: '金', silver: '銀', bronze: '銅' });
+describe('RANK_COLOR', () => {
+  it('金・銀・銅の色がある', () => {
     for (const k of ['gold', 'silver', 'bronze'] as const) expect(RANK_COLOR[k]).toMatch(/^#[0-9a-f]{6}$/);
   });
 });

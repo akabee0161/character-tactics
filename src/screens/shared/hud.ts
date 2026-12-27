@@ -6,6 +6,7 @@ import type { Registry } from '../../engine/registry';
 import { BUFF_COLOR, activeBuffs, drawUpTriangle } from '../../render/buff-marks';
 import { defOrFallback } from '../../render/def-fallback';
 import { readyGlowAlpha } from '../../render/effects';
+import { drawIcon } from '../../render/icons';
 import type { ImageCache } from '../../render/images';
 import { FACE_PX, drawFace, drawRoleBadge } from '../../render/sprites';
 import { LOGICAL_H, LOGICAL_W } from '../../render/viewport';
@@ -81,11 +82,7 @@ export function drawBottomBar(
       }
 
       if (unit.retired) {
-        ctx.fillStyle = '#ff9a9a';
-        ctx.font = '12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('倒れた', r.x + r.w / 2, r.y + r.h - 3);
-        ctx.textAlign = 'left';
+        drawIcon(ctx, 'skull', r.x + 10, r.y + 12, 28, '#ff9a9a');
       }
 
       if (escorts.has(unit.defId)) {

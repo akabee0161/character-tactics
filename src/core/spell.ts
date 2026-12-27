@@ -1,4 +1,4 @@
-import { applyDamage } from './damage';
+import { applyDamage, mistRate } from './damage';
 import { distance } from './field';
 import type { SpellDef } from '../engine/schema/units';
 import type { BattleState, HitSource, PendingSpell, Unit, Vec2 } from './types';
@@ -23,6 +23,18 @@ export function pickSpellPos(players: readonly Unit[], casterPos: Vec2, radius: 
     }
   }
   return best === null ? null : { ...best.pos };
+}
+
+/** 霧の守りが残ったまま MIST_RAGE_FROM 秒を過ぎると、MIST_RAGE_STEP 秒ごとに大魔法の広さと威力が 1 倍ぶん増す */
+export const MIST_RAGE_FROM = 120;
+export const MIST_RAGE_STEP = 40;
+
+/**
+ * 大魔法の広さと威力の倍率。霧の守りがあると倒せず、戦闘を途中でやめる操作も無いので、
+ * 耐え続けて終わらない戦いにならないよう、時間で強くして決着させる。守りが無ければいつも 1
+ */
+export function mistRage(state: BattleState, caster: Unit): number {
+  return mistRate(state, caster) === 1 ? 1 : 1 + Math.max(0, state.time - MIST_RAGE_FROM) / MIST_RAGE_STEP;
 }
 
 /** 大魔法を持つ、生きている敵のうち先に並んだ 1 体 */
@@ -70,10 +82,12 @@ export function updateSpell(state: BattleState): void {
   const { unit, spell } = caster;
   state.nextSpellAt ??= state.time + spell.interval;
   if (state.time < state.nextSpellAt) return;
-  const pos = pickSpellPos(state.units.filter((u) => u.side === 'player'), unit.pos, spell.radius);
+  const rage = mistRage(state, unit);
+  const radius = spell.radius * rage;
+  const pos = pickSpellPos(state.units.filter((u) => u.side === 'player'), unit.pos, radius);
   if (pos === null) return;
   state.spell = {
-    casterUid: unit.uid, pos, radius: spell.radius, power: spell.power,
+    casterUid: unit.uid, pos, radius, power: Math.round(spell.power * rage),
     startedAt: state.time, landsAt: state.time + spell.warn,
   };
   state.nextSpellAt += spell.interval;

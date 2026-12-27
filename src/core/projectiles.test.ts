@@ -17,7 +17,7 @@ const STAGE: StageDef = {
   waves: [],
   joins: [],
   persuasions: [],
-  villages: [],
+  villages: [], items: [],
   victory: { type: 'reach', pos: { x: 304, y: 80 }, radius: 20, by: 'any' },
   defeat: [{ type: 'unitLost', defIds: ['roran'] }],
 };

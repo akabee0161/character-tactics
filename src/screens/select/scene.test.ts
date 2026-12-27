@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { TAP_SLOP } from '../shared/input';
-import { ROSTER_VIEW, STAGE_LIST_VIEW, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
+import { SOUND_BTN, ROSTER_VIEW, STAGE_LIST_VIEW, itemSlot, visitBtnIn, rosterScrollMax, rosterSlot, stageListContentH, stageSlot } from './layout';
 import { maxScroll } from '../shared/scroll';
+import { visitVillageSlot } from '../shared/layout';
 import { openOverlay } from '../shared/overlay-layer';
 import { inside, makeTestApp, pointer, tap } from '../shared/test-app';
 import { partyIds } from '../../core/party';
 import { newSave } from '../../save/save';
+import type { SaveData } from '../../save/save';
 import { testRegistry } from '../shared/test-app';
 import { enterSelect } from './scene';
+import { allyCardFromSave } from '../shared/stat-card';
 
 function selectApp() {
   const app = makeTestApp();
@@ -15,7 +18,7 @@ function selectApp() {
   return app;
 }
 
-/** ステージ 1 の枠の左上寄り（「敵を 見る」の外） */
+/** ステージ 1 の枠の左上寄り（敵の顔の外） */
 const STAGE1 = inside(stageSlot(0), 20, 20);
 
 describe('ステージ選択', () => {
@@ -37,6 +40,16 @@ describe('ステージ選択', () => {
     expect(app.scene).toBe('select');
     expect(app.session).toBeNull();
     expect(app.select.scrollY).toBe(TAP_SLOP + 1);
+  });
+
+  it('真相の前は、一番下まで送っても 10 の枠で止まる', () => {
+    const app = selectApp();
+    for (let i = 0; i < 5; i++) {
+      pointer(app, 'down', inside(STAGE_LIST_VIEW, 100, 450));
+      pointer(app, 'move', inside(STAGE_LIST_VIEW, 100, 10));
+      pointer(app, 'up', inside(STAGE_LIST_VIEW, 100, 10));
+    }
+    expect(app.select.scrollY).toBe(maxScroll(stageListContentH(10), STAGE_LIST_VIEW.h));
   });
 
   it('仲間の枠で札が開き、開いている間は一覧を押してもステージは始まらない', () => {
@@ -232,5 +245,105 @@ describe('一度 TAP_SLOP を超えて動かしたら、開始点へ戻って離
     pointer(app, 'up', from);
     expect(app.scene).toBe('select');
     expect(app.session).toBeNull();
+  });
+});
+
+describe('ステージ選択の音のボタン', () => {
+  it('音のボタンで切り替わり、画面は替わらない', () => {
+    const app = selectApp();
+    tap(app, inside(SOUND_BTN));
+    expect([app.scene, app.soundOn]).toEqual(['select', false]);
+  });
+
+  it('カードなどを重ねている間は押せない', () => {
+    const app = selectApp();
+    openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, 'roran'), back: null });
+    tap(app, inside(SOUND_BTN));
+    expect(app.soundOn).toBe(true);
+  });
+});
+
+describe('だいじなものの枠', () => {
+  const withSave = (over: Partial<ReturnType<typeof newSave>>) => {
+    const app = makeTestApp({ save: { ...newSave(testRegistry()), ...over } });
+    enterSelect(app);
+    return app;
+  };
+
+  it('10 をアイテム不足でクリアした後、まだの枠を押すとその手がかりが出る', () => {
+    const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant'] });
+    tap(app, inside(itemSlot(1, 3)));
+    expect(app.scene).toBe('storyTalk');
+    expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『魔導士の塔』');
+  });
+
+  it('持っている枠は、押しても何も起きない', () => {
+    const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant'] });
+    tap(app, inside(itemSlot(0, 3)));
+    expect(app.scene).toBe('select');
+  });
+
+  it('不足の結末の後に 3 つそろったら、どの枠を押しても、10 へもう一度行く話が出る', () => {
+    for (const i of [0, 1, 2]) {
+      const app = withSave({ clearedStageIds: ['stage10'], items: ['pendant', 'book', 'flag'] });
+      tap(app, inside(itemSlot(i, 3)));
+      expect(app.scene).toBe('storyTalk');
+      expect(app.storyTalk!.talk.lines.map((l) => l.text).join()).toContain('『ガルムの最後』');
+    }
+  });
+
+  it('10 のクリア前と、真相の後は、押しても何も起きない', () => {
+    for (const over of [{}, { items: ['pendant' as const] }, { truthSeen: true, items: ['pendant' as const, 'book' as const, 'flag' as const] }]) {
+      const app = withSave(over);
+      for (const i of [0, 1, 2, 3, 4, 5]) tap(app, inside(itemSlot(i, 'truthSeen' in over ? 6 : 3)));
+      expect(app.scene).toBe('select');
+    }
+  });
+
+  it('ザルバに会った後は、まだのザルバ用の枠を押すと手がかりが出る。持っている枠は何も起きない', () => {
+    const over = { truthSeen: true, items: ['pendant', 'book', 'flag', 'water'] as SaveData['items'], readTalks: ['stage20/intro:1'] };
+    const app = withSave(over);
+    for (const i of [0, 1, 2, 3]) tap(app, inside(itemSlot(i, 6)));
+    expect(app.scene).toBe('select');
+    tap(app, inside(itemSlot(4, 6)));
+    expect(app.scene).toBe('storyTalk');
+    const text = app.storyTalk!.talk.lines.map((l) => l.text).join();
+    expect(text).toContain('『まよいの森』');
+    expect(text).not.toContain('『魔法使いの野営地』');
+  });
+
+  it('札を重ねている間は押せない', () => {
+    const app = withSave({ clearedStageIds: ['stage10'] });
+    openOverlay(app, { kind: 'card', card: allyCardFromSave(app.reg, app.save, 'roran'), back: null });
+    tap(app, inside(itemSlot(0, 3)));
+    expect(app.scene).toBe('select');
+  });
+});
+
+describe('村をたずねる', () => {
+  const cleared = (...ids: string[]) => {
+    const app = makeTestApp({ save: { ...newSave(testRegistry()), clearedStageIds: ids } });
+    enterSelect(app);
+    return app;
+  };
+
+  it('村が 1 つなら、家のボタンですぐ会話が出る。戦いは始まらない', () => {
+    const app = cleared('stage1', 'stage2');
+    tap(app, inside(visitBtnIn(stageSlot(1))));
+    expect([app.scene, app.overlay, app.session]).toEqual(['storyTalk', null, null]);
+  });
+
+  it('村が 2 つなら村人を選ぶと会話が出て、items・members・claimed・units は変わらず、readTalks だけ増える', () => {
+    const app = cleared('stage1');
+    const before = app.save;
+    tap(app, inside(visitBtnIn(stageSlot(0))));
+    expect([app.scene, app.overlay?.kind, app.session]).toEqual(['select', 'visit', null]);
+    tap(app, inside(visitVillageSlot(1, 2)));
+    expect(app.scene).toBe('storyTalk');
+    for (let i = 0; i < 60 && app.scene === 'storyTalk'; i++) tap(app, { x: 270, y: 800 });
+    expect(app.scene).toBe('select');
+    expect(app.save.readTalks).toHaveLength(before.readTalks.length + 1);
+    expect(app.save.readTalks.at(-1)).toMatch(/^stage1\/v2:/);
+    expect({ ...app.save, readTalks: [] }).toEqual({ ...before, readTalks: [] });
   });
 });

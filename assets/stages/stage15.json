@@ -1,7 +1,7 @@
 {
   "id": "stage15",
   "order": 150,
-  "name": "くずれた 石橋",
+  "name": "くずれた石橋",
   "cell": 32,
   "mapRows": [
     "WWWWWWWWWWWWWWWW",
@@ -91,10 +91,40 @@
   "victory": {"type":"annihilate"},
   "defeat": [{"type":"unitLost","defIds":["roran"]}],
   "intro": [
-    {"text":"古い 石橋が くずれかけて いる。"},
-    {"speaker":"ines","text":"橋は せまいわ。\n前に 立つ 人が 大事よ。"}
+    { "text": "古い石の橋が、\n深い水の上につづいている。" },
+    { "speaker": "ines", "text": "通れる所は、せまいわ。\n前に立つ人が大事よ。" },
+    { "speaker": "ally05", "text": "なら、前は俺だ。" },
+    { "speaker": "ally14", "text": "いえ、自分です。" },
+    { "speaker": "ally05", "text": "俺だ。" },
+    { "speaker": "ally15", "text": "二人で並べばいいだろう。\nほら、行くよ！" }
   ],
   "outro": [
-    {"speaker":"ines","text":"見えたわ。 あれが ザルバの 塔ね。"}
+    { "text": "橋のはしで、\nロランがガルムの横に立った。" },
+    { "speaker": "roran", "text": "……ねえ、ガルム。剣のけいこで、\n僕が池に落ちたの、覚えてる？" },
+    { "speaker": "ally17", "text": "……ああ。王子は、\nカエルを頭にのせていた。" },
+    { "speaker": "roran", "text": "ガルムは、笑わなかったよね。" },
+    { "speaker": "ally17", "text": "こらえていた。\n三日は、思い出して笑った。" },
+    { "text": "ロランは、声を出して笑った。\nそれから、少しだけ泣いた。" },
+    { "speaker": "ines", "text": "……ほら、行くわよ。\nこの先に、手下の野営地があるわ。" }
+  ],
+  "villages": [
+    {
+      "id": "v1", "col": 2, "row": 10, "text": "{visitor}は話を聞いた", "npc": "npc02",
+      "talk": [
+        { "speaker": "npc02", "text": "ガ、ガルムさま……！\nおれ、何も見てません！", "when": {"visitor": ["ally17"], "visit": false} },
+        { "speaker": "ally17", "text": "……おれも、だれも見ていない。\n早く、安全な所へ行け。", "when": {"visitor": ["ally17"], "visit": false} },
+        { "speaker": "npc02", "text": "え……。\n逃がして、くれるんですか？", "when": {"visitor": ["ally17"], "visit": false} },
+        { "speaker": "npc02", "text": "ガ、ガルムさま……！\nおれ、橋を直してるだけです！", "when": {"visitor": ["ally17"], "visit": true} },
+        { "speaker": "ally17", "text": "……そうか。\nこの石を、運べばいいのか。", "when": {"visitor": ["ally17"], "visit": true} },
+        { "speaker": "npc02", "text": "え……。\n手伝って、くれるんですか？", "when": {"visitor": ["ally17"], "visit": true} },
+        { "speaker": "npc02", "text": "ロランさま、お仲間さん！\nおれ、橋を直しに来たんです。", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "ally11", "text": "橋って、飛べない人が渡る物？\nべんりだね！", "when": {"notVisitor": ["ally17"]} },
+        { "speaker": "npc02", "text": "この先の野営地に、夜でも昼みたいに\n光る石があるらしいですよ。", "when": {"notVisitor": ["ally17"], "notItem": ["stone"]} },
+        { "speaker": "npc02", "text": "でも、兵が多くて……。\nこの柱から、はなれられません。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"], "visit": false} },
+        { "speaker": "npc02", "text": "兵がいなくなったので、\nこれから、石を集めるところです。", "when": {"notVisitor": ["ally17"], "phase": ["start", "falseEnd", "truth"], "visit": true} },
+        { "speaker": "npc02", "text": "やっと、直し始めました！\nもう、だれも落ちませんよ。", "when": {"notVisitor": ["ally17"], "phase": ["end"]} }
+      ],
+      "effect": {"type": "talk"}
+    }
   ]
 }

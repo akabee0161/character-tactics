@@ -1,3 +1,4 @@
+import { itemInReach } from './events';
 import { distance } from './field';
 import { wavesLeft } from './spawns';
 import type { DefeatCond, VictoryCond } from '../engine/schema/stage-rules';
@@ -39,7 +40,8 @@ export function isDefeated(state: BattleState, cond: DefeatCond): boolean {
 /**
  * 敗北を先に見る。同じ tick で護衛対象が倒れかつ到達条件が満たされた場合は敗北とする。
  * 「守りきれなかったが目的地には着いた」を勝利にすると、護衛という目的が意味を失う。
- * survive で秒数に達した tick に負けの条件に当たっていたときも、同じく負け
+ * survive で秒数に達した tick に負けの条件に当たっていたときも、同じく負け。
+ * 村の会話と重なって拾うのを次の tick に送ったアイテムがあれば、勝ちも拾い終えるまで待つ（勝つと拾えなくなる）
  */
 export function updateObjectives(state: BattleState): void {
   if (state.phase !== 'battle') return;
@@ -49,5 +51,5 @@ export function updateObjectives(state: BattleState): void {
       return;
     }
   }
-  if (isVictorious(state, state.stage.victory)) state.phase = 'victory';
+  if (itemInReach(state) === null && isVictorious(state, state.stage.victory)) state.phase = 'victory';
 }

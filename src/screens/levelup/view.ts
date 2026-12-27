@@ -1,6 +1,7 @@
 import { drawBattle } from '../../render/battle/draw-battle';
 import type { ImageCache } from '../../render/images';
 import { drawStatCard } from '../shared/card-view';
+import { LEVELUP_NEXT_BTN } from '../shared/layout';
 import { levelUpCard } from '../shared/levelup';
 import type { LevelUpEvent } from '../shared/levelup';
 import { drawBottomBar } from '../shared/hud';
@@ -13,5 +14,5 @@ export function drawLevelUpScreen(
 ): void {
   drawBattle(ctx, app.reg, s.battle, null, s.effects, s.escorts, images, s.anim);
   drawBottomBar(ctx, app.reg, s.battle, null, s.escorts, images);
-  drawStatCard(ctx, app.reg, levelUpCard(app.reg, ev), images, '戦闘に 戻る');
+  drawStatCard(ctx, app.reg, levelUpCard(app.reg, ev), images, LEVELUP_NEXT_BTN);
 }
