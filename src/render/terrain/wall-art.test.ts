@@ -20,8 +20,9 @@ describe('壁', () => {
     expect(wallPart(byId('stage20'), 4, 44)).toBe('top'); // 南の壁
   });
 
-  it('正面の 高さは 16・32・48px だけ', () => {
+  it('正面の 高さは 16・32・48px。64px は 城の入り口の ステージ 9 と 17 だけ', () => {
     const heights = new Set<number>();
+    const tall = new Set<string>();
     for (const stage of stages) {
       for (let sx = 0; sx < cols(stage); sx++) {
         let n = 0;
@@ -29,12 +30,14 @@ describe('壁', () => {
           if (sy < rows(stage) && wallPart(stage, sx, sy) === 'face') n++;
           else {
             if (n > 0) heights.add(n);
+            if (n === 4) tall.add(stage.id);
             n = 0;
           }
         }
       }
     }
-    expect([...heights].sort()).toEqual([1, 2, 3]);
+    expect([...heights].sort()).toEqual([1, 2, 3, 4]);
+    expect([...tall].sort()).toEqual(['stage17', 'stage9']);
   });
 
   it('奥の壁に 付け柱が 左右 同じ形で 並ぶ', () => {
