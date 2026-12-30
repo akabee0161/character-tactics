@@ -4,7 +4,7 @@ import type { Vec2 } from './schema/base';
  * 足元の箱。ユニットの位置（足元の点）から左右に FOOT_HALF_W、下に FOOT_BELOW、上には広げない。
  * 32px のコマの体は x=10〜23（中心16）。下の 2px は足先のぶんで、描画側の FOOT_INSET と同じ値。
  * 上を広げないのは、通れないマスの下に立ったとき頭が上のマスに重なるのを、
- * マスの手前に立っている見え方として残すため（README「アセットの大きさの規約」）
+ * マスの手前に立っている見え方として残すため（docs/development.md「アセットの大きさの規約」）
  */
 export const FOOT_HALF_W = 6;
 export const FOOT_BELOW = 2;

@@ -7,7 +7,7 @@ import type { Rect } from '../core/types';
 
 /**
  * 顔の枠の直径。顔は 64px のドット絵で、大きい枠（会話・セリフ欄）は等倍、
- * 小さい枠（仲間一覧・リザルト・下のバー）は半分で描く（README「アセットの大きさの規約」）
+ * 小さい枠（仲間一覧・リザルト・下のバー）は半分で描く（docs/development.md「アセットの大きさの規約」）
  */
 export const FACE_PX = { large: 64, small: 32, panel: 40 } as const;
 
