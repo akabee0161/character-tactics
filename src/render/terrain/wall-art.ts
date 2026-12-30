@@ -67,7 +67,7 @@ const HEIGHTS: Record<number, readonly string[]> = { 1: ['low'], 2: ['high', 'ba
 
 function faceLayers(stage: StageDef, sx: number, sy: number): Layer[] {
   const run = faceRun(stage, sx, sy);
-  // 今のステージは 3 小マスまで。それより高い正面の地図は、間を mid でくり返す
+  // 表は 3 小マスまで。それより高い正面は間を mid でくり返す（ステージ 9・17 の城の入り口の壁は 4 小マス）
   const i = sy - run.top;
   const kind = HEIGHTS[run.length]?.[i] ?? (i === 0 ? 'high' : i === run.length - 1 ? 'base' : 'mid');
   const layers: Layer[] = [{ art: `ground-wall_${kind}_${hash(sx, sy, 81) % 3}` }];

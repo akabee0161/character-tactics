@@ -238,7 +238,7 @@ wall_face       その下に置く壁面（正面が見える）
 
 - 上の面 `wall_top_{0,1,2}`（笠石の明るさ 3 通り）。目地は `wall_top_joint_v`（左端の縦線）・`wall_top_joint_h`（上端の横線）を重ねて作る
 - 上の面が上の面でない所に接する縁は `wall_top_edge_{h,v,outer,inner}`
-- 正面は 8px の段を 2 つ持つ 16px の絵。高さ 16px は `wall_low`、32px は `wall_high` + `wall_base`、48px は `wall_high` + `wall_mid` + `wall_base`。どれも 3 通り
+- 正面は 8px の段を 2 つ持つ 16px の絵。高さ 16px は `wall_low`、32px は `wall_high` + `wall_base`、48px は `wall_high` + `wall_mid` + `wall_base`、64px は `wall_high` + `wall_mid` 2 段 + `wall_base`。どれも 3 通り
 - 段の高さと上の段の縦の目地（右端の列）はすべての通りで同じ。下の段の縦の目地の列だけを通りで変え、端をまたぐれんがは中の明るさにする（境目で色が変わらないように）
 - 正面の左右の端は `wall_end_w`（明）・`wall_end_e`（暗）、付け柱は `wall_pier_{high,mid,base}` を縦に 3 枚
 
