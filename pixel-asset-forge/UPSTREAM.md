@@ -11,8 +11,9 @@ forge 本体も並行して開発が続く。forge の改善をこちらへ取�
 ## forge に戻す候補
 
 ここでエンジン・規約・道具を直したら、何を・なぜ直したかを1行足す。
+PR #15〜#19 は、2026-12-31 に戻した分。「戻さない（ゲームの絵）」は、forge の `docs/2026-12-30-backport-from-games-spec.md`「入れないもの」による。
 
-- `tools/item_check.py`: N×N（16px・32px）の正方形に広げ、対称でない物（chest・axe・flag・shield・shield_plate・wing）を `NOT_SYMMETRIC` に入れた。役割アイコンを 32px の item で描くため（2026-12-15）
+- `tools/item_check.py`: N×N（16px・32px）の正方形に広げ、対称でない物（chest・axe・flag・shield・shield_plate・wing）を `NOT_SYMMETRIC` に入れた。役割アイコンを 32px の item で描くため（2026-12-15） → forge に戻した（PR #15。対称でない物の名前は `checks/item_not_symmetric.json` に置く。役割アイコンの決まりも `types/item/SPEC.md` に入れた。アイコンの絵は戻さない）
 - `tools/export.py`: 書き出し先がシンボリックリンクなら止める（`copyfile` がリンクをたどってフォルダの外を上書きしないように）。`build/` を消せないときは描き直す前に `FAIL` で止める（残った古い PNG を書き出さないように）。テストは `tests/test_export.py` に2件（character-tactics の PR の CodeRabbit の指摘、2026-09-30）→ forge に戻した（PR #11）
 - `tools/sheet_gif.py`（新規）: unit のシート定義から状態ごとの GIF（4方向を横並び、拡大と等倍）を作る。静止画のシートでは攻撃の動きの違和感が分からなかったため（依頼者の要望、2026-10-01）。テストは `tests/test_sheet_gif.py`。README 2.7・CLAUDE.md に案内 → forge に戻した（PR #11）
 - `ISSUES.md`: 「行の長さがそろわないグリッドを回転すると `IndexError` で止まる」（`gridfile.py`）の課題を足した → forge に戻した（PR #11。forge の `ISSUES.md` にも同じ課題を足した）
@@ -37,11 +38,11 @@ forge 本体も並行して開発が続く。forge の改善をこちらへ取�
   - `tools/frame_io.py`（コマの読み書き。`enemy_build.py` から入れる道具が使う分だけ）・`tools/compose_page.py`・`tools/reorder.py`・`tools/unit_scale.py`・女性の素体（`types/unit/base/female_*`。forge には男性だけだった）・`validate.py` の部品と素体の色の決まり・unit の SPEC の部品の規約（PR #12）
 - 記録に無く、forge に戻さないと決めたもの（forge の `docs/2026-12-09-backport-from-character-tactics-spec.md`「入れないもの」）: `anim_compare.py`・`ground_check.py`・`layers.py`・`cut_layers.py`・`parts_export.py`・`gen/`、ロラン以外のユニットと部品・`sheets/`・`compose/`・`checks/`、`docs/palette-migration.json`
 
-- 屋外の地形（地形の見た目 工程 1、2026-12-25）: `stand` 型（`types/stand/SPEC.md`・`palette/uses/stand.json`・`tools/palette.py` の `TYPES`）、`assets/stand/{tree,bush,boulder}_*`、`assets/tile/` の地面とふち（`grass*`・`dirt_*`・`gravel_*`・`gravel_wet_*`・`water_*`・`ford_*`・`undergrowth_*`・`fringe_grass_*`・`shore_mud_fresh_*`・`deco_grass_*`）、`layouts/outdoor.txt`。草・明るい草・草のふち・飾り・川岸・木・茂みの文字グリッドと使っている色は big-fish-journey の `pixel-asset-forge/`（コミット `99ee5f9`）から写した
-- `assets/tile/` に屋内の床・壁・じゅうたん・石橋の絵（`floor_{0,1,2}_*`・`floor_joint_*`・`deco_floor_*`・`floor_edge_*`・`bridge_side`・`carpet_*`・`magic_ring_*`・`wall_*`）と、`layouts/indoor.txt`・石と床の中間の色見本を足した（地形の見た目の工程 2、2026-12-25）
-- `assets/stand/` に屋内と砦の立つ物（柱・燭台・祭壇 2 通り・玉座・門・見張り台・旗）と色見本 `gold_dark` を足した（地形の見た目の工程 2、2026-12-25）
-- `assets/stand/` に建物と野営地の立つ物（村 2・家 2・柵・外柵 2・テント 2・たき火・ランプ・石材 3）を足した（地形の見た目の工程 3、2026-12-25）
-- `assets/tile/` に崖の絵（`cliff_top_*`・`cliff_high_*`・`cliff_base_*`・`cliff_low_*`・`cliff_end_*`）を足した（地形の見た目の工程 3、2026-12-25）
+- 屋外の地形（地形の見た目 工程 1、2026-12-25）: `stand` 型（`types/stand/SPEC.md`・`palette/uses/stand.json`・`tools/palette.py` の `TYPES`）、`assets/stand/{tree,bush,boulder}_*`、`assets/tile/` の地面とふち（`grass*`・`dirt_*`・`gravel_*`・`gravel_wet_*`・`water_*`・`ford_*`・`undergrowth_*`・`fringe_grass_*`・`shore_mud_fresh_*`・`deco_grass_*`）、`layouts/outdoor.txt`。草・明るい草・草のふち・飾り・川岸・木・茂みの文字グリッドと使っている色は big-fish-journey の `pixel-asset-forge/`（コミット `99ee5f9`）から写した → `stand` 型と決まり、見本（木 3・茂み 3・岩 2 と、草・明るい草・草のふち・土・川・浅瀬・川岸・草の飾り、`layouts/outdoor.txt`）は forge に戻した（PR #17）。残りの絵（砂利・下草など）は戻さない（ゲームの絵）
+- `assets/tile/` に屋内の床・壁・じゅうたん・石橋の絵（`floor_{0,1,2}_*`・`floor_joint_*`・`deco_floor_*`・`floor_edge_*`・`bridge_side`・`carpet_*`・`magic_ring_*`・`wall_*`）と、`layouts/indoor.txt`・石と床の中間の色見本を足した（地形の見た目の工程 2、2026-12-25） → 戻さない（ゲームの絵）
+- `assets/stand/` に屋内と砦の立つ物（柱・燭台・祭壇 2 通り・玉座・門・見張り台・旗）と色見本 `gold_dark` を足した（地形の見た目の工程 2、2026-12-25） → 戻さない（ゲームの絵）
+- `assets/stand/` に建物と野営地の立つ物（村 2・家 2・柵・外柵 2・テント 2・たき火・ランプ・石材 3）を足した（地形の見た目の工程 3、2026-12-25） → 家 1 点（`house_w`）は見本として forge に戻した（PR #17）。残りは戻さない（ゲームの絵）
+- `assets/tile/` に崖の絵（`cliff_top_*`・`cliff_high_*`・`cliff_base_*`・`cliff_low_*`・`cliff_end_*`）を足した（地形の見た目の工程 3、2026-12-25） → 上の面と正面に分ける考え方だけを forge に戻した（PR #17）。絵は戻さない（ゲームの絵）
 
 ## forge から持ってきたもの
 
